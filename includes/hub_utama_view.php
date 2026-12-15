@@ -271,10 +271,6 @@ if (isset($pdo) && $pdo instanceof PDO) {
         <!-- BARIS HEADER COMMAND -->
         <div class="hub-shell-bar">
             <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge rounded-pill px-2.5 py-1 fs-10.5 fw-bold" style="background: rgba(14,165,233,0.14); color: #0EA5E9;">Command Center</span>
-                    <span class="text-muted fs-11.5 fw-semibold">Tahun Anggaran <?= $selectedYear ?> &bull; Balai Monitor Kelas I Samarinda</span>
-                </div>
                 <h1 class="hub-title">Dashboard Capaian Kinerja dan Kegiatan Monitoring</h1>
             </div>
 
