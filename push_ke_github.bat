@@ -6,7 +6,7 @@ echo       PUSH PERUBAHAN MONREPORT KE REPOSITORI GITHUB
 echo       Repository: https://github.com/afissutaleal/monreport
 echo ==============================================================
 echo.
-cd /d C:\xampp\htdocs\monreport
+cd /d "%~dp0"
 
 echo Menjalankan: git push origin main ...
 echo.

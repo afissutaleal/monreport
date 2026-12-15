@@ -1,0 +1,41 @@
+<?php
+// includes/modules/category_workspaces/_helpers.php
+if (!function_exists('cwRenderStatusBadge')) {
+    function cwRenderStatusBadge($status) {
+        switch ($status) {
+            case 'verified':
+                return '<span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 fs-11 px-2.5 py-1 fw-semibold text-nowrap"><i class="fa-solid fa-circle-check me-1"></i>Sah</span>';
+            case 'verified_katim':
+                return '<span class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25 fs-11 px-2.5 py-1 fw-semibold text-nowrap"><i class="fa-solid fa-signature me-1"></i>TTE Kabalmon</span>';
+            case 'submitted':
+                return '<span class="badge rounded-pill bg-warning bg-opacity-15 text-warning border border-warning border-opacity-25 fs-11 px-2.5 py-1 fw-semibold text-nowrap"><i class="fa-solid fa-clock me-1"></i>Menunggu Katim</span>';
+            case 'revision':
+                return '<span class="badge rounded-pill bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 fs-11 px-2.5 py-1 fw-semibold text-nowrap"><i class="fa-solid fa-rotate-left me-1"></i>Revisi</span>';
+            default:
+                return '<span class="badge rounded-pill bg-light text-muted border fs-11 px-2.5 py-1 text-nowrap">' . htmlspecialchars(strtoupper((string)$status)) . '</span>';
+        }
+    }
+}
+
+if (!function_exists('cwExtractSpt')) {
+    function cwExtractSpt($tech) {
+        return $tech['spt_data']['spt_number']
+            ?? ($tech['raw_row']['spt_no']
+            ?? ($tech['warrant_number']
+            ?? ($tech['spt_number'] ?? '-')));
+    }
+}
+
+if (!function_exists('cwCountUniqueLocations')) {
+    function cwCountUniqueLocations($reports) {
+        $locs = [];
+        foreach ($reports as $r) {
+            $parts = preg_split('/\s*(?:\/|&|dan|,)\s*/i', trim((string)$r['location']));
+            foreach ($parts as $p) {
+                $p = trim($p);
+                if ($p !== '') $locs[strtolower($p)] = $p;
+            }
+        }
+        return array_values($locs);
+    }
+}

@@ -1,0 +1,482 @@
+/* Styling Elegan & Bersih Halaman Capaian PK */
+/* Soft primary badge styling (mengatasi override !important pada .bg-primary dari template style.css) */
+.badge-soft-primary,
+.bg-primary.bg-opacity-10,
+.badge.bg-primary.bg-opacity-10,
+div.bg-primary.bg-opacity-10,
+span.bg-primary.bg-opacity-10 {
+    background-color: #e8f2fc !important;
+    color: #0062c4 !important;
+}
+
+.badge-soft-primary.border,
+.badge.bg-primary.bg-opacity-10.border,
+span.bg-primary.bg-opacity-10.border {
+    border: 1px solid rgba(0, 98, 196, 0.25) !important;
+}
+
+.badge-soft-primary i,
+.badge-soft-primary .fa,
+.badge-soft-primary .material-symbols-outlined,
+.bg-primary.bg-opacity-10 i,
+.bg-primary.bg-opacity-10 .fa,
+.bg-primary.bg-opacity-10 .material-symbols-outlined {
+    color: #0062c4 !important;
+}
+
+/* ============================================================ */
+/* KOMDIGI EXECUTIVE PERJANJIAN KINERJA BANNER (WARM GOLD IDENTITY) */
+/* ============================================================ */
+.pk-hero-banner {
+    display: block !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    background: #F59E0B;
+    background: linear-gradient(135deg, #F59E0B 0%, #EAB308 55%, #D97706 100%) !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(217, 119, 6, 0.4) !important;
+    box-shadow: 0 10px 30px rgba(217, 119, 6, 0.2), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+    position: relative;
+    overflow: hidden;
+    color: #0F172A;
+    padding: 28px 32px !important;
+    transition: all 0.25s ease;
+}
+
+@media (max-width: 767.98px) {
+    .pk-hero-banner {
+    display: block !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+        padding: 20px 18px !important;
+        border-radius: 16px !important;
+    }
+}
+
+.pk-hero-banner .pk-pill-dark {
+    background: #000000 !important;
+    color: #FFFFFF !important;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding: 6px 14px !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    display: inline-flex;
+    align-items: center;
+    text-transform: uppercase;
+}
+
+.pk-hero-banner .pk-pill-app {
+    background: rgba(15, 23, 42, 0.88) !important;
+    color: #FFFFFF !important;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 6px 14px !important;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pk-hero-banner .pk-pill-app:hover {
+    background: #000000 !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1.5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.pk-hero-banner .pk-pill-notadinas {
+    background: rgba(15, 23, 42, 0.88) !important;
+    color: #FEF08A !important;
+    font-weight: 600;
+    font-size: 11px;
+    padding: 6px 14px !important;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    display: inline-flex;
+    align-items: center;
+}
+
+.pk-hero-banner .pk-banner-title {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-size: 1.85rem !important;
+    font-weight: 800 !important;
+    color: #0F172A !important;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+.pk-hero-banner .pk-banner-slogan {
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    color: #1E293B !important;
+    line-height: 1.55;
+    max-width: 680px;
+    margin-bottom: 12px;
+}
+
+.pk-hero-banner .pk-banner-slogan a {
+    color: #0F172A !important;
+    font-weight: 800;
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+    transition: all 0.15s ease;
+}
+
+.pk-hero-banner .pk-banner-slogan a:hover {
+    color: #92400E !important;
+}
+
+.pk-hero-banner .pk-formula-box {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    border-radius: 12px !important;
+    padding: 10px 14px !important;
+    display: inline-block;
+    box-shadow: 0 4px 14px rgba(180, 83, 9, 0.12) !important;
+}
+
+.pk-hero-banner .pk-formula-box .formula-title {
+    color: #0F172A !important;
+    font-weight: 800 !important;
+}
+
+.pk-hero-banner .pk-white-card {
+    background: #FFFFFF !important;
+    border-radius: 18px !important;
+    padding: 18px 14px !important;
+    box-shadow: 0 10px 25px rgba(180, 83, 9, 0.16), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    text-align: center;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.pk-hero-banner .pk-white-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(180, 83, 9, 0.22) !important;
+}
+
+.pk-hero-banner .pk-white-card .pk-score-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748B !important;
+    margin-bottom: 4px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.2;
+}
+
+.pk-hero-banner .pk-white-card .pk-score-number {
+    font-size: 2.35rem;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    margin-bottom: 6px;
+}
+
+.pk-hero-banner .pk-white-card .pk-score-detail {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569 !important;
+    line-height: 1.25;
+}
+
+/* Dark mode for hero banner */
+body[data-theme-version="dark"] .pk-hero-banner {
+    display: block !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    background: linear-gradient(135deg, #78350F 0%, #582607 55%, #3B1602 100%) !important;
+    border-color: rgba(245, 158, 11, 0.45) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+    color: #FEF3C7 !important;
+}
+
+body[data-theme-version="dark"] .pk-hero-banner .pk-banner-title {
+    color: #FFFFFF !important;
+}
+
+body[data-theme-version="dark"] .pk-hero-banner .pk-banner-slogan {
+    color: #FDE68A !important;
+}
+
+body[data-theme-version="dark"] .pk-hero-banner .pk-white-card {
+    background: #0B1322 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4) !important;
+}
+
+body[data-theme-version="dark"] .pk-hero-banner .pk-white-card .pk-score-title {
+    color: #94A3B8 !important;
+}
+
+body[data-theme-version="dark"] .pk-hero-banner .pk-white-card .pk-score-number {
+    color: #38BDF8 !important;
+}
+
+body[data-theme-version="dark"] .pk-hero-banner .pk-white-card .pk-score-detail {
+    color: #E2E8F0 !important;
+}
+
+body[data-theme-version="dark"] .pk-hero-banner .pk-formula-box {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border-color: rgba(245, 158, 11, 0.3) !important;
+    color: #FEF3C7 !important;
+}
+
+/* ============================================================ */
+/* SEGMENTED NAVIGATION BAR 8 INDIKATOR PK (NO HORIZONTAL SCROLL) */
+/* ============================================================ */
+.pk-segmented-nav {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 5px;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    width: 100%;
+}
+
+@media (max-width: 1199px) {
+    .pk-segmented-nav {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+    }
+}
+
+@media (max-width: 575px) {
+    .pk-segmented-nav {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+}
+
+.pk-nav-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    text-decoration: none !important;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    background: transparent;
+    border: 1px solid transparent;
+    color: #64748B;
+    min-width: 0;
+    text-align: center;
+    user-select: none;
+}
+
+.pk-nav-tab:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #E2E8F0;
+    transform: translateY(-1px);
+}
+
+.pk-nav-tab.active {
+    background: #0062C4 !important;
+    color: #FFFFFF !important;
+    border-color: #0062C4 !important;
+    box-shadow: 0 2px 8px rgba(0, 98, 196, 0.28);
+}
+
+.pk-nav-tab .pk-tab-badge {
+    font-size: 10px;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    padding: 2px 6px;
+    border-radius: 999px;
+    letter-spacing: -0.2px;
+    flex-shrink: 0;
+    line-height: 1.2;
+}
+
+.pk-nav-tab.active .pk-tab-badge {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+}
+
+.pk-nav-tab:not(.active) .pk-tab-badge {
+    background: #F1F5F9;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+}
+
+.pk-nav-tab .pk-tab-label {
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+.pk-nav-tab.active .pk-tab-label {
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+[data-theme-version="dark"] .pk-segmented-nav {
+    background: #1E293B;
+    border-color: #334155;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme-version="dark"] .pk-nav-tab {
+    color: #94A3B8;
+}
+
+[data-theme-version="dark"] .pk-nav-tab:hover {
+    background: #334155;
+    color: #F8FAFC;
+    border-color: #475569;
+}
+
+[data-theme-version="dark"] .pk-nav-tab:not(.active) .pk-tab-badge {
+    background: #0F172A;
+    color: #94A3B8;
+    border-color: #334155;
+}
+
+.pk-param-card {
+    background: #ffffff;
+    border: 1px solid rgba(10, 22, 40, 0.07);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(10, 22, 40, 0.03);
+    padding: 16px;
+    transition: all 0.15s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.pk-param-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(10, 22, 40, 0.06);
+    border-color: #0284c7;
+}
+
+.pk-chart-card {
+    background: #ffffff;
+    border: 1px solid rgba(10, 22, 40, 0.08);
+    border-radius: 14px;
+    box-shadow: 0 1px 4px rgba(10, 22, 40, 0.03);
+    overflow: hidden;
+    height: 100%;
+}
+
+.pk-month-pill {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 20px;
+    color: #0284c7;
+    background: #ffffff;
+    border: 1px solid rgba(2, 132, 199, 0.25);
+    transition: all 0.15s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.pk-month-pill:hover {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #0284c7;
+}
+
+.pk-month-pill.active {
+    background: #0070E0 !important;
+    color: #ffffff !important;
+    border-color: #0070E0 !important;
+    box-shadow: 0 2px 6px rgba(0, 112, 224, 0.2);
+}
+
+.wilayah-item {
+    border-radius: 10px;
+    border: 1px solid rgba(10, 22, 40, 0.06);
+    padding: 10px 12px;
+    background: #ffffff;
+    transition: all 0.15s ease;
+}
+
+.wilayah-item.termonitor {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.wilayah-item.terjadwal {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+.pk-table-clean {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+.pk-table-clean thead th {
+    background: #f0f9ff;
+    color: #0369a1;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #bae6fd;
+    padding: 11px 12px;
+}
+
+.pk-table-clean tbody td {
+    padding: 11px 12px;
+    vertical-align: middle;
+    font-size: 12px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.pk-table-clean tbody tr:hover td {
+    background-color: #f8fafc;
+}
+
+.pk-table-clean tbody tr.row-active td {
+    background-color: #eff6ff !important;
+}
+
+.pk-table-clean tfoot td {
+    background: #f8fafc;
+    border-top: 2px solid #cbd5e1;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 11px 12px;
+}
+
+.formula-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: inline-block;
+}

@@ -9,10 +9,10 @@ $pageTitle = "Dashboard Capaian Kinerja";
 
 // Fetch Dashboard Data
 // Multi-Year Perjanjian Kinerja (PK) Architecture
-$availableYears = $pdo->query("SELECT * FROM pk_years_meta ORDER BY year DESC")->fetchAll();
+$availableYears = $pdo->query("SELECT * FROM pk_years_meta WHERE year != 2025 ORDER BY year DESC")->fetchAll();
 if (empty($availableYears)) {
     $availableYears = [
-        ['year' => 2026, 'title' => 'Perjanjian Kinerja Tahun 2026', 'legal_basis' => 'Nota Dinas No: 224/DJID.6/PR.04.01/02/2026', 'status' => 'active', 'description' => 'Target operasional TA 2026.']
+        ['year' => 2026, 'title' => 'Perjanjian Kinerja Tahun 2026', 'legal_basis' => 'Nota Dinas No: 224/DJID.6/PR.04.01/02/2026', 'status' => 'active', 'description' => 'Target dan realisasi capaian kinerja Balmon Samarinda TA 2026']
     ];
 }
 
@@ -140,12 +140,13 @@ $overallPercentage = $totalTarget > 0 ? min(100, round(($totalRealized / $totalT
 
 // Monthly Trend
 $monthlyCounts = array_fill(1, 12, 0);
-$stmtM = $pdo->query("
+$stmtM = $pdo->prepare("
     SELECT strftime('%m', date_monitored) as mo, COUNT(*) as cnt
     FROM monitoring_reports
-    WHERE strftime('%Y', date_monitored) = '2026'
+    WHERE strftime('%Y', date_monitored) = ?
     GROUP BY mo
 ");
+$stmtM->execute([(string)$selectedYear]);
 while ($r = $stmtM->fetch()) {
     $m = (int)$r['mo'];
     if ($m >= 1 && $m <= 12) {
@@ -223,249 +224,8 @@ require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/sidebar.php';
 ?>
 
-<div class="content-body">
-    <div class="container-fluid">
-        <!-- Welcome Banner Capaian Kinerja (Tema Kuning Emas Logo MonReport) -->
-        <div class="row">
-            <div class="col-xl-12">
-                <div class="card welcome-banner-kpi border-0 shadow-sm mb-4 position-relative overflow-hidden" style="border-radius: 16px; background: linear-gradient(118deg, #FDB813 0%, #F59E0B 55%, #E68A00 100%); box-shadow: 0 2px 10px rgba(245, 158, 11, 0.16) !important; border: 1px solid rgba(245, 158, 11, 0.25) !important;">
-                    <!-- Aksen Ornamen Gelombang Spektrum -->
-                    <svg class="position-absolute end-0 top-0 d-none d-md-block" width="260" height="200" viewBox="0 0 260 200" fill="none" style="pointer-events: none; opacity: 0.08; transform: translate(30px, -20px);">
-                        <circle cx="180" cy="50" r="45" stroke="#0A1628" stroke-width="9" />
-                        <circle cx="180" cy="50" r="90" stroke="#0A1628" stroke-width="12" />
-                        <circle cx="180" cy="50" r="135" stroke="#0A1628" stroke-width="15" />
-                        <circle cx="180" cy="50" r="18" fill="#0A1628" />
-                    </svg>
+<?php require __DIR__ . '/includes/hub_utama_view.php'; ?>
 
-                    <div class="card-body p-3 p-md-4 position-relative" style="z-index: 2;">
-                        <div class="row align-items-center">
-                            <div class="col-lg-8">
-                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                                    <span class="badge px-3 py-1 text-nowrap" style="background: #0A1628; color: #ffffff; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 1px 4px rgba(10, 22, 40, 0.12); border-radius: 30px;">
-                                        <i class="fa-solid fa-tower-broadcast me-1 text-warning"></i> BALMON SAMARINDA
-                                    </span>
-                                    <span class="badge px-3 py-1 text-nowrap" style="background: rgba(10, 22, 40, 0.85); color: #FDB813; font-weight: 600; border-radius: 30px;">
-                                        <i class="fa-solid fa-file-contract me-1"></i> <?= htmlspecialchars($currentYearMeta['legal_basis']) ?>
-                                    </span>
-                                    <span class="badge px-3 py-1 text-nowrap" style="background: rgba(0, 112, 224, 0.15); color: #0070E0; font-weight: 700; border-radius: 30px;">
-                                        <i class="fa-solid fa-calendar-check me-1"></i> TA <?= $selectedYear ?>
-                                    </span>
-                                    <?php if ($currentYearMeta['status'] === 'active'): ?>
-                                        <span class="badge bg-success text-white px-3 py-1 text-nowrap" style="border-radius: 30px;">
-                                            <i class="fa-solid fa-circle-check me-1"></i> Tahun Berjalan (Aktif)
-                                        </span>
-                                    <?php elseif ($currentYearMeta['status'] === 'archived'): ?>
-                                        <span class="badge bg-secondary text-white px-3 py-1 text-nowrap" style="border-radius: 30px;">
-                                            <i class="fa-solid fa-box-archive me-1"></i> Arsip (Tutup Buku)
-                                        </span>
-                                    <?php elseif ($currentYearMeta['status'] === 'planning'): ?>
-                                        <span class="badge bg-info text-dark px-3 py-1 text-nowrap" style="border-radius: 30px;">
-                                            <i class="fa-solid fa-compass me-1"></i> Perencanaan (Proyeksi)
-                                        </span>
-                                    <?php endif; ?>
-                                </div>
-
-                                <h3 class="fw-bold mb-1" style="color: #0A1628; letter-spacing: -0.3px;"><?= htmlspecialchars($currentYearMeta['title']) ?></h3>
-                                <p class="mb-2 fs-14" style="color: #1e293b; font-weight: 600; line-height: 1.45;">
-                                    Bekerja dengan integritas dan profesionalisme demi terwujudnya spektrum frekuensi radio yang tertib dan berkualitas.
-                                </p>
-                            </div>
-                            <div class="col-lg-4 d-none d-lg-flex justify-content-end align-items-center">
-                                <div class="text-center p-3 rounded-4 kpi-percentage-box" style="min-width: 210px; background: rgba(255, 255, 255, 0.92); border: 2px solid rgba(245, 158, 11, 0.4); box-shadow: 0 2px 8px rgba(10, 22, 40, 0.05); backdrop-filter: blur(8px);">
-                                    <span class="fs-11 text-uppercase fw-bold d-block text-muted">Capaian PK <?= $selectedYear ?></span>
-                                    <h1 class="fw-bold my-1 kpi-percentage-number" style="font-size: 2.4rem; letter-spacing: -0.5px; color: #0A1628 !important;"><?= $averagePkScore ?>%</h1>
-                                    <span class="fs-12 fw-semibold text-kpi-sub" style="color: #0A1628;">
-                                        <i class="fa fa-circle-check text-success me-1"></i><?= $pkAchievedCount ?> dari <?= $pkCount ?> Indikator Memenuhi
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Rekap Setiap PK Langsung Tanpa Box (1 Baris Rapi & Divider Tipis) -->
-                        <!-- Rekap Setiap PK 1 Baris Presisi (8 Kolom Merata Tanpa Terpotong) -->
-                        <div class="pt-3 mt-3 border-top overflow-x-auto pb-1" style="border-color: rgba(10, 22, 40, 0.15) !important;">
-                            <div class="d-grid" style="grid-template-columns: repeat(8, minmax(105px, 1fr)); width: 100%;">
-                                <?php 
-                                $rekapShortTitles = [
-                                    'PK.1' => 'MONITORING SFR',
-                                    'PK.2' => 'PEMERIKSAAN STN',
-                                    'PK.3' => 'GANGGUAN SFR',
-                                    'PK.4' => 'MONITORING APT',
-                                    'PK.5' => 'TERTIB APT',
-                                    'PK.6' => 'SLA SMFR',
-                                    'PK.7' => 'SANKSI DENDA',
-                                    'PK.8' => 'QOS',
-                                ];
-                                $totalItems = count($perjanjianKinerja);
-                                foreach ($perjanjianKinerja as $idx => $pk): 
-                                    $code = $pk['code'];
-                                    $shortTitle = ($idx + 1) . '. ' . ($rekapShortTitles[$code] ?? strtoupper(mb_strimwidth($pk['title'], 0, 16, '...')));
-                                    $isMet = (float)$pk['realization'] >= (float)$pk['target_annual'];
-                                    $valFormatted = rtrim(rtrim(number_format((float)$pk['realization'], 1, ',', '.'), '0'), ',');
-                                    
-                                    // Pemisahan unit utama (%) dan label satuan tambahan (Kab/Kota, SLA) agar rapi & tidak terpotong
-                                    $hasPercent = str_contains($pk['unit'], '%');
-                                    $extraUnit = trim(str_replace('%', '', $pk['unit']));
-                                ?>
-                                    <div class="px-1 px-xl-2 py-1 <?= ($idx < $totalItems - 1) ? 'border-end' : '' ?>" style="border-color: rgba(10, 22, 40, 0.15) !important;">
-                                        <a href="pk_view.php?code=<?= $code ?>&year=<?= $selectedYear ?>" class="text-decoration-none d-block" title="Buka Rekap & Capaian Bulanan <?= htmlspecialchars($pk['title']) ?>">
-                                            <span class="d-block text-uppercase fw-bold text-truncate" style="font-size: 9px; color: rgba(10, 22, 40, 0.75); letter-spacing: -0.1px;">
-                                                <?= htmlspecialchars($shortTitle) ?>
-                                            </span>
-                                            <div class="d-flex flex-wrap align-items-baseline gap-1 my-0">
-                                                <span class="fw-bold" style="font-size: 0.98rem; letter-spacing: -0.2px; color: <?= $isMet ? '#064E3B' : '#0A1628' ?> !important;">
-                                                    <?= $valFormatted ?><?= $hasPercent ? '%' : htmlspecialchars($pk['unit']) ?>
-                                                </span>
-                                                <?php if ($extraUnit): ?>
-                                                    <small style="font-size: 8px; font-weight: 600; color: rgba(10, 22, 40, 0.65);"><?= htmlspecialchars($extraUnit) ?></small>
-                                                <?php endif; ?>
-                                                <?php if ($isMet): ?>
-                                                    <i class="fa fa-check text-success" style="font-size: 8.5px;" title="Target Terpenuhi"></i>
-                                                <?php endif; ?>
-                                            </div>
-                                            <div class="mt-1" style="line-height: 1.25;">
-                                                <div style="font-size: 8.5px; color: rgba(10, 22, 40, 0.7); font-weight: 500; white-space: nowrap;">
-                                                    Target: <?= $pk['target_annual'] ?><?= $hasPercent ? '%' : htmlspecialchars($pk['unit']) ?><?= $extraUnit ? ' ' . htmlspecialchars($extraUnit) : '' ?>
-                                                </div>
-                                                <div style="font-size: 8.5px; font-weight: 700; color: <?= $isMet ? '#064E3B' : 'rgba(10, 22, 40, 0.65)' ?>;">
-                                                    <?= htmlspecialchars($pk['status_label']) ?>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-
-        <!-- Charts Row: Tren Bulanan & Verifikasi -->
-        <div class="row">
-            <div class="col-xl-8 col-lg-12">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header border-0 pb-0 d-flex justify-content-between align-items-center">
-                        <div>
-                            <h5 class="fw-bold mb-0">Tren Realisasi Kegiatan Monitoring Bulanan (Tahun 2026)</h5>
-                            <small class="text-muted">Grafik perkembangan pelaksanaan monitoring di lapangan per bulan</small>
-                        </div>
-                        <span class="badge badge-primary light">Tahun Berjalan 2026</span>
-                    </div>
-                    <div class="card-body">
-                        <div id="chart-monthly-trend" style="min-height: 290px;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-xl-4 col-lg-12">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header border-0 pb-0">
-                        <h5 class="fw-bold mb-0">Status Verifikasi Laporan</h5>
-                        <small class="text-muted">Distribusi kelayakan pelaporan</small>
-                    </div>
-                    <div class="card-body">
-                        <div id="chart-verification-radial" style="min-height: 230px;"></div>
-                        <div class="row text-center mt-3 pt-2 border-top">
-                            <div class="col-4">
-                                <span class="fs-11 text-muted d-block">Terverifikasi</span>
-                                <strong class="fs-14 text-success"><?= $totalVerified ?></strong>
-                            </div>
-                            <div class="col-4">
-                                <span class="fs-11 text-muted d-block">Menunggu</span>
-                                <strong class="fs-14 text-warning"><?= $totalPending ?></strong>
-                            </div>
-                            <div class="col-4">
-                                <span class="fs-11 text-muted d-block">Revisi</span>
-                                <strong class="fs-14 text-danger"><?= $totalRevision ?></strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- SECTION 2: KATEGORI KEGIATAN MONITORING -->
-        <div class="row mb-2" id="section-kegiatan-lapangan">
-            <div class="col-12 d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-list-check me-2 text-primary"></i> <?= count($categories) ?> Kategori Kegiatan Monitoring</h4>
-                        <span class="badge badge-secondary light font-w600 fs-11">Operasional Pemantauan Spektrum</span>
-                    </div>
-                    <p class="text-muted fs-13 mb-3">Aktivitas teknis pemantauan dan pengawasan spektrum frekuensi radio di Balmon Samarinda</p>
-                </div>
-                <a href="reports.php" class="btn btn-outline-primary btn-sm rounded-pill">
-                    Lihat Semua Data <i class="fa fa-arrow-right ms-1"></i>
-                </a>
-            </div>
-        </div>
-
-        <div class="row">
-            <?php 
-            $catPages = [
-                1 => 'monitoring_spektrum.php',
-                2 => 'monitoring_microwavelink.php',
-                3 => 'monitoring_radio_fm.php',
-                4 => 'monitoring_tv_digital.php',
-                5 => 'monitoring_hf.php',
-                6 => 'monitoring_alat.php',
-                7 => 'monitoring_penertiban_frekuensi.php',
-                8 => 'monitoring_penertiban_alat.php',
-                9 => 'monitoring_penugasan_lainnya.php',
-                10 => 'monitoring_penanganan_gangguan.php',
-                11 => 'monitoring_kualitas_layanan.php',
-            ];
-            foreach ($categories as $cat): 
-                $pageLink = $catPages[$cat['id']] ?? 'reports.php';
-            ?>
-                <div class="col-xl-4 col-md-6 mb-4">
-                    <div class="card h-100 border-0 shadow-sm kpi-card">
-                        <div class="card-body p-4 d-flex flex-column">
-                            <div class="d-flex align-items-center justify-content-between mb-3">
-                                <div class="rounded-3 d-flex align-items-center justify-content-center bg-<?= $cat['badge_color'] ?> bg-opacity-10 text-<?= $cat['badge_color'] ?>" style="width: 46px; height: 46px;">
-                                    <i class="material-symbols-outlined" style="font-size: 24px;"><?= htmlspecialchars($cat['material_icon'] ?? 'sensors') ?></i>
-                                </div>
-                                <span class="badge badge-<?= $cat['badge_color'] ?> light fs-11">
-                                    Target: <?= $cat['target_annual'] ?> <?= $cat['unit'] ?>
-                                </span>
-                            </div>
-
-                            <h5 class="fw-bold mb-1 text-truncate" title="<?= htmlspecialchars($cat['name']) ?>">
-                                <?= htmlspecialchars($cat['short_title']) ?>
-                            </h5>
-                            <p class="text-muted fs-12 mb-3 text-truncate" title="<?= htmlspecialchars($cat['description']) ?>">
-                                <?= htmlspecialchars($cat['description']) ?>
-                            </p>
-
-                            <div class="mt-auto">
-                                <div class="d-flex align-items-center justify-content-between fs-12 mb-1">
-                                    <span>Capaian: <strong><?= $cat['realized'] ?> <?= $cat['unit'] ?></strong></span>
-                                    <span class="fw-bold text-<?= $cat['badge_color'] ?>"><?= $cat['percentage'] ?>%</span>
-                                </div>
-                                <div class="progress mb-3" style="height: 6px;">
-                                    <div class="progress-bar bg-<?= $cat['badge_color'] ?>" role="progressbar" style="width: <?= $cat['percentage'] ?>%"></div>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <small class="text-muted fs-11">
-                                        <i class="fa fa-check text-success me-1"></i><?= $cat['verified'] ?> Terverifikasi
-                                    </small>
-                                    <a href="<?= $pageLink ?>" class="btn btn-xs btn-<?= $cat['badge_color'] ?> rounded-pill px-3">
-                                        Kelola Menu <i class="fa fa-angle-right ms-1"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-
-
-    </div>
-</div>
 
 <!-- Modal Detail Indikator PK -->
 <div class="modal fade" id="modalDetailPK" tabindex="-1" aria-labelledby="modalDetailPKLabel" aria-hidden="true">
@@ -521,8 +281,12 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <div class="row g-3">
                     <div class="col-sm-6">
                         <span class="text-muted fs-12 fw-semibold text-uppercase d-block mb-1">Aplikasi Rujukan Pelaporan</span>
-                        <div class="p-2 px-3 bg-light rounded-3 fs-12 border fw-semibold text-primary">
-                            <i class="fa fa-laptop-code me-2"></i><span id="pkDetailApp">-</span>
+                        <div class="p-2 px-3 bg-light rounded-3 fs-12 border fw-semibold d-flex align-items-center justify-content-between">
+                            <span class="text-primary text-truncate me-2"><i class="fa fa-laptop-code me-1.5"></i><span id="pkDetailApp">-</span></span>
+                            <a href="#" id="pkDetailAppLink" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-primary rounded-pill px-2.5 py-1 fs-11 fw-bold d-inline-flex align-items-center gap-1 shadow-xs flex-shrink-0">
+                                <span>Buka Aplikasi</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square fs-10"></i>
+                            </a>
                         </div>
                     </div>
                     <div class="col-sm-6">
@@ -606,7 +370,21 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <td><span class="badge badge-light border fw-bold"><?= $pk['target_annual'] ?> <?= htmlspecialchars($pk['unit']) ?></span></td>
                                         <td><strong class="text-<?= $pk['status_class'] ?>"><?= $pk['realization'] ?> <?= htmlspecialchars($pk['unit']) ?></strong></td>
                                         <td><code class="text-dark bg-light px-1 rounded"><?= htmlspecialchars($pk['formula'] ?: '-') ?></code></td>
-                                        <td><span class="badge badge-xs badge-info light"><?= htmlspecialchars($pk['app_reference'] ?: '-') ?></span></td>
+                                        <td>
+                                            <?php 
+                                            $appRef = function_exists('getAppForPk') ? getAppForPk($pk['code'], $pk['app_reference']) : null;
+                                            if ($appRef): 
+                                            ?>
+                                                <a href="<?= htmlspecialchars($appRef['url']) ?>" target="_blank" rel="noopener noreferrer" 
+                                                   class="badge badge-xs badge-info light text-decoration-none d-inline-flex align-items-center gap-1 shadow-xs" 
+                                                   title="Buka Aplikasi Pelaporan: <?= htmlspecialchars($appRef['name']) ?> (Tab Baru)">
+                                                    <span><?= htmlspecialchars($pk['app_reference'] ?: $appRef['badge']) ?></span>
+                                                    <i class="fa-solid fa-arrow-up-right-from-square fs-9"></i>
+                                                </a>
+                                            <?php else: ?>
+                                                <span class="badge badge-xs badge-info light"><?= htmlspecialchars($pk['app_reference'] ?: '-') ?></span>
+                                            <?php endif; ?>
+                                        </td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>
@@ -891,7 +669,19 @@ require_once __DIR__ . '/includes/sidebar.php';
                                                 </div>
                                             </td>
                                             <td>
-                                                <span class="badge badge-xs badge-info light"><?= htmlspecialchars($pk['app_reference']) ?></span>
+                                                <?php 
+                                                $appRefBulk = function_exists('getAppForPk') ? getAppForPk($pk['code'], $pk['app_reference']) : null;
+                                                if ($appRefBulk): 
+                                                ?>
+                                                    <a href="<?= htmlspecialchars($appRefBulk['url']) ?>" target="_blank" rel="noopener noreferrer" 
+                                                       class="badge badge-xs badge-info light text-decoration-none d-inline-flex align-items-center gap-1 shadow-xs" 
+                                                       title="Buka <?= htmlspecialchars($appRefBulk['name']) ?> (Tab Baru)">
+                                                        <span><?= htmlspecialchars($pk['app_reference'] ?: $appRefBulk['badge']) ?></span>
+                                                        <i class="fa-solid fa-arrow-up-right-from-square fs-9"></i>
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="badge badge-xs badge-info light"><?= htmlspecialchars($pk['app_reference'] ?: '-') ?></span>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -915,88 +705,7 @@ require_once __DIR__ . '/includes/sidebar.php';
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
 
-<!-- ApexCharts Script & Interactive Handlers for Dashboard -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // 1. Monthly Trend Bar/Area Chart
-    const monthlyData = <?= json_encode(array_values($monthlyCounts)) ?>;
-    const optionsMonthly = {
-        series: [{
-            name: 'Realisasi Kegiatan Monitoring',
-            data: monthlyData
-        }],
-        chart: {
-            height: 290,
-            type: 'area',
-            toolbar: { show: false },
-            zoom: { enabled: false }
-        },
-        colors: ['#0070E0'],
-        dataLabels: { enabled: false },
-        stroke: { curve: 'smooth', width: 3 },
-        fill: {
-            type: 'gradient',
-            gradient: {
-                shadeIntensity: 1,
-                opacityFrom: 0.5,
-                opacityTo: 0.05,
-                stops: [0, 95, 100]
-            }
-        },
-        xaxis: {
-            categories: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
-            labels: { style: { colors: '#888888', fontSize: '12px' } }
-        },
-        yaxis: {
-            labels: { style: { colors: '#888888', fontSize: '12px' } }
-        },
-        grid: { borderColor: '#f1f1f1' },
-        tooltip: {
-            theme: 'dark',
-            y: { formatter: function(val) { return val + " Kegiatan Monitoring"; } }
-        }
-    };
-    if (document.querySelector("#chart-monthly-trend")) {
-        new ApexCharts(document.querySelector("#chart-monthly-trend"), optionsMonthly).render();
-    }
-
-    // 2. Verification Radial Chart
-    const verified = <?= (int)$totalVerified ?>;
-    const pending = <?= (int)$totalPending ?>;
-    const revision = <?= (int)$totalRevision ?>;
-    const total = verified + pending + revision || 1;
-
-    const optionsRadial = {
-        series: [
-            Math.round((verified/total)*100),
-            Math.round((pending/total)*100),
-            Math.round((revision/total)*100)
-        ],
-        chart: {
-            height: 230,
-            type: 'radialBar',
-        },
-        plotOptions: {
-            radialBar: {
-                dataLabels: {
-                    name: { fontSize: '12px' },
-                    value: { fontSize: '14px', formatter: function(val) { return val + '%'; } },
-                    total: {
-                        show: true,
-                        label: 'Total Laporan',
-                        formatter: function() { return <?= (int)$totalRealized ?>; }
-                    }
-                }
-            }
-        },
-        labels: ['Terverifikasi', 'Menunggu', 'Revisi'],
-        colors: ['#28a745', '#ffc107', '#dc3545']
-    };
-    if (document.querySelector("#chart-verification-radial")) {
-        new ApexCharts(document.querySelector("#chart-verification-radial"), optionsRadial).render();
-    }
-});
-
 // Helper functions for Perjanjian Kinerja (PK) Multi-Year
 function showPkDetail(pk) {
     if (!pk) return;
@@ -1010,6 +719,21 @@ function showPkDetail(pk) {
     document.getElementById('pkDetailManual').textContent = pk.manual_measurement || '-';
     document.getElementById('pkDetailApp').textContent = pk.app_reference || '-';
     document.getElementById('pkDetailNotes').textContent = pk.notes || '-';
+
+    const appUrls = {
+        'PK.1': 'https://rol.postel.go.id/',
+        'PK.2': 'https://apstard.postel.go.id/',
+        'PK.3': 'https://laporgangguansfr.postel.go.id/index.php?class=LoginForm',
+        'PK.4': 'https://smart.postel.go.id/auth/login',
+        'PK.5': 'https://smart.postel.go.id/auth/login',
+        'PK.6': 'https://rol.postel.go.id/',
+        'PK.7': 'https://denda.postel.go.id/',
+        'PK.8': 'https://smartmon-pmt.komdigi.go.id/smartmonitor/index.html#/dashboard'
+    };
+    const appLinkBtn = document.getElementById('pkDetailAppLink');
+    if (appLinkBtn) {
+        appLinkBtn.href = appUrls[pk.code] || 'https://rol.postel.go.id/';
+    }
 
     const modal = new bootstrap.Modal(document.getElementById('modalDetailPK'));
     modal.show();
@@ -1279,5 +1003,135 @@ function submitIndicator(e) {
         btn.innerHTML = '<i class="fa fa-save me-1"></i> Simpan Indikator';
     });
 }
+
+// Toggle Mode Tampilan Kegiatan: Card (Grid) vs Tulisan Kebawah (List)
+function setCategoryView(mode) {
+    const gridEl = document.getElementById('catViewGrid');
+    const listEl = document.getElementById('catViewList');
+    const btnGrid = document.getElementById('btnViewGrid');
+    const btnList = document.getElementById('btnViewList');
+
+    if (!gridEl || !listEl) return;
+
+    if (mode === 'list') {
+        gridEl.classList.add('d-none');
+        listEl.classList.remove('d-none');
+        if (btnGrid) btnGrid.classList.remove('active');
+        if (btnList) btnList.classList.add('active');
+        localStorage.setItem('monreport_category_view_mode', 'list');
+    } else {
+        listEl.classList.add('d-none');
+        gridEl.classList.remove('d-none');
+        if (btnList) btnList.classList.remove('active');
+        if (btnGrid) btnGrid.classList.add('active');
+        localStorage.setItem('monreport_category_view_mode', 'grid');
+    }
+}
+
+// Pulihkan mode tampilan terakhir & inisialisasi chart tren bulanan
+function switchOpsTab(tabKey, btn) {
+    document.querySelectorAll('.mon-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const tabs = {
+        spt: document.getElementById('opsTabSpt'),
+        reports: document.getElementById('opsTabReports'),
+        team: document.getElementById('opsTabTeam')
+    };
+    Object.keys(tabs).forEach(k => {
+        if (!tabs[k]) return;
+        tabs[k].classList.toggle('d-none', k !== tabKey);
+    });
+}
+
+function filterCategoryDomain(domain, btn) {
+    document.querySelectorAll('.mon-domain-pill').forEach(p => p.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    document.querySelectorAll('.mon-cat-item').forEach(item => {
+        const itemDomain = item.getAttribute('data-domain');
+        if (domain === 'all' || itemDomain === domain) {
+            item.classList.remove('d-none');
+        } else {
+            item.classList.add('d-none');
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const savedMode = localStorage.getItem('monreport_category_view_mode');
+    if (savedMode === 'list') {
+        setCategoryView('list');
+    }
+
+    const chartEl = document.getElementById('monMonthlyTrendChart');
+    if (chartEl && typeof ApexCharts !== 'undefined') {
+        const monthlyData = <?= json_encode(array_values($monthlyCounts)) ?>;
+        const chartOptions = {
+            series: [{
+                name: 'Laporan Monitoring',
+                data: monthlyData
+            }],
+            chart: {
+                type: 'area',
+                height: 235,
+                toolbar: { show: false },
+                fontFamily: 'Plus Jakarta Sans, sans-serif',
+                zoom: { enabled: false }
+            },
+            colors: ['#0070E0'],
+            dataLabels: { enabled: false },
+            stroke: {
+                curve: 'smooth',
+                width: 3
+            },
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.36,
+                    opacityTo: 0.03,
+                    stops: [0, 90, 100]
+                }
+            },
+            markers: {
+                size: 4,
+                colors: ['#06B6D4'],
+                strokeColors: '#FFFFFF',
+                strokeWidth: 2,
+                hover: { size: 6 }
+            },
+            grid: {
+                borderColor: 'rgba(148, 163, 184, 0.16)',
+                strokeDashArray: 4
+            },
+            xaxis: {
+                categories: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+                labels: {
+                    style: { colors: '#64748B', fontSize: '11px', fontWeight: 600 }
+                }
+            },
+            yaxis: {
+                min: 0,
+                forceNiceScale: true,
+                labels: {
+                    style: { colors: '#64748B', fontSize: '11px', fontWeight: 600 },
+                    formatter: function(val) { return Math.round(val); }
+                }
+            },
+            tooltip: {
+                theme: document.body.getAttribute('data-theme-version') === 'dark' ? 'dark' : 'light',
+                y: {
+                    formatter: function(val) { return val + ' Laporan'; }
+                }
+            }
+        };
+        const chart = new ApexCharts(chartEl, chartOptions);
+        chart.render();
+        window.monMonthlyChartInstance = chart;
+    }
+});
 </script>
 

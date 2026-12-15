@@ -64,7 +64,7 @@ require_once __DIR__ . '/includes/sidebar.php';
         <!-- Banner Header Info -->
         <div class="row mb-4">
             <div class="col-12">
-                <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #0052cc 0%, #0070E0 50%, #0284c7 100%); border-radius: 18px; overflow: hidden;">
+                <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #0B1E3F 0%, #061226 100%); overflow: hidden;">
                     <div class="card-body p-4 position-relative">
                         <div class="row align-items-center">
                             <div class="col-lg-8">
@@ -139,7 +139,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <div class="row">
                     <!-- Kolom Kiri: Form Upload -->
                     <div class="col-xl-7 col-lg-7">
-                        <div class="card border-0 shadow-sm" style="border-radius: 18px;">
+                        <div class="card border-0 shadow-sm">
                             <div class="card-header border-0 bg-transparent pt-4 px-4 pb-0">
                                 <h5 class="fw-bold mb-0 text-dark">
                                     <i class="material-symbols-outlined text-primary me-2 align-middle">cloud_upload</i>
@@ -237,7 +237,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <!-- Kolom Kanan: Panduan Teknis & Hasil Kalkulasi Realtime -->
                     <div class="col-xl-5 col-lg-5">
                         <!-- Hasil Impor Realtime Card (Hidden initially) -->
-                        <div class="card border-0 shadow-sm mb-4 d-none" id="resultCard" style="border-radius: 18px; border-left: 5px solid #10b981 !important;">
+                        <div class="card border-0 shadow-sm mb-4 d-none" id="resultCard" style="border-left: 5px solid #10b981 !important;">
                             <div class="card-header border-0 bg-transparent pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
                                 <h5 class="fw-bold mb-0 text-success">
                                     <i class="material-symbols-outlined align-middle me-1">check_circle</i>
@@ -280,7 +280,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         </div>
 
                         <!-- Card Panduan Standar Nota Dinas No. 224 -->
-                        <div class="card border-0 shadow-sm" style="border-radius: 18px;">
+                        <div class="card border-0 shadow-sm">
                             <div class="card-header border-0 bg-transparent pt-4 px-4 pb-0">
                                 <h5 class="fw-bold mb-0 text-dark">
                                     <i class="material-symbols-outlined text-info me-2 align-middle">menu_book</i>
@@ -340,7 +340,7 @@ require_once __DIR__ . '/includes/sidebar.php';
 
             <!-- TAB 2: RIWAYAT IMPOR & AUDIT TRACING -->
             <div class="tab-pane fade" id="tab-history" role="tabpanel">
-                <div class="card border-0 shadow-sm" style="border-radius: 18px;">
+                <div class="card border-0 shadow-sm">
                     <div class="card-header border-0 bg-transparent pt-4 px-4 pb-2 d-flex flex-wrap justify-content-between align-items-center">
                         <div>
                             <h5 class="fw-bold mb-1 text-dark">
@@ -485,7 +485,7 @@ require_once __DIR__ . '/includes/sidebar.php';
 <!-- MODAL DETAIL TRACING & AUDIT TRAIL -->
 <div class="modal fade" id="modalDetailTracing" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow" style="border-radius: 18px;">
+        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
             <div class="modal-header bg-light border-0 py-3 px-4">
                 <div class="d-flex align-items-center">
                     <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-circle me-3">

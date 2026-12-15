@@ -32,7 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $lat = (float)($input['latitude'] ?? -0.502106);
     $lng = (float)($input['longitude'] ?? 117.153709);
     $dateMonitored = $input['date_monitored'] ?? date('Y-m-d');
-    $status = $input['status'] ?? 'submitted'; // default submitted
+    $status = $input['status'] ?? 'draft'; // default draft; submit resmi via report_detail.php
     $technicalData = is_array($input['technical_data'] ?? null) 
         ? json_encode($input['technical_data']) 
         : ($input['technical_data'] ?? '{}');

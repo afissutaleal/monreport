@@ -102,7 +102,7 @@ $yearsMeta = [
         'title' => 'Perjanjian Kinerja Tahun 2026',
         'legal_basis' => 'Nota Dinas No: 224/DJID.6/PR.04.01/02/2026',
         'status' => 'active',
-        'description' => 'Target dan realisasi operasional berjalan Balmon Samarinda TA 2026.'
+        'description' => 'Target dan realisasi capaian kinerja Balmon Samarinda TA 2026'
     ],
     [
         'year' => 2027,

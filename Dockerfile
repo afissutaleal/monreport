@@ -22,9 +22,9 @@ COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 # Ensure SQLite database & uploads directories have write permissions
-RUN mkdir -p /var/www/html/database /var/www/html/uploads \
+RUN mkdir -p /var/www/html/database /var/www/html/uploads /var/www/html/uploads_data \
     && chown -R www-data:www-data /var/www/html \
-    && chmod -R 775 /var/www/html/database /var/www/html/uploads
+    && chmod -R 775 /var/www/html/database /var/www/html/uploads /var/www/html/uploads_data
 
 EXPOSE 80 10000
 

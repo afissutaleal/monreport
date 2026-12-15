@@ -36,11 +36,19 @@ class SpreadsheetReader {
         $bom = pack('H*','EFBBBF');
         $content = preg_replace("/^$bom/", '', $content);
 
-        // Detect delimiter: check first line
-        $firstLine = strtok($content, "\r\n");
-        $commaCount = substr_count($firstLine, ',');
-        $semicolonCount = substr_count($firstLine, ';');
-        $tabCount = substr_count($firstLine, "\t");
+        // Detect delimiter across the first 25 non-empty lines (safe when title rows precede headers)
+        $lines = preg_split("/\r\n|\n|\r/", $content);
+        $commaCount = 0;
+        $semicolonCount = 0;
+        $tabCount = 0;
+        $sampled = 0;
+        foreach ($lines as $ln) {
+            if (trim($ln) === '') continue;
+            $commaCount += substr_count($ln, ',');
+            $semicolonCount += substr_count($ln, ';');
+            $tabCount += substr_count($ln, "\t");
+            if (++$sampled >= 25) break;
+        }
 
         $delimiter = ',';
         if ($semicolonCount > $commaCount && $semicolonCount > $tabCount) {
@@ -49,7 +57,6 @@ class SpreadsheetReader {
             $delimiter = "\t";
         }
 
-        $lines = preg_split("/\r\n|\n|\r/", $content);
         $rows = [];
         foreach ($lines as $line) {
             if (trim($line) === '') continue;

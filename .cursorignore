@@ -1,0 +1,54 @@
+# ==========================================
+# Ignored Files for Git, IDE, and AI Context
+# ==========================================
+
+# Binaries & Executables
+*.exe
+*.dll
+*.bin
+scratch/cloudflared.exe
+
+# Local scratch & temporary files
+scratch/
+*.tmp
+*.log
+cookie.txt
+sess_*
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+.DS_Store
+
+# Editor / IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Large archives & backups
+*.zip
+*.tar
+*.gz
+*.rar
+*.7z
+*.backup
+*.bak
+monreport_siap_upload.zip
+
+# Uploaded content
+uploads/
+
+# Databases
+*.sqlite
+*.db
+
+# Documents & Templates (Word, PDF, Excel)
+format_penertiban/*.docx
+format_penertiban/*.pdf
+*.docx
+*.doc
+*.pdf
+*.xlsx
+*.xls
+*.csv

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: monreport-balmon-samarinda
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DB_TYPE
+        value: sqlite

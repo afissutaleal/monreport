@@ -1,0 +1,586 @@
+/* ==========================================================================
+   MonReport Global Responsive System (320px Mobile -> 4K Ultra-Wide)
+   Balmon Spektrum Frekuensi Radio Kelas I Samarinda
+   Print-safe: all mobile/tablet overrides are scoped to @media screen.
+   ========================================================================== */
+
+@media screen {
+    /* 1. Global Box & Overflow Guard (preserves position: sticky via clip) */
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: hidden;
+        overflow-x: clip;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    #main-wrapper,
+    .content-body,
+    .content-body > .container-fluid {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* Prevent media/chart overflow without breaking Leaflet map tiles/canvas/SVG layers */
+    img:not(.leaflet-tile):not(.leaflet-marker-icon):not(.leaflet-marker-shadow),
+    video,
+    canvas:not(.leaflet-zoom-animated),
+    iframe {
+        max-width: 100%;
+    }
+
+    .leaflet-container img,
+    .leaflet-container canvas,
+    .leaflet-container svg {
+        max-width: none !important;
+        max-height: none !important;
+    }
+
+    .apexcharts-canvas,
+    .apexcharts-svg {
+        max-width: 100% !important;
+    }
+
+    /* Smooth touch scrolling on scrollable containers */
+    .table-responsive,
+    .sfr-sheet-wrap,
+    .sfr-rol-scrollbox,
+    .vx-timeline-scroll,
+    .doc-selector-scroller {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Keep FBO 15-band table zero-scroll on desktop/tablet (>= 768px) */
+    @media (min-width: 768px) {
+        .sfr-fbo-table-wrap {
+            overflow-x: hidden !important;
+        }
+    }
+
+    /* Ultra-wide 2K/4K comfort cap (keeps 1280px–1920px identical) */
+    @media (min-width: 1921px) {
+        .content-body > .container-fluid {
+            max-width: 1920px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    }
+
+    /* ----------------------------------------------------------------------
+       2. Tablet & Small Laptop (<= 1199.98px)
+       ---------------------------------------------------------------------- */
+    @media (max-width: 1199.98px) {
+        .header-search-box {
+            width: 220px !important;
+            max-width: 220px !important;
+        }
+
+        .mr-ctx-pill span {
+            max-width: 210px !important;
+        }
+
+        .sfr-gis-kpi-strip {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    /* ----------------------------------------------------------------------
+       3. Tablet & Mobile Shell Transition (<= 991.98px)
+       ---------------------------------------------------------------------- */
+    @media (max-width: 991.98px) {
+        /* Safe-area support for iOS/Android gesture bar on bottom mobile dock */
+        .mr-mobile-dock {
+            height: auto !important;
+            min-height: 62px;
+            padding-top: 6px;
+            padding-bottom: max(6px, env(safe-area-inset-bottom));
+        }
+
+        .content-body {
+            padding-bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+        }
+
+        .content-body > .container-fluid {
+            padding: 14px 12px 22px !important;
+        }
+
+        /* Header spacing */
+        .header .header-content {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+
+        .header-left {
+            min-width: 0 !important;
+            flex: 1 1 auto;
+        }
+
+        .mr-ctx-pill {
+            max-width: calc(100vw - 185px);
+            min-width: 0;
+        }
+
+        .mr-ctx-pill span {
+            max-width: 100% !important;
+        }
+
+        /* Verification status KPI grid */
+        .vp-status-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+
+        /* Report detail sidebar stacks cleanly below document */
+        .sidebar-actions-col {
+            position: static !important;
+            top: auto !important;
+            margin-top: 8px;
+        }
+
+        /* SFR GIS map comfortable tablet height */
+        #sfrGisMap {
+            height: 420px !important;
+        }
+
+        /* Offcanvas chatbox */
+        .offcanvas.offcanvas-end {
+            max-width: 100vw !important;
+        }
+    }
+
+    /* ----------------------------------------------------------------------
+       4. Mobile & Small Tablet (<= 767.98px)
+       ---------------------------------------------------------------------- */
+    @media (max-width: 767.98px) {
+        .content-body > .container-fluid {
+            padding: 10px 10px 18px !important;
+        }
+
+        /* Dropdowns never clip outside viewport */
+        .dropdown-menu {
+            max-width: calc(100vw - 20px) !important;
+        }
+
+        .dropdown-menu[style*="min-width"] {
+            min-width: min(260px, calc(100vw - 24px)) !important;
+        }
+
+        #headerSearchDropdown {
+            width: calc(100vw - 24px) !important;
+            max-width: calc(100vw - 24px) !important;
+            right: 0 !important;
+            left: auto !important;
+        }
+
+        /* Cards & Page Titles */
+        .page-titles {
+            padding: 10px 12px !important;
+            margin-bottom: 12px !important;
+        }
+
+        .page-titles .breadcrumb {
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            margin-bottom: 14px;
+        }
+
+        .card-header {
+            padding: 12px 14px !important;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 14px !important;
+        }
+
+        /* Swipeable single-row Nav Pills across monitoring & module pages */
+        .nav-pills:not(.flex-column):not(.no-mobile-scroll) {
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            gap: 6px;
+            padding-bottom: 3px;
+        }
+
+        .nav-pills:not(.flex-column):not(.no-mobile-scroll)::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-pills:not(.flex-column):not(.no-mobile-scroll) .nav-item {
+            flex: 0 0 auto;
+        }
+
+        .nav-pills:not(.flex-column):not(.no-mobile-scroll) .nav-link {
+            white-space: nowrap;
+            font-size: 12px;
+            padding: 7px 12px;
+        }
+
+        /* DataTables mobile controls stack neatly */
+        .dataTables_wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .dataTables_wrapper .row > [class*="col-"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+        }
+
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_paginate {
+            text-align: left !important;
+            float: none !important;
+            margin-bottom: 8px;
+        }
+
+        .dataTables_wrapper .dataTables_filter label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            flex: 1 1 auto;
+            min-width: 0;
+            margin-left: 0 !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        /* Pelaporan / Verification Page */
+        .vp-status-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+        }
+
+        .vp-status-card {
+            padding: 10px 12px !important;
+        }
+
+        .vp-status-num {
+            font-size: 20px !important;
+        }
+
+        .vp-filter-bar {
+            padding: 10px !important;
+            gap: 8px !important;
+        }
+
+        .vp-filter-bar > *,
+        .vp-filter-bar .vp-search-wrap,
+        .vp-filter-bar select.vp-control {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+
+        .vp-mode-switch {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .vp-mode-btn {
+            flex: 1 1 0;
+            justify-content: center;
+            padding: 6px 8px !important;
+            font-size: 11px !important;
+        }
+
+        /* Report Detail: Swipeable Document Tabs */
+        .doc-toolbar-card .card-body {
+            padding: 8px 10px !important;
+        }
+
+        .doc-selector-scroller {
+            overflow-x: auto !important;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            min-width: 0;
+        }
+
+        .doc-selector-scroller::-webkit-scrollbar {
+            display: none;
+        }
+
+        #docViewSelector {
+            flex-wrap: nowrap !important;
+            width: max-content !important;
+            min-width: 100%;
+            gap: 4px !important;
+        }
+
+        #docViewSelector .btn {
+            flex: 0 0 auto !important;
+            font-size: 10.5px !important;
+            padding: 5px 10px !important;
+        }
+
+        /* Report Detail: A4 Sheets & Non-SFR Documents on Mobile */
+        .sfr-sheet-wrap,
+        #sfrLaporanScrollBox.sfr-report-scrollbox .sfr-sheet-wrap {
+            padding: 8px !important;
+            overflow-x: auto !important;
+        }
+
+        .sfr-mobile-scale-bar {
+            display: flex !important;
+        }
+
+        .nota-dinas-container:not(.sfr-sheet),
+        .disposisi-container:not(.sfr-sheet),
+        .report-book-wrapper:not(.sfr-sheet),
+        .bap-container:not(.sfr-sheet) {
+            padding: 14px !important;
+        }
+
+        /* Monitoring SFR: GIS Map & Filter Bar */
+        #sfrGisMap,
+        #rolGisMap {
+            height: 330px !important;
+        }
+
+        .sfr-gis-mode-bar {
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            scrollbar-width: none;
+            padding-bottom: 2px;
+        }
+
+        .sfr-gis-mode-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sfr-gis-mode-bar > * {
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+
+        .sfr-gis-filter-bar {
+            gap: 6px !important;
+        }
+
+        .sfr-gis-filter-bar > * {
+            flex: 1 1 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+        }
+
+        .sfr-gis-legend {
+            font-size: 10.5px !important;
+            padding: 7px 10px !important;
+        }
+
+        /* Monitoring SFR: FBO 15 Pita Tables scroll smoothly on phones only */
+        #sfrFormFboTable,
+        #tableSfrFboEditor {
+            min-width: 580px !important;
+        }
+
+        .table-responsive:has(#sfrFormFboTable),
+        .table-responsive:has(#tableSfrFboEditor) {
+            overflow-x: auto !important;
+        }
+
+        /* Schedules / Kalender SPT */
+        .vx-timeline-scroll {
+            overflow-x: auto !important;
+            max-width: 100%;
+        }
+
+        /* Chat Page inline min-width search input */
+        .input-group[style*="min-width: 250px"] {
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+
+        /* Penertiban / FM / Category header action groups */
+        .d-flex.justify-content-between.align-items-center {
+            row-gap: 8px;
+        }
+    }
+
+    /* ----------------------------------------------------------------------
+       5. Phones (<= 575.98px)
+       ---------------------------------------------------------------------- */
+    @media (max-width: 575.98px) {
+        /* Header micro-tuning for 320px–575px phones */
+        .header .header-content {
+            padding-left: 8px !important;
+            padding-right: 8px !important;
+        }
+
+        .header-right {
+            gap: 5px !important;
+        }
+
+        .mr-icon-btn {
+            width: 34px !important;
+            height: 34px !important;
+        }
+
+        .mr-ctx-pill {
+            padding: 4px 10px !important;
+            font-size: 11.5px !important;
+            max-width: calc(100vw - 165px) !important;
+        }
+
+        .header-profile2 > a {
+            padding: 2px !important;
+        }
+
+        /* Card & typography tightening */
+        .card-body {
+            padding: 12px !important;
+        }
+
+        .card-header {
+            padding: 10px 12px !important;
+        }
+
+        h2, .h2 { font-size: 1.25rem; }
+        h3, .h3 { font-size: 1.12rem; }
+        h4, .h4 { font-size: 1.02rem; }
+
+        /* Verification card grid single column on small phones */
+        .vp-card-grid {
+            grid-template-columns: 1fr !important;
+        }
+
+        .vp-pager {
+            justify-content: center !important;
+        }
+
+        /* Kegiatan Monitoring & PK View micro grids */
+        .km-stats-row {
+            grid-template-columns: 1fr !important;
+        }
+
+        /* Modals fit phone screen cleanly */
+        .modal-dialog {
+            margin: 0.5rem !important;
+            max-width: calc(100vw - 1rem) !important;
+        }
+
+        .modal-header,
+        .modal-body,
+        .modal-footer {
+            padding: 0.8rem 0.95rem !important;
+        }
+
+        .modal-footer {
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .modal-footer > .btn {
+            flex: 1 1 auto;
+        }
+
+        /* Full-width stacked form submit bars on phones */
+        .sfr-submit-actions {
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+
+        .sfr-submit-actions .btn {
+            width: 100%;
+        }
+
+        /* Mobile dock icons & labels */
+        .mr-dock-link {
+            font-size: 9.5px !important;
+            padding: 4px 2px !important;
+        }
+
+        .mr-dock-link i {
+            font-size: 15px !important;
+        }
+    }
+
+    /* ----------------------------------------------------------------------
+       6. Ultra-Compact Phones (<= 399.98px, e.g. iPhone SE / 320px–360px)
+       ---------------------------------------------------------------------- */
+    @media (max-width: 399.98px) {
+        .mr-ctx-pill {
+            max-width: calc(100vw - 150px) !important;
+            font-size: 11px !important;
+            padding: 4px 8px !important;
+        }
+
+        .mr-icon-btn {
+            width: 31px !important;
+            height: 31px !important;
+        }
+
+        .vp-status-grid {
+            grid-template-columns: 1fr !important;
+        }
+
+        .sfr-gis-kpi-strip {
+            grid-template-columns: 1fr !important;
+        }
+    }
+
+    /* Mobile A4 Sheet Fit-to-Width Scale Bar (hidden on desktop >= 900px) */
+    .sfr-mobile-scale-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        margin-bottom: 8px;
+        border-radius: 9px;
+        background: rgba(37, 99, 235, 0.08);
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        font-size: 11px;
+        color: #1e3a8a;
+    }
+
+    body[data-theme-version="dark"] .sfr-mobile-scale-bar {
+        background: rgba(59, 130, 246, 0.14);
+        border-color: rgba(96, 165, 250, 0.28);
+        color: #bfdbfe;
+    }
+
+    @media (max-width: 899.98px) {
+        .sfr-mobile-scale-bar {
+            display: flex;
+        }
+    }
+}
+
+/* ==========================================================================
+   PRINT SAFETY GUARD: Never let screen scaling affect A4 print output!
+   ========================================================================== */
+@media print {
+    .sfr-mobile-scale-bar,
+    .mr-mobile-dock,
+    .mr-rail,
+    .mr-rail-backdrop {
+        display: none !important;
+    }
+
+    .sfr-sheet,
+    .sfr-sheet-a4,
+    .sfr-sheet-letter,
+    .sfr-sheet-landscape {
+        zoom: 1 !important;
+        transform: none !important;
+    }
+}

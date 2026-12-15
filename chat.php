@@ -5,11 +5,15 @@ requireAuth();
 
 $pdo = getDbConnection();
 $currentUser = currentUser();
-$pageTitle = "Diskusi Tim & Pesan Interaksi";
 
 // Parameter Handling
+$tab = $_GET['tab'] ?? '';
 $targetUserId = isset($_GET['user_id']) ? (int)$_GET['user_id'] : null;
 $room = $_GET['room'] ?? null;
+
+if (empty($tab)) {
+    $tab = 'chat';
+}
 
 if ($targetUserId && empty($room)) {
     $room = 'direct';
@@ -20,6 +24,8 @@ if ($targetUserId && empty($room)) {
 if ($room === 'team') {
     $room = 'all';
 }
+
+$pageTitle = ($tab === 'personil') ? "Personil Balmon Samarinda" : "Diskusi Tim & Pesan Interaksi";
 
 // Fetch all officers
 $officers = getActiveOfficersList();
@@ -44,6 +50,12 @@ foreach ($officers as $off) {
         $montibOfficers[] = $off;
     }
 }
+
+$onlineCount = count(array_filter($officers, fn($o) => !empty($o['is_online'])));
+$montibCount = count($montibOfficers);
+$sarprasCount = count($sarprasOfficers);
+$kualidCount = count($kualidOfficers);
+$pimpinanCount = count($pimpinanOfficers);
 
 // Metadata for Team Discussion Rooms
 $roomDefs = [
@@ -87,7 +99,7 @@ $roomDefs = [
         'badge' => count($kualidOfficers) . ' Personel',
         'desc' => 'Standardisasi perangkat telekomunikasi (SMART) & pengujian kualitas layanan digital',
         'icon' => 'verified',
-        'color' => '#a855f7',
+        'color' => '#0284c7',
         'members' => array_merge($kualidOfficers, $pimpinanOfficers),
         'team_filter' => 'Kualitas',
     ],
@@ -154,9 +166,9 @@ require_once __DIR__ . '/includes/sidebar.php';
     box-shadow: 0 0 0 1px #10b981, 0 4px 14px rgba(16, 185, 129, 0.2);
 }
 .room-card-link.is-active-kualid {
-    background: rgba(168, 85, 247, 0.1) !important;
-    border-color: #a855f7 !important;
-    box-shadow: 0 0 0 1px #a855f7, 0 4px 14px rgba(168, 85, 247, 0.2);
+    background: rgba(2, 132, 199, 0.1) !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 1px #0284c7, 0 4px 14px rgba(2, 132, 199, 0.2);
 }
 
 .officer-item-link {
@@ -233,6 +245,41 @@ require_once __DIR__ . '/includes/sidebar.php';
 [data-theme-version="dark"] .offline-dot {
     box-shadow: 0 0 0 2px #0f172a;
 }
+
+.custom-chat-nav .nav-link {
+    color: #64748b;
+    border: none;
+    transition: all 0.2s ease-in-out;
+}
+.custom-chat-nav .nav-link:hover {
+    color: #0284c7;
+    background: rgba(2, 132, 199, 0.06);
+}
+.custom-chat-nav .nav-link.active {
+    color: #ffffff !important;
+    background: #0284c7 !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+}
+[data-theme-version="dark"] .custom-chat-nav {
+    background: #1e293b !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+[data-theme-version="dark"] .custom-chat-nav .nav-link {
+    color: #94a3b8;
+}
+[data-theme-version="dark"] .custom-chat-nav .nav-link.active {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+}
+.personnel-table-row {
+    transition: background-color 0.15s ease-in-out;
+}
+.personnel-table-row:hover {
+    background-color: rgba(2, 132, 199, 0.04);
+}
+[data-theme-version="dark"] .personnel-table-row:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+}
 </style>
 
 <div class="content-body">
@@ -241,15 +288,262 @@ require_once __DIR__ . '/includes/sidebar.php';
         <div class="row page-titles mb-3">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="index.php">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="javascript:void(0)">Diskusi Tim</a></li>
+                <li class="breadcrumb-item"><a href="chat.php">Diskusi Tim</a></li>
                 <li class="breadcrumb-item active">
                     <a href="javascript:void(0)">
-                        <?= $room === 'direct' ? ($targetOfficer ? 'Pesan Langsung: ' . htmlspecialchars($targetOfficer['name']) : 'Pesan Langsung') : htmlspecialchars($activeRoomDef['title']) ?>
+                        <?= $tab === 'personil' ? 'Personil Balmon Samarinda' : ($room === 'direct' ? ($targetOfficer ? 'Pesan Langsung: ' . htmlspecialchars($targetOfficer['name']) : 'Pesan Langsung') : htmlspecialchars($activeRoomDef['title'])) ?>
                     </a>
                 </li>
             </ol>
         </div>
 
+        <!-- Mode Switcher Tabs: Ruang Diskusi Tim vs Personil Balmon -->
+        <div class="row mb-3">
+            <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <ul class="nav nav-pills custom-chat-nav p-1 bg-white rounded-pill shadow-sm border" style="gap: 4px;">
+                    <li class="nav-item">
+                        <a href="chat.php?tab=chat<?= ($room && $room !== 'all') ? '&room='.urlencode($room) : '' ?><?= $targetUserId ? '&user_id='.$targetUserId : '' ?>" 
+                           class="nav-link rounded-pill px-3 px-sm-4 py-2 fs-13 fw-bold d-inline-flex align-items-center <?= $tab !== 'personil' ? 'active shadow-sm' : 'text-muted' ?>">
+                            <i class="material-symbols-outlined fs-18 me-2">forum</i>
+                            Ruang Percakapan & Chat Tim
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="chat.php?tab=personil" 
+                           class="nav-link rounded-pill px-3 px-sm-4 py-2 fs-13 fw-bold d-inline-flex align-items-center <?= $tab === 'personil' ? 'active shadow-sm' : 'text-muted' ?>">
+                            <i class="material-symbols-outlined fs-18 me-2">badge</i>
+                            Personil Balmon Samarinda
+                            <span class="badge ms-2 rounded-pill <?= $tab === 'personil' ? 'bg-white text-primary' : 'bg-primary text-white' ?> fs-11">
+                                <?= count($officers) ?>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 py-2 fs-12 fw-semibold d-inline-flex align-items-center shadow-none" onclick="openOffcanvasOfficers()">
+                        <span class="online-dot-pulse me-2"></span> Panel Petugas Online (<?= $onlineCount ?>)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <?php if ($tab === 'personil'): ?>
+        <!-- TAB 2: PERSONIL BALMON SAMARINDA -->
+        <div class="row mb-3">
+            <!-- 5 Quick Stat Cards -->
+            <div class="col-xl-3 col-sm-6 mb-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 48px; height: 48px; background: rgba(56, 189, 248, 0.12); color: #0284c7;">
+                            <i class="material-symbols-outlined fs-24">group</i>
+                        </div>
+                        <div>
+                            <span class="fs-11 text-muted text-uppercase fw-bold d-block">Total Personil</span>
+                            <h4 class="fw-bold mb-0 text-dark"><?= count($officers) ?> <small class="fs-12 text-muted fw-normal">Pegawai</small></h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-sm-6 mb-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 48px; height: 48px; background: rgba(16, 185, 129, 0.12); color: #10b981;">
+                            <i class="material-symbols-outlined fs-24">sensors</i>
+                        </div>
+                        <div>
+                            <span class="fs-11 text-muted text-uppercase fw-bold d-block">Online Sekarang</span>
+                            <h4 class="fw-bold mb-0 text-success"><?= $onlineCount ?> <small class="fs-12 text-muted fw-normal">Petugas Aktif</small></h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-sm-4 mb-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 42px; height: 42px; background: rgba(16, 185, 129, 0.12); color: #10b981;">
+                            <i class="material-symbols-outlined fs-20">radar</i>
+                        </div>
+                        <div>
+                            <span class="fs-11 text-muted text-uppercase fw-bold d-block">Tim Montib</span>
+                            <h5 class="fw-bold mb-0 text-dark"><?= $montibCount ?> <small class="fs-11 text-muted fw-normal">Org</small></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-sm-4 mb-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 42px; height: 42px; background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
+                            <i class="material-symbols-outlined fs-20">construction</i>
+                        </div>
+                        <div>
+                            <span class="fs-11 text-muted text-uppercase fw-bold d-block">Tim Sarpras</span>
+                            <h5 class="fw-bold mb-0 text-dark"><?= $sarprasCount ?> <small class="fs-11 text-muted fw-normal">Org</small></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-sm-4 mb-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 42px; height: 42px; background: rgba(168, 85, 247, 0.12); color: #a855f7;">
+                            <i class="material-symbols-outlined fs-20">verified</i>
+                        </div>
+                        <div>
+                            <span class="fs-11 text-muted text-uppercase fw-bold d-block">Tim Kualid</span>
+                            <h5 class="fw-bold mb-0 text-dark"><?= $kualidCount ?> <small class="fs-11 text-muted fw-normal">Org</small></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Card: Tabel Personel Resmi Balmon -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm" style="border-radius: 18px;">
+                    <div class="card-header border-0 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark d-flex align-items-center">
+                                <i class="material-symbols-outlined text-primary fs-22 me-2">badge</i> Daftar Personel Resmi Balmon Samarinda
+                            </h5>
+                            <small class="text-muted">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda - Ditjend Infrastruktur Digital</small>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge badge-primary light fs-12 py-2 px-3" id="personnelCountBadge"><?= count($officers) ?> Personel Ditampilkan</span>
+                            <!-- Search Input -->
+                            <div class="input-group input-group-sm" style="min-width: 250px;">
+                                <span class="input-group-text bg-light border-end-0"><i class="fa fa-search text-muted fs-11"></i></span>
+                                <input type="text" id="personnelSearchInput" class="form-control border-start-0" placeholder="Cari nama, NIP, atau jabatan..." onkeyup="filterPersonnelTable()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body pt-3">
+                        <!-- Filter Tim Buttons -->
+                        <div class="d-flex flex-wrap gap-2 align-items-center mb-3 pb-3 border-bottom">
+                            <span class="fs-12 fw-bold text-muted me-1"><i class="fa-solid fa-filter me-1"></i> Filter Tim Kerja:</span>
+                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 personnel-filter-btn active" onclick="setPersonnelTeamFilter('all', this)">
+                                Semua Personil (<?= count($officers) ?>)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 personnel-filter-btn" onclick="setPersonnelTeamFilter('montib', this)">
+                                <i class="material-symbols-outlined fs-14 align-middle me-1">radar</i> Tim Montib (<?= $montibCount ?>)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 personnel-filter-btn" onclick="setPersonnelTeamFilter('sarpras', this)">
+                                <i class="material-symbols-outlined fs-14 align-middle me-1">construction</i> Tim Sarpras (<?= $sarprasCount ?>)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-purple rounded-pill px-3 personnel-filter-btn" style="color: #a855f7; border-color: #a855f7;" onclick="setPersonnelTeamFilter('kualid', this)">
+                                <i class="material-symbols-outlined fs-14 align-middle me-1">verified</i> Tim Kualid (<?= $kualidCount ?>)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 personnel-filter-btn" onclick="setPersonnelTeamFilter('pimpinan', this)">
+                                <i class="material-symbols-outlined fs-14 align-middle me-1">shield_person</i> Pimpinan (<?= $pimpinanCount ?>)
+                            </button>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="personnelTable">
+                                <thead class="bg-light fs-12 text-uppercase text-muted">
+                                    <tr>
+                                        <th style="width: 40px;" class="text-center">No</th>
+                                        <th>Nama Personil</th>
+                                        <th>NIP Dinas</th>
+                                        <th>Pangkat / Golongan</th>
+                                        <th>Jabatan Kedinasan</th>
+                                        <th>Tim Kerja</th>
+                                        <th>Status Kehadiran</th>
+                                        <th class="text-center" style="width: 130px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="fs-13">
+                                    <?php 
+                                    $no = 1; 
+                                    foreach ($officers as $off): 
+                                        $tkOff = $off['tim_kerja'] ?? '';
+                                        $teamCat = 'montib';
+                                        if (stripos($tkOff, 'Kepala Balai') !== false || ($off['role'] ?? '') === 'kepala_balai') {
+                                            $teamCat = 'pimpinan';
+                                        } elseif (stripos($tkOff, 'Sarana') !== false || stripos($tkOff, 'Sarpras') !== false) {
+                                            $teamCat = 'sarpras';
+                                        } elseif (stripos($tkOff, 'Kualitas') !== false || stripos($tkOff, 'Kualid') !== false) {
+                                            $teamCat = 'kualid';
+                                        }
+                                        $isMe = ($off['id'] == $currentUser['id']);
+                                    ?>
+                                        <tr class="personnel-table-row" data-team="<?= $teamCat ?>" data-search="<?= strtolower(htmlspecialchars($off['name'] . ' ' . $off['nip'] . ' ' . $off['jabatan'] . ' ' . $off['tim_kerja'])) ?>">
+                                            <td class="text-center fw-bold text-muted"><?= $no++ ?></td>
+                                            <td>
+                                                <div class="d-flex align-items-center text-nowrap">
+                                                    <div class="position-relative me-2 flex-shrink-0">
+                                                        <img src="<?= htmlspecialchars($off['avatar'] ?: 'assets/images/avatar/1.jpg') ?>" class="rounded-circle" width="38" height="38" alt="">
+                                                        <span class="position-absolute bottom-0 end-0 <?= $off['is_online'] ? 'online-dot-pulse' : 'offline-dot' ?>"></span>
+                                                    </div>
+                                                    <div>
+                                                        <strong class="text-dark d-block fs-13 text-nowrap">
+                                                            <?= htmlspecialchars($off['name']) ?>
+                                                            <?= $isMe ? '<span class="badge bg-primary-subtle text-primary ms-1 fs-10">Anda</span>' : '' ?>
+                                                        </strong>
+                                                        <small class="text-muted fs-11 text-nowrap"><?= htmlspecialchars($off['email']) ?></small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="font-monospace fw-bold text-primary fs-12 text-nowrap"><?= htmlspecialchars($off['nip']) ?></span>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-light text-dark fw-bold px-2 py-1 text-nowrap">
+                                                    <?= htmlspecialchars($off['pangkat_gol'] ?: '-') ?>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="truncate-md fw-bold text-dark fs-13" title="<?= htmlspecialchars($off['jabatan']) ?>">
+                                                    <?= htmlspecialchars($off['jabatan']) ?>
+                                                </div>
+                                                <span class="badge badge-xs badge-outline-secondary text-uppercase text-nowrap">
+                                                    <?= htmlspecialchars($off['role']) ?>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <?= renderTeamBadge($off['tim_kerja']) ?>
+                                            </td>
+                                            <td>
+                                                <?php if ($off['is_online']): ?>
+                                                    <span class="badge badge-success light status-badge text-nowrap">
+                                                        <span class="online-dot me-1"></span> ONLINE (<?= strtoupper($off['device_type'] ?? 'WEB') ?>)
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="badge badge-light text-muted status-badge text-nowrap">Offline</span>
+                                                    <small class="text-muted d-inline-block fs-11 ms-1 text-nowrap"><?= date('d/m H:i', strtotime($off['last_active'])) ?></small>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td class="text-center text-nowrap">
+                                                <?php if (!$isMe): ?>
+                                                    <a href="chat.php?tab=chat&room=direct&user_id=<?= $off['id'] ?>" class="btn btn-sm btn-primary rounded-pill px-3 py-1 fs-12 fw-semibold d-inline-flex align-items-center shadow-sm" title="Mulai Obrolan Langsung">
+                                                        <i class="material-symbols-outlined fs-14 me-1">chat</i> Chat
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="badge bg-light text-muted fs-11 px-3 py-1">Akun Anda</span>
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                            
+                            <div id="personnelNoData" class="text-center py-5 text-muted" style="display: none;">
+                                <i class="material-symbols-outlined fs-36 text-muted mb-2">person_search</i>
+                                <h6 class="fw-bold">Tidak ada personil yang sesuai filter pencarian</h6>
+                                <p class="fs-12 text-muted">Silakan ubah kata kunci pencarian atau ganti filter tim kerja.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php else: ?>
+        <!-- TAB 1: RUANG PERCAKAPAN & CHAT TIM -->
         <div class="row">
             <div class="col-12">
                 <div class="card border-0 shadow-sm" style="border-radius: 18px; overflow: hidden; min-height: 700px;">
@@ -271,6 +565,20 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <?= count($officers) ?> Petugas
                                     </span>
                                 </div>
+                            </div>
+
+                            <!-- Quick Banner: Direktori Personil Balmon -->
+                            <div class="p-2 border-bottom bg-primary bg-opacity-10 d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <span class="material-symbols-outlined text-primary fs-20 me-2 ms-1">badge</span>
+                                    <div>
+                                        <div class="fw-bold fs-12 text-dark">Direktori Personil Balmon</div>
+                                        <div class="text-muted fs-10">24 Petugas Resmi Samarinda</div>
+                                    </div>
+                                </div>
+                                <a href="chat.php?tab=personil" class="btn btn-primary btn-xs rounded-pill px-2 py-1 fs-11 me-1 shadow-none">
+                                    Buka <i class="fa fa-arrow-right ms-1"></i>
+                                </a>
                             </div>
 
                             <!-- Section 1: 4 Ruang Diskusi Tim Kerja -->
@@ -592,6 +900,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 </div>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -826,9 +1135,58 @@ function filterOfficersList() {
     });
 }
 
-// Initial fetch and auto-refresh every 3 seconds
+// Personnel Balmon Table Filter Functions
+let currentPersonnelTeam = 'all';
+
+function setPersonnelTeamFilter(team, btnEl) {
+    currentPersonnelTeam = team;
+    document.querySelectorAll('.personnel-filter-btn').forEach(btn => {
+        btn.classList.remove('btn-primary', 'btn-info', 'btn-warning', 'btn-success', 'active');
+        btn.classList.add('btn-outline-primary', 'btn-outline-info', 'btn-outline-warning', 'btn-outline-success');
+    });
+    if (btnEl) {
+        btnEl.classList.remove('btn-outline-primary', 'btn-outline-info', 'btn-outline-warning', 'btn-outline-success');
+        btnEl.classList.add('btn-primary', 'active');
+    }
+    filterPersonnelTable();
+}
+
+function filterPersonnelTable() {
+    const inputEl = document.getElementById('personnelSearchInput');
+    const searchVal = (inputEl ? inputEl.value : '').toLowerCase().trim();
+    const rows = document.querySelectorAll('.personnel-table-row');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        const rowTeam = (row.getAttribute('data-team') || '').toLowerCase();
+        const rowSearch = (row.getAttribute('data-search') || '').toLowerCase();
+
+        const matchTeam = (currentPersonnelTeam === 'all') || (rowTeam === currentPersonnelTeam);
+        const matchSearch = (!searchVal) || (rowSearch.indexOf(searchVal) !== -1);
+
+        if (matchTeam && matchSearch) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    const noDataEl = document.getElementById('personnelNoData');
+    if (noDataEl) {
+        noDataEl.style.display = (visibleCount === 0) ? '' : 'none';
+    }
+    const countBadge = document.getElementById('personnelCountBadge');
+    if (countBadge) {
+        countBadge.textContent = visibleCount + ' Personel Ditampilkan';
+    }
+}
+
+// Initial fetch and auto-refresh every 3 seconds for chat container
 document.addEventListener('DOMContentLoaded', function() {
-    fetchChatMessages();
-    setInterval(fetchChatMessages, 3000);
+    if (document.getElementById('mainChatContainer')) {
+        fetchChatMessages();
+        setInterval(fetchChatMessages, 3000);
+    }
 });
 </script>

@@ -11,6 +11,244 @@
     </div>
     <!-- Main wrapper end -->
 
+    <!-- ============================================================ -->
+    <!-- POPUP MODAL: PEMBARUAN APLIKASI (CHANGELOG / WHAT'S NEW)     -->
+    <!-- ============================================================ -->
+    <div class="modal fade mr-theme-modal" id="modalAppUpdates" tabindex="-1" aria-labelledby="modalAppUpdatesTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div class="mr-changelog-ico bg-primary-subtle text-primary">
+                            <i class="fa-solid fa-rocket"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0 fs-15" id="modalAppUpdatesTitle">Pembaruan Aplikasi</h5>
+                            <div class="fs-11 text-muted">MonReport Balmon Kelas I Samarinda &bull; <span class="badge bg-primary-subtle text-primary rounded-pill fs-10 fw-bold">v2.6 · Des 2026</span></div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4 d-flex flex-column gap-2.5">
+                    <div class="mr-changelog-item">
+                        <div class="mr-changelog-ico bg-info-subtle text-info">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-12.5">Filter Pilih Bulan &amp; Auto-Rekap PK SFR</div>
+                            <div class="fs-11.5 text-muted">5 kartu capaian PK Monitoring SFR kini tersinkron langsung dengan rekap bulanan (Jan&ndash;Nov 2026), perpindahan bulan instan tanpa reload halaman, serta rekap otomatis setiap awal bulan saat unggah berkas ROL.</div>
+                        </div>
+                    </div>
+                    <div class="mr-changelog-item">
+                        <div class="mr-changelog-ico bg-success-subtle text-success">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-12.5">Peta GIS SIMS &amp; Switcher Satelit Gaya Google Maps</div>
+                            <div class="fs-11.5 text-muted">Tampilan toolbar Peta Sebaran Monitoring SFR UPT lebih ringkas, kontrol Satelit/Peta kini berupa thumbnail di pojok kiri bawah peta, serta peta GIS difokuskan ke Database SIMS dan Monitoring 15 Pita.</div>
+                        </div>
+                    </div>
+                    <div class="mr-changelog-item">
+                        <div class="mr-changelog-ico bg-warning-subtle text-warning">
+                            <i class="fa-solid fa-palette"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-12.5">Multi-Tema Tampilan Aplikasi (8 Pilihan Tema)</div>
+                            <div class="fs-11.5 text-muted">Kini tersedia 4 tema terang (Nordic Blue, Emerald Fresh, Warm Paper, Royal Violet) dan 4 tema gelap (Obsidian Dark, Midnight Ocean, Forest Night, Rose Graphite) melalui popup pemilih tema.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top px-4 py-2.5 d-flex justify-content-between align-items-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="window.location.reload(true)">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i> Muat Ulang Aplikasi
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- POPUP MODAL: PILIH TEMA TAMPILAN (8 PRESET TERANG & GELAP)   -->
+    <!-- ============================================================ -->
+    <div class="modal fade mr-theme-modal" id="modalThemePicker" tabindex="-1" aria-labelledby="modalThemePickerTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div class="mr-changelog-ico bg-primary-subtle text-primary">
+                            <i class="fa-solid fa-palette"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0 fs-15" id="modalThemePickerTitle">Pilih Tema Tampilan</h5>
+                            <div class="fs-11 text-muted">Pilih nuansa warna yang paling nyaman untuk bekerja — perubahan diterapkan langsung</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="fs-11 fw-bold text-uppercase text-muted mb-2 d-flex align-items-center gap-1.5">
+                        <i class="fa-solid fa-sun text-warning"></i> Tema Terang (Light)
+                    </div>
+                    <div class="mr-theme-grid mb-4">
+                        <button type="button" class="mr-theme-option" data-preset="nordic-light" onclick="setThemePreset('nordic-light')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#F4F6FA;">
+                                <div class="mr-theme-swatch-rail" style="background:#FFFFFF; border:1px solid #E2E8F0;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#FFFFFF;"><span class="mr-theme-swatch-dot" style="background:#0070E0;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#FFFFFF; border:1px solid #E2E8F0;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#DBEAFE;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Nordic Blue</div>
+                                <div class="mr-theme-sub">Bersih &amp; Resmi</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mr-theme-option" data-preset="emerald-breeze" onclick="setThemePreset('emerald-breeze')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#F1F7F4;">
+                                <div class="mr-theme-swatch-rail" style="background:#FFFFFF; border:1px solid #D1FAE5;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#FFFFFF;"><span class="mr-theme-swatch-dot" style="background:#059669;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#FFFFFF; border:1px solid #D1FAE5;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#D1FAE5;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Emerald Fresh</div>
+                                <div class="mr-theme-sub">Segar &amp; Sejuk</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mr-theme-option" data-preset="warm-sand" onclick="setThemePreset('warm-sand')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#F7F3EC;">
+                                <div class="mr-theme-swatch-rail" style="background:#FFFDF9; border:1px solid #E9DEC9;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#FFFDF9;"><span class="mr-theme-swatch-dot" style="background:#D97706;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#FFFDF9; border:1px solid #E9DEC9;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#FEF3C7;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Warm Paper</div>
+                                <div class="mr-theme-sub">Nyaman di Mata</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mr-theme-option" data-preset="lavender-mist" onclick="setThemePreset('lavender-mist')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#F4F2FC;">
+                                <div class="mr-theme-swatch-rail" style="background:#FFFFFF; border:1px solid #E2DDF5;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#FFFFFF;"><span class="mr-theme-swatch-dot" style="background:#6366F1;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#FFFFFF; border:1px solid #E2DDF5;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#E0E7FF;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Royal Violet</div>
+                                <div class="mr-theme-sub">Modern &amp; Elegan</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="fs-11 fw-bold text-uppercase text-muted mb-2 d-flex align-items-center gap-1.5">
+                        <i class="fa-solid fa-moon text-info"></i> Tema Gelap (Dark)
+                    </div>
+                    <div class="mr-theme-grid">
+                        <button type="button" class="mr-theme-option" data-preset="obsidian-dark" onclick="setThemePreset('obsidian-dark')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#090A0F;">
+                                <div class="mr-theme-swatch-rail" style="background:#13151B; border:1px solid #262A36;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#13151B;"><span class="mr-theme-swatch-dot" style="background:#3B82F6;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#13151B; border:1px solid #262A36;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#1E3A8A;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Obsidian Dark</div>
+                                <div class="mr-theme-sub">Gelap Studio</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mr-theme-option" data-preset="midnight-ocean" onclick="setThemePreset('midnight-ocean')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#081121;">
+                                <div class="mr-theme-swatch-rail" style="background:#0F1C33; border:1px solid #1E3A5F;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#0F1C33;"><span class="mr-theme-swatch-dot" style="background:#0EA5E9;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#0F1C33; border:1px solid #1E3A5F;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#0C4A6E;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Midnight Ocean</div>
+                                <div class="mr-theme-sub">Biru Laut Malam</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mr-theme-option" data-preset="forest-night" onclick="setThemePreset('forest-night')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#081310;">
+                                <div class="mr-theme-swatch-rail" style="background:#0F201B; border:1px solid #1D3E34;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#0F201B;"><span class="mr-theme-swatch-dot" style="background:#10B981;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#0F201B; border:1px solid #1D3E34;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#064E3B;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Forest Night</div>
+                                <div class="mr-theme-sub">Hijau Zamrud Gelap</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mr-theme-option" data-preset="rose-graphite" onclick="setThemePreset('rose-graphite')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#110E16;">
+                                <div class="mr-theme-swatch-rail" style="background:#1B1624; border:1px solid #352947;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#1B1624;"><span class="mr-theme-swatch-dot" style="background:#A855F7;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#1B1624; border:1px solid #352947;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#581C87;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Rose Graphite</div>
+                                <div class="mr-theme-sub">Ungu Grafit Gelap</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer border-top px-4 py-2.5 d-flex justify-content-between align-items-center">
+                    <span class="fs-11 text-muted" id="mrActiveThemeStatus">Tema aktif: <strong>Nordic Blue</strong></span>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Selesai</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Core Scripts from Akademi Template -->
     <script>var asset_url = 'assets/';</script>
     <script src="assets/vendor/global/global.min.js"></script>
@@ -24,54 +262,128 @@
 
     <!-- Global Application Scripts for Balmon Samarinda -->
     <script>
-    // Theme toggle function with backend persistence and anti-bounce lock
-    let isThemeSwitching = false;
-    window.toggleTheme = function() {
-        if (isThemeSwitching) return;
-        isThemeSwitching = true;
-        setTimeout(function() { isThemeSwitching = false; }, 300);
+    // Multi-theme engine with 8 curated presets + backend/localStorage persistence
+    const MR_THEME_PRESETS = {
+        'nordic-light':   { base: 'light', label: 'Nordic Blue' },
+        'emerald-breeze': { base: 'light', label: 'Emerald Fresh' },
+        'warm-sand':      { base: 'light', label: 'Warm Paper' },
+        'lavender-mist':  { base: 'light', label: 'Royal Violet' },
+        'obsidian-dark':  { base: 'dark',  label: 'Obsidian Dark' },
+        'midnight-ocean': { base: 'dark',  label: 'Midnight Ocean' },
+        'forest-night':   { base: 'dark',  label: 'Forest Night' },
+        'rose-graphite':  { base: 'dark',  label: 'Rose Graphite' }
+    };
+
+    window.syncThemePickerUi = function(presetId) {
+        const meta = MR_THEME_PRESETS[presetId] || MR_THEME_PRESETS['nordic-light'];
+        document.querySelectorAll('#modalThemePicker .mr-theme-option').forEach(btn => {
+            btn.classList.toggle('is-active', btn.getAttribute('data-preset') === presetId);
+        });
+        const statusEl = document.getElementById('mrActiveThemeStatus');
+        if (statusEl) {
+            statusEl.innerHTML = 'Tema aktif: <strong>' + meta.label + '</strong>';
+        }
+    };
+
+    window.setThemePreset = function(presetId, skipApi = false) {
+        const meta = MR_THEME_PRESETS[presetId];
+        if (!meta) return;
+        const theme = meta.base;
 
         const body = document.querySelector('body');
-        const currentTheme = body.getAttribute('data-theme-version') || 'light';
-        const newTheme = (currentTheme === 'dark') ? 'light' : 'dark';
-        
-        body.setAttribute('data-theme-version', newTheme);
-        document.documentElement.setAttribute('data-theme-version', newTheme);
-        if (typeof jQuery !== 'undefined') {
-            jQuery('body').attr('data-theme-version', newTheme);
-            jQuery('html').attr('data-theme-version', newTheme);
+        if (body) {
+            body.setAttribute('data-theme-preset', presetId);
+            body.setAttribute('data-theme-version', theme);
         }
-        document.cookie = "version=" + newTheme + "; path=/; max-age=" + (365*24*60*60);
-        
-        // Sync dlabSettingsOptions so window resize won't revert theme
+        document.documentElement.setAttribute('data-theme-preset', presetId);
+        document.documentElement.setAttribute('data-theme-version', theme);
+        if (typeof jQuery !== 'undefined') {
+            jQuery('body').attr('data-theme-preset', presetId).attr('data-theme-version', theme);
+            jQuery('html').attr('data-theme-preset', presetId).attr('data-theme-version', theme);
+        }
+
+        try { localStorage.setItem('monreport_theme_preset', presetId); } catch (e) {}
+        document.cookie = "version=" + theme + "; path=/; max-age=" + (365*24*60*60);
+        document.cookie = "mr_theme_preset=" + presetId + "; path=/; max-age=" + (365*24*60*60);
+
         if (typeof dlabSettingsOptions !== 'undefined') {
-            dlabSettingsOptions.version = newTheme;
+            dlabSettingsOptions.version = theme;
         }
 
-        // Toggle .active class on all theme mode buttons
-        const modeBtns = document.querySelectorAll('.dz-theme-mode');
-        modeBtns.forEach(btn => {
-            if (newTheme === 'dark') {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
+        document.querySelectorAll('.dz-theme-mode').forEach(btn => {
+            btn.classList.toggle('active', theme === 'dark');
         });
+        window.syncThemePickerUi(presetId);
+
+        // Sync radio buttons on profile page if present
+        const radioLight = document.getElementById('themeLight');
+        const radioDark = document.getElementById('themeDark');
+        if (radioLight && radioDark) {
+            radioLight.checked = (theme === 'light');
+            radioDark.checked = (theme === 'dark');
+            const optLight = document.getElementById('themeCardLight');
+            const optDark = document.getElementById('themeCardDark');
+            if (optLight && optDark) {
+                optDark.classList.toggle('active-theme-card', theme === 'dark');
+                optLight.classList.toggle('active-theme-card', theme !== 'dark');
+            }
+        }
+        const themeDisplay = document.getElementById('profileThemeTextDisplay');
+        if (themeDisplay) {
+            themeDisplay.textContent = meta.label;
+        }
 
         if (typeof jQuery !== 'undefined') {
-            jQuery('#theme_version').val(newTheme);
+            jQuery('#theme_version').val(theme);
             if (jQuery.fn.selectpicker) {
                 jQuery('.default-select').selectpicker('refresh');
             }
         }
-        
-        // Sync with backend API
-        fetch('api/toggle_theme.php', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({theme: newTheme})
-        }).catch(err => console.log('Theme sync error:', err));
+
+        if (!skipApi) {
+            fetch('api/toggle_theme.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ theme: theme, preset: presetId })
+            }).catch(err => console.log('Theme sync error:', err));
+        }
     };
+
+    let isThemeSwitching = false;
+    window.setThemeMode = function(theme, skipApi = false) {
+        if (!theme || (theme !== 'light' && theme !== 'dark')) return;
+        const presetId = (theme === 'dark') ? 'obsidian-dark' : 'nordic-light';
+        window.setThemePreset(presetId, skipApi);
+    };
+
+    window.toggleTheme = function() {
+        if (isThemeSwitching) return;
+        isThemeSwitching = true;
+        setTimeout(function() { isThemeSwitching = false; }, 300);
+        const body = document.querySelector('body');
+        const currentTheme = body ? (body.getAttribute('data-theme-version') || 'light') : 'light';
+        window.setThemeMode((currentTheme === 'dark') ? 'light' : 'dark');
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const curPreset = document.body.getAttribute('data-theme-preset') || 'nordic-light';
+        window.syncThemePickerUi(curPreset);
+
+        // App Updates dot indicator (cleared once user views v2.6 changelog)
+        const updDot = document.getElementById('mrAppUpdateDot');
+        const updModal = document.getElementById('modalAppUpdates');
+        try {
+            if (updDot && localStorage.getItem('monreport_seen_ver') === 'v2.6') {
+                updDot.classList.add('d-none');
+            }
+        } catch (e) {}
+        if (updModal) {
+            updModal.addEventListener('shown.bs.modal', function() {
+                try { localStorage.setItem('monreport_seen_ver', 'v2.6'); } catch (e) {}
+                if (updDot) updDot.classList.add('d-none');
+            });
+        }
+    });
 
     document.addEventListener('DOMContentLoaded', function() {
 
@@ -284,6 +596,34 @@
         if (!str) return '';
         return str.replace(/[&<>"']/g, function(m) {
             return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'}[m];
+        });
+    }
+
+    // Rail Pin / Visibility Bridge + Clean Native Select Guard
+    window.syncSidebarToggleUi = function() {};
+    window.toggleSidebarVisibility = function() {
+        if (typeof window.mrToggleRailPin === 'function') window.mrToggleRailPin();
+    };
+    window.mrUnwrapNativeSelects = function() {
+        if (typeof jQuery === 'undefined') return;
+        jQuery('.bootstrap-select > select.no-bootstrap-select').each(function() {
+            var $sel = jQuery(this);
+            var $wrap = $sel.closest('.bootstrap-select');
+            if ($wrap.length) {
+                $wrap.children('button, .dropdown-menu').remove();
+                $sel.unwrap();
+            }
+            $sel.removeClass('bs-select-hidden').css({display: 'block', visibility: 'visible', opacity: '1'});
+        });
+    };
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(window.mrUnwrapNativeSelects, 50);
+        setTimeout(window.mrUnwrapNativeSelects, 400);
+    });
+    if (typeof jQuery !== 'undefined') {
+        jQuery(window).on('load', function() {
+            setTimeout(window.mrUnwrapNativeSelects, 60);
+            setTimeout(window.mrUnwrapNativeSelects, 300);
         });
     }
     </script>

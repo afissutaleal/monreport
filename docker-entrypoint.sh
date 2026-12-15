@@ -8,6 +8,6 @@ if [ -n "$PORT" ]; then
 fi
 
 # Ensure permissions
-chown -R www-data:www-data /var/www/html/database /var/www/html/uploads || true
+chown -R www-data:www-data /var/www/html/database /var/www/html/uploads /var/www/html/uploads_data || true
 
 exec "$@"

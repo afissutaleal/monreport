@@ -5,6 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/reporting_apps.php';
 
 function getActiveOfficersOnlineThreshold() {
     // Active if active in the last 10 minutes
@@ -30,14 +31,14 @@ function isLoggedIn() {
     return isset($_SESSION['user_id']) && !empty($_SESSION['user_id']);
 }
 
-function currentUser() {
+function currentUser($fresh = false) {
     if (!isLoggedIn()) {
         return null;
     }
     
-    // Cache in session if available, but fetch fresh when needed
+    // Cache in static variable, but fetch fresh when requested
     static $user = null;
-    if ($user !== null) {
+    if ($user !== null && !$fresh) {
         return $user;
     }
     
@@ -45,6 +46,9 @@ function currentUser() {
     $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
     $stmt->execute([$_SESSION['user_id']]);
     $user = $stmt->fetch();
+    if ($user) {
+        $_SESSION['user_theme'] = $user['theme_mode'] ?? 'light';
+    }
     return $user;
 }
 
@@ -131,7 +135,7 @@ function getActiveAppYear() {
 function getAvailableAppYears() {
     try {
         $pdo = getDbConnection();
-        return $pdo->query("SELECT * FROM pk_years_meta ORDER BY year DESC")->fetchAll();
+        return $pdo->query("SELECT * FROM pk_years_meta WHERE year != 2025 ORDER BY year DESC")->fetchAll();
     } catch (Exception $e) {
         return [
             ['year' => 2026, 'title' => 'Perjanjian Kinerja Tahun 2026', 'status' => 'active', 'legal_basis' => 'Nota Dinas No: 224/DJID.6/PR.04.01/02/2026']
@@ -153,15 +157,6 @@ function getPkShortTitle($year, $code, $fullTitle = '') {
             'PK.6' => 'SLA SMFR',
             'PK.7' => 'Sanksi Denda',
             'PK.8' => 'QoS Seluler',
-        ],
-        2025 => [
-            'PK.1' => 'Monitoring SFR',
-            'PK.2' => 'Pemeriksaan Stasiun',
-            'PK.3' => 'Gangguan SFR',
-            'PK.4' => 'Kepatuhan APT',
-            'PK.5' => 'SLA SMFR',
-            'PK.6' => 'Sanksi Denda',
-            'PK.7' => 'QoS Layanan',
         ],
     ];
     if (isset($map[$year][$code])) {
