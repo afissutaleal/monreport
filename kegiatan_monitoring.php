@@ -9,6 +9,7 @@ if (file_exists(__DIR__ . '/includes/reporting_apps.php')) {
 }
 require_once __DIR__ . '/includes/modules/monitoring_year_helper.php';
 require_once __DIR__ . '/includes/app_vault_helper.php';
+require_once __DIR__ . '/includes/modules/custom_animated_icons.php';
 
 $pdo = getDbConnection();
 $vaultSummary = vaultGetSummary($pdo);
@@ -630,7 +631,7 @@ body[data-theme-version="dark"] .km-year-card {
                 ?>
                     <a href="<?= $pageLink ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
                         <span class="mr-app-squircle" style="background: linear-gradient(145deg, <?= $accentColor ?>, <?= $accentColor ?>CC);">
-                            <i class="material-symbols-outlined" style="font-size: 23px;"><?= htmlspecialchars($cat['material_icon'] ?? 'sensors') ?></i>
+                            <?= renderCustomCategoryIcon($catId, 24) ?>
                             <?php if ($realized > 0): ?>
                                 <span class="mr-app-badge"><?= $realized ?></span>
                             <?php endif; ?>
@@ -699,7 +700,7 @@ body[data-theme-version="dark"] .km-year-card {
 
                         <div class="km-card-head">
                             <div class="km-icon-box" style="background: <?= $accentColor ?>;">
-                                <i class="material-symbols-outlined" style="font-size: 21px;"><?= htmlspecialchars($cat['material_icon'] ?? 'sensors') ?></i>
+                                <?= renderCustomCategoryIcon($catId, 22) ?>
                             </div>
                             <div class="overflow-hidden flex-grow-1">
                                 <h3 class="km-card-title" title="<?= htmlspecialchars($cat['name']) ?>">

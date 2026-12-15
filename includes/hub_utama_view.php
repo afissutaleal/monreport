@@ -35,6 +35,7 @@ $activeCatsCount = count(array_filter($categories, fn($c) => (int)$c['realized']
 
 // Realisasi Anggaran Khusus Kegiatan Monitoring (RO 13 - 18, 102 & 103)
 require_once __DIR__ . '/modules/monitoring_budget_helper.php';
+require_once __DIR__ . '/modules/custom_animated_icons.php';
 $budgetPagu = 0.0;
 $budgetReal = 0.0;
 $budgetPct  = 0.0;
@@ -393,7 +394,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 ?>
                     <a href="<?= $url ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
                         <span class="mr-app-squircle" style="background: linear-gradient(145deg, <?= $color ?>, <?= $color ?>CC);">
-                            <i class="fa-solid <?= htmlspecialchars($cat['icon'] ?: 'fa-tower-broadcast') ?>"></i>
+                            <?= renderCustomCategoryIcon($cid, 24) ?>
                             <?php if ($cnt > 0): ?>
                                 <span class="mr-app-badge"><?= $cnt ?></span>
                             <?php endif; ?>
@@ -499,7 +500,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                             <a href="<?= $url ?>" class="hub-mon-tile" style="--tile-accent: <?= $color ?>;" title="<?= htmlspecialchars($cat['name']) ?>">
                                 <div class="d-flex align-items-center justify-content-between gap-2">
                                     <span class="hub-mon-icon" style="background: <?= $color ?>;">
-                                        <i class="fa-solid <?= htmlspecialchars($cat['icon'] ?: 'fa-tower-broadcast') ?> fs-13"></i>
+                                        <?= renderCustomCategoryIcon($cid, 20) ?>
                                     </span>
                                     <span class="badge rounded-pill font-mono-code fs-10.5 fw-bold px-2 py-0.5" style="background: <?= $color ?>1F; color: <?= $color ?>;">
                                         <?= (int)$cat['realized'] ?>
@@ -513,7 +514,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                         <?php endforeach; ?>
                         <a href="verification.php" class="hub-mon-tile justify-content-center align-items-center text-center" style="--tile-accent: #0EA5E9; border-style: dashed;">
                             <span class="hub-mon-icon" style="background: rgba(14,165,233,0.15); color: #0EA5E9;">
-                                <i class="fa-solid fa-file-shield fs-14"></i>
+                                <?= renderCustomCategoryIcon('pelaporan', 20) ?>
                             </span>
                             <div>
                                 <div class="hub-mon-name text-primary">Pelaporan &amp; TTE</div>
