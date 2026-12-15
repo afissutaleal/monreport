@@ -23,7 +23,13 @@ if (!in_array($themePreset, $validThemePresets, true)) {
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0070e0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/images/logo-monreport-icon.png">
     <title><?= htmlspecialchars($pageTitle) ?> | Balmon Spektrum Frekuensi Radio Kelas I Samarinda</title>
     
     <!-- FAVICONS ICON -->

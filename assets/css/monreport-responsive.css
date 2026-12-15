@@ -151,6 +151,68 @@
        4. Mobile & Small Tablet (<= 767.98px)
        ---------------------------------------------------------------------- */
     @media (max-width: 767.98px) {
+        body {
+            overscroll-behavior-y: contain;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Full-bleed native mobile App Bar */
+        #main-wrapper .header,
+        body[data-theme-version="dark"] #main-wrapper .header,
+        body.mr-rail-pinned #main-wrapper .header {
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            height: 56px !important;
+            border-radius: 0 !important;
+            border-top: 0 !important;
+            border-left: 0 !important;
+            border-right: 0 !important;
+            padding: 0 10px !important;
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06) !important;
+        }
+
+        body:not(.mon-sidebar-hidden) #main-wrapper .content-body,
+        body.mon-sidebar-hidden #main-wrapper .content-body,
+        .wallet-open .content-body,
+        #main-wrapper.menu-toggle .content-body,
+        #main-wrapper .content-body {
+            padding-top: 64px !important;
+            padding-bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+        }
+
+        /* Full-width native Bottom Tab Bar */
+        .mr-mobile-dock {
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            border-radius: 0 !important;
+            border-left: 0 !important;
+            border-right: 0 !important;
+            border-bottom: 0 !important;
+            padding: 6px 4px max(8px, env(safe-area-inset-bottom)) !important;
+            min-height: 60px !important;
+            box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        /* Hide web footer on mobile so it feels like a native app */
+        #main-wrapper .footer,
+        body.mr-rail-pinned #main-wrapper .footer {
+            display: none !important;
+        }
+
+        /* Compact Mobile Hub Header */
+        .hub-shell-bar {
+            margin-bottom: 12px !important;
+            gap: 8px !important;
+        }
+
+        .hub-title {
+            font-size: 1.08rem !important;
+            line-height: 1.25 !important;
+        }
+
         .header-right .nav-item.header-search-nav-item {
             display: none !important;
         }
