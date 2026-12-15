@@ -162,7 +162,7 @@ $railCatLinks = [
 
         <div class="mr-rail-section">Tim &amp; Akun</div>
 
-        <a href="chat.php" class="mr-rail-item <?= in_array($currentPage, ['chat.php', 'users.php', 'active_officers.php']) ? 'is-active' : '' ?>" title="Diskusi Tim & Personil Balmon">
+        <a href="diskusi_tim.php" class="mr-rail-item <?= in_array($currentPage, ['diskusi_tim.php', 'chat.php', 'users.php', 'active_officers.php']) ? 'is-active' : '' ?>" title="Diskusi Tim & Personil Balmon">
             <span class="mr-rail-ico" style="color: #EC4899;">
                 <i class="fa-solid fa-comments"></i>
                 <span class="mr-rail-dot"></span>
@@ -203,7 +203,7 @@ $railCatLinks = [
     <a href="schedules.php?view=calendar" class="<?= $currentPage === 'schedules.php' ? 'is-active' : '' ?>">
         <i class="fa-solid fa-calendar-days fs-15"></i><span>Kalender</span>
     </a>
-    <a href="chat.php" class="<?= $currentPage === 'chat.php' ? 'is-active' : '' ?>">
+    <a href="diskusi_tim.php" class="<?= in_array($currentPage, ['diskusi_tim.php', 'chat.php']) ? 'is-active' : '' ?>">
         <i class="fa-solid fa-comments fs-15"></i><span>Tim</span>
     </a>
 </nav>

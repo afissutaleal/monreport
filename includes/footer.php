@@ -527,7 +527,7 @@
         const chatBox = document.getElementById('quickTeamChatBody');
         if (!chatBox) return;
 
-        fetch('api/chat.php?room=team&limit=15')
+        fetch('api/diskusi_tim.php?room=team&limit=15')
             .then(res => res.json())
             .then(data => {
                 if (data.success && data.messages) {
@@ -565,7 +565,7 @@
         const btn = e.target.querySelector('button[type="submit"]');
         if (btn) btn.disabled = true;
 
-        fetch('api/chat.php', {
+        fetch('api/diskusi_tim.php', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({

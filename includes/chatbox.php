@@ -57,7 +57,7 @@ $onlineOfficersCount = count(array_filter($officers, fn($o) => $o['is_online']))
                         <span class="fw-bold fs-12 text-primary"><span class="online-dot me-1"></span> Forum Koordinasi Tim</span>
                         <small class="text-muted d-block fs-11">Semua petugas menerima pesan ini</small>
                     </div>
-                    <a href="chat.php?room=all" class="btn btn-xs btn-outline-primary rounded-pill px-2" title="Buka Halaman Chat Lengkap">
+                    <a href="diskusi_tim.php?room=all" class="btn btn-xs btn-outline-primary rounded-pill px-2" title="Buka Halaman Chat Lengkap">
                         <i class="fa-solid fa-expand me-1"></i> Layar Penuh
                     </a>
                 </div>
@@ -111,7 +111,7 @@ $onlineOfficersCount = count(array_filter($officers, fn($o) => $o['is_online']))
                                     </div>
                                 </div>
                                 <div class="flex-shrink-0">
-                                    <a href="chat.php?user_id=<?= $officer['id'] ?>" class="btn btn-xs btn-outline-primary sharp rounded-circle" title="Kirim Pesan Langsung">
+                                    <a href="diskusi_tim.php?user_id=<?= $officer['id'] ?>" class="btn btn-xs btn-outline-primary sharp rounded-circle" title="Kirim Pesan Langsung">
                                         <i class="fa fa-comment-dots"></i>
                                     </a>
                                 </div>

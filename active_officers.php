@@ -3,5 +3,5 @@
 require_once __DIR__ . '/includes/auth.php';
 requireAuth();
 
-header("Location: chat.php?tab=personil");
+header("Location: diskusi_tim.php?tab=personil");
 exit;

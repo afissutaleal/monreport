@@ -116,7 +116,7 @@ try {
                             </div>
                             <div class="p-2">
                                 <a href="profile.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-user me-2 text-primary"></i> Profil Saya</a>
-                                <a href="chat.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-comments me-2 text-info"></i> Pesan &amp; Chat</a>
+                                <a href="diskusi_tim.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-comments me-2 text-info"></i> Pesan &amp; Chat</a>
                                 <a href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#offcanvasChat" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-users me-2 text-success"></i> Petugas Online</a>
                                 <a href="javascript:void(0);" onclick="toggleTheme()" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-circle-half-stroke me-2 text-warning"></i> Mode Light / Obsidian</a>
                                 <hr class="dropdown-divider my-1">
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function() {
         { title: 'Rekap Jadwal & Agenda SPT', subtitle: 'Tabel & grid Surat Perintah Tugas monitoring lapangan', category: 'Navigasi Utama', url: 'schedules.php', icon: 'fa-list-check', color: '#F59E0B', tags: 'spt jadwal agenda tugas surat perintah surat tugas' },
         { title: 'Terbitkan Jadwal SPT Baru', subtitle: 'Input Surat Perintah Tugas tim PFR baru', category: 'Navigasi Utama', url: 'schedule_add.php', icon: 'fa-calendar-plus', color: '#0EA5E9', tags: 'tambah spt buat jadwal baru' },
         { title: 'Impor Data & Tracing Capaian', subtitle: 'Pembaruan otomatis dari Excel/CSV & jejak audit', category: 'Navigasi Utama', url: 'import_data.php', icon: 'fa-file-import', color: '#8B5CF6', tags: 'import impor excel csv upload bukti tracing' },
-        { title: 'Pesan & Diskusi Tim Balmon', subtitle: 'Forum koordinasi internal tim kerja Sarpras, Montib, Kualid', category: 'Navigasi Utama', url: 'chat.php', icon: 'fa-comments', color: '#06B6D4', tags: 'chat pesan diskusi tim komunikasi pegawai' },
+        { title: 'Pesan & Diskusi Tim Balmon', subtitle: 'Forum koordinasi internal tim kerja Sarpras, Montib, Kualid', category: 'Navigasi Utama', url: 'diskusi_tim.php', icon: 'fa-comments', color: '#06B6D4', tags: 'chat pesan diskusi tim komunikasi pegawai' },
         { title: 'Profil & Preferensi Personel', subtitle: 'Foto profil, email dinas, dan pengaturan tema tampilan', category: 'Navigasi Utama', url: 'profile.php', icon: 'fa-user-gear', color: '#64748B', tags: 'profil akun user password tema gelap terang' },
 
         // 11 Kategori Monitoring Lapangan
