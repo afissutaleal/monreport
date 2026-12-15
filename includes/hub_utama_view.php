@@ -396,9 +396,6 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     <a href="<?= $url ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
                         <span class="mr-app-squircle">
                             <?= renderCustomCategoryIcon($cid, 44) ?>
-                            <?php if ($cnt > 0): ?>
-                                <span class="mr-app-badge"><?= $cnt ?></span>
-                            <?php endif; ?>
                         </span>
                         <span class="mr-app-label"><?= htmlspecialchars($lbl) ?></span>
                     </a>

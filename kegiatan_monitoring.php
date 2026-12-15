@@ -618,7 +618,6 @@ body[data-theme-version="dark"] .km-year-card {
                 <a href="javascript:void(0);" onclick="openAppVaultModal()" class="mr-app-tile">
                     <span class="mr-app-squircle">
                         <?= renderCustomCategoryIcon('vault', 44) ?>
-                        <span class="mr-app-badge"><?= (int)($vaultSummary['total'] ?? 6) ?></span>
                     </span>
                     <span class="mr-app-label">Akun App</span>
                 </a>
@@ -632,9 +631,6 @@ body[data-theme-version="dark"] .km-year-card {
                     <a href="<?= $pageLink ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
                         <span class="mr-app-squircle">
                             <?= renderCustomCategoryIcon($catId, 44) ?>
-                            <?php if ($realized > 0): ?>
-                                <span class="mr-app-badge"><?= $realized ?></span>
-                            <?php endif; ?>
                         </span>
                         <span class="mr-app-label"><?= htmlspecialchars($lbl) ?></span>
                     </a>
