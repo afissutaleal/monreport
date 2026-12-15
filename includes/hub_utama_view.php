@@ -305,7 +305,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
         </div>
 
         <!-- 4 BENTO METRIC CARDS -->
-        <div class="row g-3 mb-3">
+        <div class="row g-2 g-md-3 mb-3 hub-kpi-row">
             <div class="col-xl-3 col-sm-6">
                 <a href="<?= $pkHrefAll ?>" class="hub-bento-stat hub-pop-card hub-pop-blue d-flex flex-column justify-content-between text-decoration-none" title="Buka Halaman Capaian PK">
                     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -365,6 +365,78 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 </a>
             </div>
         </div>
+
+        <!-- MOBILE APP LAUNCHER GRID (Android/iOS Style — hanya tampil di HP <= 767px) -->
+        <?php
+        $mobileShortNames = [
+            1  => 'Mon SFR',
+            2  => 'Microwavelink',
+            3  => 'Radio FM',
+            4  => 'TV Digital',
+            5  => 'Mon HF',
+            6  => 'Mon APT',
+            7  => 'Penertiban SFR',
+            8  => 'Penertiban APT',
+            9  => 'Tugas Lain',
+            10 => 'Gangguan',
+            11 => 'Kualitas QoS',
+        ];
+        ?>
+        <section class="mr-mobile-app-launcher" aria-label="Menu Cepat Aplikasi Mobile">
+            <div class="mr-mobile-app-head">
+                <span class="mr-mobile-app-title"><i class="fa-solid fa-grid-2 me-1 text-primary"></i> Menu Aplikasi</span>
+                <span class="mr-mobile-app-sub">TA <?= (int)$selectedYear ?></span>
+            </div>
+            <div class="mr-mobile-app-grid">
+                <?php foreach ($categories as $cat):
+                    $cid = (int)$cat['id'];
+                    $url = $catPages[$cid] ?? ('category_view.php?cat=' . $cid);
+                    $color = $catColorById[$cid] ?? '#0EA5E9';
+                    $lbl = $mobileShortNames[$cid] ?? ($cat['short_title'] ?: $cat['name']);
+                    $cnt = (int)$cat['realized'];
+                ?>
+                    <a href="<?= $url ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
+                        <span class="mr-app-squircle" style="background: linear-gradient(145deg, <?= $color ?>, <?= $color ?>CC);">
+                            <i class="fa-solid <?= htmlspecialchars($cat['icon'] ?: 'fa-tower-broadcast') ?>"></i>
+                            <?php if ($cnt > 0): ?>
+                                <span class="mr-app-badge"><?= $cnt ?></span>
+                            <?php endif; ?>
+                        </span>
+                        <span class="mr-app-label"><?= htmlspecialchars($lbl) ?></span>
+                    </a>
+                <?php endforeach; ?>
+                <a href="<?= $pkHrefAll ?>" class="mr-app-tile">
+                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #2563EB, #0EA5E9);">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </span>
+                    <span class="mr-app-label">Capaian PK</span>
+                </a>
+                <a href="realisasi_anggaran.php?year=<?= (int)$selectedYear ?>" class="mr-app-tile">
+                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #059669, #10B981);">
+                        <i class="fa-solid fa-wallet"></i>
+                    </span>
+                    <span class="mr-app-label">Anggaran</span>
+                </a>
+                <a href="schedules.php?view=calendar" class="mr-app-tile">
+                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #D97706, #F59E0B);">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </span>
+                    <span class="mr-app-label">Kalender SPT</span>
+                </a>
+                <a href="verification.php" class="mr-app-tile">
+                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #4F46E5, #6366F1);">
+                        <i class="fa-solid fa-file-shield"></i>
+                    </span>
+                    <span class="mr-app-label">Pelaporan</span>
+                </a>
+                <a href="diskusi_tim.php" class="mr-app-tile">
+                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #DB2777, #EC4899);">
+                        <i class="fa-solid fa-comments"></i>
+                    </span>
+                    <span class="mr-app-label">Diskusi Tim</span>
+                </a>
+            </div>
+        </section>
 
         <!-- 2 PANEL BERDAMPINGAN: KIRI (8 CAPAIAN PK) | KANAN (11 KEGIATAN LAUNCHER) -->
         <div class="row g-3 align-items-stretch">

@@ -567,6 +567,143 @@
             display: flex;
         }
     }
+
+    /* Android / iOS-style Mobile App Launcher Grid (phones & small tablets <= 767.98px) */
+    .mr-mobile-app-launcher {
+        display: none;
+    }
+
+    @media (max-width: 767.98px) {
+        .mr-mobile-app-launcher {
+            display: block;
+            background: var(--mr-surface, #ffffff);
+            border: 1px solid var(--mr-border, rgba(15, 23, 42, 0.08));
+            border-radius: 20px;
+            padding: 14px 12px 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        .mr-mobile-app-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        .mr-mobile-app-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--mr-ink, #0f172a);
+            letter-spacing: -0.01em;
+        }
+
+        .mr-mobile-app-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--mr-muted, #64748b);
+        }
+
+        .mr-mobile-app-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px 6px;
+        }
+
+        @media (max-width: 359.98px) {
+            .mr-mobile-app-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .mr-app-tile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none !important;
+            color: var(--mr-ink, #0f172a);
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.14s ease;
+        }
+
+        .mr-app-tile:active {
+            transform: scale(0.92);
+        }
+
+        .mr-app-squircle {
+            position: relative;
+            width: 54px;
+            height: 54px;
+            border-radius: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 20px;
+            box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        .mr-app-badge {
+            position: absolute;
+            top: -5px;
+            right: -6px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #0f172a;
+            color: #ffffff;
+            border: 2px solid var(--mr-surface, #ffffff);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .mr-app-label {
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.2;
+            text-align: center;
+            color: var(--mr-ink, #0f172a);
+            max-width: 100%;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+
+        /* Compact 2x2 KPI cards on mobile hub */
+        .hub-kpi-row > [class*="col-"] {
+            flex: 0 0 50%;
+            max-width: 50%;
+        }
+
+        .hub-kpi-row .hub-bento-stat {
+            padding: 12px 12px !important;
+            min-height: 94px !important;
+        }
+
+        .hub-kpi-row .fs-28 {
+            font-size: 1.35rem !important;
+        }
+
+        .hub-kpi-row .fs-20 {
+            font-size: 0.95rem !important;
+        }
+
+        /* Avoid duplicate desktop monitoring card grids on phones */
+        #section-ringkasan-monitoring,
+        #kmViewGrid {
+            display: none !important;
+        }
+    }
 }
 
 /* ==========================================================================
@@ -574,6 +711,7 @@
    ========================================================================== */
 @media print {
     .sfr-mobile-scale-bar,
+    .mr-mobile-app-launcher,
     .mr-mobile-dock,
     .mr-rail,
     .mr-rail-backdrop {

@@ -592,6 +592,55 @@ body[data-theme-version="dark"] .km-year-card {
         </div>
 
         <!-- GRID VIEW: AKUN APLIKASI (KIRI ATAS) + 11 CARD KEGIATAN MONITORING -->
+        <!-- MOBILE APP LAUNCHER GRID (Android/iOS Style — hanya tampil di HP <= 767px) -->
+        <?php
+        $kmMobileNames = [
+            1  => 'Mon SFR',
+            2  => 'Microwavelink',
+            3  => 'Radio FM',
+            4  => 'TV Digital',
+            5  => 'Mon HF',
+            6  => 'Mon APT',
+            7  => 'Penertiban SFR',
+            8  => 'Penertiban APT',
+            9  => 'Tugas Lain',
+            10 => 'Gangguan',
+            11 => 'Kualitas QoS',
+        ];
+        ?>
+        <section class="mr-mobile-app-launcher" aria-label="11 Kegiatan Monitoring Mobile">
+            <div class="mr-mobile-app-head">
+                <span class="mr-mobile-app-title"><i class="fa-solid fa-tower-broadcast me-1 text-primary"></i> 11 Kegiatan Monitoring</span>
+                <span class="mr-mobile-app-sub">TA <?= (int)$selectedYear ?></span>
+            </div>
+            <div class="mr-mobile-app-grid">
+                <a href="javascript:void(0);" onclick="openAppVaultModal()" class="mr-app-tile">
+                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #D97706, #FBBF24); color: #0F172A;">
+                        <i class="fa-solid fa-key"></i>
+                        <span class="mr-app-badge"><?= (int)($vaultSummary['total'] ?? 6) ?></span>
+                    </span>
+                    <span class="mr-app-label">Akun App</span>
+                </a>
+                <?php foreach ($categories as $cat):
+                    $catId = (int)$cat['id'];
+                    $pageLink = monAppendYearParam($catPages[$catId] ?? 'verification.php', $selectedYear);
+                    $accentColor = $catColorById[$catId] ?? '#0070E0';
+                    $realized = (int)$cat['realized'];
+                    $lbl = $kmMobileNames[$catId] ?? ($cat['short_title'] ?: $cat['name']);
+                ?>
+                    <a href="<?= $pageLink ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
+                        <span class="mr-app-squircle" style="background: linear-gradient(145deg, <?= $accentColor ?>, <?= $accentColor ?>CC);">
+                            <i class="material-symbols-outlined" style="font-size: 23px;"><?= htmlspecialchars($cat['material_icon'] ?? 'sensors') ?></i>
+                            <?php if ($realized > 0): ?>
+                                <span class="mr-app-badge"><?= $realized ?></span>
+                            <?php endif; ?>
+                        </span>
+                        <span class="mr-app-label"><?= htmlspecialchars($lbl) ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+
         <div class="km-grid" id="kmViewGrid">
             <!-- KARTU UTAMA (KIRI ATAS): BRANKAS AKSES AKUN APLIKASI PELAPORAN BALMON SAMARINDA -->
             <article class="km-card km-card-vault" style="--card-accent: #F59E0B;">
