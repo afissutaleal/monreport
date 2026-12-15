@@ -151,6 +151,10 @@
        4. Mobile & Small Tablet (<= 767.98px)
        ---------------------------------------------------------------------- */
     @media (max-width: 767.98px) {
+        .header-right .nav-item.header-search-nav-item {
+            display: none !important;
+        }
+
         .content-body > .container-fluid {
             padding: 10px 10px 18px !important;
         }

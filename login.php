@@ -902,7 +902,7 @@ $startLit = !empty($error);
                 align-items: flex-start;
             }
             .portal-card {
-                margin-top: 28px;
+                margin-top: 66px;
                 border-radius: 18px;
             }
             .portal-info,
@@ -911,8 +911,17 @@ $startLit = !empty($error);
             }
             .lamp-rig {
                 right: 10px;
-                transform: scale(0.8);
+                transform: scale(0.76);
                 transform-origin: top right;
+            }
+            body.lamp-lit .lamp-rig {
+                position: absolute;
+                top: 0;
+                right: 10px;
+            }
+            .form-input {
+                padding: 11px 42px 11px 38px;
+                font-size: 13.5px;
             }
             .auth-footer {
                 flex-direction: column;

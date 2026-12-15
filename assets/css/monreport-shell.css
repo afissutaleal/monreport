@@ -501,6 +501,10 @@ body.mr-rail-pinned #main-wrapper .footer {
         padding: 0 10px !important;
     }
 
+    body:not(.mon-sidebar-hidden) #main-wrapper .content-body,
+    body.mon-sidebar-hidden #main-wrapper .content-body,
+    .wallet-open .content-body,
+    #main-wrapper.menu-toggle .content-body,
     #main-wrapper .content-body,
     body.mr-rail-pinned #main-wrapper .content-body,
     #main-wrapper .footer,
@@ -511,9 +515,18 @@ body.mr-rail-pinned #main-wrapper .footer {
         padding-left: 4px !important;
         padding-right: 4px !important;
     }
+    body:not(.mon-sidebar-hidden) #main-wrapper .content-body,
+    body.mon-sidebar-hidden #main-wrapper .content-body,
+    .wallet-open .content-body,
+    #main-wrapper.menu-toggle .content-body,
     #main-wrapper .content-body {
         padding-top: 78px !important;
-        padding-bottom: 84px !important;
+        padding-bottom: 20px !important;
+    }
+    #main-wrapper .footer,
+    body.mr-rail-pinned #main-wrapper .footer {
+        margin-bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+        padding-bottom: 14px !important;
     }
 
     .mr-mobile-dock {
