@@ -61,12 +61,12 @@ if (isset($pdo) && $pdo instanceof PDO) {
 }
 .hub-title {
     font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 1.45rem;
+    font-size: 1.85rem;
     font-weight: 800;
     color: var(--mr-ink);
     margin: 0;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
 }
 .mr-year-group {
     display: inline-flex;
