@@ -62,7 +62,7 @@ foreach ($categories as &$cat) {
             SUM(CASE WHEN status = 'submitted' THEN 1 ELSE 0 END) as submitted_count,
             SUM(CASE WHEN status = 'revision' THEN 1 ELSE 0 END) as revision_count
         FROM monitoring_reports
-        WHERE category_id = ? AND strftime('%Y', date_monitored) = ?
+        WHERE category_id = ? AND " . sqlYear('date_monitored') . " = ?
     ");
     $stmtC->execute([$cat['id'], (string)$selectedYear]);
     $counts = $stmtC->fetch(PDO::FETCH_ASSOC);
@@ -91,7 +91,7 @@ if ($isPickYearMode) {
                 SUM(CASE WHEN status = 'verified' THEN 1 ELSE 0 END) as verified_count,
                 SUM(CASE WHEN status = 'submitted' THEN 1 ELSE 0 END) as submitted_count
             FROM monitoring_reports
-            WHERE strftime('%Y', date_monitored) = ?
+            WHERE " . sqlYear('date_monitored') . " = ?
             GROUP BY category_id
         ");
         $stmtYr->execute([(string)$yr]);

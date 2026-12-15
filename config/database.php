@@ -72,3 +72,48 @@ function getDbConnection() {
         die("Koneksi Database Gagal: " . $e->getMessage());
     }
 }
+
+function dbIsMysql() {
+    static $isMysql = null;
+    if ($isMysql !== null) return $isMysql;
+    $pdo = getDbConnection();
+    $isMysql = ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql');
+    return $isMysql;
+}
+
+function sqlYear($col) {
+    return dbIsMysql() ? "YEAR($col)" : "strftime('%Y', $col)";
+}
+
+function sqlMonth($col) {
+    return dbIsMysql() ? "MONTH($col)" : "CAST(strftime('%m', $col) AS INTEGER)";
+}
+
+function sqlMonthStr($col) {
+    return dbIsMysql() ? "LPAD(MONTH($col), 2, '0')" : "strftime('%m', $col)";
+}
+
+function sqlTableExists(PDO $pdo, $table) {
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+        $st = $pdo->prepare("SHOW TABLES LIKE ?");
+        $st->execute([$table]);
+        return (bool)$st->fetchColumn();
+    }
+    $st = $pdo->prepare("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?");
+    $st->execute([$table]);
+    return ((int)$st->fetchColumn()) > 0;
+}
+
+function sqlTableColumns(PDO $pdo, $table) {
+    $cols = [];
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+        $safe = preg_replace('/[^a-zA-Z0-9_]/', '', $table);
+        $rows = $pdo->query("SHOW COLUMNS FROM `{$safe}`")->fetchAll();
+        foreach ($rows as $r) $cols[] = $r['Field'];
+        return $cols;
+    }
+    $safe = preg_replace('/[^a-zA-Z0-9_]/', '', $table);
+    $rows = $pdo->query("PRAGMA table_info({$safe})")->fetchAll();
+    foreach ($rows as $r) $cols[] = $r['name'];
+    return $cols;
+}

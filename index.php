@@ -140,10 +140,12 @@ $overallPercentage = $totalTarget > 0 ? min(100, round(($totalRealized / $totalT
 
 // Monthly Trend
 $monthlyCounts = array_fill(1, 12, 0);
+$moExpr = sqlMonthStr('date_monitored');
+$yrExpr = sqlYear('date_monitored');
 $stmtM = $pdo->prepare("
-    SELECT strftime('%m', date_monitored) as mo, COUNT(*) as cnt
+    SELECT {$moExpr} as mo, COUNT(*) as cnt
     FROM monitoring_reports
-    WHERE strftime('%Y', date_monitored) = ?
+    WHERE {$yrExpr} = ?
     GROUP BY mo
 ");
 $stmtM->execute([(string)$selectedYear]);

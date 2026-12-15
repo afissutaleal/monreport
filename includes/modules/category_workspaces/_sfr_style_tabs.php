@@ -46,7 +46,7 @@ if (!function_exists('cwSfrPrepareData')) {
                 SELECT id, spt_number, spt_date, title, location, start_date, end_date, member_names, target_object
                 FROM monitoring_schedules
                 WHERE (category_id = ? OR category_ids LIKE ?)
-                  AND (strftime('%Y', start_date) = ? OR start_date IS NULL OR start_date = '')
+                  AND (" . sqlYear('start_date') . " = ? OR start_date IS NULL OR start_date = '')
                 ORDER BY start_date DESC, id DESC
             ");
             $stSched->execute([$categoryId, '%' . $categoryId . '%', (string)$selectedYear]);

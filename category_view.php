@@ -189,7 +189,7 @@ $stmtStats = $pdo->prepare("
         SUM(CASE WHEN status = 'submitted' THEN 1 ELSE 0 END) as submitted_count,
         SUM(CASE WHEN status = 'revision' THEN 1 ELSE 0 END) as revision_count
     FROM monitoring_reports
-    WHERE category_id = ? AND strftime('%Y', date_monitored) = ?
+    WHERE category_id = ? AND " . sqlYear('date_monitored') . " = ?
 ");
 $stmtStats->execute([$categoryId, (string)$selectedYear]);
 $stat = $stmtStats->fetch();
@@ -207,7 +207,7 @@ $stmtReports = $pdo->prepare("
     FROM monitoring_reports r
     JOIN users u ON r.user_id = u.id
     LEFT JOIN users v ON r.verified_by = v.id
-    WHERE r.category_id = ? AND strftime('%Y', r.date_monitored) = ?
+    WHERE r.category_id = ? AND " . sqlYear('r.date_monitored') . " = ?
     ORDER BY r.date_monitored DESC, r.id DESC
 ");
 $stmtReports->execute([$categoryId, (string)$selectedYear]);

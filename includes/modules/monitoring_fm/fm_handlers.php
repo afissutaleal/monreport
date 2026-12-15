@@ -505,7 +505,7 @@ $stmtStats = $pdo->prepare("
         SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft_count,
         SUM(CASE WHEN status = 'revision' THEN 1 ELSE 0 END) as revision_count
     FROM monitoring_reports
-    WHERE category_id = ? AND strftime('%Y', date_monitored) = ?
+    WHERE category_id = ? AND " . sqlYear('date_monitored') . " = ?
 ");
 $stmtStats->execute([$categoryId, (string)$selectedYear]);
 $stat = $stmtStats->fetch();
@@ -523,7 +523,7 @@ $stmtDrafts = $pdo->prepare("
     SELECT r.*, u.name as officer_name, u.avatar as officer_avatar
     FROM monitoring_reports r
     JOIN users u ON r.user_id = u.id
-    WHERE r.category_id = ? AND r.status = 'draft' AND strftime('%Y', r.date_monitored) = ?
+    WHERE r.category_id = ? AND r.status = 'draft' AND " . sqlYear('r.date_monitored') . " = ?
     ORDER BY r.id DESC
 ");
 $stmtDrafts->execute([$categoryId, (string)$selectedYear]);
@@ -535,7 +535,7 @@ $stmtReports = $pdo->prepare("
     FROM monitoring_reports r
     JOIN users u ON r.user_id = u.id
     LEFT JOIN users v ON r.verified_by = v.id
-    WHERE r.category_id = ? AND r.status != 'draft' AND strftime('%Y', r.date_monitored) = ?
+    WHERE r.category_id = ? AND r.status != 'draft' AND " . sqlYear('r.date_monitored') . " = ?
     ORDER BY r.id ASC
 ");
 $stmtReports->execute([$categoryId, (string)$selectedYear]);

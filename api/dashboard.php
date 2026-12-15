@@ -74,10 +74,12 @@ try {
 
     // 2. Monthly realization trend for current year
     $monthlyData = array_fill(1, 12, 0);
+    $moExpr = sqlMonthStr('date_monitored');
+    $yrExpr = sqlYear('date_monitored');
     $stmtMonthly = $pdo->query("
-        SELECT strftime('%m', date_monitored) as month, COUNT(*) as cnt
+        SELECT {$moExpr} as month, COUNT(*) as cnt
         FROM monitoring_reports
-        WHERE strftime('%Y', date_monitored) = '2026'
+        WHERE {$yrExpr} = '2026'
         GROUP BY month
     ");
     while ($row = $stmtMonthly->fetch()) {

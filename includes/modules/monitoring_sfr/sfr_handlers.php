@@ -90,7 +90,7 @@ sfrEnsureSimsTables($pdo);
 
 // Pastikan kolom tl_done (Sudah Tindak Lanjut) tersedia pada sfr_newrol_records
 try {
-    $rolColsChk = $pdo->query("PRAGMA table_info(sfr_newrol_records)")->fetchAll(PDO::FETCH_COLUMN, 1);
+    $rolColsChk = sqlTableColumns($pdo, 'sfr_newrol_records');
     if (!empty($rolColsChk) && !in_array('tl_done', $rolColsChk, true)) {
         $pdo->exec("ALTER TABLE sfr_newrol_records ADD COLUMN tl_done INTEGER DEFAULT 0");
     }
@@ -201,7 +201,7 @@ $stmtSched = $pdo->prepare("
     SELECT id, spt_number, spt_date, title, location, start_date, end_date, member_names, target_object
     FROM monitoring_schedules 
     WHERE (category_id = 1 OR category_ids LIKE '%1%')
-      AND (strftime('%Y', start_date) = ? OR start_date IS NULL OR start_date = '')
+      AND (" . sqlYear('start_date') . " = ? OR start_date IS NULL OR start_date = '')
     ORDER BY start_date DESC
 ");
 $stmtSched->execute([(string)$selectedYear]);
@@ -927,7 +927,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                                 if ($importMode === 'replace_all') {
                                     $pdo->exec("DELETE FROM sfr_newrol_records");
                                 } elseif ($importMode === 'replace_year') {
-                                    $stDelYr = $pdo->prepare("DELETE FROM sfr_newrol_records WHERE strftime('%Y', obs_date) = ?");
+                                    $stDelYr = $pdo->prepare("DELETE FROM sfr_newrol_records WHERE " . sqlYear('obs_date') . " = ?");
                                     $stDelYr->execute([(string)$rolYear]);
                                 }
 
@@ -1103,8 +1103,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                                                  AND (COALESCE(tl_done, 0) = 1 OR LOWER(COALESCE(notes, '')) LIKE '%sudah%' OR LOWER(COALESCE(notes, '')) LIKE '%tindak%' OR LOWER(COALESCE(notes, '')) LIKE '%selesai%' OR LOWER(COALESCE(notes, '')) LIKE '%tegur%' OR LOWER(COALESCE(notes, '')) LIKE '%peringat%' OR LOWER(COALESCE(notes, '')) LIKE '%penertib%' OR LOWER(COALESCE(notes, '')) LIKE '%segel%')
                                             THEN 1 ELSE 0 END) AS sudah_tl_cnt
                                     FROM sfr_newrol_records
-                                    WHERE strftime('%Y', obs_date) = ?
-                                      AND CAST(strftime('%m', obs_date) AS INTEGER) <= ?
+                                    WHERE " . sqlYear('obs_date') . " = ?
+                                      AND " . sqlMonth('obs_date') . " <= ?
                                     GROUP BY UPPER(TRIM(city))
                                 ");
                                 $stRolCityAgg->execute([(string)$rolYear, $monthNumSync]);
@@ -1379,7 +1379,7 @@ $stmtReports = $pdo->prepare("
     FROM monitoring_reports r
     JOIN users u ON r.user_id = u.id
     LEFT JOIN users v ON r.verified_by = v.id
-    WHERE r.category_id = ? AND strftime('%Y', r.date_monitored) = ?
+    WHERE r.category_id = ? AND " . sqlYear('r.date_monitored') . " = ?
     ORDER BY r.date_monitored DESC, r.id DESC
 ");
 $stmtReports->execute([$categoryId, (string)$selectedYear]);
@@ -1531,16 +1531,16 @@ foreach ($stmtSimsCityAgg->fetchAll(PDO::FETCH_ASSOC) as $sc) {
 }
 
 // Ringkasan 15 Pita Monitoring SFR (sfr_newrol_records) untuk filter & badge Tab GIS
-$stmt15PitaCnt = $pdo->prepare("SELECT COUNT(*) FROM sfr_newrol_records WHERE strftime('%Y', obs_date) = ?");
+$stmt15PitaCnt = $pdo->prepare("SELECT COUNT(*) FROM sfr_newrol_records WHERE " . sqlYear('obs_date') . " = ?");
 $stmt15PitaCnt->execute([(string)$selectedYear]);
 $sfr15PitaTotalCount = (int)$stmt15PitaCnt->fetchColumn();
 
 $stmt15PitaBands = $pdo->prepare("
     SELECT freq_band, COUNT(*) AS cnt
     FROM sfr_newrol_records
-    WHERE strftime('%Y', obs_date) = ? AND freq_band != ''
+    WHERE " . sqlYear('obs_date') . " = ? AND freq_band != ''
     GROUP BY freq_band
-    ORDER BY CAST(freq_band AS INTEGER) ASC, freq_band ASC
+    ORDER BY (freq_band + 0) ASC, freq_band ASC
 ");
 $stmt15PitaBands->execute([(string)$selectedYear]);
 $sfr15PitaBandsList = $stmt15PitaBands->fetchAll(PDO::FETCH_ASSOC);
@@ -1675,7 +1675,7 @@ try {
         FROM sfr_newrol_records
         WHERE latitude IS NOT NULL AND longitude IS NOT NULL
           AND latitude != 0 AND longitude != 0
-          AND strftime('%Y', obs_date) = ?
+          AND " . sqlYear('obs_date') . " = ?
         GROUP BY
             UPPER(TRIM(city)),
             COALESCE(NULLIF(TRIM(district), ''), '-'),
@@ -1689,7 +1689,7 @@ try {
     $stObs->execute([(string)$selectedYear]);
     $rawObsSites = $stObs->fetchAll(PDO::FETCH_ASSOC);
     if (empty($rawObsSites)) {
-        $rawObsSites = $pdo->query(str_replace("AND strftime('%Y', obs_date) = ?", "", $obsSql))->fetchAll(PDO::FETCH_ASSOC);
+        $rawObsSites = $pdo->query(str_replace("AND " . sqlYear('obs_date') . " = ?", "", $obsSql))->fetchAll(PDO::FETCH_ASSOC);
     }
 
     foreach ($rawObsSites as $os) {
@@ -1762,14 +1762,14 @@ try {
                      AND (COALESCE(tl_done, 0) = 1 OR LOWER(COALESCE(notes, '')) LIKE '%sudah%' OR LOWER(COALESCE(notes, '')) LIKE '%tindak%' OR LOWER(COALESCE(notes, '')) LIKE '%selesai%' OR LOWER(COALESCE(notes, '')) LIKE '%tegur%' OR LOWER(COALESCE(notes, '')) LIKE '%peringat%' OR LOWER(COALESCE(notes, '')) LIKE '%penertib%' OR LOWER(COALESCE(notes, '')) LIKE '%segel%')
                 THEN 1 ELSE 0 END) AS sudah_tl_cnt
         FROM sfr_newrol_records
-        WHERE strftime('%Y', obs_date) = ?
+        WHERE " . sqlYear('obs_date') . " = ?
         GROUP BY UPPER(TRIM(city))
     ";
     $stLiveCity = $pdo->prepare($liveCitySql);
     $stLiveCity->execute([(string)$selectedYear]);
     $liveCityRows = $stLiveCity->fetchAll(PDO::FETCH_ASSOC);
     if (empty($liveCityRows)) {
-        $liveCityRows = $pdo->query(str_replace("WHERE strftime('%Y', obs_date) = ?", "", $liveCitySql))->fetchAll(PDO::FETCH_ASSOC);
+        $liveCityRows = $pdo->query(str_replace("WHERE " . sqlYear('obs_date') . " = ?", "", $liveCitySql))->fetchAll(PDO::FETCH_ASSOC);
     }
     foreach ($liveCityRows as $lr) {
         $ck = (string)$lr['city_key'];
@@ -2039,13 +2039,13 @@ $tlMonthlyRaw = [];
 try {
     $stAllTl = $pdo->prepare("
         SELECT
-            CAST(strftime('%m', obs_date) AS INTEGER) AS mnum,
+            " . sqlMonth('obs_date') . " AS mnum,
             SUM(CASE WHEN UPPER(TRIM(legality)) LIKE '%BELUM DIKETAHUI%' OR UPPER(TRIM(legality)) LIKE '%ILEGAL%' OR UPPER(TRIM(legality)) LIKE '%TIDAK BERIZIN%' OR UPPER(TRIM(legality)) LIKE '%KADALUARSA%' THEN 1 ELSE 0 END) AS perlu_tl,
             SUM(CASE WHEN (UPPER(TRIM(legality)) LIKE '%BELUM DIKETAHUI%' OR UPPER(TRIM(legality)) LIKE '%ILEGAL%' OR UPPER(TRIM(legality)) LIKE '%TIDAK BERIZIN%' OR UPPER(TRIM(legality)) LIKE '%KADALUARSA%')
                      AND (COALESCE(tl_done, 0) = 1 OR LOWER(COALESCE(notes, '')) LIKE '%sudah%' OR LOWER(COALESCE(notes, '')) LIKE '%tindak%' OR LOWER(COALESCE(notes, '')) LIKE '%selesai%' OR LOWER(COALESCE(notes, '')) LIKE '%tegur%' OR LOWER(COALESCE(notes, '')) LIKE '%peringat%' OR LOWER(COALESCE(notes, '')) LIKE '%penertib%' OR LOWER(COALESCE(notes, '')) LIKE '%segel%')
                 THEN 1 ELSE 0 END) AS sudah_tl
         FROM sfr_newrol_records
-        WHERE strftime('%Y', obs_date) = ?
+        WHERE " . sqlYear('obs_date') . " = ?
         GROUP BY mnum
     ");
     $stAllTl->execute([(string)$selectedYear]);

@@ -44,7 +44,7 @@ $stmtReports = $pdo->prepare("
     FROM monitoring_reports r
     JOIN users u ON r.user_id = u.id
     LEFT JOIN users v ON r.verified_by = v.id
-    WHERE r.category_id = ? AND strftime('%Y', r.date_monitored) = ?
+    WHERE r.category_id = ? AND " . sqlYear('r.date_monitored') . " = ?
     ORDER BY r.date_monitored DESC, r.id DESC
 ");
 $stmtReports->execute([$categoryId, (string)$selectedYear]);

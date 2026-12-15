@@ -101,8 +101,9 @@ if (!function_exists('vaultEnsureSchemaAndSeed')) {
                 ['lapor-gangguan', 'Lapor Gangguan',  'Trouble Ticket & Penanganan Gangguan SFR',      'https://laporgangguansfr.postel.go.id/index.php?class=LoginForm',    '#DC2626', 'fa-triangle-exclamation', 5],
                 ['smart-monitor',  'Smart Monitor',   'Pusat Monitoring Telekomunikasi (QoS / PMT)',   'https://smartmon-pmt.komdigi.go.id/smartmonitor/index.html#/dashboard', '#4F46E5', 'fa-gauge-high',        6],
             ];
+            $insKw = dbIsMysql() ? 'INSERT IGNORE INTO' : 'INSERT OR IGNORE INTO';
             $stmt = $pdo->prepare("
-                INSERT OR IGNORE INTO app_account_vault
+                {$insKw} app_account_vault
                 (app_slug, app_name, app_desc, app_url, accent_color, icon_class, sort_order)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             ");

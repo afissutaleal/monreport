@@ -121,11 +121,11 @@ try {
         $where = ['latitude IS NOT NULL', 'longitude IS NOT NULL', 'ROUND(latitude, 4) = ROUND(?, 4)', 'ROUND(longitude, 4) = ROUND(?, 4)'];
         $params = [$lat, $lng];
         if ($year > 0) {
-            $where[] = "strftime('%Y', obs_date) = ?";
+            $where[] = sqlYear('obs_date') . " = ?";
             $params[] = (string)$year;
         }
         if ($month > 0) {
-            $where[] = "CAST(strftime('%m', obs_date) AS INTEGER) = ?";
+            $where[] = sqlMonth('obs_date') . " = ?";
             $params[] = $month;
         }
         if ($city !== '') {
@@ -302,7 +302,7 @@ try {
         $where = ['r.category_id = 1', 'r.latitude IS NOT NULL', 'r.longitude IS NOT NULL'];
         $params = [];
         if ($year > 0) {
-            $where[] = "strftime('%Y', r.date_monitored) = ?";
+            $where[] = sqlYear('r.date_monitored') . " = ?";
             $params[] = (string)$year;
         }
         if ($q !== '') {
@@ -396,11 +396,11 @@ try {
     $where = ['latitude IS NOT NULL', 'longitude IS NOT NULL', 'latitude != 0', 'longitude != 0'];
     $params = [];
     if ($year > 0) {
-        $where[] = "strftime('%Y', obs_date) = ?";
+        $where[] = sqlYear('obs_date') . " = ?";
         $params[] = (string)$year;
     }
     if ($month > 0) {
-        $where[] = "CAST(strftime('%m', obs_date) AS INTEGER) = ?";
+        $where[] = sqlMonth('obs_date') . " = ?";
         $params[] = $month;
     }
     if ($city !== '') {
@@ -498,11 +498,11 @@ try {
         $suppSql = "
             SELECT id, report_code, target_name, location, latitude, longitude, date_monitored
             FROM monitoring_reports
-            WHERE category_id = 1 AND strftime('%Y', date_monitored) = ? AND latitude IS NOT NULL AND longitude IS NOT NULL
+            WHERE category_id = 1 AND " . sqlYear('date_monitored') . " = ? AND latitude IS NOT NULL AND longitude IS NOT NULL
         ";
         $suppParams = [(string)$year];
         if ($month > 0) {
-            $suppSql .= " AND CAST(strftime('%m', date_monitored) AS INTEGER) = ?";
+            $suppSql .= " AND " . sqlMonth('date_monitored') . " = ?";
             $suppParams[] = $month;
         }
         $stmtSupp = $pdo->prepare($suppSql);
@@ -552,14 +552,14 @@ try {
     $bandsListSql = "
         SELECT freq_band, COUNT(*) AS cnt
         FROM sfr_newrol_records
-        WHERE strftime('%Y', obs_date) = ? AND freq_band != ''
+        WHERE " . sqlYear('obs_date') . " = ? AND freq_band != ''
     ";
     $bandsListParams = [(string)$year];
     if ($month > 0) {
-        $bandsListSql .= " AND CAST(strftime('%m', obs_date) AS INTEGER) = ?";
+        $bandsListSql .= " AND " . sqlMonth('obs_date') . " = ?";
         $bandsListParams[] = $month;
     }
-    $bandsListSql .= " GROUP BY freq_band ORDER BY CAST(freq_band AS INTEGER) ASC, freq_band ASC";
+    $bandsListSql .= " GROUP BY freq_band ORDER BY (freq_band + 0) ASC, freq_band ASC";
     $stmtBandsList = $pdo->prepare($bandsListSql);
     $stmtBandsList->execute($bandsListParams);
     $bandsList = $stmtBandsList->fetchAll(PDO::FETCH_ASSOC);

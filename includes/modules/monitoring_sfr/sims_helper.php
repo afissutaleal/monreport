@@ -143,7 +143,7 @@ if (!function_exists('sfrSyncSimsTargetFlags')) {
     function sfrSyncSimsTargetFlags(PDO $pdo): int {
         sfrEnsureSimsTables($pdo);
 
-        $hasTargetTable = (bool)$pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='sfr_target_isr'")->fetchColumn();
+        $hasTargetTable = sqlTableExists($pdo, 'sfr_target_isr');
         if (!$hasTargetTable) {
             return 0;
         }

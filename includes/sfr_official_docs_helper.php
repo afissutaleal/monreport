@@ -192,7 +192,7 @@ if (!function_exists('sfrExtractOfficialContext')) {
                 $rolRows = $stTr->fetchAll(PDO::FETCH_ASSOC);
             }
             if (empty($rolRows) && preg_match('/^\d{4}-\d{2}$/', $ymScope)) {
-                $stTrYm = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE station_type = 'Transportable' AND UPPER(city) IN ($cPh) AND strftime('%Y-%m', obs_date) = ? ORDER BY city ASC, CAST(freq_band AS INTEGER) ASC, frequency ASC");
+                $stTrYm = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE station_type = 'Transportable' AND UPPER(city) IN ($cPh) AND SUBSTR(obs_date, 1, 7) = ? ORDER BY city ASC, (freq_band + 0) ASC, frequency ASC");
                 $stTrYm->execute(array_merge($activeTransCities, [$ymScope]));
                 $rolRows = $stTrYm->fetchAll(PDO::FETCH_ASSOC);
             }
@@ -200,11 +200,11 @@ if (!function_exists('sfrExtractOfficialContext')) {
                 $stTrFb = $pdo->prepare("
                     SELECT * FROM (
                         SELECT * FROM sfr_newrol_records
-                        WHERE station_type = 'Transportable' AND UPPER(city) IN ($cPh) AND strftime('%Y', obs_date) = ?
+                        WHERE station_type = 'Transportable' AND UPPER(city) IN ($cPh) AND " . sqlYear('obs_date') . " = ?
                         ORDER BY obs_date DESC, id DESC
                         LIMIT 250
                     ) sub
-                    ORDER BY city ASC, CAST(freq_band AS INTEGER) ASC, frequency ASC
+                    ORDER BY city ASC, (freq_band + 0) ASC, frequency ASC
                 ");
                 $stTrFb->execute(array_merge($activeTransCities, [$year]));
                 $rolRows = $stTrFb->fetchAll(PDO::FETCH_ASSOC);
@@ -213,12 +213,12 @@ if (!function_exists('sfrExtractOfficialContext')) {
             // Khusus Monitoring Rutin Bergerak: prioritaskan station_type = 'Bergerak' pada bulan/SPT tersebut
             if (!empty($sptList)) {
                 $sPh = implode(',', array_fill(0, count($sptList), '?'));
-                $stBg = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE station_type = 'Bergerak' AND spt_number IN ($sPh) AND UPPER(city) = ? ORDER BY CAST(freq_band AS INTEGER) ASC, frequency ASC");
+                $stBg = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE station_type = 'Bergerak' AND spt_number IN ($sPh) AND UPPER(city) = ? ORDER BY (freq_band + 0) ASC, frequency ASC");
                 $stBg->execute(array_merge($sptList, [$cityNorm]));
                 $rolRows = $stBg->fetchAll(PDO::FETCH_ASSOC);
             }
             if (empty($rolRows) && preg_match('/^\d{4}-\d{2}$/', $ymScope)) {
-                $stBgYm = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE station_type = 'Bergerak' AND UPPER(city) = ? AND strftime('%Y-%m', obs_date) = ? ORDER BY CAST(freq_band AS INTEGER) ASC, frequency ASC");
+                $stBgYm = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE station_type = 'Bergerak' AND UPPER(city) = ? AND SUBSTR(obs_date, 1, 7) = ? ORDER BY (freq_band + 0) ASC, frequency ASC");
                 $stBgYm->execute([$cityNorm, $ymScope]);
                 $rolRows = $stBgYm->fetchAll(PDO::FETCH_ASSOC);
             }
@@ -226,11 +226,11 @@ if (!function_exists('sfrExtractOfficialContext')) {
                 $stBgFb = $pdo->prepare("
                     SELECT * FROM (
                         SELECT * FROM sfr_newrol_records
-                        WHERE station_type = 'Bergerak' AND UPPER(city) = ? AND strftime('%Y', obs_date) = ?
+                        WHERE station_type = 'Bergerak' AND UPPER(city) = ? AND " . sqlYear('obs_date') . " = ?
                         ORDER BY obs_date DESC, id DESC
                         LIMIT 250
                     ) sub
-                    ORDER BY CAST(freq_band AS INTEGER) ASC, frequency ASC
+                    ORDER BY (freq_band + 0) ASC, frequency ASC
                 ");
                 $stBgFb->execute([$cityNorm, $year]);
                 $rolRows = $stBgFb->fetchAll(PDO::FETCH_ASSOC);
@@ -239,18 +239,18 @@ if (!function_exists('sfrExtractOfficialContext')) {
 
         if (empty($rolRows) && !empty($sptList)) {
             $ph = implode(',', array_fill(0, count($sptList), '?'));
-            $stSpt = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE spt_number IN ($ph) AND UPPER(city) = ? ORDER BY CAST(freq_band AS INTEGER) ASC, frequency ASC");
+            $stSpt = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE spt_number IN ($ph) AND UPPER(city) = ? ORDER BY (freq_band + 0) ASC, frequency ASC");
             $stSpt->execute(array_merge($sptList, [$cityNorm]));
             $rolRows = $stSpt->fetchAll(PDO::FETCH_ASSOC);
         }
         if (empty($rolRows) && $startDate !== '' && $endDate !== '') {
-            $stRange = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE UPPER(city) = ? AND obs_date BETWEEN ? AND ? ORDER BY CAST(freq_band AS INTEGER) ASC, frequency ASC");
+            $stRange = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE UPPER(city) = ? AND obs_date BETWEEN ? AND ? ORDER BY (freq_band + 0) ASC, frequency ASC");
             $stRange->execute([$cityNorm, $startDate, $endDate]);
             $rolRows = $stRange->fetchAll(PDO::FETCH_ASSOC);
         }
         if (empty($rolRows)) {
             if (preg_match('/^\d{4}-\d{2}$/', $ymScope)) {
-                $stYm = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE UPPER(city) = ? AND strftime('%Y-%m', obs_date) = ? ORDER BY CAST(freq_band AS INTEGER) ASC, frequency ASC");
+                $stYm = $pdo->prepare("SELECT * FROM sfr_newrol_records WHERE UPPER(city) = ? AND SUBSTR(obs_date, 1, 7) = ? ORDER BY (freq_band + 0) ASC, frequency ASC");
                 $stYm->execute([$cityNorm, $ymScope]);
                 $rolRows = $stYm->fetchAll(PDO::FETCH_ASSOC);
             }
@@ -259,11 +259,11 @@ if (!function_exists('sfrExtractOfficialContext')) {
             $stCity = $pdo->prepare("
                 SELECT * FROM (
                     SELECT * FROM sfr_newrol_records
-                    WHERE UPPER(city) = ? AND strftime('%Y', obs_date) = ?
+                    WHERE UPPER(city) = ? AND " . sqlYear('obs_date') . " = ?
                     ORDER BY obs_date DESC, id DESC
                     LIMIT 250
                 ) sub
-                ORDER BY CAST(freq_band AS INTEGER) ASC, frequency ASC
+                ORDER BY (freq_band + 0) ASC, frequency ASC
             ");
             $stCity->execute([$cityNorm, $year]);
             $rolRows = $stCity->fetchAll(PDO::FETCH_ASSOC);

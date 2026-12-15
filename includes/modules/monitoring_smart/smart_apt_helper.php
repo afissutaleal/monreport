@@ -31,7 +31,7 @@ function smartAptEnsureSchemaAndSeed(PDO $pdo, int $year = 2026): void {
     }
     $checked[$year] = true;
 
-    $hasTable = (int)$pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='smart_apt_records'")->fetchColumn() > 0;
+    $hasTable = sqlTableExists($pdo, 'smart_apt_records');
     if (!$hasTable) {
         $pdo->exec("
             CREATE TABLE IF NOT EXISTS smart_apt_records (
