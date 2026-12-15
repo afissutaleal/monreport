@@ -616,8 +616,8 @@ body[data-theme-version="dark"] .km-year-card {
             </div>
             <div class="mr-mobile-app-grid">
                 <a href="javascript:void(0);" onclick="openAppVaultModal()" class="mr-app-tile">
-                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #D97706, #FBBF24); color: #0F172A;">
-                        <i class="fa-solid fa-key"></i>
+                    <span class="mr-app-squircle">
+                        <?= renderCustomCategoryIcon('vault', 44) ?>
                         <span class="mr-app-badge"><?= (int)($vaultSummary['total'] ?? 6) ?></span>
                     </span>
                     <span class="mr-app-label">Akun App</span>
@@ -630,8 +630,8 @@ body[data-theme-version="dark"] .km-year-card {
                     $lbl = $kmMobileNames[$catId] ?? ($cat['short_title'] ?: $cat['name']);
                 ?>
                     <a href="<?= $pageLink ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
-                        <span class="mr-app-squircle" style="background: linear-gradient(145deg, <?= $accentColor ?>, <?= $accentColor ?>CC);">
-                            <?= renderCustomCategoryIcon($catId, 24) ?>
+                        <span class="mr-app-squircle">
+                            <?= renderCustomCategoryIcon($catId, 44) ?>
                             <?php if ($realized > 0): ?>
                                 <span class="mr-app-badge"><?= $realized ?></span>
                             <?php endif; ?>
@@ -699,8 +699,8 @@ body[data-theme-version="dark"] .km-year-card {
                         </div>
 
                         <div class="km-card-head">
-                            <div class="km-icon-box" style="background: <?= $accentColor ?>;">
-                                <?= renderCustomCategoryIcon($catId, 22) ?>
+                            <div class="km-icon-box" style="background: transparent !important; box-shadow: none !important; width: 42px; height: 42px;">
+                                <?= renderCustomCategoryIcon($catId, 40) ?>
                             </div>
                             <div class="overflow-hidden flex-grow-1">
                                 <h3 class="km-card-title" title="<?= htmlspecialchars($cat['name']) ?>">

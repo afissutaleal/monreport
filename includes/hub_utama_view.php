@@ -246,13 +246,14 @@ if (isset($pdo) && $pdo instanceof PDO) {
     box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
 }
 .hub-mon-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
+    width: 40px;
+    height: 40px;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #FFFFFF;
     flex-shrink: 0;
 }
 .hub-mon-name {
@@ -393,8 +394,8 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     $cnt = (int)$cat['realized'];
                 ?>
                     <a href="<?= $url ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
-                        <span class="mr-app-squircle" style="background: linear-gradient(145deg, <?= $color ?>, <?= $color ?>CC);">
-                            <?= renderCustomCategoryIcon($cid, 24) ?>
+                        <span class="mr-app-squircle">
+                            <?= renderCustomCategoryIcon($cid, 44) ?>
                             <?php if ($cnt > 0): ?>
                                 <span class="mr-app-badge"><?= $cnt ?></span>
                             <?php endif; ?>
@@ -403,32 +404,32 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     </a>
                 <?php endforeach; ?>
                 <a href="<?= $pkHrefAll ?>" class="mr-app-tile">
-                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #2563EB, #0EA5E9);">
-                        <i class="fa-solid fa-bullseye"></i>
+                    <span class="mr-app-squircle">
+                        <?= renderCustomCategoryIcon('pk', 44) ?>
                     </span>
                     <span class="mr-app-label">Capaian PK</span>
                 </a>
                 <a href="realisasi_anggaran.php?year=<?= (int)$selectedYear ?>" class="mr-app-tile">
-                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #059669, #10B981);">
-                        <i class="fa-solid fa-wallet"></i>
+                    <span class="mr-app-squircle">
+                        <?= renderCustomCategoryIcon('anggaran', 44) ?>
                     </span>
                     <span class="mr-app-label">Anggaran</span>
                 </a>
                 <a href="schedules.php?view=calendar" class="mr-app-tile">
-                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #D97706, #F59E0B);">
-                        <i class="fa-solid fa-calendar-days"></i>
+                    <span class="mr-app-squircle">
+                        <?= renderCustomCategoryIcon('kalender', 44) ?>
                     </span>
                     <span class="mr-app-label">Kalender SPT</span>
                 </a>
                 <a href="verification.php" class="mr-app-tile">
-                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #4F46E5, #6366F1);">
-                        <i class="fa-solid fa-file-shield"></i>
+                    <span class="mr-app-squircle">
+                        <?= renderCustomCategoryIcon('pelaporan', 44) ?>
                     </span>
                     <span class="mr-app-label">Pelaporan</span>
                 </a>
                 <a href="diskusi_tim.php" class="mr-app-tile">
-                    <span class="mr-app-squircle" style="background: linear-gradient(145deg, #DB2777, #EC4899);">
-                        <i class="fa-solid fa-comments"></i>
+                    <span class="mr-app-squircle">
+                        <?= renderCustomCategoryIcon('tim', 44) ?>
                     </span>
                     <span class="mr-app-label">Diskusi Tim</span>
                 </a>
@@ -499,8 +500,8 @@ if (isset($pdo) && $pdo instanceof PDO) {
                         ?>
                             <a href="<?= $url ?>" class="hub-mon-tile" style="--tile-accent: <?= $color ?>;" title="<?= htmlspecialchars($cat['name']) ?>">
                                 <div class="d-flex align-items-center justify-content-between gap-2">
-                                    <span class="hub-mon-icon" style="background: <?= $color ?>;">
-                                        <?= renderCustomCategoryIcon($cid, 20) ?>
+                                    <span class="hub-mon-icon">
+                                        <?= renderCustomCategoryIcon($cid, 36) ?>
                                     </span>
                                     <span class="badge rounded-pill font-mono-code fs-10.5 fw-bold px-2 py-0.5" style="background: <?= $color ?>1F; color: <?= $color ?>;">
                                         <?= (int)$cat['realized'] ?>
@@ -513,8 +514,8 @@ if (isset($pdo) && $pdo instanceof PDO) {
                             </a>
                         <?php endforeach; ?>
                         <a href="verification.php" class="hub-mon-tile justify-content-center align-items-center text-center" style="--tile-accent: #0EA5E9; border-style: dashed;">
-                            <span class="hub-mon-icon" style="background: rgba(14,165,233,0.15); color: #0EA5E9;">
-                                <?= renderCustomCategoryIcon('pelaporan', 20) ?>
+                            <span class="hub-mon-icon">
+                                <?= renderCustomCategoryIcon('pelaporan', 36) ?>
                             </span>
                             <div>
                                 <div class="hub-mon-name text-primary">Pelaporan &amp; TTE</div>
