@@ -73,23 +73,25 @@ if (!function_exists('vaultDecrypt')) {
 
 if (!function_exists('vaultEnsureSchemaAndSeed')) {
     function vaultEnsureSchemaAndSeed(PDO $pdo): void {
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS app_account_vault (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                app_slug TEXT UNIQUE,
-                app_name TEXT NOT NULL,
-                app_desc TEXT DEFAULT '',
-                app_url TEXT DEFAULT '',
-                accent_color TEXT DEFAULT '#1D4ED8',
-                icon_class TEXT DEFAULT 'fa-key',
-                username_enc TEXT DEFAULT '',
-                password_enc TEXT DEFAULT '',
-                notes_enc TEXT DEFAULT '',
-                updated_by TEXT DEFAULT '',
-                updated_at TEXT DEFAULT '',
-                sort_order INTEGER DEFAULT 100
-            )
-        ");
+        if (!sqlTableExists($pdo, 'app_account_vault')) {
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS app_account_vault (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    app_slug TEXT UNIQUE,
+                    app_name TEXT NOT NULL,
+                    app_desc TEXT DEFAULT '',
+                    app_url TEXT DEFAULT '',
+                    accent_color TEXT DEFAULT '#1D4ED8',
+                    icon_class TEXT DEFAULT 'fa-key',
+                    username_enc TEXT DEFAULT '',
+                    password_enc TEXT DEFAULT '',
+                    notes_enc TEXT DEFAULT '',
+                    updated_by TEXT DEFAULT '',
+                    updated_at TEXT DEFAULT '',
+                    sort_order INTEGER DEFAULT 100
+                )
+            ");
+        }
 
         $cnt = (int)$pdo->query("SELECT COUNT(*) FROM app_account_vault")->fetchColumn();
         if ($cnt === 0) {

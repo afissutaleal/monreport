@@ -44,69 +44,73 @@ if (!function_exists('sfrNormFreqKey')) {
 
 if (!function_exists('sfrEnsureSimsTables')) {
     function sfrEnsureSimsTables(PDO $pdo): void {
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS sfr_sims_stations (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                clnt_id TEXT DEFAULT '',
-                no_simf TEXT DEFAULT '',
-                appl_id TEXT DEFAULT '',
-                site_id TEXT DEFAULT '',
-                clnt_name TEXT DEFAULT '',
-                clnt_norm TEXT DEFAULT '',
-                status_simf TEXT DEFAULT '',
-                service TEXT DEFAULT '',
-                subservice TEXT DEFAULT '',
-                trans_type TEXT DEFAULT '',
-                freq TEXT DEFAULT '',
-                freq_norm TEXT DEFAULT '',
-                freq_pair TEXT DEFAULT '',
-                freq_pair_norm TEXT DEFAULT '',
-                erp_pwr_dbm TEXT DEFAULT '',
-                bwidth TEXT DEFAULT '',
-                bhp REAL DEFAULT 0,
-                stn_name TEXT DEFAULT '',
-                stn_addr TEXT DEFAULT '',
-                callsign TEXT DEFAULT '',
-                latitude REAL DEFAULT 0,
-                longitude REAL DEFAULT 0,
-                curr_lic_num TEXT DEFAULT '',
-                licence_date TEXT DEFAULT '',
-                validity_date TEXT DEFAULT '',
-                masa_laku TEXT DEFAULT '',
-                city TEXT DEFAULT '',
-                district TEXT DEFAULT '',
-                village TEXT DEFAULT '',
-                province TEXT DEFAULT '',
-                stasiun_lawan TEXT DEFAULT '',
-                tgl_query TEXT DEFAULT '',
-                is_target_isr INTEGER DEFAULT 0,
-                target_status TEXT DEFAULT ''
-            )
-        ");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_city ON sfr_sims_stations(city)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_service ON sfr_sims_stations(service)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_status ON sfr_sims_stations(status_simf)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_target ON sfr_sims_stations(is_target_isr, target_status)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_coords ON sfr_sims_stations(latitude, longitude)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_match ON sfr_sims_stations(city, clnt_norm, freq_norm)");
+        if (!sqlTableExists($pdo, 'sfr_sims_stations')) {
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS sfr_sims_stations (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    clnt_id TEXT DEFAULT '',
+                    no_simf TEXT DEFAULT '',
+                    appl_id TEXT DEFAULT '',
+                    site_id TEXT DEFAULT '',
+                    clnt_name TEXT DEFAULT '',
+                    clnt_norm TEXT DEFAULT '',
+                    status_simf TEXT DEFAULT '',
+                    service TEXT DEFAULT '',
+                    subservice TEXT DEFAULT '',
+                    trans_type TEXT DEFAULT '',
+                    freq TEXT DEFAULT '',
+                    freq_norm TEXT DEFAULT '',
+                    freq_pair TEXT DEFAULT '',
+                    freq_pair_norm TEXT DEFAULT '',
+                    erp_pwr_dbm TEXT DEFAULT '',
+                    bwidth TEXT DEFAULT '',
+                    bhp REAL DEFAULT 0,
+                    stn_name TEXT DEFAULT '',
+                    stn_addr TEXT DEFAULT '',
+                    callsign TEXT DEFAULT '',
+                    latitude REAL DEFAULT 0,
+                    longitude REAL DEFAULT 0,
+                    curr_lic_num TEXT DEFAULT '',
+                    licence_date TEXT DEFAULT '',
+                    validity_date TEXT DEFAULT '',
+                    masa_laku TEXT DEFAULT '',
+                    city TEXT DEFAULT '',
+                    district TEXT DEFAULT '',
+                    village TEXT DEFAULT '',
+                    province TEXT DEFAULT '',
+                    stasiun_lawan TEXT DEFAULT '',
+                    tgl_query TEXT DEFAULT '',
+                    is_target_isr INTEGER DEFAULT 0,
+                    target_status TEXT DEFAULT ''
+                )
+            ");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_city ON sfr_sims_stations(city)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_service ON sfr_sims_stations(service)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_status ON sfr_sims_stations(status_simf)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_target ON sfr_sims_stations(is_target_isr, target_status)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_coords ON sfr_sims_stations(latitude, longitude)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_sims_match ON sfr_sims_stations(city, clnt_norm, freq_norm)");
+        }
 
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS sfr_sims_imports (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                filename TEXT NOT NULL,
-                tgl_query TEXT DEFAULT '',
-                total_rows INTEGER DEFAULT 0,
-                granted_count INTEGER DEFAULT 0,
-                canceled_count INTEGER DEFAULT 0,
-                other_count INTEGER DEFAULT 0,
-                with_coords INTEGER DEFAULT 0,
-                distinct_sites INTEGER DEFAULT 0,
-                target_matched INTEGER DEFAULT 0,
-                uploaded_by TEXT DEFAULT '',
-                notes TEXT DEFAULT '',
-                imported_at TEXT DEFAULT (datetime('now', '+8 hours'))
-            )
-        ");
+        if (!sqlTableExists($pdo, 'sfr_sims_imports')) {
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS sfr_sims_imports (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    filename TEXT NOT NULL,
+                    tgl_query TEXT DEFAULT '',
+                    total_rows INTEGER DEFAULT 0,
+                    granted_count INTEGER DEFAULT 0,
+                    canceled_count INTEGER DEFAULT 0,
+                    other_count INTEGER DEFAULT 0,
+                    with_coords INTEGER DEFAULT 0,
+                    distinct_sites INTEGER DEFAULT 0,
+                    target_matched INTEGER DEFAULT 0,
+                    uploaded_by TEXT DEFAULT '',
+                    notes TEXT DEFAULT '',
+                    imported_at TEXT DEFAULT (datetime('now', '+8 hours'))
+                )
+            ");
+        }
     }
 }
 

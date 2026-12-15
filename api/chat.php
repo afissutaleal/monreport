@@ -57,9 +57,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     try {
         $stmt = $pdo->prepare("
             INSERT INTO chat_messages (sender_id, receiver_id, is_team_chat, room_key, message, is_read, created_at)
-            VALUES (?, ?, ?, ?, ?, 0, datetime('now'))
+            VALUES (?, ?, ?, ?, ?, 0, ?)
         ");
-        $stmt->execute([$senderId, $isTeam ? null : $receiverId, $isTeam, $roomKey, $message]);
+        $stmt->execute([$senderId, $isTeam ? null : $receiverId, $isTeam, $roomKey, $message, date('Y-m-d H:i:s')]);
         $messageId = $pdo->lastInsertId();
 
         // Update sender heartbeat

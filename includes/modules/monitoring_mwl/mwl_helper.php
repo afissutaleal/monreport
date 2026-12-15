@@ -6,51 +6,55 @@ require_once __DIR__ . '/../../SpreadsheetReader.php';
 
 if (!function_exists('mwlEnsureSchema')) {
     function mwlEnsureSchema(PDO $pdo): void {
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS mwl_target_stations (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                year INTEGER NOT NULL DEFAULT 2026,
-                site_category TEXT NOT NULL,
-                row_no INTEGER,
-                apstard_id TEXT,
-                no_isr TEXT,
-                client_name TEXT,
-                client_id TEXT,
-                stasiun TEXT,
-                stasiun_lawan TEXT,
-                link_id TEXT,
-                longitude REAL,
-                latitude REAL,
-                freq REAL,
-                freq_pair REAL,
-                bandwidth REAL,
-                device_type TEXT,
-                status TEXT,
-                city TEXT,
-                dataset_label TEXT,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-            )
-        ");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_cat ON mwl_target_stations(year, site_category)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_cat_st ON mwl_target_stations(year, site_category, status)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_city ON mwl_target_stations(year, city)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_cli ON mwl_target_stations(year, client_name)");
-        $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_isr ON mwl_target_stations(year, no_isr)");
+        if (!sqlTableExists($pdo, 'mwl_target_stations')) {
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS mwl_target_stations (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    year INTEGER NOT NULL DEFAULT 2026,
+                    site_category TEXT NOT NULL,
+                    row_no INTEGER,
+                    apstard_id TEXT,
+                    no_isr TEXT,
+                    client_name TEXT,
+                    client_id TEXT,
+                    stasiun TEXT,
+                    stasiun_lawan TEXT,
+                    link_id TEXT,
+                    longitude REAL,
+                    latitude REAL,
+                    freq REAL,
+                    freq_pair REAL,
+                    bandwidth REAL,
+                    device_type TEXT,
+                    status TEXT,
+                    city TEXT,
+                    dataset_label TEXT,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )
+            ");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_cat ON mwl_target_stations(year, site_category)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_cat_st ON mwl_target_stations(year, site_category, status)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_city ON mwl_target_stations(year, city)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_cli ON mwl_target_stations(year, client_name)");
+            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_mwl_yr_isr ON mwl_target_stations(year, no_isr)");
+        }
 
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS mwl_import_logs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                year INTEGER NOT NULL DEFAULT 2026,
-                site_category TEXT NOT NULL,
-                dataset_label TEXT,
-                source_file TEXT,
-                total_rows INTEGER DEFAULT 0,
-                checked_rows INTEGER DEFAULT 0,
-                pending_rows INTEGER DEFAULT 0,
-                uploaded_by TEXT,
-                uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP
-            )
-        ");
+        if (!sqlTableExists($pdo, 'mwl_import_logs')) {
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS mwl_import_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    year INTEGER NOT NULL DEFAULT 2026,
+                    site_category TEXT NOT NULL,
+                    dataset_label TEXT,
+                    source_file TEXT,
+                    total_rows INTEGER DEFAULT 0,
+                    checked_rows INTEGER DEFAULT 0,
+                    pending_rows INTEGER DEFAULT 0,
+                    uploaded_by TEXT,
+                    uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )
+            ");
+        }
     }
 }
 

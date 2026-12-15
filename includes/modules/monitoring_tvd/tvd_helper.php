@@ -6,23 +6,24 @@ require_once __DIR__ . '/../../SpreadsheetReader.php';
 
 if (!function_exists('tvdEnsureSchemaAndSeed')) {
     function tvdEnsureSchemaAndSeed(PDO $pdo, int $year = 2026): void {
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS tvd_newrol_records (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                year INTEGER NOT NULL DEFAULT 2026,
-                row_no INTEGER,
-                upt TEXT,
-                latitude REAL,
-                longitude REAL,
-                no_spt TEXT,
-                tgl_pelaksanaan TEXT,
-                wilayah_layanan TEXT,
-                kab_kota TEXT,
-                penyelenggara_mux TEXT,
-                kanal TEXT,
-                status TEXT,
-                frekuensi_mhz REAL,
-                level_dbm REAL,
+        if (!sqlTableExists($pdo, 'tvd_newrol_records')) {
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS tvd_newrol_records (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    year INTEGER NOT NULL DEFAULT 2026,
+                    row_no INTEGER,
+                    upt TEXT,
+                    latitude REAL,
+                    longitude REAL,
+                    no_spt TEXT,
+                    tgl_pelaksanaan TEXT,
+                    wilayah_layanan TEXT,
+                    kab_kota TEXT,
+                    penyelenggara_mux TEXT,
+                    kanal TEXT,
+                    status TEXT,
+                    frekuensi_mhz REAL,
+                    level_dbm REAL,
                 bandwidth_mhz REAL,
                 modulasi TEXT,
                 code_rate TEXT,
@@ -40,6 +41,7 @@ if (!function_exists('tvdEnsureSchemaAndSeed')) {
         ");
         $pdo->exec("CREATE INDEX IF NOT EXISTS idx_tvd_yr ON tvd_newrol_records(year)");
         $pdo->exec("CREATE INDEX IF NOT EXISTS idx_tvd_city ON tvd_newrol_records(year, kab_kota)");
+        }
 
         $chk = $pdo->prepare("SELECT COUNT(*) FROM tvd_newrol_records WHERE year = ?");
         $chk->execute([$year]);

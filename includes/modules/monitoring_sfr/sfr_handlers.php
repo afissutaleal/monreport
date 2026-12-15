@@ -15,6 +15,9 @@ if (!is_dir($uploadImportsDir)) {
 
 // Ensure SQLite table for Target ISR Termonitor exists
 function sfrEnsureTargetIsrTable(PDO $pdo): void {
+    if (sqlTableExists($pdo, 'sfr_target_isr')) {
+        return;
+    }
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS sfr_target_isr (
             id INTEGER PRIMARY KEY AUTOINCREMENT,

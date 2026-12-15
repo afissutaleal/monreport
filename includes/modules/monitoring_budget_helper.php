@@ -4,23 +4,25 @@
 
 if (!function_exists('monBudgetEnsureAndLoad')) {
     function monBudgetEnsureAndLoad(PDO $pdo, int $year = 2026): array {
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS monitoring_budget_ro (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                year INTEGER NOT NULL DEFAULT 2026,
-                ro_code TEXT NOT NULL,
-                ro_group TEXT NOT NULL,
-                uraian TEXT NOT NULL,
-                pagu REAL NOT NULL DEFAULT 0,
-                monthly_json TEXT NOT NULL DEFAULT '{}',
-                realisasi REAL NOT NULL DEFAULT 0,
-                sisa REAL NOT NULL DEFAULT 0,
-                pct REAL NOT NULL DEFAULT 0,
-                sub_items_json TEXT NOT NULL DEFAULT '[]',
-                sort_order INTEGER NOT NULL DEFAULT 0,
-                UNIQUE(year, ro_code)
-            )
-        ");
+        if (!sqlTableExists($pdo, 'monitoring_budget_ro')) {
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS monitoring_budget_ro (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    year INTEGER NOT NULL DEFAULT 2026,
+                    ro_code TEXT NOT NULL,
+                    ro_group TEXT NOT NULL,
+                    uraian TEXT NOT NULL,
+                    pagu REAL NOT NULL DEFAULT 0,
+                    monthly_json TEXT NOT NULL DEFAULT '{}',
+                    realisasi REAL NOT NULL DEFAULT 0,
+                    sisa REAL NOT NULL DEFAULT 0,
+                    pct REAL NOT NULL DEFAULT 0,
+                    sub_items_json TEXT NOT NULL DEFAULT '[]',
+                    sort_order INTEGER NOT NULL DEFAULT 0,
+                    UNIQUE(year, ro_code)
+                )
+            ");
+        }
 
         $chk = $pdo->prepare("SELECT COUNT(*) FROM monitoring_budget_ro WHERE year = ?");
         $chk->execute([$year]);

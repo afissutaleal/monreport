@@ -19,8 +19,8 @@ function updateOfficerHeartbeat($userId = null) {
     if ($userId) {
         try {
             $pdo = getDbConnection();
-            $stmt = $pdo->prepare("UPDATE users SET last_active = datetime('now'), status_active = 1 WHERE id = ?");
-            $stmt->execute([$userId]);
+            $stmt = $pdo->prepare("UPDATE users SET last_active = ?, status_active = 1 WHERE id = ?");
+            $stmt->execute([date('Y-m-d H:i:s'), $userId]);
         } catch (Exception $e) {
             // Silently ignore
         }
