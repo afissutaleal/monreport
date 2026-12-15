@@ -762,8 +762,112 @@
 
         /* Avoid duplicate desktop monitoring card grids on phones */
         #section-ringkasan-monitoring,
-        #kmViewGrid {
+        #kmViewGrid,
+        .hub-actions-desktop {
             display: none !important;
+        }
+    }
+
+    /* Mobile Floating Action Button (FAB) for TA / Nota Dinas / Kelola PK */
+    .mr-mobile-fab-wrap {
+        display: none;
+    }
+
+    @media (max-width: 767.98px) {
+        .mr-mobile-fab-wrap {
+            display: block;
+            position: fixed;
+            right: 0;
+            bottom: calc(74px + env(safe-area-inset-bottom));
+            z-index: 1035;
+        }
+
+        .mr-mobile-fab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 12px 10px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-right: 0;
+            border-radius: 999px 0 0 999px;
+            background: linear-gradient(135deg, #0070E0 0%, #0EA5E9 100%);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: -4px 6px 18px rgba(0, 112, 224, 0.35);
+            cursor: pointer;
+            opacity: 0.9;
+            transition: transform 0.16s ease, opacity 0.16s ease;
+        }
+
+        .mr-mobile-fab-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mr-fab-yr {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 6px;
+            border-radius: 999px;
+        }
+
+        .mr-mobile-fab-menu {
+            position: absolute;
+            right: 12px;
+            bottom: calc(100% + 10px);
+            width: 235px;
+            background: var(--mr-surface, #ffffff);
+            border: 1px solid var(--mr-border, rgba(15, 23, 42, 0.12));
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px) scale(0.96);
+            transform-origin: bottom right;
+            transition: all 0.18s ease;
+        }
+
+        .mr-mobile-fab-wrap.is-open .mr-mobile-fab-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .mr-fab-section-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--mr-muted, #64748b);
+            margin-bottom: 6px;
+        }
+
+        .mr-fab-divider {
+            height: 1px;
+            background: var(--mr-border, rgba(15, 23, 42, 0.08));
+            margin: 8px 0;
+        }
+
+        .mr-fab-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 10px;
+            border: 0;
+            background: transparent;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--mr-ink, #0f172a);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .mr-fab-item:active {
+            background: rgba(0, 112, 224, 0.1);
         }
     }
 }
@@ -774,6 +878,7 @@
 @media print {
     .sfr-mobile-scale-bar,
     .mr-mobile-app-launcher,
+    .mr-mobile-fab-wrap,
     .mr-mobile-dock,
     .mr-rail,
     .mr-rail-backdrop {

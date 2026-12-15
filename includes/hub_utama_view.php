@@ -274,7 +274,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 <h1 class="hub-title">Dashboard Capaian Kinerja dan Kegiatan Monitoring</h1>
             </div>
 
-            <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2 hub-actions-desktop">
                 <div class="mr-year-group" title="Pilih Tahun Anggaran">
                     <?php foreach ($availableYears as $ay): ?>
                         <a href="index.php?year=<?= (int)$ay['year'] ?>" class="mr-year-chip <?= ((int)$ay['year'] === $selectedYear) ? 'active' : '' ?>">
@@ -527,6 +527,59 @@ if (isset($pdo) && $pdo instanceof PDO) {
 
     </div>
 </div>
+
+<!-- FLOATING ACTION MENU (KHUSUS HP <= 767px: TA, Nota Dinas, Kelola PK) -->
+<div class="mr-mobile-fab-wrap" id="mrMobileHubFab">
+    <div class="mr-mobile-fab-menu" id="mrMobileFabMenu" aria-hidden="true">
+        <div class="mr-fab-section-label">Tahun Anggaran</div>
+        <div class="d-flex flex-wrap gap-1.5 mb-2">
+            <?php foreach ($availableYears as $ay): ?>
+                <a href="index.php?year=<?= (int)$ay['year'] ?>" class="mr-year-chip <?= ((int)$ay['year'] === $selectedYear) ? 'active' : '' ?>">
+                    TA <?= (int)$ay['year'] ?>
+                </a>
+            <?php endforeach; ?>
+        </div>
+        <div class="mr-fab-divider"></div>
+        <button type="button" class="mr-fab-item" data-bs-toggle="modal" data-bs-target="#modalInfoNotaDinas" onclick="mrToggleHubFab(false)">
+            <i class="fa-solid fa-file-contract text-warning"></i>
+            <span>Nota Dinas PK</span>
+        </button>
+        <div class="mr-fab-divider"></div>
+        <div class="mr-fab-section-label">Kelola PK</div>
+        <button type="button" class="mr-fab-item" onclick="mrToggleHubFab(false); openEditAllPkModal();">
+            <i class="fa-solid fa-pen-to-square text-primary"></i>
+            <span>Update Realisasi Massal</span>
+        </button>
+        <button type="button" class="mr-fab-item" onclick="mrToggleHubFab(false); openAddIndicatorModal(<?= $selectedYear ?>);">
+            <i class="fa-solid fa-plus text-success"></i>
+            <span>Tambah Indikator PK</span>
+        </button>
+        <button type="button" class="mr-fab-item" onclick="mrToggleHubFab(false); openCopyYearModal();">
+            <i class="fa-solid fa-copy text-warning"></i>
+            <span>Buka / Salin Tahun Baru</span>
+        </button>
+    </div>
+    <button type="button" class="mr-mobile-fab-btn" onclick="mrToggleHubFab()" aria-label="Menu Tahun, Nota Dinas & Kelola PK" title="Pengaturan TA, Nota Dinas & Kelola PK">
+        <i class="fa-solid fa-sliders"></i>
+        <span class="mr-fab-yr"><?= $selectedYear ?></span>
+    </button>
+</div>
+<script>
+function mrToggleHubFab(forceState) {
+    var wrap = document.getElementById('mrMobileHubFab');
+    var menu = document.getElementById('mrMobileFabMenu');
+    if (!wrap || !menu) return;
+    var isOpen = (typeof forceState === 'boolean') ? forceState : !wrap.classList.contains('is-open');
+    wrap.classList.toggle('is-open', isOpen);
+    menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+}
+document.addEventListener('click', function(e) {
+    var wrap = document.getElementById('mrMobileHubFab');
+    if (wrap && wrap.classList.contains('is-open') && !wrap.contains(e.target)) {
+        mrToggleHubFab(false);
+    }
+});
+</script>
 
 <!-- MODAL EDIT REALISASI ANGGARAN -->
 <div class="modal fade" id="modalEditAnggaran" tabindex="-1" aria-hidden="true">
