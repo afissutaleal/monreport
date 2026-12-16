@@ -560,9 +560,9 @@ select.col-search-box {
     background: var(--vx-card-bg, #ffffff);
     border: 1px solid var(--vx-border, #e2e8f0);
     border-radius: 16px;
-    padding: 16px;
+    padding: 14px;
     color: var(--vx-card-text, #0f172a);
-    min-height: 360px;
+    min-height: 260px;
 }
 @media (min-width: 992px) {
     .vx-side-detail-card {
@@ -576,9 +576,9 @@ select.col-search-box {
     align-items: center;
     justify-content: center;
     text-align: center;
-    min-height: 310px;
+    min-height: 220px;
     color: var(--vx-card-muted, #64748b);
-    padding: 12px;
+    padding: 10px;
 }
 .vx-side-meta-item {
     padding: 8px 10px;
@@ -627,9 +627,9 @@ select.col-search-box {
 .vx-day-stack {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 8px 6px;
-    min-height: 290px;
+    gap: 5px;
+    padding: 6px 5px;
+    min-height: 190px;
     border-right: 1px solid var(--vx-border, #e2e8f0);
     cursor: pointer;
 }
@@ -639,12 +639,12 @@ select.col-search-box {
     width: 100%;
     text-align: left;
     border: 1px solid rgba(255, 255, 255, 0.20);
-    border-radius: 12px;
-    padding: 8px 10px;
+    border-radius: 10px;
+    padding: 6px 8px;
     background: var(--ev-bg, var(--ev-color, #0B4188));
     color: #ffffff;
-    font-size: 11.5px;
-    line-height: 1.3;
+    font-size: 11px;
+    line-height: 1.25;
     cursor: pointer;
     box-shadow: 0 6px 14px -4px rgba(6, 33, 71, 0.35);
     transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
@@ -889,14 +889,14 @@ select.col-search-box {
     padding: 6px 0;
 }
 .vx-m-cell {
-    min-height: 98px;
+    min-height: 66px;
     background: var(--vx-surface);
     border: 1px solid var(--vx-border);
-    border-radius: 12px;
-    padding: 6px;
+    border-radius: 10px;
+    padding: 4px 5px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     cursor: pointer;
 }
 .vx-m-cell:hover { border-color: #b5e13b; }
@@ -906,10 +906,11 @@ select.col-search-box {
     border: 1px solid rgba(255, 255, 255, 0.22);
     background: var(--ev-bg, var(--ev-color, #0B4188)) !important;
     color: #ffffff !important;
-    border-radius: 8px;
-    padding: 4px 8px;
-    font-size: 10.5px;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 9.8px;
     font-weight: 700;
+    line-height: 1.25;
     text-align: left;
     white-space: nowrap;
     overflow: hidden;
@@ -1774,12 +1775,12 @@ function renderCalendar() {
             const dayEvents = events.filter(ev => ymd >= ev.start_date && ymd <= (ev.end_date || ev.start_date));
 
             let chips = '';
-            dayEvents.slice(0, 3).forEach((ev, idx) => {
+            dayEvents.slice(0, 2).forEach((ev, idx) => {
                 const lbl = ev.source === 'report' ? (`[Lap] ${ev.cat_short}`) : (ev.short_title || ev.title);
                 chips += `<button type="button" class="vx-m-chip" style="--ev-color:${getEventColor(ev)}; --ev-bg:${getEventGradient(ev)};" onclick="event.stopPropagation(); openCalendarEvent('${ev.source}', ${ev.id})" title="${escapeHtmlAttr(ev.title)}">${escapeHtmlText(lbl)}</button>`;
             });
-            if (dayEvents.length > 3) {
-                chips += `<span class="fs-10 fw-bold opacity-75">+${dayEvents.length - 3} lagi</span>`;
+            if (dayEvents.length > 2) {
+                chips += `<span class="fs-9.5 fw-bold opacity-75">+${dayEvents.length - 2} lagi</span>`;
             }
 
             mHtml += `<div class="vx-m-cell ${isOut ? 'outside' : ''} ${isAct ? 'vx-is-active' : ''}" onclick="focusDayFromGrid('${ymd}', true)" title="Klik untuk lihat jadwal detail harian">
