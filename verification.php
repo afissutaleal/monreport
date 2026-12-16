@@ -500,43 +500,123 @@ body[data-theme-version="dark"] .vp-control {
 /* Unified Clean Table (View 1: Ringkas & View 3: Per Kegiatan) */
 .vp-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     margin: 0;
 }
 .vp-table th {
     font-size: 10.5px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: #475569;
-    padding: 10px 12px;
-    border-bottom: 1px solid #CBD5E1;
-    border-right: 1px solid #E2E8F0;
-    background: #F8FAFC;
+    padding: 12px 14px;
+    border-bottom: 1.5px solid #E2E8F0;
+    background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
     white-space: nowrap;
 }
-.vp-table th:last-child { border-right: none; }
 .vp-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #EEF2F6;
-    border-right: 1px solid #F1F5F9;
+    padding: 12px 14px;
+    border-bottom: 1px solid #F1F5F9;
     font-size: 12.5px;
     vertical-align: middle;
+    transition: background-color 0.14s ease;
 }
-.vp-table td:last-child { border-right: none; }
 .vp-table tbody tr:last-child td { border-bottom: none; }
-.vp-table tbody tr:hover td { background: #F8FAFC; }
+.vp-table tbody tr:hover td { background: rgba(0, 112, 224, 0.035); }
 body[data-theme-version="dark"] .vp-table th {
     background: #0B1220;
     border-bottom-color: rgba(148, 163, 184, 0.22);
-    border-right-color: rgba(148, 163, 184, 0.14);
     color: #94A3B8;
 }
 body[data-theme-version="dark"] .vp-table td {
     border-bottom-color: rgba(148, 163, 184, 0.12);
-    border-right-color: rgba(148, 163, 184, 0.08);
 }
-body[data-theme-version="dark"] .vp-table tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
+body[data-theme-version="dark"] .vp-table tbody tr:hover td { background: rgba(56, 189, 248, 0.06); }
+
+@media (max-width: 767.98px) {
+    .vp-status-grid {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 8px !important;
+        padding-bottom: 6px;
+        margin-bottom: 10px !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .vp-status-grid::-webkit-scrollbar { display: none; }
+    .vp-stat-tab {
+        flex: 0 0 auto;
+        min-width: 128px;
+        padding: 9px 12px !important;
+        border-radius: 12px !important;
+    }
+    .vp-stat-num { font-size: 16px !important; }
+    .vp-filter-bar {
+        padding: 10px 12px !important;
+        gap: 6px !important;
+    }
+    .vp-input-wrap {
+        flex: 0 0 100% !important;
+        min-width: 0 !important;
+    }
+    .vp-filter-bar select.vp-control {
+        flex: 1 1 calc(50% - 4px) !important;
+        min-width: 0 !important;
+        font-size: 12px !important;
+    }
+    #vpView_ringkas .table-responsive,
+    #vpView_kegiatan .table-responsive {
+        overflow-x: visible !important;
+    }
+    .vp-table thead { display: none; }
+    .vp-table, .vp-table tbody { display: block; width: 100%; }
+    .vp-table tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        margin: 10px 12px;
+        padding: 13px 14px;
+        border-radius: 16px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    body[data-theme-version="dark"] .vp-table tbody tr {
+        background: #11192B;
+        border-color: rgba(148, 163, 184, 0.18);
+    }
+    .vp-table tbody tr td {
+        display: block;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        max-width: 100%;
+    }
+    .vp-table tbody tr td:nth-child(1) { order: 1; }
+    .vp-table tbody tr td:nth-child(3) { order: 2; }
+    .vp-table tbody tr td:nth-child(7) { order: 3; margin-left: auto; text-align: right !important; }
+    .vp-table tbody tr td:nth-child(2) { order: 4; flex: 0 0 100%; margin: 3px 0 2px; }
+    .vp-table tbody tr td:nth-child(2) a { font-size: 13.5px !important; font-weight: 700 !important; }
+    .vp-table tbody tr td:nth-child(4) { order: 5; font-size: 11.5px; }
+    .vp-table tbody tr td:nth-child(5) { order: 6; font-size: 11.5px; }
+    .vp-table tbody tr td:nth-child(6) { order: 7; font-size: 11.5px; }
+    .vp-table tbody tr td:nth-child(5) span,
+    .vp-table tbody tr td:nth-child(6) span { max-width: 100% !important; white-space: normal !important; }
+    .vp-table tbody tr td:nth-child(8) {
+        order: 8;
+        flex: 0 0 100%;
+        border-top: 1px dashed #E2E8F0 !important;
+        padding-top: 9px !important;
+        margin-top: 4px;
+        text-align: right !important;
+    }
+    body[data-theme-version="dark"] .vp-table tbody tr td:nth-child(8) {
+        border-top-color: rgba(148, 163, 184, 0.18) !important;
+    }
+}
 
 /* 3-Step Visual Progress Dots */
 .vp-steps {
