@@ -80,83 +80,98 @@ require_once __DIR__ . '/includes/sidebar.php';
             </div>
         <?php endif; ?>
 
-        <?php require_once __DIR__ . '/includes/modules/category_workspaces/_bento_widgets.php'; ?>
-
-        <!-- BENTO TELEMETRY RADIO FM (SIMS + KEPATUHAN + HEATMAP + GAUGE) -->
         <?php
-        $fmCompliant = 0; $fmOther = 0;
-        foreach ($gisStations as $gs) {
-            if (stripos($gs['status'] ?? '', 'sesuai') !== false) $fmCompliant++;
-            else $fmOther++;
-        }
-        $fmCompPct = count($gisStations) > 0 ? round(($fmCompliant / count($gisStations)) * 100) : 0;
+        require_once __DIR__ . '/includes/modules/category_workspaces/_bento_widgets.php';
+        require_once __DIR__ . '/includes/modules/category_workspaces/_sfr_style_tabs.php';
+        $accent = '#059669';
+        $realizedCount = count($reports);
+        $verifiedCount = count(array_filter($reports, static fn($r) => ($r['status'] ?? '') === 'verified'));
+        $submittedCount = count(array_filter($reports, static fn($r) => in_array($r['status'] ?? '', ['submitted', 'verified_katim'], true)));
+        $targetAnnual = (int)($category['target_annual'] ?? 0);
+        $pct = $targetAnnual > 0 ? round(($realizedCount / $targetAnnual) * 100, 1) : 0;
+        $cwPrep = cwSfrPrepareData($pdo, (int)$categoryId, (int)$selectedYear, $reports);
+        $tabMap = ['map' => 'overview', 'list' => 'rekap', 'draft' => 'drafts', 'overview' => 'overview', 'form' => 'form', 'drafts' => 'drafts', 'rekap' => 'rekap'];
+        $cwActTab = $tabMap[$activeTab ?? ''] ?? 'overview';
+
+        echo cwRenderSfrTopKpis((int)$categoryId, $accent, $category, $realizedCount, $verifiedCount, $submittedCount, count($cwPrep['draftReports']), $targetAnnual, $pct);
+        echo cwRenderSfrTabNav($cwActTab, $accent, count($cwPrep['draftReports']), count($reports), (int)$categoryId);
         ?>
-        <div class="row g-3 mb-4" style="--cw-accent: #059669;">
-            <div class="col-xl-3 col-md-6">
-                <?= cwRenderInsightGlowCard('Database SIMS FM', count($simsFmStations) . ' stasiun Radio FM terpetakan di 7 Kab/Kota Kaltim &amp; siap auto-fill di formulir.', $fmCompPct, 'linear-gradient(135deg, #065F46 0%, #059669 55%, #34D399 100%)') ?>
+
+        <div class="tab-content mws-root" id="cwTabContent" style="--mws-accent: <?= $accent ?>; --mws-accent-soft: <?= $accent ?>1f;">
+            <!-- TAB 1: PETA SEBARAN GIS & MATRIKS TARGET (MIRIP TV DIGITAL) -->
+            <div class="tab-pane fade <?= $cwActTab === 'overview' ? 'show active' : '' ?>" id="cwTabOverview" role="tabpanel">
+                <?= cwRenderSfrGisAndMatrix((int)$categoryId, $accent, $category, $reports, $cwPrep) ?>
             </div>
-            <div class="col-xl-3 col-md-6">
-                <div class="cw-bento-card">
-                    <div class="cw-bento-top"><span class="cw-bento-title"><i class="fa fa-radio text-success"></i> Kepatuhan Stasiun FM</span></div>
-                    <div class="row g-2.5">
-                        <div class="col-6"><?= cwRenderSegmentedMeter($fmCompliant, 'Sesuai ISR', $fmCompPct, 'lime', '#059669', 6) ?></div>
-                        <div class="col-6"><?= cwRenderSegmentedMeter($fmOther, 'Off Air/Catat', 100 - $fmCompPct, 'coral', '#059669', 6) ?></div>
+
+            <!-- TAB 2: FORMULIR PENGUKURAN RADIO FM (FORM TETAP ASLI RADIO FM) -->
+            <?php require_once __DIR__ . '/includes/modules/monitoring_fm/fm_form_tab.php'; ?>
+
+            <!-- TAB 3: DRAFT & LAPORAN RESMI -->
+            <?= cwRenderSfrDraftTab($cwActTab, $accent, $category, $cwPrep['draftReports'], $cwPrep['officialReports'], (int)$selectedYear) ?>
+
+            <!-- TAB 4: REKAPITULASI PENGUKURAN RADIO FM -->
+            <div class="tab-pane fade <?= $cwActTab === 'rekap' ? 'show active' : '' ?>" id="cwTabRekap" role="tabpanel">
+                <div class="card border-0 shadow-sm" style="border-radius: 18px;">
+                    <div class="card-header bg-white border-bottom p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark">Rekapitulasi Pengukuran Radio Siaran FM (TA <?= (int)$selectedYear ?>)</h5>
+                            <small class="text-muted">Seluruh data hasil pengukuran stasiun Radio FM yang tersimpan.</small>
+                        </div>
+                        <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill"><?= count($reports) ?> Laporan</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 fs-12">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Kode / Tanggal</th>
+                                        <th>Stasiun / Target</th>
+                                        <th>Frekuensi</th>
+                                        <th>Lokasi</th>
+                                        <th>Petugas</th>
+                                        <th>Status</th>
+                                        <th class="text-center pe-3">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if (empty($reports)): ?>
+                                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data pengukuran Radio FM untuk tahun <?= (int)$selectedYear ?>.</td></tr>
+                                    <?php else: foreach ($reports as $rep): ?>
+                                        <tr>
+                                            <td class="ps-3">
+                                                <strong class="text-primary font-monospace"><?= htmlspecialchars($rep['report_code'] ?? '-') ?></strong>
+                                                <div class="fs-11 text-muted"><?= !empty($rep['date_monitored']) ? date('d M Y', strtotime($rep['date_monitored'])) : '-' ?></div>
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold text-dark"><?= htmlspecialchars($rep['target_name'] ?? '-') ?></div>
+                                                <div class="fs-11 text-muted"><?= htmlspecialchars($rep['title'] ?? '') ?></div>
+                                            </td>
+                                            <td><span class="badge bg-light text-dark border"><?= htmlspecialchars($rep['frequency'] ?: '-') ?></span></td>
+                                            <td><?= htmlspecialchars($rep['location'] ?: '-') ?></td>
+                                            <td><?= htmlspecialchars($rep['officer_name'] ?? '-') ?></td>
+                                            <td><span class="badge bg-secondary bg-opacity-10 text-dark"><?= htmlspecialchars($rep['status'] ?? 'draft') ?></span></td>
+                                            <td class="text-center pe-3">
+                                                <a href="report_detail.php?id=<?= (int)$rep['id'] ?>" class="btn btn-xs btn-outline-primary rounded-pill px-2.5">Detail</a>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-xl-3 col-md-6">
-                <div class="cw-bento-card">
-                    <div class="cw-bento-top"><span class="cw-bento-title"><i class="fa fa-calendar text-success"></i> Heatmap SPT FM 2026</span></div>
-                    <?= cwRenderMonthlyHeatmap($reports, '#059669') ?>
-                </div>
-            </div>
-            <div class="col-xl-3 col-md-6">
-                <div class="cw-bento-card">
-                    <div class="cw-bento-top mb-1"><span class="cw-bento-title"><i class="fa fa-gauge-high text-success"></i> Tingkat Kepatuhan ISR</span><a href="verification.php?category_id=3" class="cw-drill-btn"><i class="fa fa-arrow-up-right-from-square"></i></a></div>
-                    <?= cwRenderTickGauge($fmCompPct, '#059669', $fmCompPct . '%', "$fmCompliant/" . count($gisStations) . " Sesuai") ?>
-                </div>
-            </div>
         </div>
-
-        <!-- Navigation Tabs -->
-        <ul class="nav nav-pills mb-4 nav-pills-balmon gap-2" id="rfmTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link <?= empty($activeTab) || $activeTab === 'map' ? 'active' : '' ?> rounded-pill px-4 fw-bold fs-13" id="tabBtnMap" data-bs-toggle="pill" data-bs-target="#tabContentMap" type="button" role="tab">
-                    <i class="fa fa-map-location-dot me-1"></i> Peta Sebaran
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link <?= $activeTab === 'list' ? 'active' : '' ?> rounded-pill px-4 fw-bold fs-13" id="tabBtnList" data-bs-toggle="pill" data-bs-target="#tabContentList" type="button" role="tab">
-                    <i class="fa fa-table me-1"></i> Rekapitulasi
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link <?= $activeTab === 'form' ? 'active' : '' ?> rounded-pill px-4 fw-bold fs-13" id="tabBtnForm" data-bs-toggle="pill" data-bs-target="#tabContentForm" type="button" role="tab">
-                    <i class="fa fa-file-signature me-1"></i> Formulir Pengukuran Radio FM
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link <?= $activeTab === 'draft' ? 'active' : '' ?> rounded-pill px-4 fw-bold fs-13 position-relative" id="tabBtnDraft" data-bs-toggle="pill" data-bs-target="#tabContentDraft" type="button" role="tab">
-                    <i class="fa fa-file-lines me-1"></i> Draft Laporan
-                    <span class="badge <?= count($draftReports) > 0 ? 'bg-warning text-dark' : 'bg-light text-muted' ?> ms-2 rounded-pill px-2" id="draftCountBadge">
-                        <?= count($draftReports) ?>
-                    </span>
-                </button>
-            </li>
-        </ul>
-
-        <div class="tab-content" id="rfmTabContent">
-            <!-- TAB 1: PETA SEBARAN GIS RADIO FM -->
-
-            <!-- TAB 1: PETA SEBARAN GIS & STATISTIK -->
-            <?php require_once __DIR__ . '/includes/modules/monitoring_fm/fm_map_tab.php'; ?>
-
-            <!-- TAB 2: FORMULIR PENGUKURAN TEKNIS (SEKSI A - J) -->
-            <?php require_once __DIR__ . '/includes/modules/monitoring_fm/fm_form_tab.php'; ?>
-
-            <!-- TAB 3 & 4: DRAFT PELAPORAN & LOG PENGUKURAN -->
-            <?php require_once __DIR__ . '/includes/modules/monitoring_fm/fm_draft_list_tab.php'; ?>
-        </div>
+        <script>
+        if (typeof window.showTab !== 'function') {
+            window.showTab = function(name) {
+                const map = { map: '#cwTabOverview', overview: '#cwTabOverview', form: '#cwTabForm', draft: '#cwTabDrafts', drafts: '#cwTabDrafts', list: '#cwTabRekap', listTab: '#cwTabRekap', rekap: '#cwTabRekap' };
+                const sel = map[name] || '#cwTabOverview';
+                const btn = document.querySelector('[data-bs-target="' + sel + '"]');
+                if (btn && window.bootstrap) { bootstrap.Tab.getOrCreateInstance(btn).show(); }
+            };
+        }
+        </script>
     </div>
 </div>
 

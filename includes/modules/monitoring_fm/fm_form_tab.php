@@ -1,4 +1,4 @@
-            <div class="tab-pane fade <?= $activeTab === 'form' ? 'show active' : '' ?>" id="tabContentForm" role="tabpanel">
+            <div class="tab-pane fade <?= ($cwActTab ?? $activeTab) === 'form' ? 'show active' : '' ?>" id="cwTabForm" role="tabpanel">
                 <div class="card border-0 shadow-sm" style="border-radius: 18px;" id="formPengukuranFM">
                     <!-- Form Header Banner -->
                     <div class="card-header bg-white border-bottom p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
