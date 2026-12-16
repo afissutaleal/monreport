@@ -601,6 +601,88 @@ select.col-search-box {
     color: var(--vx-card-text, #0f172a);
     word-break: break-word;
 }
+/* Non-hourly Clean Week & Day Agenda Views */
+.vx-week-clean-board {
+    min-width: 720px;
+    border: 1px solid var(--vx-border, #e2e8f0);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--vx-card-bg, #ffffff);
+}
+.vx-week-clean-head,
+.vx-week-clean-body {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.vx-week-clean-head .vx-day-hdr {
+    border-bottom: 1px solid var(--vx-border, #e2e8f0);
+    border-right: 1px solid var(--vx-border, #e2e8f0);
+    padding: 10px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+}
+.vx-week-clean-head .vx-day-hdr:last-child { border-right: none; }
+.vx-day-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 6px;
+    min-height: 290px;
+    border-right: 1px solid var(--vx-border, #e2e8f0);
+    cursor: pointer;
+}
+.vx-day-stack:last-child { border-right: none; }
+.vx-day-stack.vx-is-active { background: var(--vx-header-active, rgba(37, 99, 235, 0.04)); }
+.vx-agenda-card {
+    width: 100%;
+    text-align: left;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 9px;
+    background: var(--ev-color, #60A5FA);
+    color: #0f172a;
+    font-size: 11.5px;
+    line-height: 1.3;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.vx-agenda-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(15, 23, 42, 0.14);
+}
+.vx-agenda-card .vx-ev-title {
+    font-weight: 800;
+    font-size: 11.5px;
+    color: #0f172a;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.vx-agenda-card .vx-ev-meta {
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(15, 23, 42, 0.78);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.vx-day-agenda-wrap {
+    border: 1px solid var(--vx-border, #e2e8f0);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--vx-card-bg, #ffffff);
+}
+.vx-day-agenda-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    padding: 14px;
+}
 .vx-report-chip {
     display: inline-flex;
     align-items: center;
@@ -1565,47 +1647,33 @@ function getEventAccentClass(ev, colIdx, slotIdx, isFocusCol) {
     return '';
 }
 
-function renderTimeRulerHtml() {
-    let html = '<div class="vx-time-ruler">';
-    for (let h = 8; h <= 16; h++) {
-        html += `<div class="vx-hour-tick"><span>${String(h).padStart(2, '0')}:00</span></div>`;
+function renderAgendaCardsForDay(dayEvents, isWideDay = false) {
+    if (!dayEvents || dayEvents.length === 0) {
+        return `<div class="text-muted text-center fs-11 py-4 opacity-50">${isWideDay ? 'Tidak ada kegiatan terjadwal pada tanggal ini.' : 'Kosong'}</div>`;
     }
-    return html + '</div>';
-}
-
-function renderTimelineCardsForDay(dayEvents, colIdx, isWideDay = false, isFocusCol = false) {
-    const maxSlots = isWideDay ? 8 : 5;
-    const shown = dayEvents.slice(0, maxSlots);
-    const slotDurationPx = isWideDay ? 62 : 90;
-    const slotTops = isWideDay
-        ? [8, 72, 136, 200, 264, 328, 392, 456]
-        : [10, 108, 206, 304, 402];
-    const slotTimes = ['08:00 · 120m', '09:30 · 90m', '11:00 · 90m', '13:00 · 120m', '14:45 · 90m', '16:00 · 60m', '16:30 · 45m', '17:00 · 30m'];
-
+    const maxItems = isWideDay ? 50 : 8;
+    const shown = dayEvents.slice(0, maxItems);
     let html = '';
-    shown.forEach((ev, idx) => {
-        const cls = getEventAccentClass(ev, colIdx, idx, isFocusCol);
+    shown.forEach((ev) => {
         const iconCls = vxCatIcons[parseInt(ev.category_id || 1, 10)] || 'fa-calendar-check';
         const locClean = (ev.location || '').replace(/^Kota |^Kabupaten /i, '');
         const titleTxt = ev.source === 'report'
             ? (ev.cat_short || ev.title)
             : (isWideDay ? ev.title : (ev.short_title || ev.title));
         const metaTxt = ev.source === 'report'
-            ? `[Laporan] ${locClean} · ${slotTimes[idx]}`
-            : `${locClean || ev.spt_number} · ${slotTimes[idx]}`;
-        html += `<button type="button" class="vx-event-card ${cls}" style="top:${slotTops[idx]}px; height:${slotDurationPx}px; --ev-color:${getEventColor(ev)};" title="${escapeHtmlAttr(ev.title)}" onclick="event.stopPropagation(); openCalendarEvent('${ev.source}', ${ev.id})">
-            <div class="d-flex align-items-center justify-content-between gap-1">
-                <span class="vx-ev-ico"><i class="fa-solid ${iconCls}"></i></span>
-                ${ev.source === 'report' ? '<span class="badge bg-info bg-opacity-25 text-white fs-9 px-1.5">Lap</span>' : ''}
+            ? `[Laporan] ${locClean || ev.report_code || ''}`
+            : (locClean || ev.spt_number || '-');
+        html += `<button type="button" class="vx-agenda-card" style="--ev-color:${getEventColor(ev)};" title="${escapeHtmlAttr(ev.title)}" onclick="event.stopPropagation(); openCalendarEvent('${ev.source}', ${ev.id})">
+            <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                <span class="fs-10 fw-bold" style="color:#0f172a;"><i class="fa-solid ${iconCls} me-1"></i>${escapeHtmlText(ev.short_title || 'Monitoring')}</span>
+                ${ev.source === 'report' ? '<span class="badge bg-dark bg-opacity-25 text-dark fs-9 px-1.5">Lap</span>' : ''}
             </div>
-            <div>
-                <div class="vx-ev-title">${escapeHtmlText(titleTxt)}</div>
-                <div class="vx-ev-meta">${escapeHtmlText(metaTxt)}</div>
-            </div>
+            <div class="vx-ev-title">${escapeHtmlText(titleTxt)}</div>
+            <div class="vx-ev-meta">${escapeHtmlText(metaTxt)}</div>
         </button>`;
     });
-    if (dayEvents.length > maxSlots) {
-        html += `<button type="button" class="vx-more-pill" onclick="event.stopPropagation(); focusDayFromGrid('${dayEvents[0].start_date}', true)">+${dayEvents.length - maxSlots} kegiatan lainnya</button>`;
+    if (dayEvents.length > maxItems) {
+        html += `<button type="button" class="btn btn-xs btn-light border rounded-pill w-100 fs-10.5 fw-bold" onclick="event.stopPropagation(); focusDayFromGrid('${dayEvents[0].start_date}', true)">+${dayEvents.length - maxItems} lainnya</button>`;
     }
     return html;
 }
@@ -1629,8 +1697,8 @@ function renderCalendar() {
             rangeLbl.textContent = `${mon.getDate()} ${vxDayNamesShort[mon.getDay()]} - ${sun.getDate()} ${vxDayNamesShort[sun.getDay()]}`;
         }
 
-        let headHtml = `<div class="vx-axis-corner"><i class="fa-regular fa-calendar"></i></div>`;
-        let colsHtml = renderTimeRulerHtml();
+        let headHtml = '';
+        let colsHtml = '';
 
         for (let i = 0; i < 7; i++) {
             const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
@@ -1638,17 +1706,17 @@ function renderCalendar() {
             const isFocus = (ymd === calFocusDateStr);
             const dayEvents = events.filter(ev => ymd >= ev.start_date && ymd <= (ev.end_date || ev.start_date));
             headHtml += `<div class="vx-day-hdr ${isFocus ? 'vx-is-active' : ''}" onclick="focusDayFromGrid('${ymd}', false)" ondblclick="focusDayFromGrid('${ymd}', true)" title="Klik untuk sorot, klik ganda untuk tampilan Hari">
-                ${d.getDate()}, ${vxDayNamesFull[d.getDay()]}
+                ${d.getDate()} ${vxDayNamesShort[d.getDay()]} <span class="badge bg-secondary bg-opacity-10 text-muted ms-1 fs-9">${dayEvents.length}</span>
             </div>`;
-            colsHtml += `<div class="vx-day-col ${isFocus ? 'vx-is-active' : ''}" onclick="focusDayFromGrid('${ymd}', false)">
-                ${renderTimelineCardsForDay(dayEvents, i, false, isFocus)}
+            colsHtml += `<div class="vx-day-stack ${isFocus ? 'vx-is-active' : ''}" onclick="focusDayFromGrid('${ymd}', false)">
+                ${renderAgendaCardsForDay(dayEvents, false)}
             </div>`;
         }
 
         container.innerHTML = `<div class="vx-timeline-scroll">
-            <div class="vx-timeline-board" style="--vx-cols: 7;">
-                <div class="vx-head-row">${headHtml}</div>
-                <div class="vx-body-grid">${colsHtml}</div>
+            <div class="vx-week-clean-board">
+                <div class="vx-week-clean-head">${headHtml}</div>
+                <div class="vx-week-clean-body">${colsHtml}</div>
             </div>
         </div>`;
     } else if (calSubMode === 'day') {
@@ -1656,16 +1724,12 @@ function renderCalendar() {
             rangeLbl.textContent = `${focusDate.getDate()} ${vxMonthsShort[focusDate.getMonth()]} ${focusDate.getFullYear()} (${vxDayNamesFull[focusDate.getDay()]})`;
         }
         const dayEvents = events.filter(ev => calFocusDateStr >= ev.start_date && calFocusDateStr <= (ev.end_date || ev.start_date));
-        const headHtml = `<div class="vx-axis-corner"><i class="fa-regular fa-clock"></i></div>
-            <div class="vx-day-hdr vx-is-active" style="text-align:left; padding-left:16px;">
+        container.innerHTML = `<div class="vx-day-agenda-wrap">
+            <div class="vx-day-hdr vx-is-active text-start px-3 py-2.5 border-bottom fw-bold fs-13">
                 ${focusDate.getDate()} ${vxMonthsFull[focusDate.getMonth()]} ${focusDate.getFullYear()} &middot; ${dayEvents.length} Kegiatan
-            </div>`;
-        const bodyHtml = renderTimeRulerHtml() + `<div class="vx-day-col vx-is-active">${renderTimelineCardsForDay(dayEvents, 4, true, true)}</div>`;
-
-        container.innerHTML = `<div class="vx-timeline-scroll">
-            <div class="vx-timeline-board" style="--vx-cols: 1; min-width: 520px;">
-                <div class="vx-head-row">${headHtml}</div>
-                <div class="vx-body-grid">${bodyHtml}</div>
+            </div>
+            <div class="vx-day-agenda-grid">
+                ${renderAgendaCardsForDay(dayEvents, true)}
             </div>
         </div>`;
     } else {
