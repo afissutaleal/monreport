@@ -70,12 +70,13 @@ function normalizePersonBaseName(string $fullName): string {
 }
 
 function getPersonalYearSpts(PDO $pdo, array $targetUser, int $year): array {
-    $yrCol = function_exists('sqlYear') ? sqlYear('start_date') : "strftime('%Y', start_date)";
+    $yrCol = function_exists('sqlYear') ? sqlYear('ms.start_date') : "strftime('%Y', ms.start_date)";
     $stmt = $pdo->prepare("
-        SELECT id, spt_number, spt_date, title, category_id, category_ids, location, start_date, end_date, leader_id, leader_name, member_names, status
-        FROM monitoring_schedules
+        SELECT ms.id, ms.spt_number, ms.spt_date, ms.title, ms.category_id, ms.category_ids, ms.location, ms.start_date, ms.end_date, ms.leader_id, u.name AS leader_name, ms.member_names, ms.status
+        FROM monitoring_schedules ms
+        LEFT JOIN users u ON ms.leader_id = u.id
         WHERE {$yrCol} = ?
-        ORDER BY start_date ASC, id ASC
+        ORDER BY ms.start_date ASC, ms.id ASC
     ");
     $stmt->execute([(string)$year]);
     $all = $stmt->fetchAll(PDO::FETCH_ASSOC);
