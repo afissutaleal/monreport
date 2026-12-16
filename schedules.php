@@ -638,17 +638,16 @@ select.col-search-box {
 .vx-agenda-card {
     width: 100%;
     text-align: left;
-    border: none;
-    border-left: 4px solid rgba(255, 255, 255, 0.45);
-    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 12px;
     padding: 8px 10px;
-    background: var(--ev-color, #2563EB);
+    background: var(--ev-bg, var(--ev-color, #0B4188));
     color: #ffffff;
     font-size: 11.5px;
     line-height: 1.3;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
-    transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    box-shadow: 0 6px 14px -4px rgba(6, 33, 71, 0.35);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
 .vx-agenda-card:hover {
     transform: translateY(-1px);
@@ -904,11 +903,10 @@ select.col-search-box {
 .vx-m-cell.outside { opacity: 0.4; }
 .vx-m-cell.vx-is-active { border: 2px solid #b5e13b; }
 .vx-m-chip {
-    border: none;
-    border-left: 3.5px solid rgba(255, 255, 255, 0.55);
-    background: var(--ev-color, #2563EB) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: var(--ev-bg, var(--ev-color, #0B4188)) !important;
     color: #ffffff !important;
-    border-radius: 7px;
+    border-radius: 8px;
     padding: 4px 8px;
     font-size: 10.5px;
     font-weight: 700;
@@ -916,8 +914,8 @@ select.col-search-box {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
-    transition: transform 0.12s ease, filter 0.12s ease;
+    box-shadow: 0 4px 10px -2px rgba(6, 33, 71, 0.28);
+    transition: transform 0.14s ease, filter 0.14s ease;
 }
 .vx-m-chip:hover {
     filter: brightness(1.08);
@@ -1638,13 +1636,30 @@ const vxMonthsShort = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Ok
 const vxMonthsFull = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 const vxCatColors = {
-    1: '#2563EB', 2: '#F97316', 3: '#10B981', 4: '#8B5CF6',
-    5: '#D97706', 6: '#0891B2', 7: '#EF4444', 8: '#0D9488',
-    9: '#EC4899', 10: '#E11D48', 11: '#4F46E5'
+    1: '#0B4188', 2: '#C2410C', 3: '#059669', 4: '#6D28D9',
+    5: '#B45309', 6: '#0E7490', 7: '#B91C1C', 8: '#0F766E',
+    9: '#BE185D', 10: '#BE123C', 11: '#4F46E5'
+};
+const vxCatGradients = {
+    1:  'linear-gradient(135deg, #062147 0%, #0B4188 52%, #0EA5E9 100%)',
+    2:  'linear-gradient(135deg, #7C2D12 0%, #C2410C 52%, #F59E0B 100%)',
+    3:  'linear-gradient(135deg, #064E3B 0%, #059669 52%, #10B981 100%)',
+    4:  'linear-gradient(135deg, #3B0764 0%, #6D28D9 52%, #A855F7 100%)',
+    5:  'linear-gradient(135deg, #78350F 0%, #B45309 52%, #FBBF24 100%)',
+    6:  'linear-gradient(135deg, #083344 0%, #0E7490 52%, #06B6D4 100%)',
+    7:  'linear-gradient(135deg, #7F1D1D 0%, #B91C1C 52%, #EF4444 100%)',
+    8:  'linear-gradient(135deg, #134E4A 0%, #0F766E 52%, #14B8A6 100%)',
+    9:  'linear-gradient(135deg, #831843 0%, #BE185D 52%, #EC4899 100%)',
+    10: 'linear-gradient(135deg, #881337 0%, #BE123C 52%, #F43F5E 100%)',
+    11: 'linear-gradient(135deg, #312E81 0%, #4F46E5 52%, #7C3AED 100%)'
 };
 function getEventColor(ev) {
     const cid = parseInt(ev.category_id || 1, 10);
-    return vxCatColors[cid] || ev.color || '#2563EB';
+    return vxCatColors[cid] || ev.color || '#0B4188';
+}
+function getEventGradient(ev) {
+    const cid = parseInt(ev.category_id || 1, 10);
+    return vxCatGradients[cid] || 'linear-gradient(135deg, #062147 0%, #0B4188 52%, #0EA5E9 100%)';
 }
 function getEventAccentClass(ev, colIdx, slotIdx, isFocusCol) {
     if (ev.source === 'report') return 'vx-card-report';
@@ -1667,7 +1682,7 @@ function renderAgendaCardsForDay(dayEvents, isWideDay = false) {
         const metaTxt = ev.source === 'report'
             ? `[Laporan] ${locClean || ev.report_code || ''}`
             : (locClean || ev.spt_number || '-');
-        html += `<button type="button" class="vx-agenda-card" style="--ev-color:${getEventColor(ev)};" title="${escapeHtmlAttr(ev.title)}" onclick="event.stopPropagation(); openCalendarEvent('${ev.source}', ${ev.id})">
+        html += `<button type="button" class="vx-agenda-card" style="--ev-color:${getEventColor(ev)}; --ev-bg:${getEventGradient(ev)};" title="${escapeHtmlAttr(ev.title)}" onclick="event.stopPropagation(); openCalendarEvent('${ev.source}', ${ev.id})">
             <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
                 <span class="fs-10 fw-bold" style="color:rgba(255,255,255,0.92);"><i class="fa-solid ${iconCls} me-1"></i>${escapeHtmlText(ev.short_title || 'Monitoring')}</span>
                 ${ev.source === 'report' ? '<span class="badge bg-white bg-opacity-25 text-white fs-9 px-1.5">Lap</span>' : ''}
@@ -1761,7 +1776,7 @@ function renderCalendar() {
             let chips = '';
             dayEvents.slice(0, 3).forEach((ev, idx) => {
                 const lbl = ev.source === 'report' ? (`[Lap] ${ev.cat_short}`) : (ev.short_title || ev.title);
-                chips += `<button type="button" class="vx-m-chip" style="--ev-color:${getEventColor(ev)};" onclick="event.stopPropagation(); openCalendarEvent('${ev.source}', ${ev.id})" title="${escapeHtmlAttr(ev.title)}">${escapeHtmlText(lbl)}</button>`;
+                chips += `<button type="button" class="vx-m-chip" style="--ev-color:${getEventColor(ev)}; --ev-bg:${getEventGradient(ev)};" onclick="event.stopPropagation(); openCalendarEvent('${ev.source}', ${ev.id})" title="${escapeHtmlAttr(ev.title)}">${escapeHtmlText(lbl)}</button>`;
             });
             if (dayEvents.length > 3) {
                 chips += `<span class="fs-10 fw-bold opacity-75">+${dayEvents.length - 3} lagi</span>`;
