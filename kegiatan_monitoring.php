@@ -609,7 +609,7 @@ body[data-theme-version="dark"] .km-year-card {
             11 => 'Kualitas QoS',
         ];
         ?>
-        <section class="mr-mobile-app-launcher" aria-label="11 Kegiatan Monitoring Mobile">
+        <section class="mr-mobile-app-launcher km-mobile-launcher" aria-label="Kegiatan Monitoring Mobile">
             <div class="mr-mobile-app-head">
                 <span class="mr-mobile-app-title"><i class="fa-solid fa-tower-broadcast me-1 text-primary"></i> Kegiatan Monitoring</span>
                 <span class="mr-mobile-app-sub">TA <?= (int)$selectedYear ?></span>
@@ -617,7 +617,7 @@ body[data-theme-version="dark"] .km-year-card {
             <div class="mr-mobile-app-grid">
                 <a href="javascript:void(0);" onclick="openAppVaultModal()" class="mr-app-tile">
                     <span class="mr-app-squircle">
-                        <?= renderCustomCategoryIcon('vault', 44) ?>
+                        <?= renderCustomCategoryIcon('vault', 52) ?>
                     </span>
                     <span class="mr-app-label">Akun App</span>
                 </a>
@@ -630,7 +630,7 @@ body[data-theme-version="dark"] .km-year-card {
                 ?>
                     <a href="<?= $pageLink ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
                         <span class="mr-app-squircle">
-                            <?= renderCustomCategoryIcon($catId, 44) ?>
+                            <?= renderCustomCategoryIcon($catId, 52) ?>
                         </span>
                         <span class="mr-app-label"><?= htmlspecialchars($lbl) ?></span>
                     </a>

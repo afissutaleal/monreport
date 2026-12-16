@@ -195,7 +195,7 @@ $railCatLinks = [
         <i class="fa-solid fa-house-chimney fs-15"></i><span>Hub</span>
     </a>
     <a href="kegiatan_monitoring.php" class="<?= $isMonitoringActive ? 'is-active' : '' ?>">
-        <i class="fa-solid fa-tower-broadcast fs-15"></i><span>11 Mon</span>
+        <i class="fa-solid fa-tower-broadcast fs-15"></i><span>Mon</span>
     </a>
     <a href="verification.php" class="<?= $currentPage === 'verification.php' ? 'is-active' : '' ?>">
         <i class="fa-solid fa-file-shield fs-15"></i><span>Lapor</span>

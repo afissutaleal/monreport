@@ -673,6 +673,31 @@
             gap: 14px 6px;
         }
 
+        /* Full-page 3-column layout for Kegiatan Monitoring on mobile */
+        .km-mobile-launcher {
+            min-height: calc(100dvh - 205px);
+            display: flex !important;
+            flex-direction: column;
+            padding: 16px 14px 20px !important;
+            margin-bottom: 0 !important;
+        }
+
+        .km-mobile-launcher .mr-mobile-app-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            flex: 1 1 auto;
+            align-content: space-evenly;
+            gap: 18px 10px;
+        }
+
+        .km-mobile-launcher .mr-app-squircle {
+            width: 56px;
+            height: 56px;
+        }
+
+        .km-mobile-launcher .mr-app-label {
+            font-size: 12px;
+        }
+
         @media (max-width: 359.98px) {
             .mr-mobile-app-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
