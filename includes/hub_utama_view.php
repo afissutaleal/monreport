@@ -506,7 +506,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                                 </div>
                                 <div>
                                     <div class="hub-mon-name"><?= htmlspecialchars($catTitle) ?></div>
-                                    <div class="fs-10.5 text-muted mt-1"><?= (int)$cat['verified'] ?> Sah &bull; Cat #<?= $cid ?></div>
+                                    <div class="fs-10.5 text-muted mt-1"><?= (int)$cat['realized'] ?> Laporan Masuk</div>
                                 </div>
                             </a>
                         <?php endforeach; ?>
