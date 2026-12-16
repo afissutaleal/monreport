@@ -21,7 +21,7 @@ if (!$category) {
 }
 
 $pageTitle = "Pengukuran Stasiun Radio Siaran FM";
-$pageStyles = ['pages/monitoring.css', 'pages/monitoring-fm.css', 'pages/category-workspaces.css'];
+$pageStyles = ['pages/monitoring.css', 'pages/monitoring-fm.css', 'pages/category-workspaces.css', 'pages/monitoring-workspace.css'];
 
 
 // Modular Backend Data & Action Handlers
@@ -178,10 +178,6 @@ require_once __DIR__ . '/includes/sidebar.php';
 <!-- MODALS PREVIEW & EDIT DRAFT LAPORAN -->
 <?php require_once __DIR__ . '/includes/modules/monitoring_fm/fm_modals.php'; ?>
 
-<!-- Leaflet.js Assets for GIS Map -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
 <!-- Data GIS Ringan & Script Modular Monitoring FM -->
 <script>
     const rfmStationsData = <?php echo json_encode($gisStations, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
@@ -189,5 +185,13 @@ require_once __DIR__ . '/includes/sidebar.php';
     const rfmDraftIds = <?php echo json_encode(array_map('intval', array_column($draftReports, 'id'))); ?>;
 </script>
 <script src="assets/js/pages/monitoring-fm.js?v=<?= filemtime(__DIR__ . '/assets/js/pages/monitoring-fm.js') ?>"></script>
+<script>
+    window.showTab = function(name) {
+        const map = { map: '#cwTabOverview', overview: '#cwTabOverview', form: '#cwTabForm', formTab: '#cwTabForm', draft: '#cwTabDrafts', drafts: '#cwTabDrafts', list: '#cwTabRekap', listTab: '#cwTabRekap', rekap: '#cwTabRekap' };
+        const sel = map[name] || '#cwTabOverview';
+        const btn = document.querySelector('[data-bs-target="' + sel + '"]');
+        if (btn && window.bootstrap) { bootstrap.Tab.getOrCreateInstance(btn).show(); }
+    };
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
