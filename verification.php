@@ -765,7 +765,6 @@ if (!function_exists('vpRenderActionBtnsHtml')) {
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
                 <h2 class="font-comfortaa fw-bold mb-0 fs-18">Pelaporan &amp; Verifikasi Digital</h2>
-                <small class="text-muted fs-12"><?= htmlspecialchars($roleSubtitle) ?></small>
             </div>
             <div class="vp-mode-switch" role="group" aria-label="Mode Tampilan">
                 <button type="button" class="vp-mode-btn active" id="vpBtnMode_ringkas" onclick="setVpViewMode('ringkas')">

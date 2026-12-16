@@ -284,19 +284,6 @@ require_once __DIR__ . '/includes/sidebar.php';
 
 <div class="content-body">
     <div class="container-fluid">
-        <!-- Breadcrumb Header -->
-        <div class="row page-titles mb-3">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="index.php">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="diskusi_tim.php">Diskusi Tim</a></li>
-                <li class="breadcrumb-item active">
-                    <a href="javascript:void(0)">
-                        <?= $tab === 'personil' ? 'Personil Balmon Samarinda' : ($room === 'direct' ? ($targetOfficer ? 'Pesan Langsung: ' . htmlspecialchars($targetOfficer['name']) : 'Pesan Langsung') : htmlspecialchars($activeRoomDef['title'])) ?>
-                    </a>
-                </li>
-            </ol>
-        </div>
-
         <!-- Mode Switcher Tabs: Ruang Diskusi Tim vs Personil Balmon -->
         <div class="row mb-3">
             <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2">

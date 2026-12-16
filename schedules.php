@@ -841,15 +841,6 @@ select.col-search-box {
 
 <div class="content-body">
     <div class="container-fluid">
-        <!-- Breadcrumb Header -->
-        <div class="row page-titles mb-3">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="index.php">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="javascript:void(0)">Agenda & SPT</a></li>
-                <li class="breadcrumb-item active"><a href="javascript:void(0)">Rekapitulasi Monitoring</a></li>
-            </ol>
-        </div>
-
         <?php if (!empty($msgSuccess)): ?>
             <div class="alert alert-success alert-dismissible fade show py-2.5 px-3 fs-13 mb-3 d-flex align-items-center" role="alert">
                 <i class="material-symbols-outlined fs-20 me-2 text-success">check_circle</i>
@@ -872,7 +863,6 @@ select.col-search-box {
                     <i class="material-symbols-outlined text-primary fs-28 me-2">calendar_clock</i> 
                     Rekapitulasi & Jadwal Monitoring (Surat Perintah Tugas)
                 </h4>
-                <p class="text-muted fs-12 mb-0">Jadwal kegiatan monitoring Balai Monitor Kelas I Samarinda</p>
             </div>
             <div class="col-lg-5 col-md-12 text-lg-end card-header-actions">
                 <div class="d-inline-flex flex-wrap gap-2 align-items-center">
