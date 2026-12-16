@@ -1280,7 +1280,19 @@ select.col-search-box {
                                 <td class="text-dark"><?= htmlspecialchars($sch['location'] ?: '-') ?></td>
                                 <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($sDt ? date('d/m/Y', strtotime($sDt)) : '-') ?></td>
                                 <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($eDt ? date('d/m/Y', strtotime($eDt)) : '-') ?></td>
-                                <td class="text-muted" style="line-height: 1.25;"><?= htmlspecialchars($pelaksana ?: '-') ?></td>
+                                <td class="text-dark" style="line-height: 1.25;">
+                                    <?php
+                                    $rawMem = trim((string)($sch['member_names'] ?? ''));
+                                    if (strpos($rawMem, '[Tim ') !== false && strpos($rawMem, ' | ') !== false) {
+                                        $teamBlocks = explode(' | ', $rawMem);
+                                        foreach ($teamBlocks as $tb) {
+                                            echo '<div class="mb-1 pb-1 border-bottom border-light">' . htmlspecialchars($tb) . '</div>';
+                                        }
+                                    } else {
+                                        echo '<span class="text-muted">' . htmlspecialchars($pelaksana ?: '-') . '</span>';
+                                    }
+                                    ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -1987,6 +1999,14 @@ function openCalendarEvent(source, id) {
     } else {
         catBadges = `<span class="badge rounded-pill px-2 py-1 fs-10 fw-bold" style="background:${clr}20; color:${clr};">${escapeHtmlText(found.category_name || found.short_title || 'Monitoring')}</span>`;
     }
+    let membersHtml = '';
+    if (found.member_names) {
+        if (found.member_names.includes('[Tim ') && found.member_names.includes(' | ')) {
+            membersHtml = found.member_names.split(' | ').map(t => `<div class="fs-11 text-muted mt-1 pb-1 border-bottom" style="line-height:1.35;">${escapeHtmlText(t)}</div>`).join('');
+        } else {
+            membersHtml = `<div class="fs-11 text-muted mt-1" style="line-height:1.35;">${escapeHtmlText(found.member_names)}</div>`;
+        }
+    }
     panel.innerHTML = `
         <div class="mb-2">${catBadges}</div>
         <h6 class="fw-bold fs-14 mb-3" style="line-height:1.38;">${escapeHtmlText(found.title || '-')}</h6>
@@ -2005,7 +2025,7 @@ function openCalendarEvent(source, id) {
         <div class="vx-side-meta-item">
             <div class="vx-side-meta-lbl">Ketua &amp; Tim Petugas</div>
             <div class="vx-side-meta-val">${escapeHtmlText(found.leader_name || '-')}</div>
-            ${found.member_names ? `<div class="fs-11 text-muted mt-1" style="line-height:1.35;">${escapeHtmlText(found.member_names)}</div>` : ''}
+            ${membersHtml}
         </div>
         <button type="button" class="btn btn-outline-primary btn-sm w-100 rounded-pill mt-2 fw-bold" id="vxSideFullBtn">
             <i class="fa fa-expand me-1"></i> Lihat Pop-up Lengkap

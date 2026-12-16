@@ -204,15 +204,35 @@ function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $
                 'end_date'      => isset($colMap['end_date']) ? $normDate((string)($r[$colMap['end_date']] ?? '')) : null,
                 'leader_name'   => $leaderName,
                 'members'       => $membersInit !== '' ? [$membersInit] : [],
+                'teams'         => [
+                    [
+                        'task'    => $ttl,
+                        'leader'  => $leaderName,
+                        'members' => $membersInit !== '' ? [$membersInit] : [],
+                    ]
+                ],
                 'sppd'          => isset($colMap['sppd']) ? trim((string)($r[$colMap['sppd']] ?? '')) : '',
                 'status_raw'    => isset($colMap['status']) ? strtolower(trim((string)($r[$colMap['status']] ?? ''))) : '',
                 'notes'         => isset($colMap['notes']) ? trim((string)($r[$colMap['notes']] ?? '')) : '',
             ];
             $curIdx = count($entries) - 1;
         } elseif ($sptNo === '' && $curIdx >= 0 && isset($colMap['leader'])) {
-            $extraMember = trim((string)($r[$colMap['leader']] ?? ''));
-            if ($extraMember !== '') {
-                $entries[$curIdx]['members'][] = $extraMember;
+            $extraPerson = trim((string)($r[$colMap['leader']] ?? ''));
+            if ($ttl !== '') {
+                // Sub-tim baru di dalam SPT yang sama (misal Monitoring Rutin: Transportable / HF / Bergerak)
+                if (sptIsAllowedMonitoringActivity($ttl)) {
+                    $entries[$curIdx]['teams'][] = [
+                        'task'    => $ttl,
+                        'leader'  => $extraPerson,
+                        'members' => [],
+                    ];
+                }
+            } elseif ($extraPerson !== '') {
+                $entries[$curIdx]['members'][] = $extraPerson;
+                $tLast = count($entries[$curIdx]['teams']) - 1;
+                if ($tLast >= 0) {
+                    $entries[$curIdx]['teams'][$tLast]['members'][] = $extraPerson;
+                }
             }
         }
     }
@@ -249,11 +269,44 @@ function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $
             $ed = $e['end_date'] ?? $sd;
             $loc = $e['location'] !== '' ? $e['location'] : 'Kalimantan Timur';
             $tgt = $e['target_object'] !== '' ? $e['target_object'] : $loc;
-            $membersStr = implode(', ', $e['members']);
-            $leaderId = $resolveLeader($e['leader_name']);
-            $cids = $detectCats($e['title']);
+            $teams = $e['teams'] ?? [];
+            $allCats = [];
+            $allTitles = [];
+            foreach ($teams as $tm) {
+                $tTask = trim((string)($tm['task'] ?? ''));
+                if ($tTask !== '') {
+                    $allTitles[] = $tTask;
+                    foreach ($detectCats($tTask) as $cid) {
+                        $allCats[] = $cid;
+                    }
+                }
+            }
+            $cids = !empty($allCats) ? array_values(array_unique($allCats)) : $detectCats($e['title']);
             $catId = $cids[0];
             $catIdsJson = json_encode($cids);
+
+            if (count($teams) > 1) {
+                $teamParts = [];
+                foreach ($teams as $tIdx => $tm) {
+                    $tmLabel = 'Tim ' . ($tIdx + 1);
+                    $tmTask = trim((string)($tm['task'] ?? ''));
+                    $tmLead = trim((string)($tm['leader'] ?? ''));
+                    $tmMems = implode(', ', $tm['members'] ?? []);
+                    $line = "[{$tmLabel}";
+                    if ($tmTask !== '') $line .= " - {$tmTask}";
+                    $line .= "] ";
+                    if ($tmLead !== '') $line .= "Ketua: {$tmLead}";
+                    if ($tmMems !== '') $line .= ($tmLead !== '' ? '; ' : '') . "Anggota: {$tmMems}";
+                    $teamParts[] = $line;
+                }
+                $membersStr = implode(" | ", $teamParts);
+                $combinedTitle = implode(' + ', array_values(array_unique($allTitles)));
+            } else {
+                $membersStr = implode(', ', $e['members']);
+                $combinedTitle = $e['title'];
+            }
+            $leaderId = $resolveLeader($e['leader_name']);
+            $e['title'] = $combinedTitle;
 
             if (in_array($e['status_raw'], ['selesai', 'completed'], true)) {
                 $st = 'completed';
