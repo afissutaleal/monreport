@@ -1195,17 +1195,50 @@ select.col-search-box {
                     <input type="text" id="sptRefSearch" class="form-control form-control-sm rounded-pill" style="width: 210px;" placeholder="Cari SPT / uraian / lokasi..." oninput="filterSptRefTable()">
                 </div>
             </div>
-            <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
-                <table class="table table-hover align-middle mb-0 fs-12" id="sptRefTable">
-                    <thead class="table-light" style="position: sticky; top: 0; z-index: 2;">
-                        <tr>
-                            <th class="text-center" style="width: 44px;">No</th>
-                            <th style="width: 165px;">Nomor &amp; Tgl SPT</th>
-                            <th style="min-width: 250px;">Dalam Rangka / Uraian</th>
-                            <th style="width: 185px;">Kategori di Kalender</th>
-                            <th style="width: 145px;">Tujuan / Lokasi</th>
-                            <th style="width: 135px;">Tgl Pelaksanaan</th>
-                            <th style="min-width: 170px;">Ketua &amp; Pelaksana</th>
+            <div class="table-responsive" style="max-height: 480px; overflow: auto;">
+                <style>
+                #sptRefTable { border-collapse: collapse; width: 100%; font-size: 11.5px; background: #fff; }
+                #sptRefTable th, #sptRefTable td { border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: middle; }
+                #sptRefTable thead tr.sheet-col-letters th {
+                    background: #e2e8f0; color: #475569; font-family: 'JetBrains Mono', monospace;
+                    font-size: 10px; font-weight: 700; text-align: center; padding: 3px 6px;
+                    position: sticky; top: 0; z-index: 3;
+                }
+                #sptRefTable thead tr.sheet-col-titles th {
+                    background: #f1f5f9; color: #0f172a; font-size: 11px; font-weight: 800;
+                    white-space: nowrap; position: sticky; top: 22px; z-index: 3;
+                }
+                #sptRefTable tbody td.sheet-row-num {
+                    background: #f8fafc; color: #64748b; font-family: 'JetBrains Mono', monospace;
+                    font-size: 10.5px; font-weight: 700; text-align: center; width: 38px;
+                }
+                #sptRefTable tbody tr:hover td { background: #eff6ff !important; }
+                </style>
+                <table class="mb-0" id="sptRefTable">
+                    <thead>
+                        <tr class="sheet-col-letters">
+                            <th></th>
+                            <th>A</th>
+                            <th>B</th>
+                            <th>C</th>
+                            <th>D</th>
+                            <th>E</th>
+                            <th>F</th>
+                            <th>G</th>
+                            <th>H</th>
+                            <th>I</th>
+                        </tr>
+                        <tr class="sheet-col-titles">
+                            <th class="text-center">#</th>
+                            <th class="text-center" style="width: 40px;">No</th>
+                            <th style="min-width: 155px;">Nomor SPT</th>
+                            <th style="width: 90px;">Tgl SPT</th>
+                            <th style="min-width: 260px;">Dalam Rangka / Uraian</th>
+                            <th style="min-width: 165px;">Kategori Kalender</th>
+                            <th style="min-width: 135px;">Tujuan / Lokasi</th>
+                            <th style="width: 92px;">Tgl Berangkat</th>
+                            <th style="width: 92px;">Tgl Kembali</th>
+                            <th style="min-width: 190px;">Pelaksana / Tim</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1216,7 +1249,7 @@ select.col-search-box {
                             $sptDt = !empty($sch['spt_date']) ? date('d/m/Y', strtotime($sch['spt_date'])) : '-';
                             $pelaksana = trim((string)($sch['leader_name'] ?? ''));
                             if (!empty($sch['member_names'])) {
-                                $pelaksana .= ($pelaksana !== '' ? ' · ' : '') . $sch['member_names'];
+                                $pelaksana .= ($pelaksana !== '' ? '; ' : '') . $sch['member_names'];
                             }
                             $searchBlob = strtolower(($sch['spt_number'] ?? '') . ' ' . ($sch['title'] ?? '') . ' ' . ($sch['location'] ?? '') . ' ' . $pelaksana);
                         ?>
@@ -1226,35 +1259,28 @@ select.col-search-box {
                                 style="cursor: pointer;"
                                 onclick="jumpToSptOnCalendar(<?= (int)$sch['id'] ?>, '<?= htmlspecialchars($sDt) ?>')"
                                 title="Klik untuk sorot di kalender & lihat detail">
-                                <td class="text-center fw-bold text-muted"><?= $idx + 1 ?></td>
-                                <td>
-                                    <div class="font-monospace fw-bold text-primary fs-11.5"><?= htmlspecialchars($sch['spt_number'] ?: '-') ?></div>
-                                    <small class="text-muted fs-10.5">Tgl SPT: <?= htmlspecialchars($sptDt) ?></small>
-                                </td>
-                                <td style="line-height: 1.35;">
-                                    <div class="fw-semibold text-dark"><?= htmlspecialchars($sch['title'] ?: '-') ?></div>
-                                </td>
+                                <td class="sheet-row-num"><?= $idx + 1 ?></td>
+                                <td class="text-center fw-bold text-dark"><?= $idx + 1 ?></td>
+                                <td class="font-monospace fw-semibold text-primary text-nowrap"><?= htmlspecialchars($sch['spt_number'] ?: '-') ?></td>
+                                <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($sptDt) ?></td>
+                                <td class="text-dark" style="line-height: 1.3;"><?= htmlspecialchars($sch['title'] ?: '-') ?></td>
                                 <td>
                                     <div class="d-flex flex-wrap gap-1">
                                         <?php if (!empty($sch['categories_list'])): ?>
                                             <?php foreach ($sch['categories_list'] as $cItem):
                                                 $cHex = $catHexColors[(int)$cItem['id']] ?? '#0B4188';
                                             ?>
-                                                <span class="badge rounded-pill px-2 py-1 fs-10 text-white" style="background: <?= $cHex ?>;">
+                                                <span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background: <?= $cHex ?>;">
                                                     <?= htmlspecialchars($cItem['short_title'] ?: $cItem['name']) ?>
                                                 </span>
                                             <?php endforeach; ?>
                                         <?php endif; ?>
                                     </div>
                                 </td>
-                                <td><?= htmlspecialchars($sch['location'] ?: '-') ?></td>
-                                <td class="text-nowrap font-monospace fs-11">
-                                    <?= htmlspecialchars($sDt ? date('d/m/y', strtotime($sDt)) : '-') ?>
-                                    <?php if ($eDt && $eDt !== $sDt): ?>
-                                        s/d <?= htmlspecialchars(date('d/m/y', strtotime($eDt))) ?>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="fs-11 text-muted"><?= htmlspecialchars($pelaksana ?: '-') ?></td>
+                                <td class="text-dark"><?= htmlspecialchars($sch['location'] ?: '-') ?></td>
+                                <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($sDt ? date('d/m/Y', strtotime($sDt)) : '-') ?></td>
+                                <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($eDt ? date('d/m/Y', strtotime($eDt)) : '-') ?></td>
+                                <td class="text-muted" style="line-height: 1.25;"><?= htmlspecialchars($pelaksana ?: '-') ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
