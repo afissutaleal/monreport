@@ -1,7 +1,7 @@
 <?php
 // kalender_pribadi.php — Kalender Pribadi Pegawai (1 Tahun) & To-Do List Pekerjaan Harian
 require_once __DIR__ . '/includes/auth.php';
-requireLogin();
+requireAuth();
 require_once __DIR__ . '/includes/modules/personal_calendar_helper.php';
 
 $pdo = getDbConnection();
