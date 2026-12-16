@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $themeVersion = $_COOKIE['version'] ?? 'light';
-$startLit = !empty($error);
+$startBloomed = !empty($error);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -66,20 +66,19 @@ $startLit = !empty($error);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
     <style>
         :root {
-            --bg-void: #050b16;
-            --bg-navy: #0b1629;
-            --bg-card: rgba(13, 25, 48, 0.78);
-            --bg-panel: rgba(9, 18, 36, 0.72);
-            --border-glass: rgba(148, 184, 232, 0.16);
-            --border-lit: rgba(253, 200, 68, 0.35);
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --kemkomdigi-blue: #3b77bc;
-            --kemkomdigi-navy: #14375e;
-            --amber: #fdc844;
-            --amber-deep: #f59e0b;
+            --bg-forest-deep: #04130c;
+            --bg-forest-mid: #072216;
+            --bg-card: rgba(7, 30, 20, 0.80);
+            --bg-panel: rgba(5, 22, 14, 0.76);
+            --border-glass: rgba(110, 231, 183, 0.18);
+            --border-bloom: rgba(52, 211, 153, 0.42);
+            --text-main: #f0fdf4;
+            --text-muted: #94b8a5;
             --emerald: #10b981;
-            --indigo: #6366f1;
+            --emerald-bright: #34d399;
+            --lime: #84cc16;
+            --sun-gold: #fbbf24;
+            --teal-deep: #064e3b;
             --danger: #ef4444;
         }
 
@@ -92,17 +91,17 @@ $startLit = !empty($error);
         html, body {
             min-height: 100%;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-void);
+            background-color: var(--bg-forest-deep);
             color: var(--text-main);
             overflow-x: hidden;
         }
 
         ::selection {
-            background: var(--amber);
-            color: var(--kemkomdigi-navy);
+            background: var(--emerald-bright);
+            color: #042f2e;
         }
 
-        /* Background canvas with square grid + ambient ribbons */
+        /* Garden Canvas with Subtle Botanical Grid */
         .stage {
             position: relative;
             min-height: 100vh;
@@ -111,9 +110,16 @@ $startLit = !empty($error);
             justify-content: center;
             padding: 28px 18px 40px;
             background:
-                radial-gradient(circle at 50% 0%, rgba(59, 119, 188, 0.12), transparent 55%),
-                linear-gradient(180deg, #040914 0%, #091326 55%, #050b16 100%);
-            transition: background 0.7s ease;
+                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14), transparent 58%),
+                linear-gradient(180deg, #03110b 0%, #072216 55%, #04130c 100%);
+            transition: background 0.8s ease;
+        }
+
+        body.garden-bloomed .stage {
+            background:
+                radial-gradient(circle at 82% 10%, rgba(251, 191, 36, 0.16), transparent 45%),
+                radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.22), transparent 55%),
+                linear-gradient(160deg, #041b12 0%, #063423 52%, #041a11 100%);
         }
 
         .stage::before {
@@ -121,21 +127,21 @@ $startLit = !empty($error);
             position: fixed;
             inset: 0;
             background-image:
-                linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+                linear-gradient(to right, rgba(110, 231, 183, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(110, 231, 183, 0.045) 1px, transparent 1px);
             background-size: 38px 38px;
             mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 25%, transparent 80%);
             pointer-events: none;
             z-index: 0;
         }
 
-        /* Ambient blurred wave orbs */
+        /* Ambient Garden Orbs (Fireflies & Morning Dew) */
         .ambient-orb {
             position: fixed;
             border-radius: 999px;
             filter: blur(95px);
             pointer-events: none;
-            opacity: 0.16;
+            opacity: 0.18;
             transition: opacity 0.8s ease, transform 0.8s ease;
             z-index: 0;
         }
@@ -143,7 +149,7 @@ $startLit = !empty($error);
         .orb-1 {
             width: 440px;
             height: 440px;
-            background: #3b77bc;
+            background: #10b981;
             top: -120px;
             left: -100px;
         }
@@ -151,27 +157,27 @@ $startLit = !empty($error);
         .orb-2 {
             width: 380px;
             height: 380px;
-            background: #fdc844;
+            background: #84cc16;
             bottom: -140px;
             right: 8%;
-            opacity: 0.08;
+            opacity: 0.10;
         }
 
         .orb-3 {
             width: 320px;
             height: 320px;
-            background: #6366f1;
+            background: #34d399;
             top: 30%;
             right: -120px;
-            opacity: 0.10;
+            opacity: 0.12;
         }
 
-        body.lamp-lit .orb-1 { opacity: 0.34; }
-        body.lamp-lit .orb-2 { opacity: 0.24; }
-        body.lamp-lit .orb-3 { opacity: 0.22; }
+        body.garden-bloomed .orb-1 { opacity: 0.36; }
+        body.garden-bloomed .orb-2 { opacity: 0.26; }
+        body.garden-bloomed .orb-3 { opacity: 0.28; }
 
-        /* Lamp Spotlight Cone from Top-Right */
-        .spotlight-cone {
+        /* Sunbeam / Morning Mist Glow from Top-Right */
+        .sunlight-cone {
             position: fixed;
             top: -40px;
             right: -40px;
@@ -179,26 +185,26 @@ $startLit = !empty($error);
             height: 115vh;
             background: radial-gradient(
                 ellipse 75% 65% at 86% 12%,
-                rgba(253, 200, 68, 0.22) 0%,
-                rgba(253, 200, 68, 0.09) 32%,
-                rgba(59, 119, 188, 0.06) 58%,
+                rgba(52, 211, 153, 0.20) 0%,
+                rgba(132, 204, 22, 0.10) 34%,
+                rgba(251, 191, 36, 0.06) 58%,
                 transparent 80%
             );
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
             z-index: 1;
         }
 
-        body.lamp-lit .spotlight-cone {
+        body.garden-bloomed .sunlight-cone {
             opacity: 1;
         }
 
-        /* Interactive Hanging/Table Lamp Widget (Top-Right) */
-        .lamp-rig {
+        /* Interactive Watering Can & Potted Plant Widget (Top-Right) */
+        .garden-rig {
             position: fixed;
-            top: 0;
-            right: 28px;
+            top: 8px;
+            right: 24px;
             z-index: 30;
             display: flex;
             flex-direction: column;
@@ -206,132 +212,137 @@ $startLit = !empty($error);
             user-select: none;
         }
 
-        .lamp-mount {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        .lamp-wire {
-            width: 2px;
-            height: 22px;
-            background: linear-gradient(180deg, #475569, #94a3b8);
-        }
-
-        .lamp-shade {
-            position: relative;
-            width: 78px;
-            height: 44px;
-            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-            border: 1.5px solid rgba(148, 163, 184, 0.3);
-            border-radius: 40px 40px 10px 10px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
-            display: flex;
-            align-items: flex-end;
-            justify-content: center;
-            transition: all 0.4s ease;
-        }
-
-        body.lamp-lit .lamp-shade {
-            border-color: rgba(253, 200, 68, 0.65);
-            box-shadow: 0 10px 30px rgba(253, 200, 68, 0.28);
-        }
-
-        .lamp-bulb {
-            width: 26px;
-            height: 12px;
-            border-radius: 0 0 16px 16px;
-            background: #334155;
-            margin-bottom: -6px;
-            transition: all 0.35s ease;
-        }
-
-        body.lamp-lit .lamp-bulb {
-            background: #fef08a;
-            box-shadow: 0 0 22px 6px rgba(253, 200, 68, 0.85), 0 0 48px 14px rgba(253, 200, 68, 0.35);
-        }
-
-        /* Pull Chain */
-        .pull-chain-btn {
-            background: none;
-            border: none;
+        .garden-interactive-btn {
+            background: rgba(6, 40, 26, 0.72);
+            border: 1.5px solid rgba(110, 231, 183, 0.28);
+            border-radius: 20px;
+            padding: 8px 12px 6px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 0 10px 6px;
-            margin-left: 24px;
-            margin-top: -2px;
-            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, border-color 0.35s ease, box-shadow 0.35s ease;
         }
 
-        .pull-chain-btn:hover {
-            transform: translateY(4px);
+        .garden-interactive-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(52, 211, 153, 0.65);
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.28);
         }
 
-        .pull-chain-btn.pulling {
-            transform: translateY(14px);
+        body.garden-bloomed .garden-interactive-btn {
+            border-color: rgba(52, 211, 153, 0.55);
+            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.25);
         }
 
-        .chain-links {
-            width: 2px;
-            height: 44px;
-            background: repeating-linear-gradient(
-                to bottom,
-                #cbd5e1 0px,
-                #cbd5e1 3px,
-                transparent 3px,
-                transparent 5px
-            );
+        .garden-svg {
+            width: 86px;
+            height: 76px;
+            overflow: visible;
         }
 
-        .chain-knob {
-            width: 11px;
-            height: 16px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #fde047, #f59e0b);
-            border: 1.5px solid #fef9c3;
-            box-shadow: 0 0 10px rgba(253, 200, 68, 0.55);
+        .watering-can-group {
+            transform-origin: 54px 20px;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        .click-here-cta {
+        .garden-rig.pouring .watering-can-group {
+            transform: rotate(-28deg) translate(-4px, 3px);
+        }
+
+        .water-drops {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .garden-rig.pouring .water-drops {
+            opacity: 1;
+        }
+
+        @keyframes dropFall {
+            0% { transform: translateY(0); opacity: 0.95; }
+            100% { transform: translateY(18px); opacity: 0; }
+        }
+
+        .garden-rig.pouring .w-drop-1 { animation: dropFall 0.45s ease-in infinite; }
+        .garden-rig.pouring .w-drop-2 { animation: dropFall 0.45s ease-in infinite 0.15s; }
+        .garden-rig.pouring .w-drop-3 { animation: dropFall 0.45s ease-in infinite 0.28s; }
+
+        /* Plant growth transitions */
+        .plant-stem-bloom {
+            transform-origin: 26px 60px;
+            transform: scaleY(0.55);
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        body.garden-bloomed .plant-stem-bloom {
+            transform: scaleY(1);
+        }
+
+        .plant-leaf-left,
+        .plant-leaf-right {
+            transform-origin: 26px 46px;
+            transform: scale(0.65);
+            opacity: 0.7;
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+        }
+        body.garden-bloomed .plant-leaf-left,
+        body.garden-bloomed .plant-leaf-right {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .plant-flower {
+            transform-origin: 26px 32px;
+            transform: scale(0);
+            opacity: 0;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.18s, opacity 0.45s ease 0.18s;
+        }
+        body.garden-bloomed .plant-flower {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Floating SIRAM DISINI pill */
+        .water-here-cta {
             margin-top: 8px;
-            padding: 7px 14px;
+            padding: 5px 12px;
             border-radius: 999px;
-            border: 1px solid rgba(253, 200, 68, 0.85);
-            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-            color: #0f172a;
-            font-size: 11px;
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            color: #032217;
+            border: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
             font-weight: 800;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            letter-spacing: 0.06em;
             display: inline-flex;
             align-items: center;
             gap: 5px;
             cursor: pointer;
-            box-shadow: 0 0 22px rgba(253, 200, 68, 0.55), 0 6px 16px rgba(0, 0, 0, 0.45);
-            animation: pulseGlow 1.9s infinite ease-in-out;
+            box-shadow: 0 0 22px rgba(52, 211, 153, 0.55), 0 6px 16px rgba(0, 0, 0, 0.45);
+            animation: pulseGreenGlow 1.9s infinite ease-in-out;
             transition: opacity 0.4s ease, transform 0.3s ease;
         }
 
-        .click-here-cta:hover {
+        .water-here-cta:hover {
             transform: scale(1.06);
         }
 
-        body.lamp-lit .click-here-cta {
+        body.garden-bloomed .water-here-cta {
             opacity: 0;
             pointer-events: none;
             transform: translateY(-6px) scale(0.92);
         }
 
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 18px rgba(253, 200, 68, 0.45), 0 6px 16px rgba(0, 0, 0, 0.45); }
-            50% { box-shadow: 0 0 32px rgba(253, 200, 68, 0.85), 0 6px 20px rgba(0, 0, 0, 0.5); }
+        @keyframes pulseGreenGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(52, 211, 153, 0.45), 0 6px 16px rgba(0, 0, 0, 0.45); }
+            50% { box-shadow: 0 0 32px rgba(132, 204, 22, 0.85), 0 6px 20px rgba(0, 0, 0, 0.5); }
         }
 
-        /* Dark Mode Prompt Overlay (When Unlit) */
-        .unlit-prompt {
+        /* Garden Welcome Overlay (Before Watering) */
+        .dry-prompt {
             position: fixed;
             inset: 0;
             z-index: 15;
@@ -341,26 +352,27 @@ $startLit = !empty($error);
             justify-content: center;
             text-align: center;
             padding: 24px;
-            background: rgba(3, 7, 16, 0.62);
-            backdrop-filter: blur(4px);
+            background: rgba(3, 14, 9, 0.64);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
             transition: opacity 0.65s ease, visibility 0.65s ease;
         }
 
-        body.lamp-lit .unlit-prompt {
+        body.garden-bloomed .dry-prompt {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
         }
 
-        .unlit-badge {
+        .dry-badge {
             display: inline-flex;
             align-items: center;
             gap: 8px;
             padding: 6px 14px;
             border-radius: 999px;
-            background: rgba(253, 200, 68, 0.12);
-            border: 1px solid rgba(253, 200, 68, 0.35);
-            color: var(--amber);
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            color: var(--emerald-bright);
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             font-weight: 700;
@@ -368,42 +380,42 @@ $startLit = !empty($error);
             margin-bottom: 18px;
         }
 
-        .unlit-prompt h2 {
+        .dry-prompt h2 {
             font-family: 'Comfortaa', sans-serif;
             font-size: clamp(24px, 4vw, 34px);
             font-weight: 700;
-            color: #f8fafc;
+            color: #f0fdf4;
             margin-bottom: 10px;
             letter-spacing: -0.02em;
         }
 
-        .unlit-prompt p {
-            max-width: 460px;
+        .dry-prompt p {
+            max-width: 470px;
             font-size: 14px;
             line-height: 1.65;
-            color: #94a3b8;
+            color: #a7c4b5;
             margin-bottom: 26px;
         }
 
-        .unlit-open-btn {
+        .dry-open-btn {
             display: inline-flex;
             align-items: center;
             gap: 10px;
             padding: 13px 26px;
             border-radius: 999px;
-            border: 1px solid rgba(253, 200, 68, 0.55);
-            background: linear-gradient(135deg, #fdc844 0%, #f59e0b 100%);
-            color: #0b1629;
+            border: 1px solid rgba(132, 204, 22, 0.55);
+            background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+            color: #022c22;
             font-size: 14px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 12px 32px rgba(253, 200, 68, 0.32);
+            box-shadow: 0 12px 32px rgba(16, 185, 129, 0.35);
             transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
-        .unlit-open-btn:hover {
+        .dry-open-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 16px 38px rgba(253, 200, 68, 0.48);
+            box-shadow: 0 16px 38px rgba(52, 211, 153, 0.52);
         }
 
         /* Main Split Glassmorphic Portal Card */
@@ -413,13 +425,13 @@ $startLit = !empty($error);
             width: 100%;
             max-width: 1020px;
             opacity: 0.18;
-            filter: blur(5px) brightness(0.42);
+            filter: blur(5px) brightness(0.45);
             transform: scale(0.97) translateY(10px);
             transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;
         }
 
-        body.lamp-lit .portal-wrapper {
+        body.garden-bloomed .portal-wrapper {
             opacity: 1;
             filter: blur(0) brightness(1);
             transform: scale(1) translateY(0);
@@ -441,19 +453,19 @@ $startLit = !empty($error);
             transition: border-color 0.6s ease, box-shadow 0.6s ease;
         }
 
-        body.lamp-lit .portal-card {
-            border-color: rgba(253, 200, 68, 0.24);
+        body.garden-bloomed .portal-card {
+            border-color: rgba(52, 211, 153, 0.28);
             box-shadow:
-                0 30px 80px -15px rgba(0, 0, 0, 0.82),
-                0 0 55px -12px rgba(253, 200, 68, 0.14);
+                0 30px 80px -15px rgba(0, 0, 0, 0.8),
+                0 0 55px -12px rgba(16, 185, 129, 0.18);
         }
 
         /* Left Column */
         .portal-info {
             position: relative;
             padding: 36px 34px;
-            background: linear-gradient(155deg, rgba(20, 55, 94, 0.58) 0%, rgba(10, 21, 42, 0.85) 100%);
-            border-right: 1px solid rgba(148, 184, 232, 0.12);
+            background: linear-gradient(155deg, rgba(6, 78, 59, 0.62) 0%, rgba(4, 24, 16, 0.88) 100%);
+            border-right: 1px solid rgba(110, 231, 183, 0.14);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -470,12 +482,12 @@ $startLit = !empty($error);
             width: 54px;
             height: 54px;
             border-radius: 16px;
-            background: rgba(255, 255, 255, 0.94);
+            background: rgba(255, 255, 255, 0.95);
             padding: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 24px rgba(253, 200, 68, 0.26);
+            box-shadow: 0 0 24px rgba(52, 211, 153, 0.30);
             flex-shrink: 0;
         }
 
@@ -500,17 +512,17 @@ $startLit = !empty($error);
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.08em;
-            color: var(--amber);
+            color: var(--emerald-bright);
             margin-top: 3px;
         }
 
-        /* Bespoke Telemetry Hero Visual */
+        /* Botanical Spectrum Hero Visual */
         .hero-telemetry {
             position: relative;
             border-radius: 20px;
             padding: 20px;
-            background: linear-gradient(135deg, #0b1830 0%, #102a45 60%, #163a61 100%);
-            border: 1px solid rgba(96, 165, 250, 0.22);
+            background: linear-gradient(135deg, #042419 0%, #063b29 60%, #0a4f36 100%);
+            border: 1px solid rgba(52, 211, 153, 0.25);
             overflow: hidden;
             min-height: 176px;
             display: flex;
@@ -538,11 +550,11 @@ $startLit = !empty($error);
             width: fit-content;
             padding: 5px 11px;
             border-radius: 999px;
-            background: rgba(5, 11, 22, 0.65);
-            border: 1px solid rgba(253, 200, 68, 0.35);
+            background: rgba(4, 19, 12, 0.72);
+            border: 1px solid rgba(132, 204, 22, 0.4);
             font-size: 11px;
             font-weight: 600;
-            color: #fde68a;
+            color: #bef264;
         }
 
         .hero-wave-svg {
@@ -561,7 +573,7 @@ $startLit = !empty($error);
             justify-content: space-between;
             gap: 10px;
             font-size: 11.5px;
-            color: #cbd5e1;
+            color: #cce7d8;
         }
 
         .hero-caption strong {
@@ -572,7 +584,7 @@ $startLit = !empty($error);
         .info-desc {
             font-size: 13.5px;
             line-height: 1.65;
-            color: #cbd5e1;
+            color: #cce7d8;
         }
 
         .status-grid {
@@ -584,8 +596,8 @@ $startLit = !empty($error);
         .status-box {
             padding: 13px 14px;
             border-radius: 16px;
-            background: rgba(5, 11, 22, 0.65);
-            border: 1px solid rgba(148, 184, 232, 0.14);
+            background: rgba(4, 19, 12, 0.7);
+            border: 1px solid rgba(110, 231, 183, 0.16);
         }
 
         .status-label {
@@ -593,7 +605,7 @@ $startLit = !empty($error);
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 0.08em;
-            color: #94a3b8;
+            color: #94b8a5;
             text-transform: uppercase;
             margin-bottom: 6px;
         }
@@ -604,23 +616,23 @@ $startLit = !empty($error);
             gap: 8px;
             font-size: 13px;
             font-weight: 700;
-            color: #f8fafc;
+            color: #f0fdf4;
         }
 
         .dot-live {
             width: 8px;
             height: 8px;
             border-radius: 999px;
-            background: var(--emerald);
-            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            background: var(--emerald-bright);
+            box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
             animation: pingDot 1.8s infinite;
             flex-shrink: 0;
         }
 
         @keyframes pingDot {
-            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-            70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
         }
 
         /* Right Column (Auth Form) */
@@ -639,9 +651,9 @@ $startLit = !empty($error);
             width: fit-content;
             padding: 5px 12px;
             border-radius: 999px;
-            background: rgba(253, 200, 68, 0.12);
-            border: 1px solid rgba(253, 200, 68, 0.35);
-            color: var(--amber);
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.38);
+            color: var(--emerald-bright);
             font-family: 'JetBrains Mono', monospace;
             font-size: 10.5px;
             font-weight: 700;
@@ -686,7 +698,7 @@ $startLit = !empty($error);
             display: block;
             font-size: 12px;
             font-weight: 600;
-            color: #cbd5e1;
+            color: #d1fae5;
             margin-bottom: 7px;
         }
 
@@ -694,20 +706,20 @@ $startLit = !empty($error);
             position: relative;
             display: flex;
             align-items: center;
-            background: rgba(5, 11, 22, 0.78);
-            border: 1px solid rgba(148, 184, 232, 0.2);
+            background: rgba(4, 19, 12, 0.78);
+            border: 1px solid rgba(110, 231, 183, 0.22);
             border-radius: 14px;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .input-shell:focus-within {
-            border-color: var(--amber);
-            box-shadow: 0 0 0 3px rgba(253, 200, 68, 0.14);
+            border-color: var(--emerald-bright);
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
         }
 
         .input-icon {
             padding: 0 12px 0 15px;
-            color: var(--amber);
+            color: var(--emerald-bright);
             font-size: 14px;
         }
 
@@ -723,13 +735,13 @@ $startLit = !empty($error);
         }
 
         .input-shell input::placeholder {
-            color: #64748b;
+            color: #6b8e7b;
         }
 
         .toggle-pw-btn {
             background: none;
             border: none;
-            color: #64748b;
+            color: #6b8e7b;
             padding: 0 14px;
             cursor: pointer;
             font-size: 14px;
@@ -737,7 +749,7 @@ $startLit = !empty($error);
         }
 
         .toggle-pw-btn:hover {
-            color: var(--amber);
+            color: var(--emerald-bright);
         }
 
         .btn-submit {
@@ -746,7 +758,7 @@ $startLit = !empty($error);
             padding: 13px 20px;
             border: none;
             border-radius: 14px;
-            background: linear-gradient(135deg, #fdc844 0%, #f59e0b 45%, #4f46e5 100%);
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #65a30d 100%);
             background-size: 160% 100%;
             color: #ffffff;
             font-family: inherit;
@@ -759,31 +771,31 @@ $startLit = !empty($error);
             align-items: center;
             justify-content: center;
             gap: 9px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-            box-shadow: 0 10px 26px rgba(245, 158, 11, 0.25), 0 6px 20px rgba(79, 70, 229, 0.25);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 26px rgba(16, 185, 129, 0.30), 0 6px 18px rgba(101, 163, 13, 0.22);
             transition: background-position 0.35s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .btn-submit:hover {
             background-position: 100% 0;
             transform: translateY(-1.5px);
-            box-shadow: 0 14px 32px rgba(79, 70, 229, 0.38);
+            box-shadow: 0 14px 32px rgba(16, 185, 129, 0.44);
         }
 
         /* Collapsible Quick Demo Helper */
         .demo-section {
             margin-top: 18px;
             padding-top: 14px;
-            border-top: 1px solid rgba(148, 184, 232, 0.14);
+            border-top: 1px solid rgba(110, 231, 183, 0.14);
         }
 
         .demo-toggle {
             width: 100%;
-            background: rgba(15, 29, 54, 0.65);
-            border: 1px solid rgba(148, 184, 232, 0.16);
+            background: rgba(6, 40, 26, 0.65);
+            border: 1px solid rgba(110, 231, 183, 0.18);
             border-radius: 12px;
             padding: 9px 12px;
-            color: #cbd5e1;
+            color: #d1fae5;
             font-family: inherit;
             font-size: 12px;
             font-weight: 600;
@@ -795,8 +807,8 @@ $startLit = !empty($error);
         }
 
         .demo-toggle:hover {
-            border-color: rgba(253, 200, 68, 0.4);
-            color: var(--amber);
+            border-color: rgba(52, 211, 153, 0.45);
+            color: var(--emerald-bright);
         }
 
         .demo-list {
@@ -815,9 +827,9 @@ $startLit = !empty($error);
             text-align: left;
             padding: 7px 11px;
             border-radius: 10px;
-            background: rgba(5, 11, 22, 0.7);
-            border: 1px solid rgba(148, 184, 232, 0.15);
-            color: #e2e8f0;
+            background: rgba(4, 19, 12, 0.72);
+            border: 1px solid rgba(110, 231, 183, 0.16);
+            color: #ecfdf5;
             font-family: inherit;
             font-size: 11.5px;
             cursor: pointer;
@@ -825,27 +837,27 @@ $startLit = !empty($error);
         }
 
         .demo-chip:hover {
-            border-color: var(--amber);
-            background: rgba(253, 200, 68, 0.1);
+            border-color: var(--emerald-bright);
+            background: rgba(16, 185, 129, 0.14);
             transform: translateX(2px);
         }
 
         .demo-chip strong {
-            color: var(--amber);
+            color: var(--emerald-bright);
         }
 
         /* Footer Controls */
         .auth-footer {
             margin-top: 18px;
             padding-top: 14px;
-            border-top: 1px solid rgba(148, 184, 232, 0.12);
+            border-top: 1px solid rgba(110, 231, 183, 0.12);
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             font-size: 11.5px;
-            color: #64748b;
+            color: #6b8e7b;
         }
 
         .footer-actions {
@@ -858,7 +870,7 @@ $startLit = !empty($error);
         .footer-link-btn {
             background: none;
             border: none;
-            color: #94a3b8;
+            color: #94b8a5;
             font-family: inherit;
             font-size: 11.5px;
             cursor: pointer;
@@ -869,7 +881,7 @@ $startLit = !empty($error);
         }
 
         .footer-link-btn:hover {
-            color: var(--amber);
+            color: var(--emerald-bright);
         }
 
         /* Responsive */
@@ -879,21 +891,14 @@ $startLit = !empty($error);
             }
             .portal-info {
                 border-right: none;
-                border-bottom: 1px solid rgba(148, 184, 232, 0.12);
+                border-bottom: 1px solid rgba(110, 231, 183, 0.14);
                 padding: 26px 22px;
             }
             .portal-auth {
                 padding: 26px 22px;
             }
-            .lamp-rig {
-                right: 16px;
-            }
-            .lamp-shade {
-                width: 64px;
-                height: 36px;
-            }
-            .chain-links {
-                height: 32px;
+            .garden-rig {
+                right: 14px;
             }
         }
         @media (max-width: 575.98px) {
@@ -902,26 +907,25 @@ $startLit = !empty($error);
                 align-items: flex-start;
             }
             .portal-card {
-                margin-top: 66px;
+                margin-top: 72px;
                 border-radius: 18px;
             }
             .portal-info,
             .portal-auth {
                 padding: 20px 16px;
             }
-            .lamp-rig {
+            .garden-rig {
                 right: 10px;
-                transform: scale(0.76);
+                transform: scale(0.78);
                 transform-origin: top right;
             }
-            body.lamp-lit .lamp-rig {
+            body.garden-bloomed .garden-rig {
                 position: absolute;
-                top: 0;
+                top: 4px;
                 right: 10px;
             }
-            .form-input {
-                padding: 11px 42px 11px 38px;
-                font-size: 13.5px;
+            .input-shell input {
+                font-size: 13px;
             }
             .auth-footer {
                 flex-direction: column;
@@ -930,44 +934,79 @@ $startLit = !empty($error);
         }
     </style>
 </head>
-<body class="<?= $startLit ? 'lamp-lit' : '' ?>" data-theme-version="<?= htmlspecialchars($themeVersion) ?>">
+<body class="<?= $startBloomed ? 'garden-bloomed' : '' ?>" data-theme-version="<?= htmlspecialchars($themeVersion) ?>">
 
-    <!-- Ambient Glows & Spotlight Cone -->
+    <!-- Ambient Fireflies / Dew Glows & Morning Sunlight Cone -->
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
     <div class="ambient-orb orb-3"></div>
-    <div class="spotlight-cone"></div>
+    <div class="sunlight-cone"></div>
 
-    <!-- Interactive Pull-Chain Lamp -->
-    <div class="lamp-rig" title="Klik tali atau lampu untuk menyalakan/mematikan">
-        <div class="lamp-mount" onclick="toggleLamp(true)">
-            <div class="lamp-wire"></div>
-            <div class="lamp-shade">
-                <div class="lamp-bulb"></div>
-            </div>
-        </div>
-        <button type="button" id="pullChainBtn" class="pull-chain-btn" onclick="toggleLamp(true)" aria-label="Tarik tali lampu">
-            <span class="chain-links"></span>
-            <span class="chain-knob"></span>
+    <!-- Interactive Watering Can & Growing Plant Widget -->
+    <div class="garden-rig" id="gardenRig" title="Klik untuk menyiram tanaman & membuka portal">
+        <button type="button" class="garden-interactive-btn" onclick="toggleGarden(true)" aria-label="Siram tanaman untuk membuka portal">
+            <svg class="garden-svg" viewBox="0 0 88 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Terracotta Pot -->
+                <path d="M16 54h20l-2.5 14a2 2 0 0 1-2 1.7H20.5a2 2 0 0 1-2-1.7L16 54z" fill="#D97706"/>
+                <rect x="14" y="50" width="24" height="5" rx="2.5" fill="#F59E0B"/>
+                <ellipse cx="26" cy="50" rx="9" ry="1.8" fill="#451A03" opacity="0.65"/>
+
+                <!-- Growing Plant -->
+                <g class="plant-stem-bloom">
+                    <path d="M26 50V32" stroke="#34D399" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+                <g class="plant-leaf-left">
+                    <path d="M26 44C18 44 13 38 15 33C20 33 25 37 26 44Z" fill="#10B981"/>
+                </g>
+                <g class="plant-leaf-right">
+                    <path d="M26 41C34 41 39 35 37 30C32 30 27 34 26 41Z" fill="#84CC16"/>
+                </g>
+                <g class="plant-flower">
+                    <circle cx="26" cy="27" r="4.5" fill="#FBBF24"/>
+                    <circle cx="22" cy="29" r="3" fill="#34D399"/>
+                    <circle cx="30" cy="29" r="3" fill="#34D399"/>
+                    <circle cx="26" cy="24" r="3" fill="#A3E635"/>
+                    <circle cx="26" cy="28" r="2.2" fill="#FEF08A"/>
+                </g>
+
+                <!-- Watering Can (Top-Right) -->
+                <g class="watering-can-group">
+                    <!-- Handle -->
+                    <path d="M68 15c5 0 7 4 7 8s-2 7-7 7" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+                    <!-- Spout -->
+                    <path d="M52 22L41 14" stroke="#34D399" stroke-width="3.2" stroke-linecap="round"/>
+                    <ellipse cx="40.5" cy="13.5" rx="2.2" ry="3.2" transform="rotate(-35 40.5 13.5)" fill="#A7F3D0"/>
+                    <!-- Body -->
+                    <rect x="52" y="14" width="18" height="16" rx="4" fill="#10B981"/>
+                    <rect x="55" y="14" width="12" height="3.5" rx="1.5" fill="#6EE7B7"/>
+                </g>
+
+                <!-- Falling Water Droplets -->
+                <g class="water-drops">
+                    <path class="w-drop-1" d="M36 20c0 2-1.5 3.5-1.5 3.5S33 22 33 20a1.5 1.5 0 0 1 3 0z" fill="#38BDF8"/>
+                    <path class="w-drop-2" d="M32 24c0 2-1.5 3.5-1.5 3.5S29 26 29 24a1.5 1.5 0 0 1 3 0z" fill="#7DD3FC"/>
+                    <path class="w-drop-3" d="M38 26c0 2-1.5 3.5-1.5 3.5S35 28 35 26a1.5 1.5 0 0 1 3 0z" fill="#38BDF8"/>
+                </g>
+            </svg>
         </button>
-        <button type="button" class="click-here-cta" onclick="setLamp(true)">
-            <i class="fa-solid fa-bolt"></i> KLIK DISINI
+        <button type="button" class="water-here-cta" onclick="setGarden(true)">
+            <i class="fa-solid fa-droplet"></i> SIRAM DISINI
         </button>
     </div>
 
-    <!-- Unlit Dimmed Welcome Overlay -->
-    <div class="unlit-prompt" id="unlitPrompt">
-        <div class="unlit-badge">
-            <i class="fa-solid fa-tower-broadcast"></i> BALMON SAMARINDA • KEMKOMDIGI RI
+    <!-- Unwatered Dimmed Welcome Overlay -->
+    <div class="dry-prompt" id="dryPrompt">
+        <div class="dry-badge">
+            <i class="fa-solid fa-seedling"></i> BORNEO SPECTRUM GARDEN • BALMON SAMARINDA
         </div>
         <h2>Portal Monitoring &amp; Pelaporan</h2>
-        <p>Tarik tali lampu di pojok kanan atas atau klik tombol di bawah untuk menyalakan portal otentikasi MONREPORT.</p>
-        <button type="button" class="unlit-open-btn" onclick="setLamp(true)">
-            <i class="fa-regular fa-lightbulb"></i> Nyalakan Lampu &amp; Masuk Sistem
+        <p>Siram tanaman di pojok kanan atas atau klik tombol di bawah untuk menumbuhkan taman digital dan membuka akses portal MONREPORT.</p>
+        <button type="button" class="dry-open-btn" onclick="setGarden(true)">
+            <i class="fa-solid fa-droplet"></i> Siram Tanaman &amp; Masuk Sistem
         </button>
     </div>
 
-    <!-- Main Illuminated Split Glassmorphic Card -->
+    <!-- Main Split Glassmorphic Card -->
     <main class="stage">
         <div class="portal-wrapper">
             <div class="portal-card">
@@ -988,23 +1027,23 @@ $startLit = !empty($error);
 
                     <div class="hero-telemetry">
                         <div class="hero-chip">
-                            <i class="fa-solid fa-wave-square"></i>
-                            Pengukuran Spektrum, Stasiun &amp; QoS Seluler
+                            <i class="fa-solid fa-leaf"></i>
+                            Green Digital Monitoring &amp; QoS Kaltim
                         </div>
 
                         <svg class="hero-wave-svg" viewBox="0 0 420 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <defs>
                                 <linearGradient id="waveGrad" x1="0" y1="0" x2="420" y2="0" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#3B77BC"/>
-                                    <stop offset="50%" stop-color="#FDC844"/>
-                                    <stop offset="100%" stop-color="#10B981"/>
+                                    <stop offset="0%" stop-color="#10B981"/>
+                                    <stop offset="50%" stop-color="#84CC16"/>
+                                    <stop offset="100%" stop-color="#FBBF24"/>
                                 </linearGradient>
                             </defs>
                             <path d="M0 46 Q 35 12, 70 46 T 140 46 T 210 22 T 280 50 T 350 28 T 420 42" stroke="url(#waveGrad)" stroke-width="2.6" stroke-linecap="round"/>
-                            <path d="M0 54 Q 42 32, 84 54 T 168 50 T 252 38 T 336 58 T 420 46" stroke="rgba(148, 184, 232, 0.35)" stroke-width="1.4" stroke-dasharray="4 4"/>
-                            <circle cx="210" cy="22" r="4.5" fill="#FDC844"/>
-                            <circle cx="350" cy="28" r="4.5" fill="#10B981"/>
-                            <circle cx="70" cy="46" r="3.5" fill="#3B77BC"/>
+                            <path d="M0 54 Q 42 32, 84 54 T 168 50 T 252 38 T 336 58 T 420 46" stroke="rgba(110, 231, 183, 0.35)" stroke-width="1.4" stroke-dasharray="4 4"/>
+                            <circle cx="210" cy="22" r="4.5" fill="#84CC16"/>
+                            <circle cx="350" cy="28" r="4.5" fill="#FBBF24"/>
+                            <circle cx="70" cy="46" r="3.5" fill="#34D399"/>
                         </svg>
 
                         <div class="hero-caption">
@@ -1019,15 +1058,15 @@ $startLit = !empty($error);
 
                     <div class="status-grid">
                         <div class="status-box">
-                            <div class="status-label">Status Node</div>
+                            <div class="status-label">Status Taman</div>
                             <div class="status-val">
-                                <span class="dot-live"></span> AKTIF ONLINE
+                                <span class="dot-live"></span> TUMBUH &amp; ONLINE
                             </div>
                         </div>
                         <div class="status-box">
-                            <div class="status-label">Metode Uji</div>
+                            <div class="status-label">Cakupan Uji</div>
                             <div class="status-val">
-                                <i class="fa-solid fa-satellite-dish" style="color: var(--amber);"></i> Remote &amp; Open Site
+                                <i class="fa-solid fa-seedling" style="color: var(--emerald-bright);"></i> Remote &amp; Open Site
                             </div>
                         </div>
                     </div>
@@ -1039,7 +1078,7 @@ $startLit = !empty($error);
                         <div class="auth-badge">
                             <i class="fa-solid fa-shield-halved"></i> PORTAL AKSES AMAN
                         </div>
-                        <h2 class="auth-title">Otentikasi Pengguna ✨</h2>
+                        <h2 class="auth-title">Otentikasi Pengguna 🌿</h2>
                         <p class="auth-sub">Masukkan NIP atau Email Dinas beserta kata sandi untuk mengakses dashboard MONREPORT.</p>
 
                         <?php if ($error): ?>
@@ -1070,7 +1109,7 @@ $startLit = !empty($error);
                             </div>
 
                             <button type="submit" class="btn-submit">
-                                <i class="fa-solid fa-shield-halved"></i>
+                                <i class="fa-solid fa-leaf"></i>
                                 <span>AKSES MASUK SISTEM</span>
                             </button>
                         </form>
@@ -1078,7 +1117,7 @@ $startLit = !empty($error);
                         <!-- Quick Demo Login Helper (Preserved) -->
                         <div class="demo-section">
                             <button type="button" class="demo-toggle" onclick="toggleDemoAccounts()">
-                                <span><i class="fa-solid fa-key" style="color: var(--amber); margin-right: 6px;"></i> Quick Demo Login (Akun Petugas)</span>
+                                <span><i class="fa-solid fa-key" style="color: var(--emerald-bright); margin-right: 6px;"></i> Quick Demo Login (Akun Petugas)</span>
                                 <i class="fa-solid fa-chevron-down" id="demoChevron"></i>
                             </button>
                             <div class="demo-list" id="demoList">
@@ -1104,8 +1143,8 @@ $startLit = !empty($error);
                     <div class="auth-footer">
                         <span>BALMON SAMARINDA &copy; 2026</span>
                         <div class="footer-actions">
-                            <button type="button" class="footer-link-btn" onclick="toggleLamp(true)">
-                                <i class="fa-regular fa-lightbulb"></i> Tarik tali untuk mematikan lampu
+                            <button type="button" class="footer-link-btn" onclick="toggleGarden(true)">
+                                <i class="fa-solid fa-seedling"></i> Istirahatkan tanaman
                             </button>
                             <button type="button" class="footer-link-btn" onclick="toggleLoginTheme()" id="themePrefBtn">
                                 <i class="fa-solid fa-circle-half-stroke"></i> Mode Dashboard: <span id="themePrefLabel"><?= htmlspecialchars(ucfirst($themeVersion)) ?></span>
@@ -1119,36 +1158,36 @@ $startLit = !empty($error);
     </main>
 
     <script>
-    function animateChainPull() {
-        const chain = document.getElementById('pullChainBtn');
-        if (!chain) return;
-        chain.classList.add('pulling');
-        setTimeout(() => chain.classList.remove('pulling'), 220);
+    function animateWatering() {
+        const rig = document.getElementById('gardenRig');
+        if (!rig) return;
+        rig.classList.add('pouring');
+        setTimeout(() => rig.classList.remove('pouring'), 900);
     }
 
-    function setLamp(on) {
-        animateChainPull();
-        if (on) {
-            document.body.classList.add('lamp-lit');
-            try { sessionStorage.setItem('monreport_lamp_lit', '1'); } catch (e) {}
+    function setGarden(bloom) {
+        if (bloom) {
+            animateWatering();
+            document.body.classList.add('garden-bloomed');
+            try { sessionStorage.setItem('monreport_garden_bloomed', '1'); } catch (e) {}
             setTimeout(() => {
                 const idInput = document.getElementById('loginIdentifier');
                 if (idInput) idInput.focus();
-            }, 350);
+            }, 420);
         } else {
-            document.body.classList.remove('lamp-lit');
-            try { sessionStorage.setItem('monreport_lamp_lit', '0'); } catch (e) {}
+            document.body.classList.remove('garden-bloomed');
+            try { sessionStorage.setItem('monreport_garden_bloomed', '0'); } catch (e) {}
         }
     }
 
-    function toggleLamp(withPull) {
-        if (withPull) animateChainPull();
-        const isLit = document.body.classList.contains('lamp-lit');
-        setLamp(!isLit);
+    function toggleGarden(withPour) {
+        const isBloomed = document.body.classList.contains('garden-bloomed');
+        if (!isBloomed && withPour) animateWatering();
+        setGarden(!isBloomed);
     }
 
     function fillLogin(nip, pass) {
-        setLamp(true);
+        setGarden(true);
         document.getElementById('loginIdentifier').value = nip;
         document.getElementById('loginPassword').value = pass;
     }
@@ -1185,12 +1224,12 @@ $startLit = !empty($error);
         if (label) label.textContent = next.charAt(0).toUpperCase() + next.slice(1);
     }
 
-    // Restore lamp state within same tab session (unless error already lit it)
+    // Restore garden state within same tab session (unless error already bloomed it)
     (function() {
-        <?php if (!$startLit): ?>
+        <?php if (!$startBloomed): ?>
         try {
-            if (sessionStorage.getItem('monreport_lamp_lit') === '1') {
-                document.body.classList.add('lamp-lit');
+            if (sessionStorage.getItem('monreport_garden_bloomed') === '1') {
+                document.body.classList.add('garden-bloomed');
             }
         } catch (e) {}
         <?php endif; ?>
