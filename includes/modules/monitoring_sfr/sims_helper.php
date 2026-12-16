@@ -626,7 +626,7 @@ if (!function_exists('sfrGetSimsSummary')) {
                 SELECT 1 FROM sfr_sims_stations
                 WHERE latitude != 0 AND longitude != 0
                 GROUP BY ROUND(latitude, 4), ROUND(longitude, 4)
-            )
+            ) AS t
         ")->fetchColumn();
 
         $services = $pdo->query("
