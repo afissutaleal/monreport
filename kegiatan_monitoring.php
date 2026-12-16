@@ -17,7 +17,7 @@ $currentUser = currentUser();
 $selectedYear = monGetSelectedYear();
 $availableYears = monGetAvailableYears();
 $isPickYearMode = isset($_GET['pick_year']) && $_GET['pick_year'] === '1';
-$pageTitle = $isPickYearMode ? "Pilih Tahun — 11 Kegiatan Monitoring" : "11 Kegiatan Monitoring Lapangan (TA $selectedYear)";
+$pageTitle = $isPickYearMode ? "Pilih Tahun — Kegiatan Monitoring" : "Kegiatan Monitoring";
 
 $catPages = [
     1  => 'monitoring_spektrum.php',
@@ -567,7 +567,7 @@ body[data-theme-version="dark"] .km-year-card {
             <div class="d-flex flex-wrap align-items-center gap-2.5">
                 <div>
                     <h2 class="font-comfortaa fw-bold mb-0 fs-19">
-                        <?= count($categories) ?> Kegiatan Monitoring Lapangan <span class="text-primary">(TA <?= (int)$selectedYear ?>)</span>
+                        Kegiatan Monitoring
                     </h2>
                 </div>
             </div>
@@ -611,7 +611,7 @@ body[data-theme-version="dark"] .km-year-card {
         ?>
         <section class="mr-mobile-app-launcher" aria-label="11 Kegiatan Monitoring Mobile">
             <div class="mr-mobile-app-head">
-                <span class="mr-mobile-app-title"><i class="fa-solid fa-tower-broadcast me-1 text-primary"></i> 11 Kegiatan Monitoring</span>
+                <span class="mr-mobile-app-title"><i class="fa-solid fa-tower-broadcast me-1 text-primary"></i> Kegiatan Monitoring</span>
                 <span class="mr-mobile-app-sub">TA <?= (int)$selectedYear ?></span>
             </div>
             <div class="mr-mobile-app-grid">

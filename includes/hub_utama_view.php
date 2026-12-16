@@ -481,7 +481,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 <section class="hub-panel" id="section-ringkasan-monitoring">
                     <div class="hub-panel-head">
                         <div>
-                            <div class="fw-bold fs-14">11 Kegiatan Monitoring Lapangan</div>
+                            <div class="fw-bold fs-14">Kegiatan Monitoring</div>
                         </div>
                         <a href="kegiatan_monitoring.php" class="badge rounded-pill px-3 py-1.5 fs-11 fw-bold text-decoration-none" style="background: rgba(16,185,129,0.12); color: #10B981;">
                             Tampilan Penuh →
