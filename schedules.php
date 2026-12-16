@@ -1242,7 +1242,9 @@ select.col-search-box {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($schedules as $idx => $sch):
+                        <?php
+                        $sheetRowNum = 0;
+                        foreach ($schedules as $idx => $sch):
                             $sDt = substr((string)($sch['start_date'] ?? ''), 0, 10);
                             $eDt = substr((string)($sch['end_date'] ?? ''), 0, 10);
                             $moKey = substr($sDt, 0, 7);
@@ -1252,49 +1254,60 @@ select.col-search-box {
                                 $pelaksana .= ($pelaksana !== '' ? '; ' : '') . $sch['member_names'];
                             }
                             $searchBlob = strtolower(($sch['spt_number'] ?? '') . ' ' . ($sch['title'] ?? '') . ' ' . ($sch['location'] ?? '') . ' ' . $pelaksana);
+
+                            $rawMem = trim((string)($sch['member_names'] ?? ''));
+                            $subTeams = [];
+                            if (strpos($rawMem, '[Tim ') !== false && strpos($rawMem, ' | ') !== false) {
+                                foreach (explode(' | ', $rawMem) as $tb) {
+                                    if (preg_match('/^\[Tim\s+\d+\s*-\s*([^\]]+)\]\s*(.*)$/i', trim($tb), $m)) {
+                                        $subTeams[] = ['task' => trim($m[1]), 'people' => trim($m[2])];
+                                    } else {
+                                        $subTeams[] = ['task' => (string)($sch['title'] ?: '-'), 'people' => trim($tb)];
+                                    }
+                                }
+                            } else {
+                                $subTeams[] = ['task' => (string)($sch['title'] ?: '-'), 'people' => ($pelaksana ?: '-')];
+                            }
+                            $rSpan = count($subTeams);
+                            foreach ($subTeams as $stIdx => $st):
+                                $sheetRowNum++;
                         ?>
                             <tr class="spt-ref-row"
+                                data-spt-id="<?= (int)$sch['id'] ?>"
+                                data-is-first="<?= $stIdx === 0 ? '1' : '0' ?>"
                                 data-month="<?= htmlspecialchars($moKey) ?>"
                                 data-search="<?= htmlspecialchars($searchBlob) ?>"
                                 style="cursor: pointer;"
                                 onclick="jumpToSptOnCalendar(<?= (int)$sch['id'] ?>, '<?= htmlspecialchars($sDt) ?>')"
                                 title="Klik untuk sorot di kalender & lihat detail">
-                                <td class="sheet-row-num"><?= $idx + 1 ?></td>
-                                <td class="text-center fw-bold text-dark"><?= $idx + 1 ?></td>
-                                <td class="font-monospace fw-semibold text-primary text-nowrap"><?= htmlspecialchars($sch['spt_number'] ?: '-') ?></td>
-                                <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($sptDt) ?></td>
-                                <td class="text-dark" style="line-height: 1.3;"><?= htmlspecialchars($sch['title'] ?: '-') ?></td>
-                                <td>
-                                    <div class="d-flex flex-wrap gap-1">
-                                        <?php if (!empty($sch['categories_list'])): ?>
-                                            <?php foreach ($sch['categories_list'] as $cItem):
-                                                $cHex = $catHexColors[(int)$cItem['id']] ?? '#0B4188';
-                                            ?>
-                                                <span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background: <?= $cHex ?>;">
-                                                    <?= htmlspecialchars($cItem['short_title'] ?: $cItem['name']) ?>
-                                                </span>
-                                            <?php endforeach; ?>
-                                        <?php endif; ?>
-                                    </div>
-                                </td>
-                                <td class="text-dark"><?= htmlspecialchars($sch['location'] ?: '-') ?></td>
-                                <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($sDt ? date('d/m/Y', strtotime($sDt)) : '-') ?></td>
-                                <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($eDt ? date('d/m/Y', strtotime($eDt)) : '-') ?></td>
-                                <td class="text-dark" style="line-height: 1.25;">
-                                    <?php
-                                    $rawMem = trim((string)($sch['member_names'] ?? ''));
-                                    if (strpos($rawMem, '[Tim ') !== false && strpos($rawMem, ' | ') !== false) {
-                                        $teamBlocks = explode(' | ', $rawMem);
-                                        foreach ($teamBlocks as $tb) {
-                                            echo '<div class="mb-1 pb-1 border-bottom border-light">' . htmlspecialchars($tb) . '</div>';
-                                        }
-                                    } else {
-                                        echo '<span class="text-muted">' . htmlspecialchars($pelaksana ?: '-') . '</span>';
-                                    }
-                                    ?>
-                                </td>
+                                <td class="sheet-row-num"><?= $sheetRowNum ?></td>
+                                <?php if ($stIdx === 0): ?>
+                                    <td class="text-center fw-bold text-dark" rowspan="<?= $rSpan ?>"><?= $idx + 1 ?></td>
+                                    <td class="font-monospace fw-semibold text-primary text-nowrap" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($sch['spt_number'] ?: '-') ?></td>
+                                    <td class="font-monospace text-nowrap text-dark" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($sptDt) ?></td>
+                                <?php endif; ?>
+                                <td class="text-dark" style="line-height: 1.3;"><?= htmlspecialchars($st['task']) ?></td>
+                                <?php if ($stIdx === 0): ?>
+                                    <td rowspan="<?= $rSpan ?>">
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <?php if (!empty($sch['categories_list'])): ?>
+                                                <?php foreach ($sch['categories_list'] as $cItem):
+                                                    $cHex = $catHexColors[(int)$cItem['id']] ?? '#0B4188';
+                                                ?>
+                                                    <span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background: <?= $cHex ?>;">
+                                                        <?= htmlspecialchars($cItem['short_title'] ?: $cItem['name']) ?>
+                                                    </span>
+                                                <?php endforeach; ?>
+                                            <?php endif; ?>
+                                        </div>
+                                    </td>
+                                    <td class="text-dark" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($sch['location'] ?: '-') ?></td>
+                                    <td class="font-monospace text-nowrap text-dark" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($sDt ? date('d/m/Y', strtotime($sDt)) : '-') ?></td>
+                                    <td class="font-monospace text-nowrap text-dark" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($eDt ? date('d/m/Y', strtotime($eDt)) : '-') ?></td>
+                                <?php endif; ?>
+                                <td class="text-dark" style="line-height: 1.3;"><?= htmlspecialchars($st['people']) ?></td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php endforeach; endforeach; ?>
                     </tbody>
                 </table>
             </div>
@@ -1312,7 +1325,7 @@ select.col-search-box {
                 const okQ = !q || rSearch.includes(q);
                 const show = okMo && okQ;
                 r.style.display = show ? '' : 'none';
-                if (show) vis++;
+                if (show && r.getAttribute('data-is-first') === '1') vis++;
             });
             const badge = document.getElementById('sptRefCountBadge');
             if (badge) badge.textContent = vis + ' SPT';
