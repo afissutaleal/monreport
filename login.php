@@ -908,9 +908,7 @@ $startBloomed = !empty($error);
                     <button type="button" class="footer-link-btn" onclick="resetGardenOverlay()">
                         <i class="fa-solid fa-droplet"></i> Siram ulang taman
                     </button>
-                    <button type="button" class="footer-link-btn" onclick="toggleLoginTheme()" id="themePrefBtn">
-                        <i class="fa-solid fa-circle-half-stroke"></i> Mode: <span id="themePrefLabel"><?= htmlspecialchars(ucfirst($themeVersion)) ?></span>
-                    </button>
+                    <span>BALMON SAMARINDA &copy; 2026</span>
                 </div>
             </div>
         </div>
@@ -963,16 +961,6 @@ $startBloomed = !empty($error);
             chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
             chev.style.transition = 'transform 0.2s ease';
         }
-    }
-
-    function toggleLoginTheme() {
-        const body = document.body;
-        const current = body.getAttribute('data-theme-version') || 'light';
-        const next = current === 'dark' ? 'light' : 'dark';
-        body.setAttribute('data-theme-version', next);
-        document.cookie = "version=" + next + "; path=/; max-age=" + (365 * 24 * 60 * 60);
-        const label = document.getElementById('themePrefLabel');
-        if (label) label.textContent = next.charAt(0).toUpperCase() + next.slice(1);
     }
 
     (function() {
