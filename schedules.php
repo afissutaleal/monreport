@@ -140,17 +140,17 @@ $completedCount = count(array_filter($schedules, fn($s) => $s['status'] === 'com
 
 // Category hex colors (selaras dengan Hub Utama & 11 Kegiatan Monitoring)
 $catHexColors = [
-    1  => '#1D4ED8',
-    2  => '#EA580C',
-    3  => '#059669',
-    4  => '#7C3AED',
-    5  => '#D97706',
-    6  => '#0891B2',
-    7  => '#DC2626',
-    8  => '#0D9488',
-    9  => '#DB2777',
-    10 => '#475569',
-    11 => '#4F46E5',
+    1  => '#2563EB', // Electric Blue (Monitoring SFR)
+    2  => '#F97316', // Vivid Orange (Microwavelink)
+    3  => '#10B981', // Bright Emerald (Radio FM)
+    4  => '#8B5CF6', // Vibrant Violet (TV Digital)
+    5  => '#D97706', // Rich Amber (Monitoring HF)
+    6  => '#0891B2', // Vivid Cyan (Monitoring APT)
+    7  => '#EF4444', // Bold Crimson (Penertiban SFR)
+    8  => '#0D9488', // Strong Teal (Penertiban APT)
+    9  => '#EC4899', // Hot Magenta (Monitoring Lainnya)
+    10 => '#E11D48', // Vivid Rose (Penanganan Gangguan)
+    11 => '#4F46E5', // Deep Indigo (Kualitas Layanan QoS)
 ];
 
 // Optional Realisasi Laporan 2026 untuk overlay di Kalender Kegiatan
@@ -639,24 +639,26 @@ select.col-search-box {
     width: 100%;
     text-align: left;
     border: none;
+    border-left: 4px solid rgba(255, 255, 255, 0.45);
     border-radius: 10px;
-    padding: 7px 9px;
-    background: var(--ev-color, #60A5FA);
-    color: #0f172a;
+    padding: 8px 10px;
+    background: var(--ev-color, #2563EB);
+    color: #ffffff;
     font-size: 11.5px;
     line-height: 1.3;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
 }
 .vx-agenda-card:hover {
     transform: translateY(-1px);
-    box-shadow: 0 5px 12px rgba(15, 23, 42, 0.14);
+    filter: brightness(1.06);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
 }
 .vx-agenda-card .vx-ev-title {
     font-weight: 800;
     font-size: 11.5px;
-    color: #0f172a;
+    color: #ffffff;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -665,7 +667,7 @@ select.col-search-box {
 .vx-agenda-card .vx-ev-meta {
     font-size: 10px;
     font-weight: 600;
-    color: rgba(15, 23, 42, 0.78);
+    color: rgba(255, 255, 255, 0.88);
     margin-top: 2px;
     white-space: nowrap;
     overflow: hidden;
@@ -902,22 +904,24 @@ select.col-search-box {
 .vx-m-cell.outside { opacity: 0.4; }
 .vx-m-cell.vx-is-active { border: 2px solid #b5e13b; }
 .vx-m-chip {
-    border: 1px solid rgba(15, 23, 42, 0.14);
-    border-left: 3.5px solid rgba(15, 23, 42, 0.38);
-    background: var(--ev-color, #60A5FA) !important;
-    color: #0f172a !important;
-    border-radius: 6px;
-    padding: 3px 7px;
+    border: none;
+    border-left: 3.5px solid rgba(255, 255, 255, 0.55);
+    background: var(--ev-color, #2563EB) !important;
+    color: #ffffff !important;
+    border-radius: 7px;
+    padding: 4px 8px;
     font-size: 10.5px;
     font-weight: 700;
     text-align: left;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    transition: transform 0.12s ease, filter 0.12s ease;
 }
 .vx-m-chip:hover {
-    filter: brightness(0.93);
+    filter: brightness(1.08);
+    transform: translateY(-1px);
 }
 
 /* Compact column for Uraian Tugas & Target Objek with text wrapping */
@@ -1634,9 +1638,9 @@ const vxMonthsShort = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Ok
 const vxMonthsFull = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 const vxCatColors = {
-    1: '#60A5FA', 2: '#FB923C', 3: '#34D399', 4: '#C084FC',
-    5: '#FBBF24', 6: '#22D3EE', 7: '#F87171', 8: '#2DD4BF',
-    9: '#F472B6', 10: '#FDA4AF', 11: '#A5B4FC'
+    1: '#2563EB', 2: '#F97316', 3: '#10B981', 4: '#8B5CF6',
+    5: '#D97706', 6: '#0891B2', 7: '#EF4444', 8: '#0D9488',
+    9: '#EC4899', 10: '#E11D48', 11: '#4F46E5'
 };
 function getEventColor(ev) {
     const cid = parseInt(ev.category_id || 1, 10);
@@ -1665,8 +1669,8 @@ function renderAgendaCardsForDay(dayEvents, isWideDay = false) {
             : (locClean || ev.spt_number || '-');
         html += `<button type="button" class="vx-agenda-card" style="--ev-color:${getEventColor(ev)};" title="${escapeHtmlAttr(ev.title)}" onclick="event.stopPropagation(); openCalendarEvent('${ev.source}', ${ev.id})">
             <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
-                <span class="fs-10 fw-bold" style="color:#0f172a;"><i class="fa-solid ${iconCls} me-1"></i>${escapeHtmlText(ev.short_title || 'Monitoring')}</span>
-                ${ev.source === 'report' ? '<span class="badge bg-dark bg-opacity-25 text-dark fs-9 px-1.5">Lap</span>' : ''}
+                <span class="fs-10 fw-bold" style="color:rgba(255,255,255,0.92);"><i class="fa-solid ${iconCls} me-1"></i>${escapeHtmlText(ev.short_title || 'Monitoring')}</span>
+                ${ev.source === 'report' ? '<span class="badge bg-white bg-opacity-25 text-white fs-9 px-1.5">Lap</span>' : ''}
             </div>
             <div class="vx-ev-title">${escapeHtmlText(titleTxt)}</div>
             <div class="vx-ev-meta">${escapeHtmlText(metaTxt)}</div>
