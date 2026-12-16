@@ -1152,8 +1152,8 @@ select.col-search-box {
                         </div>
 
                         <div class="vx-pill-ctrl" role="group" aria-label="Mode Kalender">
-                            <button type="button" class="vx-pill-btn vx-is-active" id="calModeAgenda" onclick="setCalSubMode('agenda')">Agenda</button>
-                            <button type="button" class="vx-pill-btn" id="calModeMonth" onclick="setCalSubMode('month')">Kalender</button>
+                            <button type="button" class="vx-pill-btn vx-is-active" id="calModeSimple" onclick="setCalSubMode('simple')">Simpel</button>
+                            <button type="button" class="vx-pill-btn" id="calModeAgenda" onclick="setCalSubMode('agenda')">Agenda</button>
                             <button type="button" class="vx-pill-btn" id="calModeWeek" onclick="setCalSubMode('week')">Minggu</button>
                             <button type="button" class="vx-pill-btn" id="calModeDay" onclick="setCalSubMode('day')">Hari</button>
                         </div>
@@ -1218,14 +1218,22 @@ select.col-search-box {
                     <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fs-11 fw-bold" id="sptRefCountBadge"><?= count($schedules) ?> SPT</span>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <div class="btn-group btn-group-sm" role="group" aria-label="Filter Jenis SPT">
-                        <button type="button" id="tabBtnRutin" class="btn btn-primary fw-bold px-3" onclick="switchSptRefTab('rutin')">
-                            Monitoring Rutin <span class="badge bg-white text-primary ms-1" id="rutinCountBadge"><?= count($rutinSchedules) ?></span>
-                        </button>
-                        <button type="button" id="tabBtnNonRutin" class="btn btn-outline-primary fw-bold px-3" onclick="switchSptRefTab('nonrutin')">
-                            Non-Rutin / Khusus <span class="badge bg-primary bg-opacity-10 text-primary ms-1" id="nonRutinCountBadge"><?= count($nonRutinSchedules) ?></span>
-                        </button>
-                    </div>
+                    <button type="button" id="sptSheetToggleBtn" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3" onclick="toggleSptRefSheet()">
+                        <i class="fa-solid fa-table me-1"></i> Buka Tabel Spreadsheet
+                    </button>
+                </div>
+            </div>
+            <div id="sptRefSheetBody" style="display: none;">
+            <div class="px-4 py-2 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Filter Jenis SPT">
+                    <button type="button" id="tabBtnRutin" class="btn btn-primary fw-bold px-3" onclick="switchSptRefTab('rutin')">
+                        Monitoring Rutin <span class="badge bg-white text-primary ms-1" id="rutinCountBadge"><?= count($rutinSchedules) ?></span>
+                    </button>
+                    <button type="button" id="tabBtnNonRutin" class="btn btn-outline-primary fw-bold px-3" onclick="switchSptRefTab('nonrutin')">
+                        Non-Rutin / Khusus <span class="badge bg-primary bg-opacity-10 text-primary ms-1" id="nonRutinCountBadge"><?= count($nonRutinSchedules) ?></span>
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
                     <select id="sptRefMonth" class="form-select form-select-sm rounded-pill" style="width: 150px;" onchange="filterSptRefTable()">
                         <option value="">Semua Bulan</option>
                         <?php foreach ($bulanIndo as $mNum => $mLbl): ?>
@@ -1393,8 +1401,19 @@ select.col-search-box {
                     </tbody>
                 </table>
             </div>
+            </div>
         </div>
         <script>
+        function toggleSptRefSheet() {
+            const body = document.getElementById('sptRefSheetBody');
+            const btn = document.getElementById('sptSheetToggleBtn');
+            if (!body || !btn) return;
+            const isHidden = body.style.display === 'none';
+            body.style.display = isHidden ? '' : 'none';
+            btn.innerHTML = isHidden
+                ? '<i class="fa-solid fa-chevron-up me-1"></i> Sembunyikan Tabel'
+                : '<i class="fa-solid fa-table me-1"></i> Buka Tabel Spreadsheet';
+        }
         function switchSptRefTab(tab) {
             const rutinDiv = document.getElementById('sptTabRutin');
             const nonRutinDiv = document.getElementById('sptTabNonRutin');
@@ -1716,7 +1735,7 @@ const calSchedulesRaw = <?= json_encode(array_map(function($s) use ($catHexColor
 }, $schedules), JSON_UNESCAPED_UNICODE) ?>;
 const calReportsRaw = <?= json_encode($calendarReports, JSON_UNESCAPED_UNICODE) ?>;
 
-let calSubMode = 'agenda'; // 'agenda' | 'month' | 'week' | 'day'
+let calSubMode = 'simple'; // 'simple' | 'agenda' | 'week' | 'day'
 let calFocusDateStr = '2026-10-12';
 let calSelectedCatId = '';
 
@@ -1817,7 +1836,7 @@ function switchView(viewMode, save = true) {
 
 function setCalSubMode(mode) {
     calSubMode = mode;
-    ['agenda', 'day', 'week', 'month'].forEach(m => {
+    ['simple', 'agenda', 'day', 'week'].forEach(m => {
         const el = document.getElementById('calMode' + m.charAt(0).toUpperCase() + m.slice(1));
         if (el) el.classList.toggle('vx-is-active', m === mode);
     });
@@ -1851,6 +1870,56 @@ function focusDayFromGrid(dateStr, switchToDay = false) {
     } else {
         renderCalendar();
     }
+}
+
+function selectSimpleCalendarDay(dateStr) {
+    calFocusDateStr = dateStr;
+    renderCalendar();
+}
+
+function renderSimpleDaySidePanel(dateStr, events) {
+    const panel = document.getElementById('calSideDetailPanel');
+    if (!panel) return;
+    const dObj = parseLocalDate(dateStr);
+    const dayEvents = (events || []).filter(ev => dateStr >= ev.start_date && dateStr <= (ev.end_date || ev.start_date));
+    const dateTitle = `${vxDayNamesFull[dObj.getDay()]}, ${dObj.getDate()} ${vxMonthsFull[dObj.getMonth()]} ${dObj.getFullYear()}`;
+
+    if (dayEvents.length === 0) {
+        panel.innerHTML = `<div class="p-3">
+            <div class="fs-10 text-uppercase fw-bold text-primary mb-1">Tanggal Dipilih</div>
+            <div class="fw-bold fs-13 text-dark mb-3">${escapeHtmlText(dateTitle)}</div>
+            <div class="text-center py-4 text-muted fs-12 border rounded-3 bg-light">
+                <i class="fa-regular fa-calendar-check fs-24 mb-2 opacity-50 d-block"></i>
+                Tidak ada kegiatan pada tanggal ini.
+            </div>
+        </div>`;
+        return;
+    }
+
+    let listHtml = '';
+    dayEvents.forEach(ev => {
+        const c = getEventColor(ev);
+        const lbl = ev.source === 'report' ? (`[Lap] ${ev.cat_short || ev.title}`) : (ev.short_title || ev.title);
+        listHtml += `<div class="p-2.5 rounded-3 border mb-2 bg-white" style="border-left: 4px solid ${c} !important; cursor: pointer;" onclick="openCalendarEvent('${ev.source}', ${ev.id})">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background: ${c};">${escapeHtmlText(lbl)}</span>
+                ${ev.spt_number ? `<span class="font-monospace fs-10 fw-bold text-primary">${escapeHtmlText(ev.spt_number)}</span>` : ''}
+            </div>
+            <div class="fw-semibold fs-11.5 text-dark" style="line-height: 1.3;">${escapeHtmlText(ev.title)}</div>
+            ${ev.location ? `<div class="fs-10.5 text-muted mt-1"><i class="fa fa-location-dot me-1"></i>${escapeHtmlText(ev.location)}</div>` : ''}
+        </div>`;
+    });
+
+    panel.innerHTML = `<div class="p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <div class="fs-10 text-uppercase fw-bold text-primary">Kegiatan Tanggal Ini</div>
+                <div class="fw-bold fs-13 text-dark">${escapeHtmlText(dateTitle)}</div>
+            </div>
+            <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fw-bold fs-11">${dayEvents.length}</span>
+        </div>
+        <div style="max-height: 390px; overflow-y: auto;">${listHtml}</div>
+    </div>`;
 }
 
 function getCalendarFilteredEvents() {
@@ -1979,7 +2048,51 @@ function renderCalendar() {
     const rangeLbl = document.getElementById('calRangeLabel');
     if (!container) return;
 
-    if (calSubMode === 'agenda') {
+    if (calSubMode === 'simple') {
+        const yr = focusDate.getFullYear();
+        const mo = focusDate.getMonth();
+        const firstDay = new Date(yr, mo, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const gridStart = new Date(yr, mo, 1 - startOffset);
+
+        const ymPrefix = `${yr}-${String(mo + 1).padStart(2, '0')}`;
+        const monthEventsCount = events.filter(ev => (ev.start_date || '').startsWith(ymPrefix) || (ev.end_date || '').startsWith(ymPrefix)).length;
+        if (rangeLbl) rangeLbl.textContent = `${vxMonthsFull[mo]} ${yr} (${monthEventsCount} Kegiatan)`;
+
+        let mHtml = `<div class="vx-month-weekdays">
+            <div class="vx-m-hdr">Sen</div><div class="vx-m-hdr">Sel</div><div class="vx-m-hdr">Rab</div>
+            <div class="vx-m-hdr">Kam</div><div class="vx-m-hdr">Jum</div><div class="vx-m-hdr">Sab</div><div class="vx-m-hdr">Min</div>
+        </div><div class="vx-month-grid">`;
+
+        for (let i = 0; i < 42; i++) {
+            const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+            const ymd = fmtYmd(d);
+            const isOut = (d.getMonth() !== mo);
+            const isAct = (ymd === calFocusDateStr);
+            const dayEvents = events.filter(ev => ymd >= ev.start_date && ymd <= (ev.end_date || ev.start_date));
+
+            let dots = '';
+            if (dayEvents.length > 0) {
+                dots = '<div class="d-flex flex-wrap align-items-center gap-1 mt-2">';
+                dayEvents.slice(0, 6).forEach(ev => {
+                    dots += `<span class="d-inline-block rounded-circle" style="width:9px;height:9px;background:${getEventColor(ev)};" title="${escapeHtmlAttr(ev.short_title || ev.title)}"></span>`;
+                });
+                if (dayEvents.length > 6) dots += `<span class="fs-9.5 fw-bold text-muted">+${dayEvents.length - 6}</span>`;
+                dots += '</div>';
+            }
+
+            mHtml += `<div class="vx-m-cell ${isOut ? 'outside' : ''} ${isAct ? 'vx-is-active' : ''}" style="min-height: 68px; cursor: pointer;" onclick="selectSimpleCalendarDay('${ymd}')" title="Klik untuk melihat kegiatan tanggal ${ymd}">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-12 fw-bold">${d.getDate()}</span>
+                    ${dayEvents.length > 0 ? `<span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fs-9.5 px-1.5">${dayEvents.length}</span>` : ''}
+                </div>
+                ${dots}
+            </div>`;
+        }
+        mHtml += `</div>`;
+        container.innerHTML = mHtml;
+        renderSimpleDaySidePanel(calFocusDateStr, events);
+    } else if (calSubMode === 'agenda') {
         const yr = focusDate.getFullYear();
         const mo = focusDate.getMonth();
         const ymPrefix = `${yr}-${String(mo + 1).padStart(2, '0')}`;
