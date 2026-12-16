@@ -165,8 +165,9 @@ function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $
         } elseif ($hasPenertiban) {
             $cids[] = 7;
         }
-        if (strpos($t, '15 pita') !== false || strpos($t, 'bergerak') !== false || strpos($t, 'transportable') !== false || strpos($t, 'inspeksi') !== false || (!$hasPenertiban && (strpos($t, 'spektrum') !== false || strpos($t, 'isr') !== false || strpos($t, 'sfr') !== false))) $cids[] = 1;
-        if (strpos($t, 'microwave') !== false) $cids[] = 2;
+        $hasMicrowave = (strpos($t, 'microwave') !== false);
+        if ($hasMicrowave) $cids[] = 2;
+        if (strpos($t, '15 pita') !== false || strpos($t, 'bergerak') !== false || strpos($t, 'transportable') !== false || (!$hasMicrowave && (strpos($t, 'inspeksi') !== false || (!$hasPenertiban && (strpos($t, 'spektrum') !== false || strpos($t, 'isr') !== false || strpos($t, 'sfr') !== false))))) $cids[] = 1;
         if (strpos($t, 'radio fm') !== false || strpos($t, 'fm siaran') !== false) $cids[] = 3;
         if (strpos($t, 'tv digital') !== false || strpos($t, 'dvb') !== false || strpos($t, 'pengukuran tv') !== false) $cids[] = 4;
         if (strpos($t, 'monitoring hf') !== false || preg_match('/\bhf\b/', $t)) $cids[] = 5;
