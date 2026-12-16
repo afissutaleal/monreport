@@ -556,6 +556,51 @@ select.col-search-box {
     background: var(--vx-header-active);
     color: var(--vx-card-text);
 }
+.vx-side-detail-card {
+    background: var(--vx-card-bg, #ffffff);
+    border: 1px solid var(--vx-border, #e2e8f0);
+    border-radius: 16px;
+    padding: 16px;
+    color: var(--vx-card-text, #0f172a);
+    min-height: 360px;
+}
+@media (min-width: 992px) {
+    .vx-side-detail-card {
+        position: sticky;
+        top: 84px;
+    }
+}
+.vx-side-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 310px;
+    color: var(--vx-card-muted, #64748b);
+    padding: 12px;
+}
+.vx-side-meta-item {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--vx-pill-bg, #f8fafc);
+    border: 1px solid var(--vx-border, #e2e8f0);
+    margin-bottom: 8px;
+}
+.vx-side-meta-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--vx-card-muted, #64748b);
+    margin-bottom: 2px;
+}
+.vx-side-meta-val {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--vx-card-text, #0f172a);
+    word-break: break-word;
+}
 .vx-report-chip {
     display: inline-flex;
     align-items: center;
@@ -1029,8 +1074,21 @@ select.col-search-box {
                     </div>
                 </div>
 
-                <!-- Dynamic Calendar Canvas (Day / Week Timeline or Month Matrix) -->
-                <div id="calCanvasContainer"></div>
+                <!-- 3/4 Calendar Canvas + 1/4 Side Detail Panel -->
+                <div class="row g-3 align-items-start">
+                    <div class="col-lg-9 col-12">
+                        <div id="calCanvasContainer"></div>
+                    </div>
+                    <div class="col-lg-3 col-12">
+                        <aside id="calSideDetailPanel" class="vx-side-detail-card">
+                            <div class="vx-side-empty">
+                                <i class="material-symbols-outlined fs-40 mb-2 opacity-50">event_note</i>
+                                <div class="fw-bold fs-13 mb-1">Detail Kegiatan</div>
+                                <div class="fs-11.5">Klik salah satu kegiatan pada kalender di sebelah kiri untuk melihat rincian SPT, lokasi, dan tim petugas.</div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1655,12 +1713,86 @@ function renderCalendar() {
 }
 
 function openCalendarEvent(source, id) {
+    const panel = document.getElementById('calSideDetailPanel');
     if (source === 'report') {
-        window.location.href = 'report_detail.php?id=' + id;
+        const rep = (typeof calReportsRaw !== 'undefined') ? calReportsRaw.find(r => Number(r.id) === Number(id)) : null;
+        if (!rep || !panel) {
+            window.location.href = 'report_detail.php?id=' + id;
+            return;
+        }
+        const clr = getEventColor(rep);
+        panel.innerHTML = `
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="badge rounded-pill px-2.5 py-1 fs-10.5 fw-bold" style="background:${clr}20; color:${clr};">${escapeHtmlText(rep.category_name || 'Laporan')}</span>
+                <span class="badge bg-success bg-opacity-10 text-success fs-10 fw-bold">Realisasi</span>
+            </div>
+            <h6 class="fw-bold fs-14 mb-3" style="line-height:1.35;">${escapeHtmlText(rep.title || '-')}</h6>
+            <div class="vx-side-meta-item">
+                <div class="vx-side-meta-lbl">Kode Laporan</div>
+                <div class="vx-side-meta-val font-monospace">${escapeHtmlText(rep.report_code || '-')}</div>
+            </div>
+            <div class="vx-side-meta-item">
+                <div class="vx-side-meta-lbl">Tanggal</div>
+                <div class="vx-side-meta-val">${escapeHtmlText(formatIndoDate(rep.start_date) || rep.start_date || '-')}</div>
+            </div>
+            <div class="vx-side-meta-item">
+                <div class="vx-side-meta-lbl">Lokasi</div>
+                <div class="vx-side-meta-val">${escapeHtmlText(rep.location || '-')}</div>
+            </div>
+            <a href="report_detail.php?id=${rep.id}" class="btn btn-primary btn-sm w-100 rounded-pill mt-2 fw-bold">
+                <i class="fa fa-arrow-up-right-from-square me-1"></i> Buka Detail Laporan
+            </a>
+        `;
+        if (window.innerWidth < 992) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         return;
     }
-    const found = calSchedulesRaw.find(s => s.id === id);
-    if (found) showScheduleDetail(found);
+    const found = calSchedulesRaw.find(s => Number(s.id) === Number(id));
+    if (!found) return;
+    if (!panel) {
+        showScheduleDetail(found);
+        return;
+    }
+    const clr = getEventColor(found);
+    const sDate = formatIndoDate(found.start_date);
+    const eDate = formatIndoDate(found.end_date);
+    const dateTxt = (sDate && eDate) ? `${sDate} s.d. ${eDate}` : (sDate || '-');
+    let catBadges = '';
+    if (found.categories_list && found.categories_list.length > 0) {
+        found.categories_list.forEach(c => {
+            catBadges += `<span class="badge rounded-pill px-2 py-1 fs-10 fw-bold me-1 mb-1" style="background:${clr}20; color:${clr};">${escapeHtmlText(c.short_title || c.name)}</span>`;
+        });
+    } else {
+        catBadges = `<span class="badge rounded-pill px-2 py-1 fs-10 fw-bold" style="background:${clr}20; color:${clr};">${escapeHtmlText(found.category_name || found.short_title || 'Monitoring')}</span>`;
+    }
+    panel.innerHTML = `
+        <div class="mb-2">${catBadges}</div>
+        <h6 class="fw-bold fs-14 mb-3" style="line-height:1.38;">${escapeHtmlText(found.title || '-')}</h6>
+        <div class="vx-side-meta-item">
+            <div class="vx-side-meta-lbl">Nomor SPT</div>
+            <div class="vx-side-meta-val font-monospace text-primary">${escapeHtmlText(found.spt_number || '-')}</div>
+        </div>
+        <div class="vx-side-meta-item">
+            <div class="vx-side-meta-lbl">Pelaksanaan</div>
+            <div class="vx-side-meta-val">${escapeHtmlText(dateTxt)}</div>
+        </div>
+        <div class="vx-side-meta-item">
+            <div class="vx-side-meta-lbl">Lokasi / Wilayah</div>
+            <div class="vx-side-meta-val">${escapeHtmlText(found.location || '-')}</div>
+        </div>
+        <div class="vx-side-meta-item">
+            <div class="vx-side-meta-lbl">Ketua &amp; Tim Petugas</div>
+            <div class="vx-side-meta-val">${escapeHtmlText(found.leader_name || '-')}</div>
+            ${found.member_names ? `<div class="fs-11 text-muted mt-1" style="line-height:1.35;">${escapeHtmlText(found.member_names)}</div>` : ''}
+        </div>
+        <button type="button" class="btn btn-outline-primary btn-sm w-100 rounded-pill mt-2 fw-bold" id="vxSideFullBtn">
+            <i class="fa fa-expand me-1"></i> Lihat Pop-up Lengkap
+        </button>
+    `;
+    const fullBtn = document.getElementById('vxSideFullBtn');
+    if (fullBtn) {
+        fullBtn.onclick = function() { showScheduleDetail(found); };
+    }
+    if (window.innerWidth < 992) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function escapeHtmlText(str) {
