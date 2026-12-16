@@ -66,20 +66,23 @@ $startBloomed = !empty($error);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
     <style>
         :root {
-            --bg-forest-deep: #04130c;
-            --bg-forest-mid: #072216;
-            --bg-card: rgba(7, 30, 20, 0.80);
-            --bg-panel: rgba(5, 22, 14, 0.76);
-            --border-glass: rgba(110, 231, 183, 0.18);
-            --border-bloom: rgba(52, 211, 153, 0.42);
-            --text-main: #f0fdf4;
-            --text-muted: #94b8a5;
-            --emerald: #10b981;
-            --emerald-bright: #34d399;
-            --lime: #84cc16;
-            --sun-gold: #fbbf24;
-            --teal-deep: #064e3b;
-            --danger: #ef4444;
+            /* Natural Botanical Plant Palette (No Neon) */
+            --bg-mist-top: #edf4ee;
+            --bg-mist-mid: #ddebe0;
+            --bg-mist-bot: #cfe2d3;
+            --leaf-dark: #1b4332;
+            --leaf-forest: #2d6a4f;
+            --leaf-mid: #40916c;
+            --leaf-sage: #52796f;
+            --leaf-soft: #74a57f;
+            --leaf-pale: #b7d3be;
+            --terracotta: #c26d3a;
+            --terracotta-dark: #9c4f24;
+            --sun-warm: #e9b44c;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --card-border: rgba(45, 106, 79, 0.16);
+            --ink-main: #183024;
+            --ink-muted: #527060;
         }
 
         * {
@@ -91,635 +94,430 @@ $startBloomed = !empty($error);
         html, body {
             min-height: 100%;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-forest-deep);
-            color: var(--text-main);
+            background: var(--bg-mist-top);
+            color: var(--ink-main);
             overflow-x: hidden;
         }
 
         ::selection {
-            background: var(--emerald-bright);
-            color: #042f2e;
+            background: var(--leaf-forest);
+            color: #ffffff;
         }
 
-        /* Garden Canvas with Subtle Botanical Grid */
-        .stage {
+        /* Lush Botanical Garden Stage */
+        .garden-stage {
             position: relative;
             min-height: 100vh;
+            width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 28px 18px 40px;
+            padding: 28px 16px 36px;
             background:
-                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14), transparent 58%),
-                linear-gradient(180deg, #03110b 0%, #072216 55%, #04130c 100%);
+                radial-gradient(circle at 50% 18%, rgba(255, 248, 225, 0.85) 0%, transparent 55%),
+                linear-gradient(180deg, var(--bg-mist-top) 0%, var(--bg-mist-mid) 55%, var(--bg-mist-bot) 100%);
+            overflow: hidden;
             transition: background 0.8s ease;
         }
 
-        body.garden-bloomed .stage {
-            background:
-                radial-gradient(circle at 82% 10%, rgba(251, 191, 36, 0.16), transparent 45%),
-                radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.22), transparent 55%),
-                linear-gradient(160deg, #041b12 0%, #063423 52%, #041a11 100%);
-        }
-
-        .stage::before {
-            content: '';
+        /* Subtle Sun Rays in Morning Garden */
+        .garden-sun {
             position: fixed;
-            inset: 0;
-            background-image:
-                linear-gradient(to right, rgba(110, 231, 183, 0.045) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(110, 231, 183, 0.045) 1px, transparent 1px);
-            background-size: 38px 38px;
-            mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.9) 25%, transparent 80%);
+            top: -90px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 480px;
+            height: 480px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(233, 180, 76, 0.24) 0%, rgba(233, 180, 76, 0.06) 45%, transparent 70%);
             pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Ambient Garden Orbs (Fireflies & Morning Dew) */
-        .ambient-orb {
-            position: fixed;
-            border-radius: 999px;
-            filter: blur(95px);
-            pointer-events: none;
-            opacity: 0.18;
-            transition: opacity 0.8s ease, transform 0.8s ease;
-            z-index: 0;
-        }
-
-        .orb-1 {
-            width: 440px;
-            height: 440px;
-            background: #10b981;
-            top: -120px;
-            left: -100px;
-        }
-
-        .orb-2 {
-            width: 380px;
-            height: 380px;
-            background: #84cc16;
-            bottom: -140px;
-            right: 8%;
-            opacity: 0.10;
-        }
-
-        .orb-3 {
-            width: 320px;
-            height: 320px;
-            background: #34d399;
-            top: 30%;
-            right: -120px;
-            opacity: 0.12;
-        }
-
-        body.garden-bloomed .orb-1 { opacity: 0.36; }
-        body.garden-bloomed .orb-2 { opacity: 0.26; }
-        body.garden-bloomed .orb-3 { opacity: 0.28; }
-
-        /* Sunbeam / Morning Mist Glow from Top-Right */
-        .sunlight-cone {
-            position: fixed;
-            top: -40px;
-            right: -40px;
-            width: 115vw;
-            height: 115vh;
-            background: radial-gradient(
-                ellipse 75% 65% at 86% 12%,
-                rgba(52, 211, 153, 0.20) 0%,
-                rgba(132, 204, 22, 0.10) 34%,
-                rgba(251, 191, 36, 0.06) 58%,
-                transparent 80%
-            );
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
             z-index: 1;
+            transition: transform 0.9s ease, opacity 0.9s ease;
+            opacity: 0.55;
         }
 
-        body.garden-bloomed .sunlight-cone {
+        body.garden-bloomed .garden-sun {
             opacity: 1;
+            transform: translateX(-50%) scale(1.18);
         }
 
-        /* Interactive Watering Can & Potted Plant Widget (Top-Right) */
-        .garden-rig {
-            position: fixed;
-            top: 8px;
-            right: 24px;
-            z-index: 30;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            user-select: none;
-        }
-
-        .garden-interactive-btn {
-            background: rgba(6, 40, 26, 0.72);
-            border: 1.5px solid rgba(110, 231, 183, 0.28);
-            border-radius: 20px;
-            padding: 8px 12px 6px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-            transition: transform 0.25s ease, border-color 0.35s ease, box-shadow 0.35s ease;
-        }
-
-        .garden-interactive-btn:hover {
-            transform: translateY(-2px);
-            border-color: rgba(52, 211, 153, 0.65);
-            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.28);
-        }
-
-        body.garden-bloomed .garden-interactive-btn {
-            border-color: rgba(52, 211, 153, 0.55);
-            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.25);
-        }
-
-        .garden-svg {
-            width: 86px;
-            height: 76px;
-            overflow: visible;
-        }
-
-        .watering-can-group {
-            transform-origin: 54px 20px;
-            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .garden-rig.pouring .watering-can-group {
-            transform: rotate(-28deg) translate(-4px, 3px);
-        }
-
-        .water-drops {
-            opacity: 0;
-            transition: opacity 0.2s ease;
-        }
-
-        .garden-rig.pouring .water-drops {
-            opacity: 1;
-        }
-
-        @keyframes dropFall {
-            0% { transform: translateY(0); opacity: 0.95; }
-            100% { transform: translateY(18px); opacity: 0; }
-        }
-
-        .garden-rig.pouring .w-drop-1 { animation: dropFall 0.45s ease-in infinite; }
-        .garden-rig.pouring .w-drop-2 { animation: dropFall 0.45s ease-in infinite 0.15s; }
-        .garden-rig.pouring .w-drop-3 { animation: dropFall 0.45s ease-in infinite 0.28s; }
-
-        /* Plant growth transitions */
-        .plant-stem-bloom {
-            transform-origin: 26px 60px;
-            transform: scaleY(0.55);
-            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        body.garden-bloomed .plant-stem-bloom {
-            transform: scaleY(1);
-        }
-
-        .plant-leaf-left,
-        .plant-leaf-right {
-            transform-origin: 26px 46px;
-            transform: scale(0.65);
-            opacity: 0.7;
-            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
-        }
-        body.garden-bloomed .plant-leaf-left,
-        body.garden-bloomed .plant-leaf-right {
-            transform: scale(1);
-            opacity: 1;
-        }
-
-        .plant-flower {
-            transform-origin: 26px 32px;
-            transform: scale(0);
-            opacity: 0;
-            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.18s, opacity 0.45s ease 0.18s;
-        }
-        body.garden-bloomed .plant-flower {
-            transform: scale(1);
-            opacity: 1;
-        }
-
-        /* Floating SIRAM DISINI pill */
-        .water-here-cta {
-            margin-top: 8px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-            color: #032217;
-            border: none;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 0.06em;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-            box-shadow: 0 0 22px rgba(52, 211, 153, 0.55), 0 6px 16px rgba(0, 0, 0, 0.45);
-            animation: pulseGreenGlow 1.9s infinite ease-in-out;
-            transition: opacity 0.4s ease, transform 0.3s ease;
-        }
-
-        .water-here-cta:hover {
-            transform: scale(1.06);
-        }
-
-        body.garden-bloomed .water-here-cta {
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(-6px) scale(0.92);
-        }
-
-        @keyframes pulseGreenGlow {
-            0%, 100% { box-shadow: 0 0 18px rgba(52, 211, 153, 0.45), 0 6px 16px rgba(0, 0, 0, 0.45); }
-            50% { box-shadow: 0 0 32px rgba(132, 204, 22, 0.85), 0 6px 20px rgba(0, 0, 0, 0.5); }
-        }
-
-        /* Garden Welcome Overlay (Before Watering) */
-        .dry-prompt {
+        /* Animated Background Botanical Plants (Monstera, Palem, Pisang-pisangan) */
+        .botanical-layer {
             position: fixed;
             inset: 0;
-            z-index: 15;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        @keyframes swaySlow {
+            0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+            50% { transform: rotate(2.8deg) translateY(-3px); }
+        }
+
+        @keyframes swayReverse {
+            0%, 100% { transform: rotate(2.5deg) translateY(0); }
+            50% { transform: rotate(-2.8deg) translateY(-3px); }
+        }
+
+        @keyframes swayPalm {
+            0%, 100% { transform: rotate(-3.5deg); }
+            50% { transform: rotate(3.2deg); }
+        }
+
+        .plant-monstera-left {
+            position: absolute;
+            left: -28px;
+            bottom: -18px;
+            width: clamp(190px, 26vw, 340px);
+            transform-origin: bottom left;
+            animation: swaySlow 6.5s ease-in-out infinite;
+            opacity: 0.88;
+            transition: transform 0.8s ease, opacity 0.8s ease;
+        }
+
+        .plant-palm-right {
+            position: absolute;
+            right: -30px;
+            bottom: -20px;
+            width: clamp(200px, 28vw, 360px);
+            transform-origin: bottom right;
+            animation: swayPalm 7.2s ease-in-out infinite;
+            opacity: 0.9;
+        }
+
+        .plant-banana-top-left {
+            position: absolute;
+            left: -35px;
+            top: -20px;
+            width: clamp(160px, 22vw, 290px);
+            transform-origin: top left;
+            animation: swayReverse 8s ease-in-out infinite;
+            opacity: 0.72;
+        }
+
+        .plant-heliconia-top-right {
+            position: absolute;
+            right: -35px;
+            top: -15px;
+            width: clamp(160px, 21vw, 280px);
+            transform-origin: top right;
+            animation: swaySlow 7.6s ease-in-out infinite;
+            opacity: 0.72;
+        }
+
+        .plant-fern-bottom-center {
+            position: absolute;
+            left: 50%;
+            bottom: -16px;
+            transform: translateX(-50%);
+            width: clamp(280px, 46vw, 540px);
+            opacity: 0.55;
+        }
+
+        /* CENTERPIECE: Interactive Watering Scene (Before Login Card Opens) */
+        .center-garden-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 25;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 24px;
-            background: rgba(3, 14, 9, 0.64);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            transition: opacity 0.65s ease, visibility 0.65s ease;
+            padding: 24px 18px;
+            background: rgba(237, 244, 238, 0.52);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
         }
 
-        body.garden-bloomed .dry-prompt {
+        body.garden-bloomed .center-garden-overlay {
             opacity: 0;
             visibility: hidden;
+            transform: scale(1.04);
             pointer-events: none;
         }
 
-        .dry-badge {
+        .garden-welcome-badge {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 14px;
+            padding: 6px 15px;
             border-radius: 999px;
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.4);
-            color: var(--emerald-bright);
+            background: rgba(45, 106, 79, 0.12);
+            border: 1px solid rgba(45, 106, 79, 0.28);
+            color: var(--leaf-dark);
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.08em;
-            margin-bottom: 18px;
+            letter-spacing: 0.06em;
+            margin-bottom: 14px;
         }
 
-        .dry-prompt h2 {
+        .center-garden-overlay h2 {
             font-family: 'Comfortaa', sans-serif;
-            font-size: clamp(24px, 4vw, 34px);
+            font-size: clamp(22px, 4vw, 32px);
             font-weight: 700;
-            color: #f0fdf4;
-            margin-bottom: 10px;
+            color: var(--leaf-dark);
+            margin-bottom: 8px;
             letter-spacing: -0.02em;
         }
 
-        .dry-prompt p {
-            max-width: 470px;
-            font-size: 14px;
-            line-height: 1.65;
-            color: #a7c4b5;
-            margin-bottom: 26px;
+        .center-garden-overlay p {
+            max-width: 440px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--ink-muted);
+            margin-bottom: 18px;
         }
 
-        .dry-open-btn {
+        /* Center Interactive Pot + Watering Can Stage */
+        .center-pot-trigger {
+            position: relative;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1.5px solid rgba(45, 106, 79, 0.22);
+            border-radius: 32px;
+            padding: 18px 28px 16px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 18px 42px -12px rgba(27, 67, 50, 0.18);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            margin-bottom: 20px;
+        }
+
+        .center-pot-trigger:hover {
+            transform: translateY(-3px);
+            border-color: var(--leaf-forest);
+            box-shadow: 0 22px 48px -12px rgba(27, 67, 50, 0.25);
+        }
+
+        .center-pot-svg {
+            width: 170px;
+            height: 145px;
+            overflow: visible;
+        }
+
+        .can-group {
+            transform-origin: 120px 36px;
+            animation: canHover 2.8s ease-in-out infinite;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes canHover {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(-4deg); }
+        }
+
+        .center-pot-trigger.is-watering .can-group,
+        body.garden-bloomed .can-group {
+            animation: none;
+            transform: rotate(-28deg) translate(-8px, 6px);
+        }
+
+        .center-drops {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .center-pot-trigger.is-watering .center-drops {
+            opacity: 1;
+        }
+
+        @keyframes dropPour {
+            0% { transform: translateY(0); opacity: 0.95; }
+            100% { transform: translateY(26px); opacity: 0; }
+        }
+
+        .center-pot-trigger.is-watering .cd1 { animation: dropPour 0.48s ease-in infinite; }
+        .center-pot-trigger.is-watering .cd2 { animation: dropPour 0.48s ease-in infinite 0.16s; }
+        .center-pot-trigger.is-watering .cd3 { animation: dropPour 0.48s ease-in infinite 0.3s; }
+
+        .sprout-grow {
+            transform-origin: 72px 104px;
+            transform: scale(0.75);
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .center-pot-trigger.is-watering .sprout-grow,
+        body.garden-bloomed .sprout-grow {
+            transform: scale(1.12);
+        }
+
+        .bloom-petals {
+            transform-origin: 72px 52px;
+            transform: scale(0);
+            opacity: 0;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, opacity 0.4s ease 0.15s;
+        }
+
+        .center-pot-trigger.is-watering .bloom-petals,
+        body.garden-bloomed .bloom-petals {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .water-cta-btn {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 13px 26px;
+            gap: 9px;
+            padding: 13px 28px;
             border-radius: 999px;
-            border: 1px solid rgba(132, 204, 22, 0.55);
-            background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
-            color: #022c22;
+            border: none;
+            background: linear-gradient(135deg, var(--leaf-forest) 0%, var(--leaf-dark) 100%);
+            color: #ffffff;
+            font-family: inherit;
             font-size: 14px;
-            font-weight: 800;
+            font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 12px 32px rgba(16, 185, 129, 0.35);
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 12px 28px rgba(27, 67, 50, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .dry-open-btn:hover {
+        .water-cta-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 16px 38px rgba(52, 211, 153, 0.52);
+            box-shadow: 0 16px 34px rgba(27, 67, 50, 0.36);
         }
 
-        /* Main Split Glassmorphic Portal Card */
-        .portal-wrapper {
+        /* CENTERED SINGLE-COLUMN BOTANICAL LOGIN CARD (Completely New Layout!) */
+        .login-card-wrap {
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 1020px;
-            opacity: 0.18;
-            filter: blur(5px) brightness(0.45);
-            transform: scale(0.97) translateY(10px);
-            transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 455px;
+            opacity: 0;
+            transform: translateY(20px) scale(0.96);
+            filter: blur(4px);
             pointer-events: none;
+            transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        body.garden-bloomed .portal-wrapper {
+        body.garden-bloomed .login-card-wrap {
             opacity: 1;
-            filter: blur(0) brightness(1);
-            transform: scale(1) translateY(0);
+            transform: translateY(0) scale(1);
+            filter: blur(0);
             pointer-events: auto;
         }
 
-        .portal-card {
-            display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
+        .botanical-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--card-border);
             border-radius: 28px;
-            background: var(--bg-card);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid var(--border-glass);
+            padding: 32px 30px 26px;
             box-shadow:
-                0 25px 70px -15px rgba(0, 0, 0, 0.8),
-                0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-            overflow: hidden;
-            transition: border-color 0.6s ease, box-shadow 0.6s ease;
+                0 24px 60px -16px rgba(27, 67, 50, 0.22),
+                0 0 0 1px rgba(255, 255, 255, 0.6) inset;
         }
 
-        body.garden-bloomed .portal-card {
-            border-color: rgba(52, 211, 153, 0.28);
-            box-shadow:
-                0 30px 80px -15px rgba(0, 0, 0, 0.8),
-                0 0 55px -12px rgba(16, 185, 129, 0.18);
+        .card-brand-head {
+            text-align: center;
+            margin-bottom: 22px;
         }
 
-        /* Left Column */
-        .portal-info {
-            position: relative;
-            padding: 36px 34px;
-            background: linear-gradient(155deg, rgba(6, 78, 59, 0.62) 0%, rgba(4, 24, 16, 0.88) 100%);
-            border-right: 1px solid rgba(110, 231, 183, 0.14);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 22px;
-        }
-
-        .brand-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .brand-logo-box {
-            width: 54px;
-            height: 54px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 6px;
+        .brand-emblem {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 12px;
+            border-radius: 18px;
+            background: #ffffff;
+            border: 1px solid rgba(45, 106, 79, 0.16);
+            padding: 7px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 24px rgba(52, 211, 153, 0.30);
-            flex-shrink: 0;
+            box-shadow: 0 8px 20px rgba(27, 67, 50, 0.1);
         }
 
-        .brand-logo-box img {
+        .brand-emblem img {
             width: 100%;
             height: 100%;
             object-fit: contain;
         }
 
-        .brand-text h1 {
+        .card-brand-head h1 {
             font-family: 'Comfortaa', sans-serif;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 700;
-            letter-spacing: 0.02em;
-            color: #ffffff;
-            line-height: 1.2;
+            color: var(--leaf-dark);
+            letter-spacing: 0.01em;
+            margin-bottom: 4px;
         }
 
-        .brand-text span {
-            display: block;
+        .card-brand-head .sub-unit {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.08em;
-            color: var(--emerald-bright);
-            margin-top: 3px;
+            color: var(--leaf-forest);
+            letter-spacing: 0.06em;
         }
 
-        /* Botanical Spectrum Hero Visual */
-        .hero-telemetry {
-            position: relative;
-            border-radius: 20px;
-            padding: 20px;
-            background: linear-gradient(135deg, #042419 0%, #063b29 60%, #0a4f36 100%);
-            border: 1px solid rgba(52, 211, 153, 0.25);
-            overflow: hidden;
-            min-height: 176px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .hero-telemetry::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-            background-size: 20px 20px;
-            pointer-events: none;
-        }
-
-        .hero-chip {
-            position: relative;
-            z-index: 2;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            width: fit-content;
-            padding: 5px 11px;
-            border-radius: 999px;
-            background: rgba(4, 19, 12, 0.72);
-            border: 1px solid rgba(132, 204, 22, 0.4);
-            font-size: 11px;
-            font-weight: 600;
-            color: #bef264;
-        }
-
-        .hero-wave-svg {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            height: 76px;
-            margin: 6px 0;
-        }
-
-        .hero-caption {
-            position: relative;
-            z-index: 2;
+        .card-brand-head .leaf-divider {
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
             gap: 10px;
-            font-size: 11.5px;
-            color: #cce7d8;
+            margin-top: 14px;
+            color: var(--leaf-soft);
+            font-size: 12px;
         }
 
-        .hero-caption strong {
-            color: #ffffff;
-            font-weight: 700;
+        .card-brand-head .leaf-divider::before,
+        .card-brand-head .leaf-divider::after {
+            content: '';
+            height: 1px;
+            width: 56px;
+            background: linear-gradient(90deg, transparent, rgba(45, 106, 79, 0.28), transparent);
         }
 
-        .info-desc {
-            font-size: 13.5px;
-            line-height: 1.65;
-            color: #cce7d8;
-        }
-
-        .status-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-
-        .status-box {
-            padding: 13px 14px;
-            border-radius: 16px;
-            background: rgba(4, 19, 12, 0.7);
-            border: 1px solid rgba(110, 231, 183, 0.16);
-        }
-
-        .status-label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            color: #94b8a5;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-
-        .status-val {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #f0fdf4;
-        }
-
-        .dot-live {
-            width: 8px;
-            height: 8px;
-            border-radius: 999px;
-            background: var(--emerald-bright);
-            box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
-            animation: pingDot 1.8s infinite;
-            flex-shrink: 0;
-        }
-
-        @keyframes pingDot {
-            0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
-            70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-        }
-
-        /* Right Column (Auth Form) */
-        .portal-auth {
-            padding: 36px 34px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            background: var(--bg-panel);
-        }
-
-        .auth-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            width: fit-content;
-            padding: 5px 12px;
-            border-radius: 999px;
-            background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(52, 211, 153, 0.38);
-            color: var(--emerald-bright);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 12px;
-        }
-
-        .auth-title {
-            font-family: 'Comfortaa', sans-serif;
-            font-size: 24px;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 6px;
-        }
-
-        .auth-sub {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 22px;
-            line-height: 1.5;
-        }
-
-        .alert-glass {
+        .alert-botanical {
             display: flex;
             align-items: center;
             gap: 10px;
             padding: 11px 14px;
             border-radius: 14px;
-            background: rgba(239, 68, 68, 0.14);
-            border: 1px solid rgba(239, 68, 68, 0.4);
-            color: #fecaca;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
             font-size: 13px;
-            margin-bottom: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
         }
 
         .field-group {
-            margin-bottom: 16px;
+            margin-bottom: 15px;
         }
 
         .field-label {
             display: block;
             font-size: 12px;
-            font-weight: 600;
-            color: #d1fae5;
-            margin-bottom: 7px;
+            font-weight: 700;
+            color: var(--leaf-dark);
+            margin-bottom: 6px;
         }
 
         .input-shell {
             position: relative;
             display: flex;
             align-items: center;
-            background: rgba(4, 19, 12, 0.78);
-            border: 1px solid rgba(110, 231, 183, 0.22);
+            background: #f8fbf8;
+            border: 1.5px solid #cde0d1;
             border-radius: 14px;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
 
         .input-shell:focus-within {
-            border-color: var(--emerald-bright);
-            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
+            background: #ffffff;
+            border-color: var(--leaf-forest);
+            box-shadow: 0 0 0 3.5px rgba(45, 106, 79, 0.14);
         }
 
         .input-icon {
-            padding: 0 12px 0 15px;
-            color: var(--emerald-bright);
+            padding: 0 11px 0 14px;
+            color: var(--leaf-forest);
             font-size: 14px;
         }
 
@@ -728,20 +526,21 @@ $startBloomed = !empty($error);
             background: transparent;
             border: none;
             outline: none;
-            color: #ffffff;
+            color: var(--ink-main);
             font-family: inherit;
             font-size: 13.5px;
-            padding: 13px 14px 13px 0;
+            font-weight: 500;
+            padding: 12px 12px 12px 0;
         }
 
         .input-shell input::placeholder {
-            color: #6b8e7b;
+            color: #849c8d;
         }
 
         .toggle-pw-btn {
             background: none;
             border: none;
-            color: #6b8e7b;
+            color: #6b8775;
             padding: 0 14px;
             cursor: pointer;
             font-size: 14px;
@@ -749,7 +548,7 @@ $startBloomed = !empty($error);
         }
 
         .toggle-pw-btn:hover {
-            color: var(--emerald-bright);
+            color: var(--leaf-dark);
         }
 
         .btn-submit {
@@ -758,57 +557,54 @@ $startBloomed = !empty($error);
             padding: 13px 20px;
             border: none;
             border-radius: 14px;
-            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #65a30d 100%);
-            background-size: 160% 100%;
+            background: linear-gradient(135deg, var(--leaf-mid) 0%, var(--leaf-forest) 55%, var(--leaf-dark) 100%);
             color: #ffffff;
             font-family: inherit;
             font-size: 13.5px;
             font-weight: 800;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 9px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-            box-shadow: 0 10px 26px rgba(16, 185, 129, 0.30), 0 6px 18px rgba(101, 163, 13, 0.22);
-            transition: background-position 0.35s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 10px 24px rgba(27, 67, 50, 0.26);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .btn-submit:hover {
-            background-position: 100% 0;
             transform: translateY(-1.5px);
-            box-shadow: 0 14px 32px rgba(16, 185, 129, 0.44);
+            box-shadow: 0 14px 28px rgba(27, 67, 50, 0.34);
         }
 
         /* Collapsible Quick Demo Helper */
         .demo-section {
             margin-top: 18px;
             padding-top: 14px;
-            border-top: 1px solid rgba(110, 231, 183, 0.14);
+            border-top: 1px solid rgba(45, 106, 79, 0.14);
         }
 
         .demo-toggle {
             width: 100%;
-            background: rgba(6, 40, 26, 0.65);
-            border: 1px solid rgba(110, 231, 183, 0.18);
+            background: #f2f7f3;
+            border: 1px solid #cde0d1;
             border-radius: 12px;
             padding: 9px 12px;
-            color: #d1fae5;
+            color: var(--leaf-dark);
             font-family: inherit;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             display: flex;
             align-items: center;
             justify-content: space-between;
             cursor: pointer;
-            transition: border-color 0.2s ease, color 0.2s ease;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
         }
 
         .demo-toggle:hover {
-            border-color: rgba(52, 211, 153, 0.45);
-            color: var(--emerald-bright);
+            border-color: var(--leaf-forest);
+            background: #e7f2ea;
         }
 
         .demo-list {
@@ -825,11 +621,11 @@ $startBloomed = !empty($error);
         .demo-chip {
             width: 100%;
             text-align: left;
-            padding: 7px 11px;
+            padding: 8px 11px;
             border-radius: 10px;
-            background: rgba(4, 19, 12, 0.72);
-            border: 1px solid rgba(110, 231, 183, 0.16);
-            color: #ecfdf5;
+            background: #f8fbf8;
+            border: 1px solid #d7e6da;
+            color: var(--ink-main);
             font-family: inherit;
             font-size: 11.5px;
             cursor: pointer;
@@ -837,42 +633,36 @@ $startBloomed = !empty($error);
         }
 
         .demo-chip:hover {
-            border-color: var(--emerald-bright);
-            background: rgba(16, 185, 129, 0.14);
+            border-color: var(--leaf-forest);
+            background: #e9f4ec;
             transform: translateX(2px);
         }
 
         .demo-chip strong {
-            color: var(--emerald-bright);
+            color: var(--leaf-forest);
         }
 
-        /* Footer Controls */
-        .auth-footer {
+        /* Card Footer */
+        .card-footer {
             margin-top: 18px;
-            padding-top: 14px;
-            border-top: 1px solid rgba(110, 231, 183, 0.12);
+            padding-top: 12px;
+            border-top: 1px solid rgba(45, 106, 79, 0.12);
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            font-size: 11.5px;
-            color: #6b8e7b;
-        }
-
-        .footer-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--ink-muted);
         }
 
         .footer-link-btn {
             background: none;
             border: none;
-            color: #94b8a5;
+            color: var(--leaf-forest);
             font-family: inherit;
             font-size: 11.5px;
+            font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -881,53 +671,36 @@ $startBloomed = !empty($error);
         }
 
         .footer-link-btn:hover {
-            color: var(--emerald-bright);
+            color: var(--leaf-dark);
+            text-decoration: underline;
         }
 
-        /* Responsive */
-        @media (max-width: 880px) {
-            .portal-card {
-                grid-template-columns: 1fr;
-            }
-            .portal-info {
-                border-right: none;
-                border-bottom: 1px solid rgba(110, 231, 183, 0.14);
-                padding: 26px 22px;
-            }
-            .portal-auth {
-                padding: 26px 22px;
-            }
-            .garden-rig {
-                right: 14px;
-            }
-        }
         @media (max-width: 575.98px) {
-            .stage {
-                padding: 16px 12px 28px;
-                align-items: flex-start;
+            .garden-stage {
+                padding: 18px 12px 28px;
             }
-            .portal-card {
-                margin-top: 72px;
-                border-radius: 18px;
+            .botanical-card {
+                padding: 24px 18px 20px;
+                border-radius: 22px;
             }
-            .portal-info,
-            .portal-auth {
-                padding: 20px 16px;
+            .plant-monstera-left {
+                width: 150px;
+                left: -34px;
+                bottom: -24px;
+                opacity: 0.72;
             }
-            .garden-rig {
-                right: 10px;
-                transform: scale(0.78);
-                transform-origin: top right;
+            .plant-palm-right {
+                width: 155px;
+                right: -34px;
+                bottom: -24px;
+                opacity: 0.72;
             }
-            body.garden-bloomed .garden-rig {
-                position: absolute;
-                top: 4px;
-                right: 10px;
+            .plant-banana-top-left,
+            .plant-heliconia-top-right {
+                width: 125px;
+                opacity: 0.55;
             }
-            .input-shell input {
-                font-size: 13px;
-            }
-            .auth-footer {
+            .card-footer {
                 flex-direction: column;
                 align-items: flex-start;
             }
@@ -936,258 +709,236 @@ $startBloomed = !empty($error);
 </head>
 <body class="<?= $startBloomed ? 'garden-bloomed' : '' ?>" data-theme-version="<?= htmlspecialchars($themeVersion) ?>">
 
-    <!-- Ambient Fireflies / Dew Glows & Morning Sunlight Cone -->
-    <div class="ambient-orb orb-1"></div>
-    <div class="ambient-orb orb-2"></div>
-    <div class="ambient-orb orb-3"></div>
-    <div class="sunlight-cone"></div>
+    <div class="garden-sun"></div>
 
-    <!-- Interactive Watering Can & Growing Plant Widget -->
-    <div class="garden-rig" id="gardenRig" title="Klik untuk menyiram tanaman & membuka portal">
-        <button type="button" class="garden-interactive-btn" onclick="toggleGarden(true)" aria-label="Siram tanaman untuk membuka portal">
-            <svg class="garden-svg" viewBox="0 0 88 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Animated Tropical Plants Background (Monstera, Palem, Pisang-pisangan, Pakis) -->
+    <div class="botanical-layer" aria-hidden="true">
+        <!-- Top-Left: Pisang-pisangan (Banana / Heliconia Leaves) -->
+        <svg class="plant-banana-top-left" viewBox="0 0 240 220" fill="none">
+            <path d="M-10 -10 C40 40, 120 70, 185 135 C120 125, 50 95, -10 25 Z" fill="#40916c"/>
+            <path d="M-10 -10 C50 20, 145 30, 215 68 C145 78, 65 65, -10 10 Z" fill="#2d6a4f"/>
+            <path d="M-10 35 C30 85, 85 130, 125 190 C70 165, 20 115, -10 55 Z" fill="#52796f"/>
+            <path d="M0 0 C60 40, 125 75, 185 135" stroke="#b7d3be" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+            <path d="M0 0 C75 25, 145 45, 215 68" stroke="#b7d3be" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        </svg>
+
+        <!-- Top-Right: Heliconia / Pisang-pisangan Merah-Hijau -->
+        <svg class="plant-heliconia-top-right" viewBox="0 0 240 220" fill="none">
+            <path d="M250 -10 C190 35, 110 60, 45 120 C115 115, 185 85, 250 25 Z" fill="#2d6a4f"/>
+            <path d="M250 25 C195 75, 130 120, 85 185 C145 160, 205 110, 250 55 Z" fill="#40916c"/>
+            <path d="M125 75 C115 95, 105 110, 92 125 C112 122, 125 112, 135 95 Z" fill="#c26d3a"/>
+            <path d="M110 96 C100 116, 92 128, 82 142 C100 138, 112 126, 120 110 Z" fill="#e07a47"/>
+        </svg>
+
+        <!-- Bottom-Left: Monstera Deliciosa -->
+        <svg class="plant-monstera-left" viewBox="0 0 260 250" fill="none">
+            <!-- Stem -->
+            <path d="M20 260 Q65 180 125 115" stroke="#1b4332" stroke-width="7" stroke-linecap="round"/>
+            <path d="M10 260 Q50 210 75 165" stroke="#2d6a4f" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Large Fenestrated Monstera Leaf -->
+            <path d="M125 115 C95 65, 130 22, 178 36 C215 47, 232 95, 204 135 C190 155, 165 168, 145 164 C132 152, 130 135, 125 115 Z" fill="#2d6a4f"/>
+            <!-- Split fenestrations -->
+            <path d="M150 62 L188 70 M155 92 L205 102 M148 122 L192 130" stroke="#ddebe0" stroke-width="6" stroke-linecap="round"/>
+            <!-- Secondary Monstera Leaf -->
+            <path d="M75 165 C35 145, 25 105, 58 88 C88 73, 122 96, 115 135 C110 156, 92 168, 75 165 Z" fill="#40916c"/>
+            <path d="M58 112 L86 122 M64 135 L95 142" stroke="#ddebe0" stroke-width="5" stroke-linecap="round"/>
+            <!-- Small Terracotta Pot Accent -->
+            <ellipse cx="42" cy="240" rx="45" ry="18" fill="#1b4332" opacity="0.35"/>
+        </svg>
+
+        <!-- Bottom-Right: Palem Tropis (Palm Fronds) -->
+        <svg class="plant-palm-right" viewBox="0 0 270 260" fill="none">
+            <!-- Main Arching Palm Frond 1 -->
+            <path d="M245 260 Q205 155 110 75" stroke="#1b4332" stroke-width="5" stroke-linecap="round"/>
+            <path d="M195 170 C165 155, 135 165, 115 182 C145 180, 175 178, 195 170 Z" fill="#2d6a4f"/>
+            <path d="M175 142 C140 122, 108 130, 86 148 C118 148, 150 148, 175 142 Z" fill="#40916c"/>
+            <path d="M152 115 C115 95, 82 102, 62 120 C95 122, 126 120, 152 115 Z" fill="#2d6a4f"/>
+            <path d="M130 92 C98 72, 68 76, 52 94 C80 96, 106 96, 130 92 Z" fill="#52796f"/>
+            <!-- Secondary Frond 2 -->
+            <path d="M250 260 Q235 175 185 110" stroke="#2d6a4f" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M225 185 C205 160, 180 155, 160 164 C185 172, 205 180, 225 185 Z" fill="#40916c"/>
+            <path d="M210 150 C188 122, 162 116, 144 126 C168 135, 190 144, 210 150 Z" fill="#52796f"/>
+            <path d="M196 122 C178 96, 156 90, 140 100 C160 108, 178 116, 196 122 Z" fill="#74a57f"/>
+        </svg>
+
+        <!-- Bottom-Center: Soft Ferns / Pakis -->
+        <svg class="plant-fern-bottom-center" viewBox="0 0 420 90" fill="none">
+            <path d="M40 90 Q110 45 180 80 Q115 78 40 90 Z" fill="#52796f"/>
+            <path d="M380 90 Q310 45 240 80 Q305 78 380 90 Z" fill="#40916c"/>
+            <path d="M130 90 Q210 35 290 90 Z" fill="#74a57f" opacity="0.65"/>
+        </svg>
+    </div>
+
+    <!-- CENTERPIECE: Interactive Siram Tanaman Scene -->
+    <div class="center-garden-overlay" id="centerGardenOverlay">
+        <div class="garden-welcome-badge">
+            <i class="fa-solid fa-leaf"></i> TAMAN DIGITAL • BALMON KELAS I SAMARINDA
+        </div>
+        <h2>Siram Tanaman &amp; Buka Portal</h2>
+        <p>Sentuh pot tanaman atau tombol di bawah untuk menyiram tunas di tengah taman dan membuka portal MONREPORT.</p>
+
+        <button type="button" class="center-pot-trigger" id="centerPotBtn" onclick="waterCenterGarden()" aria-label="Siram tanaman untuk membuka portal login">
+            <svg class="center-pot-svg" viewBox="0 0 165 145" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Ground Shadow -->
+                <ellipse cx="72" cy="134" rx="40" ry="6" fill="#1b4332" opacity="0.16"/>
+
                 <!-- Terracotta Pot -->
-                <path d="M16 54h20l-2.5 14a2 2 0 0 1-2 1.7H20.5a2 2 0 0 1-2-1.7L16 54z" fill="#D97706"/>
-                <rect x="14" y="50" width="24" height="5" rx="2.5" fill="#F59E0B"/>
-                <ellipse cx="26" cy="50" rx="9" ry="1.8" fill="#451A03" opacity="0.65"/>
+                <path d="M46 104h52l-6 26a4 4 0 0 1-4 3H56a4 4 0 0 1-4-3l-6-26z" fill="#c26d3a"/>
+                <rect x="42" y="97" width="60" height="9" rx="4.5" fill="#d9824c"/>
+                <ellipse cx="72" cy="97" rx="23" ry="3.5" fill="#5c2d12" opacity="0.55"/>
 
-                <!-- Growing Plant -->
-                <g class="plant-stem-bloom">
-                    <path d="M26 50V32" stroke="#34D399" stroke-width="2.8" stroke-linecap="round"/>
-                </g>
-                <g class="plant-leaf-left">
-                    <path d="M26 44C18 44 13 38 15 33C20 33 25 37 26 44Z" fill="#10B981"/>
-                </g>
-                <g class="plant-leaf-right">
-                    <path d="M26 41C34 41 39 35 37 30C32 30 27 34 26 41Z" fill="#84CC16"/>
-                </g>
-                <g class="plant-flower">
-                    <circle cx="26" cy="27" r="4.5" fill="#FBBF24"/>
-                    <circle cx="22" cy="29" r="3" fill="#34D399"/>
-                    <circle cx="30" cy="29" r="3" fill="#34D399"/>
-                    <circle cx="26" cy="24" r="3" fill="#A3E635"/>
-                    <circle cx="26" cy="28" r="2.2" fill="#FEF08A"/>
+                <!-- Growing Center Monstera/Sprout -->
+                <g class="sprout-grow">
+                    <path d="M72 97V60" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Left Leaf -->
+                    <path d="M72 82C54 82 43 69 48 58C59 58 69 67 72 82Z" fill="#40916c"/>
+                    <path d="M54 66L65 73" stroke="#ddebe0" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Right Leaf -->
+                    <path d="M72 76C90 76 101 63 96 52C85 52 75 61 72 76Z" fill="#2d6a4f"/>
+                    <path d="M90 60L79 67" stroke="#ddebe0" stroke-width="2" stroke-linecap="round"/>
                 </g>
 
-                <!-- Watering Can (Top-Right) -->
-                <g class="watering-can-group">
-                    <!-- Handle -->
-                    <path d="M68 15c5 0 7 4 7 8s-2 7-7 7" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-                    <!-- Spout -->
-                    <path d="M52 22L41 14" stroke="#34D399" stroke-width="3.2" stroke-linecap="round"/>
-                    <ellipse cx="40.5" cy="13.5" rx="2.2" ry="3.2" transform="rotate(-35 40.5 13.5)" fill="#A7F3D0"/>
-                    <!-- Body -->
-                    <rect x="52" y="14" width="18" height="16" rx="4" fill="#10B981"/>
-                    <rect x="55" y="14" width="12" height="3.5" rx="1.5" fill="#6EE7B7"/>
+                <!-- Blooming Flower when watered -->
+                <g class="bloom-petals">
+                    <circle cx="72" cy="46" r="6" fill="#e9b44c"/>
+                    <circle cx="65" cy="51" r="5" fill="#52796f"/>
+                    <circle cx="79" cy="51" r="5" fill="#40916c"/>
+                    <circle cx="72" cy="56" r="5" fill="#74a57f"/>
+                    <circle cx="72" cy="51" r="3.5" fill="#fef08a"/>
+                </g>
+
+                <!-- Watering Can Positioned Above Center-Right -->
+                <g class="can-group">
+                    <path d="M136 22c8 0 12 6 12 13s-4 11-12 11" stroke="#40916c" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <path d="M110 32L93 20" stroke="#2d6a4f" stroke-width="4.5" stroke-linecap="round"/>
+                    <ellipse cx="91.5" cy="19" rx="3" ry="4.5" transform="rotate(-35 91.5 19)" fill="#74a57f"/>
+                    <rect x="110" y="20" width="28" height="26" rx="6" fill="#2d6a4f"/>
+                    <rect x="115" y="20" width="18" height="5" rx="2.5" fill="#74a57f"/>
                 </g>
 
                 <!-- Falling Water Droplets -->
-                <g class="water-drops">
-                    <path class="w-drop-1" d="M36 20c0 2-1.5 3.5-1.5 3.5S33 22 33 20a1.5 1.5 0 0 1 3 0z" fill="#38BDF8"/>
-                    <path class="w-drop-2" d="M32 24c0 2-1.5 3.5-1.5 3.5S29 26 29 24a1.5 1.5 0 0 1 3 0z" fill="#7DD3FC"/>
-                    <path class="w-drop-3" d="M38 26c0 2-1.5 3.5-1.5 3.5S35 28 35 26a1.5 1.5 0 0 1 3 0z" fill="#38BDF8"/>
+                <g class="center-drops">
+                    <path class="cd1" d="M84 30c0 3-2.2 5-2.2 5S79.6 33 79.6 30a2.2 2.2 0 0 1 4.4 0z" fill="#38bdf8"/>
+                    <path class="cd2" d="M77 38c0 3-2.2 5-2.2 5S72.6 41 72.6 38a2.2 2.2 0 0 1 4.4 0z" fill="#0ea5e9"/>
+                    <path class="cd3" d="M87 42c0 3-2.2 5-2.2 5S82.6 45 82.6 42a2.2 2.2 0 0 1 4.4 0z" fill="#38bdf8"/>
                 </g>
             </svg>
         </button>
-        <button type="button" class="water-here-cta" onclick="setGarden(true)">
-            <i class="fa-solid fa-droplet"></i> SIRAM DISINI
+
+        <button type="button" class="water-cta-btn" onclick="waterCenterGarden()">
+            <i class="fa-solid fa-droplet"></i>
+            <span>Siram Tanaman &amp; Masuk</span>
         </button>
     </div>
 
-    <!-- Unwatered Dimmed Welcome Overlay -->
-    <div class="dry-prompt" id="dryPrompt">
-        <div class="dry-badge">
-            <i class="fa-solid fa-seedling"></i> BORNEO SPECTRUM GARDEN • BALMON SAMARINDA
-        </div>
-        <h2>Portal Monitoring &amp; Pelaporan</h2>
-        <p>Siram tanaman di pojok kanan atas atau klik tombol di bawah untuk menumbuhkan taman digital dan membuka akses portal MONREPORT.</p>
-        <button type="button" class="dry-open-btn" onclick="setGarden(true)">
-            <i class="fa-solid fa-droplet"></i> Siram Tanaman &amp; Masuk Sistem
-        </button>
-    </div>
+    <!-- MAIN STAGE: Centered Single-Column Botanical Login Card -->
+    <main class="garden-stage">
+        <div class="login-card-wrap">
+            <div class="botanical-card">
+                <div class="card-brand-head">
+                    <div class="brand-emblem">
+                        <img src="assets/images/logo-monreport.png" alt="Logo MONREPORT">
+                    </div>
+                    <h1>MONREPORT</h1>
+                    <div class="sub-unit">BALMON KELAS I SAMARINDA • KALTIM</div>
+                    <div class="leaf-divider">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                </div>
 
-    <!-- Main Split Glassmorphic Card -->
-    <main class="stage">
-        <div class="portal-wrapper">
-            <div class="portal-card">
+                <?php if ($error): ?>
+                    <div class="alert-botanical" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span><?= htmlspecialchars($error) ?></span>
+                    </div>
+                <?php endif; ?>
 
-                <!-- Left Info Column -->
-                <section class="portal-info">
-                    <div>
-                        <div class="brand-row">
-                            <div class="brand-logo-box">
-                                <img src="assets/images/logo-monreport.png" alt="Logo MONREPORT">
-                            </div>
-                            <div class="brand-text">
-                                <h1>MONREPORT</h1>
-                                <span>BALMON KELAS I SAMARINDA • KALTIM</span>
-                            </div>
+                <form action="login.php" method="POST">
+                    <div class="field-group">
+                        <label class="field-label" for="loginIdentifier">NIP atau Email Dinas</label>
+                        <div class="input-shell">
+                            <span class="input-icon"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" name="identifier" id="loginIdentifier" placeholder="Masukkan NIP atau Email" required autofocus>
                         </div>
                     </div>
 
-                    <div class="hero-telemetry">
-                        <div class="hero-chip">
-                            <i class="fa-solid fa-leaf"></i>
-                            Green Digital Monitoring &amp; QoS Kaltim
-                        </div>
-
-                        <svg class="hero-wave-svg" viewBox="0 0 420 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="waveGrad" x1="0" y1="0" x2="420" y2="0" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#10B981"/>
-                                    <stop offset="50%" stop-color="#84CC16"/>
-                                    <stop offset="100%" stop-color="#FBBF24"/>
-                                </linearGradient>
-                            </defs>
-                            <path d="M0 46 Q 35 12, 70 46 T 140 46 T 210 22 T 280 50 T 350 28 T 420 42" stroke="url(#waveGrad)" stroke-width="2.6" stroke-linecap="round"/>
-                            <path d="M0 54 Q 42 32, 84 54 T 168 50 T 252 38 T 336 58 T 420 46" stroke="rgba(110, 231, 183, 0.35)" stroke-width="1.4" stroke-dasharray="4 4"/>
-                            <circle cx="210" cy="22" r="4.5" fill="#84CC16"/>
-                            <circle cx="350" cy="28" r="4.5" fill="#FBBF24"/>
-                            <circle cx="70" cy="46" r="3.5" fill="#34D399"/>
-                        </svg>
-
-                        <div class="hero-caption">
-                            <span><strong>Kementerian Komunikasi dan Digital RI</strong></span>
-                            <span>10 Kab/Kota Kalimantan Timur</span>
-                        </div>
-                    </div>
-
-                    <p class="info-desc">
-                        Sistem terpadu pelaporan capaian Perjanjian Kinerja (PK), monitoring spektrum frekuensi radio, pemeriksaan stasiun &amp; microwave link, penertiban APT, serta evaluasi kualitas layanan (QoS).
-                    </p>
-
-                    <div class="status-grid">
-                        <div class="status-box">
-                            <div class="status-label">Status Taman</div>
-                            <div class="status-val">
-                                <span class="dot-live"></span> TUMBUH &amp; ONLINE
-                            </div>
-                        </div>
-                        <div class="status-box">
-                            <div class="status-label">Cakupan Uji</div>
-                            <div class="status-val">
-                                <i class="fa-solid fa-seedling" style="color: var(--emerald-bright);"></i> Remote &amp; Open Site
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Right Auth Column -->
-                <section class="portal-auth">
-                    <div>
-                        <div class="auth-badge">
-                            <i class="fa-solid fa-shield-halved"></i> PORTAL AKSES AMAN
-                        </div>
-                        <h2 class="auth-title">Otentikasi Pengguna 🌿</h2>
-                        <p class="auth-sub">Masukkan NIP atau Email Dinas beserta kata sandi untuk mengakses dashboard MONREPORT.</p>
-
-                        <?php if ($error): ?>
-                            <div class="alert-glass" role="alert">
-                                <i class="fa-solid fa-circle-exclamation"></i>
-                                <span><?= htmlspecialchars($error) ?></span>
-                            </div>
-                        <?php endif; ?>
-
-                        <form action="login.php" method="POST">
-                            <div class="field-group">
-                                <label class="field-label" for="loginIdentifier">NIP atau Email Dinas</label>
-                                <div class="input-shell">
-                                    <span class="input-icon"><i class="fa-solid fa-user"></i></span>
-                                    <input type="text" name="identifier" id="loginIdentifier" placeholder="Masukkan NIP atau Email" required autofocus>
-                                </div>
-                            </div>
-
-                            <div class="field-group">
-                                <label class="field-label" for="loginPassword">Kata Sandi</label>
-                                <div class="input-shell">
-                                    <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
-                                    <input type="password" name="password" id="loginPassword" placeholder="Masukkan kata sandi" required>
-                                    <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()" aria-label="Tampilkan atau sembunyikan kata sandi">
-                                        <i class="fa-regular fa-eye" id="pwEyeIcon"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn-submit">
-                                <i class="fa-solid fa-leaf"></i>
-                                <span>AKSES MASUK SISTEM</span>
-                            </button>
-                        </form>
-
-                        <!-- Quick Demo Login Helper (Preserved) -->
-                        <div class="demo-section">
-                            <button type="button" class="demo-toggle" onclick="toggleDemoAccounts()">
-                                <span><i class="fa-solid fa-key" style="color: var(--emerald-bright); margin-right: 6px;"></i> Quick Demo Login (Akun Petugas)</span>
-                                <i class="fa-solid fa-chevron-down" id="demoChevron"></i>
-                            </button>
-                            <div class="demo-list" id="demoList">
-                                <button type="button" class="demo-chip" onclick="fillLogin('19711129 199103 1 000', 'password123')">
-                                    <strong>Kepala Balai:</strong> Edi Mulyono, S.Kom, M.M
-                                </button>
-                                <button type="button" class="demo-chip" onclick="fillLogin('19770506 200803 1 001', 'password123')">
-                                    <strong>Ketua Tim Montib:</strong> Andreo Yustiantoro Anjaya, ST
-                                </button>
-                                <button type="button" class="demo-chip" onclick="fillLogin('19960310 201902 2 006', 'password123')">
-                                    <strong>Admin Tim:</strong> Ade Ulfah Laelatussifa, Amd
-                                </button>
-                                <button type="button" class="demo-chip" onclick="fillLogin('19880924 200803 1 001', 'password123')">
-                                    <strong>Ketua Tim Sarpras:</strong> Rifyal, ST
-                                </button>
-                                <button type="button" class="demo-chip" onclick="fillLogin('19950215 201902 1 002', 'password123')">
-                                    <strong>Ketua Tim Layanan:</strong> Muhammad Alif A.F, ST
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="auth-footer">
-                        <span>BALMON SAMARINDA &copy; 2026</span>
-                        <div class="footer-actions">
-                            <button type="button" class="footer-link-btn" onclick="toggleGarden(true)">
-                                <i class="fa-solid fa-seedling"></i> Istirahatkan tanaman
-                            </button>
-                            <button type="button" class="footer-link-btn" onclick="toggleLoginTheme()" id="themePrefBtn">
-                                <i class="fa-solid fa-circle-half-stroke"></i> Mode Dashboard: <span id="themePrefLabel"><?= htmlspecialchars(ucfirst($themeVersion)) ?></span>
+                    <div class="field-group">
+                        <label class="field-label" for="loginPassword">Kata Sandi</label>
+                        <div class="input-shell">
+                            <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" name="password" id="loginPassword" placeholder="Masukkan kata sandi" required>
+                            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()" aria-label="Tampilkan atau sembunyikan kata sandi">
+                                <i class="fa-regular fa-eye" id="pwEyeIcon"></i>
                             </button>
                         </div>
                     </div>
-                </section>
 
+                    <button type="submit" class="btn-submit">
+                        <i class="fa-solid fa-seedling"></i>
+                        <span>Masuk ke Sistem</span>
+                    </button>
+                </form>
+
+                <!-- Quick Demo Login Helper (Preserved) -->
+                <div class="demo-section">
+                    <button type="button" class="demo-toggle" onclick="toggleDemoAccounts()">
+                        <span><i class="fa-solid fa-key me-1" style="color: var(--leaf-forest);"></i> Quick Demo Login (Akun Petugas)</span>
+                        <i class="fa-solid fa-chevron-down" id="demoChevron"></i>
+                    </button>
+                    <div class="demo-list" id="demoList">
+                        <button type="button" class="demo-chip" onclick="fillLogin('19711129 199103 1 000', 'password123')">
+                            <strong>Kepala Balai:</strong> Edi Mulyono, S.Kom, M.M
+                        </button>
+                        <button type="button" class="demo-chip" onclick="fillLogin('19770506 200803 1 001', 'password123')">
+                            <strong>Ketua Tim Montib:</strong> Andreo Yustiantoro Anjaya, ST
+                        </button>
+                        <button type="button" class="demo-chip" onclick="fillLogin('19960310 201902 2 006', 'password123')">
+                            <strong>Admin Tim:</strong> Ade Ulfah Laelatussifa, Amd
+                        </button>
+                        <button type="button" class="demo-chip" onclick="fillLogin('19880924 200803 1 001', 'password123')">
+                            <strong>Ketua Tim Sarpras:</strong> Rifyal, ST
+                        </button>
+                        <button type="button" class="demo-chip" onclick="fillLogin('19950215 201902 1 002', 'password123')">
+                            <strong>Ketua Tim Layanan:</strong> Muhammad Alif A.F, ST
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <button type="button" class="footer-link-btn" onclick="resetGardenOverlay()">
+                        <i class="fa-solid fa-droplet"></i> Siram ulang taman
+                    </button>
+                    <button type="button" class="footer-link-btn" onclick="toggleLoginTheme()" id="themePrefBtn">
+                        <i class="fa-solid fa-circle-half-stroke"></i> Mode: <span id="themePrefLabel"><?= htmlspecialchars(ucfirst($themeVersion)) ?></span>
+                    </button>
+                </div>
             </div>
         </div>
     </main>
 
     <script>
-    function animateWatering() {
-        const rig = document.getElementById('gardenRig');
-        if (!rig) return;
-        rig.classList.add('pouring');
-        setTimeout(() => rig.classList.remove('pouring'), 900);
-    }
-
-    function setGarden(bloom) {
-        if (bloom) {
-            animateWatering();
+    function waterCenterGarden() {
+        const pot = document.getElementById('centerPotBtn');
+        if (pot) pot.classList.add('is-watering');
+        setTimeout(() => {
             document.body.classList.add('garden-bloomed');
             try { sessionStorage.setItem('monreport_garden_bloomed', '1'); } catch (e) {}
+            if (pot) pot.classList.remove('is-watering');
             setTimeout(() => {
                 const idInput = document.getElementById('loginIdentifier');
                 if (idInput) idInput.focus();
-            }, 420);
-        } else {
-            document.body.classList.remove('garden-bloomed');
-            try { sessionStorage.setItem('monreport_garden_bloomed', '0'); } catch (e) {}
-        }
+            }, 350);
+        }, 680);
     }
 
-    function toggleGarden(withPour) {
-        const isBloomed = document.body.classList.contains('garden-bloomed');
-        if (!isBloomed && withPour) animateWatering();
-        setGarden(!isBloomed);
+    function resetGardenOverlay() {
+        document.body.classList.remove('garden-bloomed');
+        try { sessionStorage.setItem('monreport_garden_bloomed', '0'); } catch (e) {}
     }
 
     function fillLogin(nip, pass) {
-        setGarden(true);
+        document.body.classList.add('garden-bloomed');
+        try { sessionStorage.setItem('monreport_garden_bloomed', '1'); } catch (e) {}
         document.getElementById('loginIdentifier').value = nip;
         document.getElementById('loginPassword').value = pass;
     }
@@ -1224,7 +975,6 @@ $startBloomed = !empty($error);
         if (label) label.textContent = next.charAt(0).toUpperCase() + next.slice(1);
     }
 
-    // Restore garden state within same tab session (unless error already bloomed it)
     (function() {
         <?php if (!$startBloomed): ?>
         try {
