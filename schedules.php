@@ -1178,55 +1178,160 @@ select.col-search-box {
         </div>
 
         <!-- TABEL REFERENSI SPT FULL (SESUAI SPREADSHEET) -->
+        <?php
+        $rutinSchedules = [];
+        $nonRutinSchedules = [];
+        foreach ($schedules as $sch) {
+            $rawMem = trim((string)($sch['member_names'] ?? ''));
+            if (strpos($rawMem, '[Tim ') !== false && strpos($rawMem, ' | ') !== false) {
+                $teams = [];
+                foreach (explode(' | ', $rawMem) as $tb) {
+                    if (preg_match('/^\[Tim\s+(\d+)\s*-\s*([^\]]+)\]\s*(.*)$/i', trim($tb), $m)) {
+                        $teams[(int)$m[1]] = ['task' => trim($m[2]), 'people' => trim($m[3])];
+                    } else {
+                        $teams[] = ['task' => (string)($sch['title'] ?: '-'), 'people' => trim($tb)];
+                    }
+                }
+                $sch['_sub_teams'] = $teams;
+                $rutinSchedules[] = $sch;
+            } else {
+                $nonRutinSchedules[] = $sch;
+            }
+        }
+        $formatTeamHtml = static function (?array $t): string {
+            if (!$t || empty($t['people'])) return '<span class="text-muted">-</span>';
+            $ppl = htmlspecialchars($t['people']);
+            $ppl = preg_replace('/(Ketua:\s*[^;]+);\s*(Anggota:\s*)/i', '<div class="fw-semibold text-dark">$1</div><div class="text-muted mt-1">$2', $ppl, 1, $cnt);
+            if ($cnt > 0) {
+                $ppl .= '</div>';
+            }
+            $taskLbl = htmlspecialchars($t['task'] ?? '');
+            return ($taskLbl ? '<div class="fs-10 fw-bold text-uppercase mb-1 opacity-75">' . $taskLbl . '</div>' : '') . $ppl;
+        };
+        ?>
         <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px; overflow: hidden;">
             <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
                     <i class="fa-solid fa-file-excel text-success fs-16"></i>
                     <h5 class="fw-bold mb-0 fs-15">Tabel Full SPT Monitoring (Sesuai Spreadsheet)</h5>
                     <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fs-11 fw-bold" id="sptRefCountBadge"><?= count($schedules) ?> SPT</span>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <select id="sptRefMonth" class="form-select form-select-sm rounded-pill" style="width: 155px;" onchange="filterSptRefTable()">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Filter Jenis SPT">
+                        <button type="button" id="tabBtnRutin" class="btn btn-primary fw-bold px-3" onclick="switchSptRefTab('rutin')">
+                            Monitoring Rutin <span class="badge bg-white text-primary ms-1" id="rutinCountBadge"><?= count($rutinSchedules) ?></span>
+                        </button>
+                        <button type="button" id="tabBtnNonRutin" class="btn btn-outline-primary fw-bold px-3" onclick="switchSptRefTab('nonrutin')">
+                            Non-Rutin / Khusus <span class="badge bg-primary bg-opacity-10 text-primary ms-1" id="nonRutinCountBadge"><?= count($nonRutinSchedules) ?></span>
+                        </button>
+                    </div>
+                    <select id="sptRefMonth" class="form-select form-select-sm rounded-pill" style="width: 150px;" onchange="filterSptRefTable()">
                         <option value="">Semua Bulan</option>
                         <?php foreach ($bulanIndo as $mNum => $mLbl): ?>
                             <option value="2026-<?= $mNum ?>"><?= $mLbl ?> 2026</option>
                         <?php endforeach; ?>
                     </select>
-                    <input type="text" id="sptRefSearch" class="form-control form-control-sm rounded-pill" style="width: 210px;" placeholder="Cari SPT / uraian / lokasi..." oninput="filterSptRefTable()">
+                    <input type="text" id="sptRefSearch" class="form-control form-control-sm rounded-pill" style="width: 200px;" placeholder="Cari SPT / uraian / lokasi..." oninput="filterSptRefTable()">
                 </div>
             </div>
-            <div class="table-responsive" style="max-height: 480px; overflow: auto;">
-                <style>
-                #sptRefTable { border-collapse: collapse; width: 100%; font-size: 11.5px; background: #fff; }
-                #sptRefTable th, #sptRefTable td { border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: middle; }
-                #sptRefTable thead tr.sheet-col-letters th {
-                    background: #e2e8f0; color: #475569; font-family: 'JetBrains Mono', monospace;
-                    font-size: 10px; font-weight: 700; text-align: center; padding: 3px 6px;
-                    position: sticky; top: 0; z-index: 3;
-                }
-                #sptRefTable thead tr.sheet-col-titles th {
-                    background: #f1f5f9; color: #0f172a; font-size: 11px; font-weight: 800;
-                    white-space: nowrap; position: sticky; top: 22px; z-index: 3;
-                }
-                #sptRefTable tbody td.sheet-row-num {
-                    background: #f8fafc; color: #64748b; font-family: 'JetBrains Mono', monospace;
-                    font-size: 10.5px; font-weight: 700; text-align: center; width: 38px;
-                }
-                #sptRefTable tbody tr:hover td { background: #eff6ff !important; }
-                </style>
-                <table class="mb-0" id="sptRefTable">
+            <style>
+            .spt-sheet-table { border-collapse: collapse; width: 100%; font-size: 11.5px; background: #fff; }
+            .spt-sheet-table th, .spt-sheet-table td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; }
+            .spt-sheet-table thead tr.sheet-col-letters th {
+                background: #e2e8f0; color: #475569; font-family: 'JetBrains Mono', monospace;
+                font-size: 10px; font-weight: 700; text-align: center; padding: 3px 6px;
+                position: sticky; top: 0; z-index: 3;
+            }
+            .spt-sheet-table thead tr.sheet-col-titles th {
+                background: #f1f5f9; color: #0f172a; font-size: 11px; font-weight: 800;
+                white-space: nowrap; position: sticky; top: 22px; z-index: 3; vertical-align: middle;
+            }
+            .spt-sheet-table tbody td.sheet-row-num {
+                background: #f8fafc; color: #64748b; font-family: 'JetBrains Mono', monospace;
+                font-size: 10.5px; font-weight: 700; text-align: center; width: 38px; vertical-align: middle;
+            }
+            .spt-sheet-table tbody tr:hover td { background: #eff6ff !important; }
+            .spt-team-cell { line-height: 1.35; font-size: 11px; }
+            .spt-team-1 { background: #f8fbff; border-left: 3px solid #2563eb !important; }
+            .spt-team-2 { background: #fffcf5; border-left: 3px solid #d97706 !important; }
+            .spt-team-3 { background: #f6fef9; border-left: 3px solid #059669 !important; }
+            </style>
+
+            <!-- TAB 1: MONITORING RUTIN (3 TIM TERPISAH) -->
+            <div id="sptTabRutin" class="table-responsive" style="max-height: 500px; overflow: auto;">
+                <table class="mb-0 spt-sheet-table" id="sptRutinTable">
                     <thead>
                         <tr class="sheet-col-letters">
-                            <th></th>
-                            <th>A</th>
-                            <th>B</th>
-                            <th>C</th>
-                            <th>D</th>
-                            <th>E</th>
-                            <th>F</th>
-                            <th>G</th>
-                            <th>H</th>
-                            <th>I</th>
+                            <th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th>
+                        </tr>
+                        <tr class="sheet-col-titles">
+                            <th class="text-center">#</th>
+                            <th class="text-center" style="width: 40px;">No</th>
+                            <th style="min-width: 175px;">Nomor &amp; Tgl SPT</th>
+                            <th style="min-width: 175px;">Tujuan &amp; Pelaksanaan</th>
+                            <th style="min-width: 220px; color: #1d4ed8;">Tim 1 — Transportable</th>
+                            <th style="min-width: 220px; color: #b45309;">Tim 2 — Monitoring HF</th>
+                            <th style="min-width: 220px; color: #047857;">Tim 3 — Bergerak</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($rutinSchedules as $rIdx => $sch):
+                            $sDt = substr((string)($sch['start_date'] ?? ''), 0, 10);
+                            $eDt = substr((string)($sch['end_date'] ?? ''), 0, 10);
+                            $moKey = substr($sDt, 0, 7);
+                            $sptDt = !empty($sch['spt_date']) ? date('d/m/Y', strtotime($sch['spt_date'])) : '-';
+                            $pelaksana = trim((string)($sch['leader_name'] ?? '')) . ' ' . trim((string)($sch['member_names'] ?? ''));
+                            $searchBlob = strtolower(($sch['spt_number'] ?? '') . ' ' . ($sch['title'] ?? '') . ' ' . ($sch['location'] ?? '') . ' ' . $pelaksana);
+                            $tMap = $sch['_sub_teams'] ?? [];
+                            $t1 = $tMap[1] ?? null;
+                            $t2 = $tMap[2] ?? null;
+                            $t3 = $tMap[3] ?? null;
+                        ?>
+                            <tr class="spt-ref-row spt-rutin-row"
+                                data-spt-id="<?= (int)$sch['id'] ?>"
+                                data-month="<?= htmlspecialchars($moKey) ?>"
+                                data-search="<?= htmlspecialchars($searchBlob) ?>"
+                                style="cursor: pointer;"
+                                onclick="jumpToSptOnCalendar(<?= (int)$sch['id'] ?>, '<?= htmlspecialchars($sDt) ?>')"
+                                title="Klik untuk sorot di kalender & lihat detail">
+                                <td class="sheet-row-num"><?= $rIdx + 1 ?></td>
+                                <td class="text-center fw-bold text-dark"><?= $rIdx + 1 ?></td>
+                                <td>
+                                    <div class="font-monospace fw-bold text-primary text-nowrap"><?= htmlspecialchars($sch['spt_number'] ?: '-') ?></div>
+                                    <div class="font-monospace fs-10 text-muted mt-1">Tgl SPT: <?= htmlspecialchars($sptDt) ?></div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark"><?= htmlspecialchars($sch['location'] ?: '-') ?></div>
+                                    <div class="font-monospace fs-10 text-muted mt-1">
+                                        <?= htmlspecialchars($sDt ? date('d/m/Y', strtotime($sDt)) : '-') ?> s.d. <?= htmlspecialchars($eDt ? date('d/m/Y', strtotime($eDt)) : '-') ?>
+                                    </div>
+                                    <?php if (!empty($sch['categories_list'])): ?>
+                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                            <?php foreach ($sch['categories_list'] as $cItem):
+                                                $cHex = $catHexColors[(int)$cItem['id']] ?? '#0B4188';
+                                            ?>
+                                                <span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background: <?= $cHex ?>;">
+                                                    <?= htmlspecialchars($cItem['short_title'] ?: $cItem['name']) ?>
+                                                </span>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="spt-team-cell spt-team-1"><?= $formatTeamHtml($t1) ?></td>
+                                <td class="spt-team-cell spt-team-2"><?= $formatTeamHtml($t2) ?></td>
+                                <td class="spt-team-cell spt-team-3"><?= $formatTeamHtml($t3) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TAB 2: KEGIATAN NON-RUTIN / KHUSUS -->
+            <div id="sptTabNonRutin" class="table-responsive" style="max-height: 500px; overflow: auto; display: none;">
+                <table class="mb-0 spt-sheet-table" id="sptNonRutinTable">
+                    <thead>
+                        <tr class="sheet-col-letters">
+                            <th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th>
                         </tr>
                         <tr class="sheet-col-titles">
                             <th class="text-center">#</th>
@@ -1242,9 +1347,7 @@ select.col-search-box {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php
-                        $sheetRowNum = 0;
-                        foreach ($schedules as $idx => $sch):
+                        <?php foreach ($nonRutinSchedules as $nIdx => $sch):
                             $sDt = substr((string)($sch['start_date'] ?? ''), 0, 10);
                             $eDt = substr((string)($sch['end_date'] ?? ''), 0, 10);
                             $moKey = substr($sDt, 0, 7);
@@ -1254,81 +1357,82 @@ select.col-search-box {
                                 $pelaksana .= ($pelaksana !== '' ? '; ' : '') . $sch['member_names'];
                             }
                             $searchBlob = strtolower(($sch['spt_number'] ?? '') . ' ' . ($sch['title'] ?? '') . ' ' . ($sch['location'] ?? '') . ' ' . $pelaksana);
-
-                            $rawMem = trim((string)($sch['member_names'] ?? ''));
-                            $subTeams = [];
-                            if (strpos($rawMem, '[Tim ') !== false && strpos($rawMem, ' | ') !== false) {
-                                foreach (explode(' | ', $rawMem) as $tb) {
-                                    if (preg_match('/^\[Tim\s+\d+\s*-\s*([^\]]+)\]\s*(.*)$/i', trim($tb), $m)) {
-                                        $subTeams[] = ['task' => trim($m[1]), 'people' => trim($m[2])];
-                                    } else {
-                                        $subTeams[] = ['task' => (string)($sch['title'] ?: '-'), 'people' => trim($tb)];
-                                    }
-                                }
-                            } else {
-                                $subTeams[] = ['task' => (string)($sch['title'] ?: '-'), 'people' => ($pelaksana ?: '-')];
-                            }
-                            $rSpan = count($subTeams);
-                            foreach ($subTeams as $stIdx => $st):
-                                $sheetRowNum++;
                         ?>
-                            <tr class="spt-ref-row"
+                            <tr class="spt-ref-row spt-nonrutin-row"
                                 data-spt-id="<?= (int)$sch['id'] ?>"
-                                data-is-first="<?= $stIdx === 0 ? '1' : '0' ?>"
                                 data-month="<?= htmlspecialchars($moKey) ?>"
                                 data-search="<?= htmlspecialchars($searchBlob) ?>"
                                 style="cursor: pointer;"
                                 onclick="jumpToSptOnCalendar(<?= (int)$sch['id'] ?>, '<?= htmlspecialchars($sDt) ?>')"
                                 title="Klik untuk sorot di kalender & lihat detail">
-                                <td class="sheet-row-num"><?= $sheetRowNum ?></td>
-                                <?php if ($stIdx === 0): ?>
-                                    <td class="text-center fw-bold text-dark" rowspan="<?= $rSpan ?>"><?= $idx + 1 ?></td>
-                                    <td class="font-monospace fw-semibold text-primary text-nowrap" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($sch['spt_number'] ?: '-') ?></td>
-                                    <td class="font-monospace text-nowrap text-dark" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($sptDt) ?></td>
-                                <?php endif; ?>
-                                <td class="text-dark" style="line-height: 1.3;"><?= htmlspecialchars($st['task']) ?></td>
-                                <?php if ($stIdx === 0): ?>
-                                    <td rowspan="<?= $rSpan ?>">
-                                        <div class="d-flex flex-wrap gap-1">
-                                            <?php if (!empty($sch['categories_list'])): ?>
-                                                <?php foreach ($sch['categories_list'] as $cItem):
-                                                    $cHex = $catHexColors[(int)$cItem['id']] ?? '#0B4188';
-                                                ?>
-                                                    <span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background: <?= $cHex ?>;">
-                                                        <?= htmlspecialchars($cItem['short_title'] ?: $cItem['name']) ?>
-                                                    </span>
-                                                <?php endforeach; ?>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-                                    <td class="text-dark" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($sch['location'] ?: '-') ?></td>
-                                    <td class="font-monospace text-nowrap text-dark" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($sDt ? date('d/m/Y', strtotime($sDt)) : '-') ?></td>
-                                    <td class="font-monospace text-nowrap text-dark" rowspan="<?= $rSpan ?>"><?= htmlspecialchars($eDt ? date('d/m/Y', strtotime($eDt)) : '-') ?></td>
-                                <?php endif; ?>
-                                <td class="text-dark" style="line-height: 1.3;"><?= htmlspecialchars($st['people']) ?></td>
+                                <td class="sheet-row-num"><?= $nIdx + 1 ?></td>
+                                <td class="text-center fw-bold text-dark"><?= $nIdx + 1 ?></td>
+                                <td class="font-monospace fw-semibold text-primary text-nowrap"><?= htmlspecialchars($sch['spt_number'] ?: '-') ?></td>
+                                <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($sptDt) ?></td>
+                                <td class="text-dark" style="line-height: 1.3;"><?= htmlspecialchars($sch['title'] ?: '-') ?></td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <?php if (!empty($sch['categories_list'])): ?>
+                                            <?php foreach ($sch['categories_list'] as $cItem):
+                                                $cHex = $catHexColors[(int)$cItem['id']] ?? '#0B4188';
+                                            ?>
+                                                <span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background: <?= $cHex ?>;">
+                                                    <?= htmlspecialchars($cItem['short_title'] ?: $cItem['name']) ?>
+                                                </span>
+                                            <?php endforeach; ?>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                                <td class="text-dark"><?= htmlspecialchars($sch['location'] ?: '-') ?></td>
+                                <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($sDt ? date('d/m/Y', strtotime($sDt)) : '-') ?></td>
+                                <td class="font-monospace text-nowrap text-dark"><?= htmlspecialchars($eDt ? date('d/m/Y', strtotime($eDt)) : '-') ?></td>
+                                <td class="text-dark" style="line-height: 1.3;"><?= htmlspecialchars($pelaksana ?: '-') ?></td>
                             </tr>
-                        <?php endforeach; endforeach; ?>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
         </div>
         <script>
+        function switchSptRefTab(tab) {
+            const rutinDiv = document.getElementById('sptTabRutin');
+            const nonRutinDiv = document.getElementById('sptTabNonRutin');
+            const btnRutin = document.getElementById('tabBtnRutin');
+            const btnNonRutin = document.getElementById('tabBtnNonRutin');
+            if (!rutinDiv || !nonRutinDiv) return;
+            const isRutin = tab === 'rutin';
+            rutinDiv.style.display = isRutin ? '' : 'none';
+            nonRutinDiv.style.display = isRutin ? 'none' : '';
+            if (btnRutin && btnNonRutin) {
+                btnRutin.className = isRutin ? 'btn btn-primary fw-bold px-3' : 'btn btn-outline-primary fw-bold px-3';
+                btnNonRutin.className = !isRutin ? 'btn btn-primary fw-bold px-3' : 'btn btn-outline-primary fw-bold px-3';
+                const bR = document.getElementById('rutinCountBadge');
+                const bN = document.getElementById('nonRutinCountBadge');
+                if (bR) bR.className = isRutin ? 'badge bg-white text-primary ms-1' : 'badge bg-primary bg-opacity-10 text-primary ms-1';
+                if (bN) bN.className = !isRutin ? 'badge bg-white text-primary ms-1' : 'badge bg-primary bg-opacity-10 text-primary ms-1';
+            }
+        }
         function filterSptRefTable() {
             const mo = (document.getElementById('sptRefMonth')?.value || '').trim();
             const q = (document.getElementById('sptRefSearch')?.value || '').toLowerCase().trim();
-            const rows = document.querySelectorAll('#sptRefTable tbody tr.spt-ref-row');
-            let vis = 0;
-            rows.forEach(r => {
+            let visRutin = 0;
+            let visNonRutin = 0;
+            document.querySelectorAll('tr.spt-ref-row').forEach(r => {
                 const rMo = r.getAttribute('data-month') || '';
                 const rSearch = r.getAttribute('data-search') || '';
-                const okMo = !mo || rMo === mo;
-                const okQ = !q || rSearch.includes(q);
-                const show = okMo && okQ;
+                const show = (!mo || rMo === mo) && (!q || rSearch.includes(q));
                 r.style.display = show ? '' : 'none';
-                if (show && r.getAttribute('data-is-first') === '1') vis++;
+                if (show) {
+                    if (r.classList.contains('spt-rutin-row')) visRutin++;
+                    else visNonRutin++;
+                }
             });
+            const bR = document.getElementById('rutinCountBadge');
+            const bN = document.getElementById('nonRutinCountBadge');
             const badge = document.getElementById('sptRefCountBadge');
-            if (badge) badge.textContent = vis + ' SPT';
+            if (bR) bR.textContent = visRutin;
+            if (bN) bN.textContent = visNonRutin;
+            if (badge) badge.textContent = (visRutin + visNonRutin) + ' SPT';
         }
         function jumpToSptOnCalendar(id, startDate) {
             if (startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
