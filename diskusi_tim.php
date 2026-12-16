@@ -284,33 +284,21 @@ require_once __DIR__ . '/includes/sidebar.php';
 
 <div class="content-body">
     <div class="container-fluid">
-        <!-- Mode Switcher Tabs: Ruang Diskusi Tim vs Personil Balmon -->
-        <div class="row mb-3">
-            <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <ul class="nav nav-pills custom-chat-nav p-1 bg-white rounded-pill shadow-sm border" style="gap: 4px;">
-                    <li class="nav-item">
-                        <a href="diskusi_tim.php?tab=chat<?= ($room && $room !== 'all') ? '&room='.urlencode($room) : '' ?><?= $targetUserId ? '&user_id='.$targetUserId : '' ?>" 
-                           class="nav-link rounded-pill px-3 px-sm-4 py-2 fs-13 fw-bold d-inline-flex align-items-center <?= $tab !== 'personil' ? 'active shadow-sm' : 'text-muted' ?>">
-                            <i class="material-symbols-outlined fs-18 me-2">forum</i>
-                            Ruang Percakapan & Chat Tim
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="diskusi_tim.php?tab=personil" 
-                           class="nav-link rounded-pill px-3 px-sm-4 py-2 fs-13 fw-bold d-inline-flex align-items-center <?= $tab === 'personil' ? 'active shadow-sm' : 'text-muted' ?>">
-                            <i class="material-symbols-outlined fs-18 me-2">badge</i>
-                            Personil Balmon Samarinda
-                            <span class="badge ms-2 rounded-pill <?= $tab === 'personil' ? 'bg-white text-primary' : 'bg-primary text-white' ?> fs-11">
-                                <?= count($officers) ?>
-                            </span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 py-2 fs-12 fw-semibold d-inline-flex align-items-center shadow-none" onclick="openOffcanvasOfficers()">
-                        <span class="online-dot-pulse me-2"></span> Panel Petugas Online (<?= $onlineCount ?>)
-                    </button>
+        <!-- Mode Switcher Minimalis: Chat Tim vs Personil -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h4 class="fw-bold mb-0 text-dark fs-18">
+                <i class="fa-solid fa-comments text-primary me-2"></i>Diskusi Tim
+            </h4>
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group btn-group-sm" role="group">
+                    <a href="diskusi_tim.php?tab=chat<?= ($room && $room !== 'all') ? '&room='.urlencode($room) : '' ?><?= $targetUserId ? '&user_id='.$targetUserId : '' ?>"
+                       class="btn <?= $tab !== 'personil' ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">
+                        Obrolan
+                    </a>
+                    <a href="diskusi_tim.php?tab=personil"
+                       class="btn <?= $tab === 'personil' ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">
+                        Personil (<?= count($officers) ?>)
+                    </a>
                 </div>
             </div>
         </div>
@@ -530,173 +518,56 @@ require_once __DIR__ . '/includes/sidebar.php';
             </div>
         </div>
         <?php else: ?>
-        <!-- TAB 1: RUANG PERCAKAPAN & CHAT TIM -->
+        <!-- TAB 1: RUANG PERCAKAPAN & CHAT TIM (SIMPLE) -->
         <div class="row">
             <div class="col-12">
-                <div class="card border-0 shadow-sm" style="border-radius: 18px; overflow: hidden; min-height: 700px;">
+                <div class="card border shadow-sm" style="border-radius: 16px; overflow: hidden; min-height: 610px;">
                     <div class="row g-0 h-100">
-                        
-                        <!-- Left Panel: Ruang Diskusi Tim & Pesan Langsung -->
-                        <div class="col-xl-4 col-lg-5 border-end d-flex flex-column" style="min-height: 700px;">
-                            
-                            <!-- Header Panel -->
-                            <div class="p-3 border-bottom bg-light bg-opacity-50">
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <div>
-                                        <h5 class="fw-bold mb-0 text-dark d-flex align-items-center">
-                                            <i class="material-symbols-outlined text-primary fs-20 me-2">forum</i> Ruang Percakapan
-                                        </h5>
-                                        <small class="text-muted fs-11">Balmon Spektrum Frekuensi Radio Samarinda</small>
-                                    </div>
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-11 px-2 py-1">
-                                        <?= count($officers) ?> Petugas
-                                    </span>
+
+                        <!-- Left Panel: Simpel Grup Tim & Personil -->
+                        <div class="col-xl-3 col-lg-4 border-end d-flex flex-column bg-light bg-opacity-50" style="max-height: 640px;">
+                            <div class="p-2.5 border-bottom bg-white">
+                                <input type="text" id="officerSearchInput" class="form-control form-control-sm rounded-pill" placeholder="Cari grup atau nama..." onkeyup="filterOfficersList()">
+                            </div>
+
+                            <!-- Grup Tim Kerja (Ringkas) -->
+                            <div class="p-2 border-bottom">
+                                <div class="fs-10 fw-bold text-uppercase text-muted px-2 mb-1">Grup Tim</div>
+                                <div class="d-flex flex-column gap-1">
+                                    <?php
+                                    $simpleRooms = [
+                                        ['key' => 'all',     'label' => 'Semua Tim Kerja', 'dot' => '#0ea5e9'],
+                                        ['key' => 'sarpras', 'label' => 'Tim Sarpras',     'dot' => '#f59e0b'],
+                                        ['key' => 'montib',  'label' => 'Tim Montib',      'dot' => '#10b981'],
+                                        ['key' => 'kualid',  'label' => 'Tim Kualid',      'dot' => '#8b5cf6'],
+                                    ];
+                                    foreach ($simpleRooms as $sr):
+                                        $isAct = ($room === $sr['key']);
+                                    ?>
+                                        <a href="diskusi_tim.php?room=<?= $sr['key'] ?>" class="d-flex align-items-center gap-2 px-2.5 py-1.5 rounded-2 text-decoration-none <?= $isAct ? 'bg-primary text-white fw-bold' : 'text-dark' ?>" style="font-size: 12.5px;">
+                                            <span class="rounded-circle flex-shrink-0" style="width:9px;height:9px;background:<?= $isAct ? '#fff' : $sr['dot'] ?>;"></span>
+                                            <span class="text-truncate"><?= $sr['label'] ?></span>
+                                        </a>
+                                    <?php endforeach; ?>
                                 </div>
                             </div>
 
-                            <!-- Quick Banner: Direktori Personil Balmon -->
-                            <div class="p-2 border-bottom bg-primary bg-opacity-10 d-flex align-items-center justify-content-between">
-                                <div class="d-flex align-items-center">
-                                    <span class="material-symbols-outlined text-primary fs-20 me-2 ms-1">badge</span>
-                                    <div>
-                                        <div class="fw-bold fs-12 text-dark">Direktori Personil Balmon</div>
-                                        <div class="text-muted fs-10">24 Petugas Resmi Samarinda</div>
-                                    </div>
-                                </div>
-                                <a href="diskusi_tim.php?tab=personil" class="btn btn-primary btn-xs rounded-pill px-2 py-1 fs-11 me-1 shadow-none">
-                                    Buka <i class="fa fa-arrow-right ms-1"></i>
-                                </a>
-                            </div>
-
-                            <!-- Section 1: 4 Ruang Diskusi Tim Kerja -->
-                            <div class="p-3 border-bottom">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="fs-11 fw-bold text-uppercase text-muted d-flex align-items-center">
-                                        <i class="material-symbols-outlined fs-14 me-1">groups</i> Ruang Diskusi Tim Kerja
-                                    </span>
-                                    <span class="badge bg-secondary-subtle text-secondary fs-10">4 Ruang Tim</span>
-                                </div>
-
-                                <div class="d-flex flex-column gap-2">
-                                    
-                                    <!-- 1. Semua Tim Kerja -->
-                                    <a href="diskusi_tim.php?room=all" class="room-card-link p-2 rounded-3 d-flex align-items-center <?= ($room === 'all') ? 'is-active' : '' ?>">
-                                        <div class="rounded-3 d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 38px; height: 38px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3);">
-                                            <i class="material-symbols-outlined" style="color: #38bdf8; font-size: 20px;">groups</i>
-                                        </div>
-                                        <div class="flex-grow-1 overflow-hidden">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <strong class="fs-12 text-dark text-truncate">Semua Tim Kerja</strong>
-                                                <span class="badge bg-info-subtle text-info fs-10 px-1 py-0"><?= count($officers) ?> Anggota</span>
-                                            </div>
-                                            <small class="text-muted d-block text-truncate fs-11">Forum koordinasi gabungan seluruh tim</small>
-                                        </div>
-                                    </a>
-
-                                    <!-- 2. Tim Kerja Sarpras -->
-                                    <a href="diskusi_tim.php?room=sarpras" class="room-card-link p-2 rounded-3 d-flex align-items-center <?= ($room === 'sarpras') ? 'is-active-sarpras' : '' ?>">
-                                        <div class="rounded-3 d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 38px; height: 38px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3);">
-                                            <i class="material-symbols-outlined" style="color: #f59e0b; font-size: 20px;">construction</i>
-                                        </div>
-                                        <div class="flex-grow-1 overflow-hidden">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <strong class="fs-12 text-dark text-truncate">Tim Kerja Sarpras</strong>
-                                                <span class="badge bg-warning-subtle text-warning fs-10 px-1 py-0"><?= count($sarprasOfficers) ?> Anggota</span>
-                                            </div>
-                                            <small class="text-muted d-block text-truncate fs-11">Sarana & prasarana, genset, armada, IT</small>
-                                        </div>
-                                    </a>
-
-                                    <!-- 3. Tim Kerja Montib -->
-                                    <a href="diskusi_tim.php?room=montib" class="room-card-link p-2 rounded-3 d-flex align-items-center <?= ($room === 'montib') ? 'is-active-montib' : '' ?>">
-                                        <div class="rounded-3 d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 38px; height: 38px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3);">
-                                            <i class="material-symbols-outlined" style="color: #10b981; font-size: 20px;">radar</i>
-                                        </div>
-                                        <div class="flex-grow-1 overflow-hidden">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <strong class="fs-12 text-dark text-truncate">Tim Kerja Montib</strong>
-                                                <span class="badge bg-success-subtle text-success fs-10 px-1 py-0"><?= count($montibOfficers) ?> Anggota</span>
-                                            </div>
-                                            <small class="text-muted d-block text-truncate fs-11">Monitoring & Penertiban SFR & APT</small>
-                                        </div>
-                                    </a>
-
-                                    <!-- 4. Tim Kerja Kualid -->
-                                    <a href="diskusi_tim.php?room=kualid" class="room-card-link p-2 rounded-3 d-flex align-items-center <?= ($room === 'kualid') ? 'is-active-kualid' : '' ?>">
-                                        <div class="rounded-3 d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 38px; height: 38px; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.3);">
-                                            <i class="material-symbols-outlined" style="color: #a855f7; font-size: 20px;">verified</i>
-                                        </div>
-                                        <div class="flex-grow-1 overflow-hidden">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <strong class="fs-12 text-dark text-truncate">Tim Kerja Kualid</strong>
-                                                <span class="badge fs-10 px-1 py-0" style="background: rgba(168,85,247,0.15); color: #a855f7;"><?= count($kualidOfficers) ?> Anggota</span>
-                                            </div>
-                                            <small class="text-muted d-block text-truncate fs-11">Kualitas layanan & sertifikasi SMART</small>
-                                        </div>
-                                    </a>
-
-                                </div>
-                            </div>
-
-                            <!-- Section 2: Pesan Langsung (Direct Chat) -->
-                            <div class="p-3 flex-grow-1 d-flex flex-column overflow-hidden">
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="fs-11 fw-bold text-uppercase text-muted d-flex align-items-center">
-                                        <i class="material-symbols-outlined fs-14 me-1">chat</i> Pesan Langsung
-                                    </span>
-                                    <span class="fs-10 text-muted">Per Tim Kerja</span>
-                                </div>
-
-                                <!-- Filter Buttons per Tim Kerja -->
-                                <div class="d-flex flex-wrap gap-1 mb-2">
-                                    <button type="button" class="filter-team-pill active" onclick="setOfficerFilter('all', this)">Semua (<?= count($officers) ?>)</button>
-                                    <button type="button" class="filter-team-pill" onclick="setOfficerFilter('montib', this)">Montib (<?= count($montibOfficers) ?>)</button>
-                                    <button type="button" class="filter-team-pill" onclick="setOfficerFilter('sarpras', this)">Sarpras (<?= count($sarprasOfficers) ?>)</button>
-                                    <button type="button" class="filter-team-pill" onclick="setOfficerFilter('kualid', this)">Kualid (<?= count($kualidOfficers) ?>)</button>
-                                    <button type="button" class="filter-team-pill" onclick="setOfficerFilter('pimpinan', this)">Pimpinan (<?= count($pimpinanOfficers) ?>)</button>
-                                </div>
-
-                                <!-- Search Input Filter -->
-                                <div class="input-group input-group-sm mb-2">
-                                    <span class="input-group-text bg-light border-end-0 py-1"><i class="fa fa-search text-muted fs-11"></i></span>
-                                    <input type="text" id="officerSearchInput" class="form-control form-control-sm border-start-0" placeholder="Cari nama personil..." onkeyup="filterOfficersList()">
-                                </div>
-
-                                <!-- Officers Scrollable List -->
-                                <div class="dlab-scroll flex-grow-1" id="officersListContainer" style="max-height: 320px; overflow-y: auto;">
+                            <!-- Pesan Langsung (Ringkas) -->
+                            <div class="p-2 flex-grow-1 d-flex flex-column overflow-hidden">
+                                <div class="fs-10 fw-bold text-uppercase text-muted px-2 mb-1">Pesan Langsung</div>
+                                <div class="flex-grow-1" id="officersListContainer" style="overflow-y: auto;">
                                     <ul class="list-unstyled mb-0" id="officersUl">
-                                        <?php foreach ($officers as $off): ?>
-                                            <?php
-                                            $tkOff = $off['tim_kerja'] ?? '';
-                                            $catTeam = 'montib';
-                                            if (stripos($tkOff, 'Kepala Balai') !== false || ($off['role'] ?? '') === 'kepala_balai') {
-                                                $catTeam = 'pimpinan';
-                                            } elseif (stripos($tkOff, 'Sarana') !== false || stripos($tkOff, 'Sarpras') !== false) {
-                                                $catTeam = 'sarpras';
-                                            } elseif (stripos($tkOff, 'Kualitas') !== false || stripos($tkOff, 'Kualid') !== false) {
-                                                $catTeam = 'kualid';
-                                            }
+                                        <?php foreach ($officers as $off):
                                             $isMe = ($off['id'] == $currentUser['id']);
                                             $isTargetActive = ($room === 'direct' && $targetUserId == $off['id']);
-                                            ?>
-                                            <li class="mb-1 officer-item-row" data-team="<?= $catTeam ?>" data-name="<?= strtolower(htmlspecialchars($off['name'] . ' ' . $off['jabatan'])) ?>">
-                                                <a href="diskusi_tim.php?user_id=<?= $off['id'] ?>&room=direct" class="officer-item-link d-flex align-items-center p-2 rounded-3 <?= $isTargetActive ? 'is-active' : '' ?>">
-                                                    <div class="position-relative me-2 flex-shrink-0">
-                                                        <img src="<?= htmlspecialchars($off['avatar'] ?: 'assets/images/avatar/1.jpg') ?>" class="rounded-circle" width="36" height="36" alt="">
-                                                        <span class="position-absolute bottom-0 end-0 <?= $off['is_online'] ? 'online-dot-pulse' : 'offline-dot' ?>"></span>
+                                        ?>
+                                            <li class="officer-item-row" data-team="all" data-name="<?= strtolower(htmlspecialchars($off['name'] . ' ' . $off['jabatan'])) ?>">
+                                                <a href="diskusi_tim.php?user_id=<?= $off['id'] ?>&room=direct" class="d-flex align-items-center gap-2 px-2 py-1.5 rounded-2 text-decoration-none <?= $isTargetActive ? 'bg-primary text-white fw-bold' : 'text-dark' ?>">
+                                                    <div class="position-relative flex-shrink-0">
+                                                        <img src="<?= htmlspecialchars($off['avatar'] ?: 'assets/images/avatar/1.jpg') ?>" class="rounded-circle" width="28" height="28" alt="">
+                                                        <span class="position-absolute bottom-0 end-0 <?= $off['is_online'] ? 'online-dot-pulse' : 'offline-dot' ?>" style="width:8px;height:8px;"></span>
                                                     </div>
-                                                    <div class="flex-grow-1 overflow-hidden">
-                                                        <div class="d-flex justify-content-between align-items-center">
-                                                            <strong class="fs-12 text-dark text-truncate d-block" style="max-width: 140px;" title="<?= htmlspecialchars($off['name']) ?>">
-                                                                <?= htmlspecialchars($off['name']) ?>
-                                                                <?= $isMe ? '<span class="text-primary fs-10">(Anda)</span>' : '' ?>
-                                                            </strong>
-                                                            <?= renderTeamBadge($off['tim_kerja'], true) ?>
-                                                        </div>
-                                                        <small class="text-muted d-block text-truncate fs-11" title="<?= htmlspecialchars($off['jabatan']) ?>">
-                                                            <?= htmlspecialchars($off['jabatan']) ?>
-                                                        </small>
-                                                    </div>
+                                                    <span class="fs-12 text-truncate"><?= htmlspecialchars($off['name']) ?><?= $isMe ? ' (Anda)' : '' ?></span>
                                                 </a>
                                             </li>
                                         <?php endforeach; ?>
@@ -706,7 +577,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         </div>
 
                         <!-- Right Area: Chat Content, Messages, and Inputs -->
-                        <div class="col-xl-8 col-lg-7 d-flex flex-column" style="min-height: 700px;">
+                        <div class="col-xl-9 col-lg-8 d-flex flex-column" style="min-height: 610px;">
                             
                             <!-- Chat Active Header -->
                             <div class="p-3 border-bottom bg-light bg-opacity-50 d-flex align-items-center justify-content-between">
