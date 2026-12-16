@@ -121,6 +121,7 @@ try {
                             </div>
                             <div class="p-2">
                                 <a href="profile.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-user me-2 text-primary"></i> Profil Saya</a>
+                                <a href="kalender_pribadi.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-calendar-check me-2 text-warning"></i> Kalender Pribadi &amp; To-Do</a>
                                 <a href="diskusi_tim.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-comments me-2 text-info"></i> Pesan &amp; Chat</a>
                                 <a href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#offcanvasChat" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-users me-2 text-success"></i> Petugas Online</a>
                                 <hr class="dropdown-divider my-1">
@@ -148,6 +149,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const searchCatalog = [
         // Navigasi Utama & Aksi Cepat
         { title: 'Kalender Kegiatan Timeline (Minggu / Hari / Bulan)', subtitle: 'Tampilan visual jadwal SPT & realisasi laporan per hari dan jam', category: 'Navigasi Utama', url: 'schedules.php?view=calendar', icon: 'fa-calendar-days', color: '#84CC16', tags: 'kalender timeline minggu hari bulan jadwal spt' },
+        { title: 'Kalender Pribadi & To-Do List Harian', subtitle: 'Pantau kegiatan pribadi 1 tahun penuh & catatan pekerjaan harian pegawai', category: 'Navigasi Utama', url: 'kalender_pribadi.php', icon: 'fa-calendar-check', color: '#F97316', tags: 'kalender pribadi pegawai 1 tahun todo list harian catatan pekerjaan' },
         { title: 'Hub Utama Command Center', subtitle: 'Ringkasan capaian PK, target RKT, dan 11 kegiatan operasional', category: 'Navigasi Utama', url: 'index.php', icon: 'fa-house-chimney', color: '#0070E0', tags: 'home beranda dashboard ringkasan eksekutif ikhtisar' },
         { title: '11 Kegiatan Monitoring Lapangan', subtitle: 'Daftar lengkap 11 kategori kegiatan monitoring lapangan Balmon', category: 'Navigasi Utama', url: 'kegiatan_monitoring.php', icon: 'fa-layer-group', color: '#0891B2', tags: '11 kegiatan monitoring kategori lapangan bento' },
         { title: 'Menu Pelaporan & Verifikasi Digital', subtitle: 'Pemeriksaan laporan, paraf Katim, dan tanda tangan digital Kabalmon', category: 'Navigasi Utama', url: 'verification.php', icon: 'fa-file-shield', color: '#10B981', tags: 'verifikasi tanda tangan digital paraf laporan approve validasi pelaporan' },

@@ -160,6 +160,11 @@ $railCatLinks = [
             <span class="mr-rail-label">Kalender Kegiatan</span>
         </a>
 
+        <a href="kalender_pribadi.php?year=<?= $activeAppYear ?>" class="mr-rail-item <?= $currentPage === 'kalender_pribadi.php' ? 'is-active' : '' ?>" title="Kalender Pribadi (1 Tahun) &amp; To-Do Harian">
+            <span class="mr-rail-ico" style="color: #F97316;"><i class="fa-solid fa-calendar-check"></i></span>
+            <span class="mr-rail-label">Kalender Pribadi</span>
+        </a>
+
         <div class="mr-rail-section">Tim &amp; Akun</div>
 
         <a href="diskusi_tim.php" class="mr-rail-item <?= in_array($currentPage, ['diskusi_tim.php', 'chat.php', 'users.php', 'active_officers.php']) ? 'is-active' : '' ?>" title="Diskusi Tim & Personil Balmon">
