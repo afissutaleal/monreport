@@ -381,7 +381,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <div class="card-header border-0 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-3">
                         <div>
                             <h5 class="fw-bold mb-0 text-dark d-flex align-items-center">
-                                <i class="material-symbols-outlined text-primary fs-22 me-2">badge</i> Daftar Personel Resmi Balmon Samarinda
+                                <i class="material-symbols-outlined text-primary fs-22 me-2">badge</i> Daftar Tim Monitoring Balmon Samarinda
                             </h5>
                             <small class="text-muted">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda - Ditjend Infrastruktur Digital</small>
                         </div>
