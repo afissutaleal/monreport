@@ -1152,9 +1152,10 @@ select.col-search-box {
                         </div>
 
                         <div class="vx-pill-ctrl" role="group" aria-label="Mode Kalender">
+                            <button type="button" class="vx-pill-btn vx-is-active" id="calModeAgenda" onclick="setCalSubMode('agenda')">Agenda</button>
+                            <button type="button" class="vx-pill-btn" id="calModeMonth" onclick="setCalSubMode('month')">Kalender</button>
+                            <button type="button" class="vx-pill-btn" id="calModeWeek" onclick="setCalSubMode('week')">Minggu</button>
                             <button type="button" class="vx-pill-btn" id="calModeDay" onclick="setCalSubMode('day')">Hari</button>
-                            <button type="button" class="vx-pill-btn vx-is-active" id="calModeWeek" onclick="setCalSubMode('week')">Minggu</button>
-                            <button type="button" class="vx-pill-btn" id="calModeMonth" onclick="setCalSubMode('month')">Bulan</button>
                         </div>
                     </div>
                 </div>
@@ -1715,7 +1716,7 @@ const calSchedulesRaw = <?= json_encode(array_map(function($s) use ($catHexColor
 }, $schedules), JSON_UNESCAPED_UNICODE) ?>;
 const calReportsRaw = <?= json_encode($calendarReports, JSON_UNESCAPED_UNICODE) ?>;
 
-let calSubMode = 'week'; // 'day' | 'week' | 'month'
+let calSubMode = 'agenda'; // 'agenda' | 'month' | 'week' | 'day'
 let calFocusDateStr = '2026-10-12';
 let calSelectedCatId = '';
 
@@ -1816,7 +1817,7 @@ function switchView(viewMode, save = true) {
 
 function setCalSubMode(mode) {
     calSubMode = mode;
-    ['day', 'week', 'month'].forEach(m => {
+    ['agenda', 'day', 'week', 'month'].forEach(m => {
         const el = document.getElementById('calMode' + m.charAt(0).toUpperCase() + m.slice(1));
         if (el) el.classList.toggle('vx-is-active', m === mode);
     });
@@ -1978,7 +1979,73 @@ function renderCalendar() {
     const rangeLbl = document.getElementById('calRangeLabel');
     if (!container) return;
 
-    if (calSubMode === 'week') {
+    if (calSubMode === 'agenda') {
+        const yr = focusDate.getFullYear();
+        const mo = focusDate.getMonth();
+        const ymPrefix = `${yr}-${String(mo + 1).padStart(2, '0')}`;
+        const daysInMo = new Date(yr, mo + 1, 0).getDate();
+
+        let groupedHtml = '';
+        let totalMonthEvents = 0;
+        const seenInMonth = new Set();
+
+        for (let day = 1; day <= daysInMo; day++) {
+            const ymd = `${ymPrefix}-${String(day).padStart(2, '0')}`;
+            const dObj = new Date(yr, mo, day);
+            const dayEvents = events.filter(ev => ymd >= ev.start_date && ymd <= (ev.end_date || ev.start_date));
+            if (dayEvents.length === 0) continue;
+
+            dayEvents.forEach(ev => seenInMonth.add(`${ev.source}-${ev.id}`));
+
+            let itemsHtml = '';
+            dayEvents.forEach(ev => {
+                const evColor = getEventColor(ev);
+                const lbl = ev.source === 'report' ? (`[Lap] ${ev.cat_short || ev.title}`) : (ev.short_title || ev.title);
+                const sptTxt = ev.spt_number ? `<span class="font-monospace fw-bold text-primary fs-10.5">${escapeHtmlText(ev.spt_number)}</span>` : '';
+                const locTxt = ev.location ? `<span class="text-muted fs-11"><i class="fa fa-location-dot me-1"></i>${escapeHtmlText(ev.location)}</span>` : '';
+                const spanTxt = (ev.end_date && ev.end_date !== ev.start_date)
+                    ? `<span class="font-monospace fs-10 text-muted">${escapeHtmlText(ev.start_date.slice(8,10))}/${escapeHtmlText(ev.start_date.slice(5,7))} s.d. ${escapeHtmlText(ev.end_date.slice(8,10))}/${escapeHtmlText(ev.end_date.slice(5,7))}</span>`
+                    : '';
+
+                itemsHtml += `<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 border-top bg-white"
+                    style="border-left: 4px solid ${evColor}; cursor: pointer; transition: background .12s;"
+                    onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'"
+                    onclick="openCalendarEvent('${ev.source}', ${ev.id})">
+                    <div class="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
+                        <span class="badge rounded-1 px-2 py-1 fs-10 text-white flex-shrink-0" style="background: ${evColor};">${escapeHtmlText(lbl)}</span>
+                        <div class="text-truncate fw-semibold fs-12 text-dark" title="${escapeHtmlAttr(ev.title)}">${escapeHtmlText(ev.title)}</div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-3 flex-shrink-0">
+                        ${locTxt}
+                        ${spanTxt}
+                        ${sptTxt}
+                    </div>
+                </div>`;
+            });
+
+            groupedHtml += `<div class="border rounded-3 overflow-hidden mb-2 shadow-xs" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex justify-content-between align-items-center px-3 py-1.5" style="background: #f1f5f9;">
+                    <div class="fw-bold fs-12 text-dark">
+                        <span class="text-primary me-1">${day} ${vxMonthsShort[mo]}</span> &middot; ${vxDayNamesFull[dObj.getDay()]}
+                    </div>
+                    <span class="badge rounded-pill bg-white text-dark border fs-10 fw-bold">${dayEvents.length} Kegiatan</span>
+                </div>
+                ${itemsHtml}
+            </div>`;
+        }
+
+        totalMonthEvents = seenInMonth.size;
+        if (rangeLbl) rangeLbl.textContent = `${vxMonthsFull[mo]} ${yr} (${totalMonthEvents} Kegiatan)`;
+
+        if (!groupedHtml) {
+            groupedHtml = `<div class="text-center py-5 bg-white rounded-3 border">
+                <i class="fa-regular fa-calendar-xmark fs-32 text-muted opacity-50 mb-2"></i>
+                <div class="fw-bold fs-13 text-dark">Tidak ada kegiatan pada ${vxMonthsFull[mo]} ${yr}</div>
+                <div class="fs-11.5 text-muted mt-1">Pilih bulan lain pada dropdown di atas atau gunakan tombol panah &lt; &gt;.</div>
+            </div>`;
+        }
+        container.innerHTML = `<div style="max-height: 460px; overflow-y: auto; padding-right: 4px;">${groupedHtml}</div>`;
+    } else if (calSubMode === 'week') {
         const mon = getMondayOfWeek(focusDate);
         const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
         if (rangeLbl) {
