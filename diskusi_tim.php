@@ -594,9 +594,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                                 <h6 class="fw-bold mb-0 text-truncate text-dark fs-14"><?= htmlspecialchars($activeRoomDef['title']) ?></h6>
                                                 <span class="badge bg-secondary-subtle text-secondary fs-10"><?= htmlspecialchars($activeRoomDef['badge']) ?></span>
                                             </div>
-                                            <small class="text-muted text-truncate d-block fs-11" title="<?= htmlspecialchars($activeRoomDef['desc']) ?>">
-                                                <?= htmlspecialchars($activeRoomDef['desc']) ?>
-                                            </small>
                                         </div>
                                     <?php elseif ($targetOfficer): ?>
                                         <!-- Direct Officer Header -->
@@ -627,14 +624,10 @@ require_once __DIR__ . '/includes/sidebar.php';
 
                                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                     <?php if ($room !== 'direct'): ?>
-                                        <!-- Tombol Anggota Tim Resmi -->
                                         <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fs-11 d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#modalRoomMembers">
                                             <i class="material-symbols-outlined fs-14 me-1">group</i> Anggota (<?= count($activeRoomMembers) ?>)
                                         </button>
                                     <?php endif; ?>
-                                    <span class="badge bg-light border text-muted fs-10 px-2 py-1 d-none d-md-inline-block">
-                                        <i class="fa fa-shield-alt text-primary me-1"></i> Jalur Komunikasi Resmi Balmon
-                                    </span>
                                 </div>
                             </div>
 
