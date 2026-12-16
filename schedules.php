@@ -1087,94 +1087,343 @@ select.col-search-box {
 
         <!-- TAMPILAN KALENDER KEGIATAN (VEXORA SCHEDULE TIMELINE UI) -->
         <div id="schedulesCalendarView" class="mb-4">
-            <div class="vx-shell">
-                <!-- Row 1: Title & Global Search/Quick Period -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-                    <h4 class="fw-bold mb-0 fs-20" style="color: var(--vx-card-text);">Jadwal &amp; Kalender Kegiatan</h4>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <div class="vx-search-wrap">
-                            <i class="fa fa-search"></i>
-                            <input type="text" id="calSearchInput" class="vx-search-input" placeholder="Cari kegiatan / SPT..." oninput="renderCalendar()">
-                        </div>
-                        <label class="vx-report-chip" title="Tampilkan juga realisasi 120 laporan lapangan 2026">
-                            <input type="checkbox" class="form-check-input mt-0" id="calIncludeReports" onchange="renderCalendar()">
-                            <span>Realisasi Laporan (<?= count($calendarReports) ?>)</span>
-                        </label>
-                    </div>
-                </div>
+            <style>
+            .ncal-shell {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 16px;
+                overflow: hidden;
+                box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+                display: grid;
+                grid-template-columns: 235px minmax(0, 1fr) 275px;
+                min-height: 540px;
+            }
+            @media (max-width: 1199px) {
+                .ncal-shell { grid-template-columns: 215px minmax(0, 1fr) 245px; }
+            }
+            @media (max-width: 991px) {
+                .ncal-shell { grid-template-columns: 1fr; min-height: auto; }
+                .ncal-left { border-right: 0 !important; border-bottom: 1px solid #e2e8f0; }
+                .ncal-right { border-left: 0 !important; border-top: 1px solid #e2e8f0; }
+            }
+            .ncal-left {
+                background: #f8fafc;
+                border-right: 1px solid #e2e8f0;
+                padding: 14px 12px;
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+            .ncal-mini-hdr {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 12px;
+                font-weight: 700;
+                color: #0f172a;
+                margin-bottom: 6px;
+                padding: 0 2px;
+            }
+            .ncal-mini-nav {
+                border: 0;
+                background: transparent;
+                color: #64748b;
+                width: 22px;
+                height: 22px;
+                border-radius: 6px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+            }
+            .ncal-mini-nav:hover { background: #e2e8f0; color: #0f172a; }
+            .ncal-mini-grid {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 1px;
+                text-align: center;
+            }
+            .ncal-mini-wd {
+                font-size: 9.5px;
+                font-weight: 700;
+                color: #94a3b8;
+                padding: 2px 0 4px;
+            }
+            .ncal-mini-day {
+                height: 24px;
+                font-size: 11px;
+                font-weight: 600;
+                color: #334155;
+                border-radius: 6px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                position: relative;
+            }
+            .ncal-mini-day:hover { background: #e2e8f0; }
+            .ncal-mini-day.is-out { color: #cbd5e1; }
+            .ncal-mini-day.is-week-hl { background: #e2e8f0; border-radius: 4px; }
+            .ncal-mini-day.is-selected { background: #ef4444 !important; color: #fff !important; font-weight: 800; border-radius: 6px; }
+            .ncal-mini-day.has-ev::after {
+                content: '';
+                position: absolute;
+                bottom: 2px;
+                width: 3px;
+                height: 3px;
+                border-radius: 50%;
+                background: #3b82f6;
+            }
+            .ncal-mini-day.is-selected.has-ev::after { background: #fff; }
+            .ncal-cat-sec-title {
+                font-size: 10px;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+                color: #94a3b8;
+                margin-bottom: 6px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .ncal-cat-list {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                max-height: 270px;
+                overflow-y: auto;
+            }
+            .ncal-cat-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 4px 6px;
+                border-radius: 7px;
+                font-size: 11.5px;
+                font-weight: 600;
+                color: #334155;
+                cursor: pointer;
+                user-select: none;
+            }
+            .ncal-cat-item:hover { background: #eef2f7; }
+            .ncal-cat-box {
+                width: 14px;
+                height: 14px;
+                border-radius: 4px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: #fff;
+                font-size: 9px;
+                flex-shrink: 0;
+                border: 1.5px solid transparent;
+            }
+            .ncal-center {
+                display: flex;
+                flex-direction: column;
+                background: #ffffff;
+                min-width: 0;
+            }
+            .ncal-topbar {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                padding: 12px 16px;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            .ncal-month-title {
+                font-size: 18px;
+                font-weight: 800;
+                color: #0f172a;
+                letter-spacing: -0.02em;
+            }
+            .ncal-ctrl-btn {
+                border: 1px solid #e2e8f0;
+                background: #fff;
+                color: #334155;
+                font-size: 11.5px;
+                font-weight: 700;
+                padding: 4px 10px;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+            .ncal-ctrl-btn:hover { background: #f8fafc; }
+            .ncal-ctrl-btn.is-active { background: #0f172a; color: #fff; border-color: #0f172a; }
+            .ncal-week-grid {
+                display: grid;
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                flex: 1;
+            }
+            .ncal-week-col {
+                border-right: 1px solid #f1f5f9;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+            .ncal-week-col:last-child { border-right: 0; }
+            .ncal-week-col-hdr {
+                padding: 8px 6px;
+                text-align: center;
+                border-bottom: 1px solid #e2e8f0;
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #64748b;
+                cursor: pointer;
+            }
+            .ncal-week-col-hdr:hover { background: #f8fafc; }
+            .ncal-week-date-pill {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 22px;
+                height: 22px;
+                padding: 0 5px;
+                border-radius: 6px;
+                font-weight: 800;
+                color: #0f172a;
+                margin-left: 3px;
+            }
+            .ncal-week-col-hdr.is-active .ncal-week-date-pill {
+                background: #ef4444;
+                color: #fff;
+            }
+            .ncal-week-col-body {
+                padding: 6px 5px;
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                flex: 1;
+                min-height: 410px;
+                max-height: 460px;
+                overflow-y: auto;
+            }
+            .ncal-ev-card {
+                border-radius: 6px;
+                padding: 5px 7px;
+                font-size: 11px;
+                line-height: 1.25;
+                cursor: pointer;
+                border-left: 3px solid var(--nc-c, #2563eb);
+                background: var(--nc-bg, #eff6ff);
+                color: #0f172a;
+                transition: transform .1s ease, box-shadow .1s ease;
+            }
+            .ncal-ev-card:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+            }
+            .ncal-ev-card.is-selected {
+                outline: 2px solid #0f172a;
+                outline-offset: -1px;
+            }
+            .ncal-right {
+                background: #f8fafc;
+                border-left: 1px solid #e2e8f0;
+                padding: 12px 14px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .ncal-search-box {
+                position: relative;
+            }
+            .ncal-search-box i {
+                position: absolute;
+                left: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #94a3b8;
+                font-size: 11.5px;
+            }
+            .ncal-search-box input {
+                width: 100%;
+                padding: 6px 10px 6px 28px;
+                border-radius: 8px;
+                border: 1px solid #e2e8f0;
+                background: #fff;
+                font-size: 12px;
+                outline: none;
+            }
+            .ncal-search-box input:focus { border-color: #3b82f6; }
+            </style>
 
-                <!-- Row 2: Month Selector + Date Range Pill (left) | All Categories + Day/Week/Month Toggle (right) -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <div class="dropdown">
-                            <button type="button" id="calMonthDropdownBtn" class="vx-drop-btn vx-drop-btn-month" data-bs-toggle="dropdown" aria-expanded="false">
-                                <span id="calMonthBtnLabel">Oktober 2026</span>
-                                <i class="fa fa-chevron-down fs-11 opacity-75"></i>
-                            </button>
-                            <div class="dropdown-menu vx-drop-menu" aria-labelledby="calMonthDropdownBtn">
-                                <?php foreach ($bulanIndo as $mNum => $mLbl): ?>
-                                    <button type="button" class="vx-drop-item" onclick="jumpCalToMonthValue('2026-<?= $mNum ?>')">
-                                        <span><?= $mLbl ?> 2026</span>
-                                    </button>
-                                <?php endforeach; ?>
+            <div class="ncal-shell">
+                <!-- LEFT PANE: Mini Calendar + Category Checkboxes (Notion Style) -->
+                <aside class="ncal-left">
+                    <div>
+                        <div class="ncal-mini-hdr">
+                            <span id="ncalMiniTitle">Oktober 2026</span>
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" class="ncal-mini-nav" onclick="shiftCalPeriod(-1)" title="Bulan / Periode Sebelumnya"><i class="fa fa-chevron-left fs-9"></i></button>
+                                <button type="button" class="ncal-mini-nav" onclick="shiftCalPeriod(1)" title="Bulan / Periode Berikutnya"><i class="fa fa-chevron-right fs-9"></i></button>
                             </div>
                         </div>
-
-                        <div class="vx-range-pill">
-                            <button type="button" class="vx-range-nav" onclick="shiftCalPeriod(-1)" title="Periode Sebelumnya">
-                                <i class="fa fa-chevron-left fs-10"></i>
-                            </button>
-                            <i class="fa-regular fa-calendar fs-12 opacity-75"></i>
-                            <span id="calRangeLabel" class="px-1">5 Okt - 11 Okt</span>
-                            <button type="button" class="vx-range-nav" onclick="shiftCalPeriod(1)" title="Periode Berikutnya">
-                                <i class="fa fa-chevron-right fs-10"></i>
-                            </button>
-                        </div>
+                        <div id="ncalMiniGrid"></div>
                     </div>
 
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <div class="dropdown">
-                            <button type="button" id="calCatDropdownBtn" class="vx-drop-btn" data-bs-toggle="dropdown" aria-expanded="false">
-                                <span id="calCatBtnLabel">All Categories</span>
-                                <i class="fa fa-chevron-down fs-10 opacity-75"></i>
-                            </button>
-                            <div class="dropdown-menu dropdown-menu-end vx-drop-menu" aria-labelledby="calCatDropdownBtn">
-                                <button type="button" class="vx-drop-item" onclick="setCalCategoryFilter('', 'All Categories')">
-                                    <span>All Categories</span>
-                                </button>
-                                <?php foreach ($categories as $cOpt): ?>
-                                    <?php $cLabel = (int)$cOpt['id'] . '. ' . ($cOpt['short_title'] ?: $cOpt['name']); ?>
-                                    <button type="button" class="vx-drop-item" onclick="setCalCategoryFilter('<?= (int)$cOpt['id'] ?>', '<?= htmlspecialchars(addslashes($cLabel)) ?>')">
-                                        <span><?= htmlspecialchars($cLabel) ?></span>
-                                    </button>
-                                <?php endforeach; ?>
+                    <div>
+                        <div class="ncal-cat-sec-title">
+                            <span>Kategori Kegiatan</span>
+                            <button type="button" class="btn btn-link p-0 fs-10 text-decoration-none fw-bold" onclick="toggleAllCalCats()">Semua</button>
+                        </div>
+                        <div class="ncal-cat-list">
+                            <?php foreach ($categories as $cOpt):
+                                $cid = (int)$cOpt['id'];
+                                $cHex = $catHexColors[$cid] ?? '#2563eb';
+                                $cLbl = $cOpt['short_title'] ?: $cOpt['name'];
+                            ?>
+                                <label class="ncal-cat-item" onclick="toggleCalCatCheck(<?= $cid ?>, event)">
+                                    <span class="ncal-cat-box" id="ncalCatBox<?= $cid ?>" style="background: <?= $cHex ?>; border-color: <?= $cHex ?>;">
+                                        <i class="fa fa-check"></i>
+                                    </span>
+                                    <span class="text-truncate"><?= htmlspecialchars($cLbl) ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                            <label class="ncal-cat-item mt-1 pt-1 border-top">
+                                <input type="checkbox" class="form-check-input mt-0 me-1" id="calIncludeReports" onchange="renderCalendar()">
+                                <span class="text-truncate text-muted">Realisasi Laporan (<?= count($calendarReports) ?>)</span>
+                            </label>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- CENTER PANE: Notion Week / Month / Day View -->
+                <main class="ncal-center">
+                    <div class="ncal-topbar">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="ncal-month-title" id="calMonthBtnLabel">Oktober 2026</span>
+                            <span class="badge rounded-pill bg-light text-muted border fs-10.5 fw-semibold" id="calRangeLabel">-</span>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-1.5">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="ncal-ctrl-btn is-active" id="calModeWeek" onclick="setCalSubMode('week')">Minggu</button>
+                                <button type="button" class="ncal-ctrl-btn" id="calModeMonth" onclick="setCalSubMode('month')">Bulan</button>
+                                <button type="button" class="ncal-ctrl-btn" id="calModeDay" onclick="setCalSubMode('day')">Hari</button>
                             </div>
-                        </div>
-
-                        <div class="vx-pill-ctrl" role="group" aria-label="Mode Kalender">
-                            <button type="button" class="vx-pill-btn vx-is-active" id="calModeSimple" onclick="setCalSubMode('simple')">Simpel</button>
-                            <button type="button" class="vx-pill-btn" id="calModeAgenda" onclick="setCalSubMode('agenda')">Agenda</button>
-                            <button type="button" class="vx-pill-btn" id="calModeWeek" onclick="setCalSubMode('week')">Minggu</button>
-                            <button type="button" class="vx-pill-btn" id="calModeDay" onclick="setCalSubMode('day')">Hari</button>
+                            <button type="button" class="ncal-ctrl-btn" onclick="jumpCalToToday()">Hari Ini</button>
+                            <button type="button" class="ncal-ctrl-btn px-2" onclick="shiftCalPeriod(-1)" title="Sebelumnya"><i class="fa fa-chevron-left fs-10"></i></button>
+                            <button type="button" class="ncal-ctrl-btn px-2" onclick="shiftCalPeriod(1)" title="Berikutnya"><i class="fa fa-chevron-right fs-10"></i></button>
                         </div>
                     </div>
-                </div>
+                    <div id="calCanvasContainer" class="d-flex flex-column flex-grow-1"></div>
+                </main>
 
-                <!-- 3/4 Calendar Canvas + 1/4 Side Detail Panel -->
-                <div class="row g-3 align-items-start">
-                    <div class="col-lg-9 col-12">
-                        <div id="calCanvasContainer"></div>
+                <!-- RIGHT PANE: Search + Selected Event Detail -->
+                <aside class="ncal-right">
+                    <div class="ncal-search-box">
+                        <i class="fa fa-search"></i>
+                        <input type="text" id="calSearchInput" placeholder="Cari SPT / kegiatan / lokasi..." oninput="renderCalendar()">
                     </div>
-                    <div class="col-lg-3 col-12">
-                        <aside id="calSideDetailPanel" class="vx-side-detail-card">
-                            <div class="vx-side-empty">
-                                <i class="material-symbols-outlined fs-40 mb-2 opacity-50">event_note</i>
-                                <div class="fw-bold fs-13 mb-1">Detail Kegiatan</div>
-                                <div class="fs-11.5">Klik salah satu kegiatan pada kalender di sebelah kiri untuk melihat rincian SPT, lokasi, dan tim petugas.</div>
-                            </div>
-                        </aside>
+                    <div id="calSideDetailPanel" class="flex-grow-1" style="overflow-y: auto; max-height: 465px;">
+                        <div class="text-center py-5 text-muted">
+                            <i class="fa-regular fa-calendar fs-28 mb-2 opacity-50 d-block"></i>
+                            <div class="fw-bold fs-12.5 text-dark mb-1">Tidak ada kegiatan dipilih</div>
+                            <div class="fs-11">Klik salah satu blok kegiatan di kalender tengah untuk melihat rincian SPT &amp; tim petugas.</div>
+                        </div>
                     </div>
-                </div>
+                </aside>
             </div>
         </div>
 
@@ -1735,9 +1984,90 @@ const calSchedulesRaw = <?= json_encode(array_map(function($s) use ($catHexColor
 }, $schedules), JSON_UNESCAPED_UNICODE) ?>;
 const calReportsRaw = <?= json_encode($calendarReports, JSON_UNESCAPED_UNICODE) ?>;
 
-let calSubMode = 'simple'; // 'simple' | 'agenda' | 'week' | 'day'
+let calSubMode = 'week'; // 'week' | 'month' | 'day'
 let calFocusDateStr = '2026-10-12';
 let calSelectedCatId = '';
+let calEnabledCats = new Set([1,2,3,4,5,6,7,8,9,10,11]);
+
+function toggleCalCatCheck(cid, ev) {
+    if (ev) ev.preventDefault();
+    if (calEnabledCats.has(cid)) {
+        calEnabledCats.delete(cid);
+    } else {
+        calEnabledCats.add(cid);
+    }
+    syncCalCatBoxesUi();
+    renderCalendar();
+}
+
+function toggleAllCalCats() {
+    if (calEnabledCats.size === 11) {
+        calEnabledCats.clear();
+    } else {
+        calEnabledCats = new Set([1,2,3,4,5,6,7,8,9,10,11]);
+    }
+    syncCalCatBoxesUi();
+    renderCalendar();
+}
+
+function syncCalCatBoxesUi() {
+    for (let i = 1; i <= 11; i++) {
+        const box = document.getElementById('ncalCatBox' + i);
+        if (!box) continue;
+        const on = calEnabledCats.has(i);
+        box.style.opacity = on ? '1' : '0.28';
+        box.innerHTML = on ? '<i class="fa fa-check"></i>' : '';
+    }
+}
+
+function jumpCalToToday() {
+    const now = new Date();
+    const todayStr = fmtYmd(now);
+    calFocusDateStr = todayStr.startsWith('2026-') ? todayStr : '2026-12-16';
+    renderCalendar();
+}
+
+function renderMiniCalendar(events) {
+    const gridEl = document.getElementById('ncalMiniGrid');
+    const titleEl = document.getElementById('ncalMiniTitle');
+    if (!gridEl) return;
+    const focusDate = parseLocalDate(calFocusDateStr);
+    const yr = focusDate.getFullYear();
+    const mo = focusDate.getMonth();
+    if (titleEl) titleEl.textContent = `${vxMonthsFull[mo]} ${yr}`;
+
+    const mon = getMondayOfWeek(focusDate);
+    const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+    const monStr = fmtYmd(mon);
+    const sunStr = fmtYmd(sun);
+
+    const firstDay = new Date(yr, mo, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const gridStart = new Date(yr, mo, 1 - startOffset);
+
+    let html = `<div class="ncal-mini-grid">
+        <div class="ncal-mini-wd">Sn</div><div class="ncal-mini-wd">Sl</div><div class="ncal-mini-wd">Rb</div>
+        <div class="ncal-mini-wd">Km</div><div class="ncal-mini-wd">Jm</div><div class="ncal-mini-wd">Sb</div><div class="ncal-mini-wd">Mg</div>`;
+
+    for (let i = 0; i < 42; i++) {
+        const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        const ymd = fmtYmd(d);
+        const isOut = (d.getMonth() !== mo);
+        const isSel = (ymd === calFocusDateStr);
+        const inWeek = (calSubMode === 'week' && ymd >= monStr && ymd <= sunStr);
+        const hasEv = events.some(ev => ymd >= ev.start_date && ymd <= (ev.end_date || ev.start_date));
+        const cls = [
+            'ncal-mini-day',
+            isOut ? 'is-out' : '',
+            inWeek ? 'is-week-hl' : '',
+            isSel ? 'is-selected' : '',
+            hasEv ? 'has-ev' : ''
+        ].filter(Boolean).join(' ');
+        html += `<div class="${cls}" onclick="selectSimpleCalendarDay('${ymd}')">${d.getDate()}</div>`;
+    }
+    html += `</div>`;
+    gridEl.innerHTML = html;
+}
 
 (function initDefaultCalFocus() {
     let maxDate = '';
@@ -1836,9 +2166,9 @@ function switchView(viewMode, save = true) {
 
 function setCalSubMode(mode) {
     calSubMode = mode;
-    ['simple', 'agenda', 'day', 'week'].forEach(m => {
+    ['week', 'month', 'day'].forEach(m => {
         const el = document.getElementById('calMode' + m.charAt(0).toUpperCase() + m.slice(1));
-        if (el) el.classList.toggle('vx-is-active', m === mode);
+        if (el) el.classList.toggle('is-active', m === mode);
     });
     renderCalendar();
 }
@@ -1875,6 +2205,7 @@ function focusDayFromGrid(dateStr, switchToDay = false) {
 function selectSimpleCalendarDay(dateStr) {
     calFocusDateStr = dateStr;
     renderCalendar();
+    renderSimpleDaySidePanel(dateStr, getCalendarFilteredEvents());
 }
 
 function renderSimpleDaySidePanel(dateStr, events) {
@@ -1930,7 +2261,9 @@ function getCalendarFilteredEvents() {
     let list = [];
     calSchedulesRaw.forEach(ev => {
         if (!ev.start_date) return;
-        if (catFilter && !(ev.cat_ids || []).includes(parseInt(catFilter, 10))) return;
+        const evCats = ev.cat_ids || [parseInt(ev.category_id || 1, 10)];
+        if (!evCats.some(c => calEnabledCats.has(parseInt(c, 10)))) return;
+        if (catFilter && !evCats.includes(parseInt(catFilter, 10))) return;
         if (q) {
             const hay = `${ev.title} ${ev.spt_number} ${ev.location} ${ev.leader_name} ${ev.short_title} ${ev.category_names_str || ''}`.toLowerCase();
             if (!hay.includes(q)) return;
@@ -1940,6 +2273,7 @@ function getCalendarFilteredEvents() {
             : [{ id: ev.category_id, short_title: ev.short_title }];
         cats.forEach(c => {
             const cid = parseInt(c.id || ev.category_id || 1, 10);
+            if (!calEnabledCats.has(cid)) return;
             if (catFilter && cid !== parseInt(catFilter, 10)) return;
             list.push({
                 ...ev,
@@ -1952,7 +2286,9 @@ function getCalendarFilteredEvents() {
 
     if (incReports) {
         const repFiltered = calReportsRaw.filter(rep => {
-            if (catFilter && parseInt(rep.category_id, 10) !== parseInt(catFilter, 10)) return false;
+            const rCid = parseInt(rep.category_id, 10);
+            if (!calEnabledCats.has(rCid)) return false;
+            if (catFilter && rCid !== parseInt(catFilter, 10)) return false;
             if (q) {
                 const hay = `${rep.title} ${rep.spt_number} ${rep.location} ${rep.officer_name} ${rep.cat_short}`.toLowerCase();
                 if (!hay.includes(q)) return false;
@@ -2044,149 +2380,50 @@ function renderCalendar() {
     }
 
     const events = getCalendarFilteredEvents();
+    renderMiniCalendar(events);
     const container = document.getElementById('calCanvasContainer');
     const rangeLbl = document.getElementById('calRangeLabel');
     if (!container) return;
 
-    if (calSubMode === 'simple') {
-        const yr = focusDate.getFullYear();
-        const mo = focusDate.getMonth();
-        const firstDay = new Date(yr, mo, 1);
-        const startOffset = (firstDay.getDay() + 6) % 7;
-        const gridStart = new Date(yr, mo, 1 - startOffset);
-
-        const ymPrefix = `${yr}-${String(mo + 1).padStart(2, '0')}`;
-        const monthEventsCount = events.filter(ev => (ev.start_date || '').startsWith(ymPrefix) || (ev.end_date || '').startsWith(ymPrefix)).length;
-        if (rangeLbl) rangeLbl.textContent = `${vxMonthsFull[mo]} ${yr} (${monthEventsCount} Kegiatan)`;
-
-        let mHtml = `<div class="vx-month-weekdays">
-            <div class="vx-m-hdr">Sen</div><div class="vx-m-hdr">Sel</div><div class="vx-m-hdr">Rab</div>
-            <div class="vx-m-hdr">Kam</div><div class="vx-m-hdr">Jum</div><div class="vx-m-hdr">Sab</div><div class="vx-m-hdr">Min</div>
-        </div><div class="vx-month-grid">`;
-
-        for (let i = 0; i < 42; i++) {
-            const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
-            const ymd = fmtYmd(d);
-            const isOut = (d.getMonth() !== mo);
-            const isAct = (ymd === calFocusDateStr);
-            const dayEvents = events.filter(ev => ymd >= ev.start_date && ymd <= (ev.end_date || ev.start_date));
-
-            let dots = '';
-            if (dayEvents.length > 0) {
-                dots = '<div class="d-flex flex-wrap align-items-center gap-1 mt-2">';
-                dayEvents.slice(0, 6).forEach(ev => {
-                    dots += `<span class="d-inline-block rounded-circle" style="width:9px;height:9px;background:${getEventColor(ev)};" title="${escapeHtmlAttr(ev.short_title || ev.title)}"></span>`;
-                });
-                if (dayEvents.length > 6) dots += `<span class="fs-9.5 fw-bold text-muted">+${dayEvents.length - 6}</span>`;
-                dots += '</div>';
-            }
-
-            mHtml += `<div class="vx-m-cell ${isOut ? 'outside' : ''} ${isAct ? 'vx-is-active' : ''}" style="min-height: 68px; cursor: pointer;" onclick="selectSimpleCalendarDay('${ymd}')" title="Klik untuk melihat kegiatan tanggal ${ymd}">
-                <div class="d-flex justify-content-between align-items-center">
-                    <span class="fs-12 fw-bold">${d.getDate()}</span>
-                    ${dayEvents.length > 0 ? `<span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fs-9.5 px-1.5">${dayEvents.length}</span>` : ''}
-                </div>
-                ${dots}
-            </div>`;
-        }
-        mHtml += `</div>`;
-        container.innerHTML = mHtml;
-        renderSimpleDaySidePanel(calFocusDateStr, events);
-    } else if (calSubMode === 'agenda') {
-        const yr = focusDate.getFullYear();
-        const mo = focusDate.getMonth();
-        const ymPrefix = `${yr}-${String(mo + 1).padStart(2, '0')}`;
-        const daysInMo = new Date(yr, mo + 1, 0).getDate();
-
-        let groupedHtml = '';
-        let totalMonthEvents = 0;
-        const seenInMonth = new Set();
-
-        for (let day = 1; day <= daysInMo; day++) {
-            const ymd = `${ymPrefix}-${String(day).padStart(2, '0')}`;
-            const dObj = new Date(yr, mo, day);
-            const dayEvents = events.filter(ev => ymd >= ev.start_date && ymd <= (ev.end_date || ev.start_date));
-            if (dayEvents.length === 0) continue;
-
-            dayEvents.forEach(ev => seenInMonth.add(`${ev.source}-${ev.id}`));
-
-            let itemsHtml = '';
-            dayEvents.forEach(ev => {
-                const evColor = getEventColor(ev);
-                const lbl = ev.source === 'report' ? (`[Lap] ${ev.cat_short || ev.title}`) : (ev.short_title || ev.title);
-                const sptTxt = ev.spt_number ? `<span class="font-monospace fw-bold text-primary fs-10.5">${escapeHtmlText(ev.spt_number)}</span>` : '';
-                const locTxt = ev.location ? `<span class="text-muted fs-11"><i class="fa fa-location-dot me-1"></i>${escapeHtmlText(ev.location)}</span>` : '';
-                const spanTxt = (ev.end_date && ev.end_date !== ev.start_date)
-                    ? `<span class="font-monospace fs-10 text-muted">${escapeHtmlText(ev.start_date.slice(8,10))}/${escapeHtmlText(ev.start_date.slice(5,7))} s.d. ${escapeHtmlText(ev.end_date.slice(8,10))}/${escapeHtmlText(ev.end_date.slice(5,7))}</span>`
-                    : '';
-
-                itemsHtml += `<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 border-top bg-white"
-                    style="border-left: 4px solid ${evColor}; cursor: pointer; transition: background .12s;"
-                    onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'"
-                    onclick="openCalendarEvent('${ev.source}', ${ev.id})">
-                    <div class="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
-                        <span class="badge rounded-1 px-2 py-1 fs-10 text-white flex-shrink-0" style="background: ${evColor};">${escapeHtmlText(lbl)}</span>
-                        <div class="text-truncate fw-semibold fs-12 text-dark" title="${escapeHtmlAttr(ev.title)}">${escapeHtmlText(ev.title)}</div>
-                    </div>
-                    <div class="d-flex flex-wrap align-items-center gap-3 flex-shrink-0">
-                        ${locTxt}
-                        ${spanTxt}
-                        ${sptTxt}
-                    </div>
-                </div>`;
-            });
-
-            groupedHtml += `<div class="border rounded-3 overflow-hidden mb-2 shadow-xs" style="border-color: #e2e8f0 !important;">
-                <div class="d-flex justify-content-between align-items-center px-3 py-1.5" style="background: #f1f5f9;">
-                    <div class="fw-bold fs-12 text-dark">
-                        <span class="text-primary me-1">${day} ${vxMonthsShort[mo]}</span> &middot; ${vxDayNamesFull[dObj.getDay()]}
-                    </div>
-                    <span class="badge rounded-pill bg-white text-dark border fs-10 fw-bold">${dayEvents.length} Kegiatan</span>
-                </div>
-                ${itemsHtml}
-            </div>`;
-        }
-
-        totalMonthEvents = seenInMonth.size;
-        if (rangeLbl) rangeLbl.textContent = `${vxMonthsFull[mo]} ${yr} (${totalMonthEvents} Kegiatan)`;
-
-        if (!groupedHtml) {
-            groupedHtml = `<div class="text-center py-5 bg-white rounded-3 border">
-                <i class="fa-regular fa-calendar-xmark fs-32 text-muted opacity-50 mb-2"></i>
-                <div class="fw-bold fs-13 text-dark">Tidak ada kegiatan pada ${vxMonthsFull[mo]} ${yr}</div>
-                <div class="fs-11.5 text-muted mt-1">Pilih bulan lain pada dropdown di atas atau gunakan tombol panah &lt; &gt;.</div>
-            </div>`;
-        }
-        container.innerHTML = `<div style="max-height: 460px; overflow-y: auto; padding-right: 4px;">${groupedHtml}</div>`;
-    } else if (calSubMode === 'week') {
+    if (calSubMode === 'week') {
         const mon = getMondayOfWeek(focusDate);
         const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
         if (rangeLbl) {
-            rangeLbl.textContent = `${mon.getDate()} ${vxDayNamesShort[mon.getDay()]} - ${sun.getDate()} ${vxDayNamesShort[sun.getDay()]}`;
+            rangeLbl.textContent = `${mon.getDate()} ${vxMonthsShort[mon.getMonth()]} – ${sun.getDate()} ${vxMonthsShort[sun.getMonth()]}`;
         }
 
-        let headHtml = '';
         let colsHtml = '';
-
         for (let i = 0; i < 7; i++) {
             const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
             const ymd = fmtYmd(d);
             const isFocus = (ymd === calFocusDateStr);
             const dayEvents = events.filter(ev => ymd >= ev.start_date && ymd <= (ev.end_date || ev.start_date));
-            headHtml += `<div class="vx-day-hdr ${isFocus ? 'vx-is-active' : ''}" onclick="focusDayFromGrid('${ymd}', false)" ondblclick="focusDayFromGrid('${ymd}', true)" title="Klik untuk sorot, klik ganda untuk tampilan Hari">
-                ${d.getDate()} ${vxDayNamesShort[d.getDay()]} <span class="badge bg-secondary bg-opacity-10 text-muted ms-1 fs-9">${dayEvents.length}</span>
-            </div>`;
-            colsHtml += `<div class="vx-day-stack ${isFocus ? 'vx-is-active' : ''}" onclick="focusDayFromGrid('${ymd}', false)">
-                ${renderAgendaCardsForDay(dayEvents, false)}
+
+            let cardsHtml = '';
+            dayEvents.forEach(ev => {
+                const c = getEventColor(ev);
+                const lbl = ev.source === 'report' ? `[Lap] ${ev.cat_short || ev.title}` : (ev.short_title || ev.title);
+                const loc = (ev.location || '').replace(/^Kota |^Kabupaten /i, '');
+                cardsHtml += `<div class="ncal-ev-card" style="--nc-c:${c}; --nc-bg:${c}18;" onclick="event.stopPropagation(); openCalendarEvent('${ev.source}', ${ev.id})" title="${escapeHtmlAttr(ev.title)}">
+                    <div class="fw-bold text-truncate">${escapeHtmlText(lbl)}</div>
+                    <div class="fs-10 text-muted text-truncate">${escapeHtmlText(loc || ev.spt_number || '')}</div>
+                </div>`;
+            });
+            if (dayEvents.length === 0) {
+                cardsHtml = `<div class="text-center text-muted fs-10 opacity-25 py-4">—</div>`;
+            }
+
+            colsHtml += `<div class="ncal-week-col">
+                <div class="ncal-week-col-hdr ${isFocus ? 'is-active' : ''}" onclick="selectSimpleCalendarDay('${ymd}')">
+                    <span>${vxDayNamesShort[d.getDay()]}</span>
+                    <span class="ncal-week-date-pill">${d.getDate()}</span>
+                </div>
+                <div class="ncal-week-col-body" onclick="selectSimpleCalendarDay('${ymd}')">
+                    ${cardsHtml}
+                </div>
             </div>`;
         }
-
-        container.innerHTML = `<div class="vx-timeline-scroll">
-            <div class="vx-week-clean-board">
-                <div class="vx-week-clean-head">${headHtml}</div>
-                <div class="vx-week-clean-body">${colsHtml}</div>
-            </div>
-        </div>`;
+        container.innerHTML = `<div class="ncal-week-grid">${colsHtml}</div>`;
     } else if (calSubMode === 'day') {
         if (rangeLbl) {
             rangeLbl.textContent = `${focusDate.getDate()} ${vxMonthsShort[focusDate.getMonth()]} ${focusDate.getFullYear()} (${vxDayNamesFull[focusDate.getDay()]})`;
