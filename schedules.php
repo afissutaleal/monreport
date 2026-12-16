@@ -1177,6 +1177,119 @@ select.col-search-box {
             </div>
         </div>
 
+        <!-- TABEL REFERENSI SPT FULL (SESUAI SPREADSHEET) -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px; overflow: hidden;">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-file-excel text-success fs-16"></i>
+                    <h5 class="fw-bold mb-0 fs-15">Tabel Full SPT Monitoring (Sesuai Spreadsheet)</h5>
+                    <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fs-11 fw-bold" id="sptRefCountBadge"><?= count($schedules) ?> SPT</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <select id="sptRefMonth" class="form-select form-select-sm rounded-pill" style="width: 155px;" onchange="filterSptRefTable()">
+                        <option value="">Semua Bulan</option>
+                        <?php foreach ($bulanIndo as $mNum => $mLbl): ?>
+                            <option value="2026-<?= $mNum ?>"><?= $mLbl ?> 2026</option>
+                        <?php endforeach; ?>
+                    </select>
+                    <input type="text" id="sptRefSearch" class="form-control form-control-sm rounded-pill" style="width: 210px;" placeholder="Cari SPT / uraian / lokasi..." oninput="filterSptRefTable()">
+                </div>
+            </div>
+            <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
+                <table class="table table-hover align-middle mb-0 fs-12" id="sptRefTable">
+                    <thead class="table-light" style="position: sticky; top: 0; z-index: 2;">
+                        <tr>
+                            <th class="text-center" style="width: 44px;">No</th>
+                            <th style="width: 165px;">Nomor &amp; Tgl SPT</th>
+                            <th style="min-width: 250px;">Dalam Rangka / Uraian</th>
+                            <th style="width: 185px;">Kategori di Kalender</th>
+                            <th style="width: 145px;">Tujuan / Lokasi</th>
+                            <th style="width: 135px;">Tgl Pelaksanaan</th>
+                            <th style="min-width: 170px;">Ketua &amp; Pelaksana</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($schedules as $idx => $sch):
+                            $sDt = substr((string)($sch['start_date'] ?? ''), 0, 10);
+                            $eDt = substr((string)($sch['end_date'] ?? ''), 0, 10);
+                            $moKey = substr($sDt, 0, 7);
+                            $sptDt = !empty($sch['spt_date']) ? date('d/m/Y', strtotime($sch['spt_date'])) : '-';
+                            $pelaksana = trim((string)($sch['leader_name'] ?? ''));
+                            if (!empty($sch['member_names'])) {
+                                $pelaksana .= ($pelaksana !== '' ? ' · ' : '') . $sch['member_names'];
+                            }
+                            $searchBlob = strtolower(($sch['spt_number'] ?? '') . ' ' . ($sch['title'] ?? '') . ' ' . ($sch['location'] ?? '') . ' ' . $pelaksana);
+                        ?>
+                            <tr class="spt-ref-row"
+                                data-month="<?= htmlspecialchars($moKey) ?>"
+                                data-search="<?= htmlspecialchars($searchBlob) ?>"
+                                style="cursor: pointer;"
+                                onclick="jumpToSptOnCalendar(<?= (int)$sch['id'] ?>, '<?= htmlspecialchars($sDt) ?>')"
+                                title="Klik untuk sorot di kalender & lihat detail">
+                                <td class="text-center fw-bold text-muted"><?= $idx + 1 ?></td>
+                                <td>
+                                    <div class="font-monospace fw-bold text-primary fs-11.5"><?= htmlspecialchars($sch['spt_number'] ?: '-') ?></div>
+                                    <small class="text-muted fs-10.5">Tgl SPT: <?= htmlspecialchars($sptDt) ?></small>
+                                </td>
+                                <td style="line-height: 1.35;">
+                                    <div class="fw-semibold text-dark"><?= htmlspecialchars($sch['title'] ?: '-') ?></div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <?php if (!empty($sch['categories_list'])): ?>
+                                            <?php foreach ($sch['categories_list'] as $cItem):
+                                                $cHex = $catHexColors[(int)$cItem['id']] ?? '#0B4188';
+                                            ?>
+                                                <span class="badge rounded-pill px-2 py-1 fs-10 text-white" style="background: <?= $cHex ?>;">
+                                                    <?= htmlspecialchars($cItem['short_title'] ?: $cItem['name']) ?>
+                                                </span>
+                                            <?php endforeach; ?>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                                <td><?= htmlspecialchars($sch['location'] ?: '-') ?></td>
+                                <td class="text-nowrap font-monospace fs-11">
+                                    <?= htmlspecialchars($sDt ? date('d/m/y', strtotime($sDt)) : '-') ?>
+                                    <?php if ($eDt && $eDt !== $sDt): ?>
+                                        s/d <?= htmlspecialchars(date('d/m/y', strtotime($eDt))) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="fs-11 text-muted"><?= htmlspecialchars($pelaksana ?: '-') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <script>
+        function filterSptRefTable() {
+            const mo = (document.getElementById('sptRefMonth')?.value || '').trim();
+            const q = (document.getElementById('sptRefSearch')?.value || '').toLowerCase().trim();
+            const rows = document.querySelectorAll('#sptRefTable tbody tr.spt-ref-row');
+            let vis = 0;
+            rows.forEach(r => {
+                const rMo = r.getAttribute('data-month') || '';
+                const rSearch = r.getAttribute('data-search') || '';
+                const okMo = !mo || rMo === mo;
+                const okQ = !q || rSearch.includes(q);
+                const show = okMo && okQ;
+                r.style.display = show ? '' : 'none';
+                if (show) vis++;
+            });
+            const badge = document.getElementById('sptRefCountBadge');
+            if (badge) badge.textContent = vis + ' SPT';
+        }
+        function jumpToSptOnCalendar(id, startDate) {
+            if (startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+                calFocusDateStr = startDate;
+                renderCalendar();
+            }
+            openCalendarEvent('spt', id);
+            const calEl = document.getElementById('schedulesCalendarView');
+            if (calEl) calEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        </script>
+
         <!-- Empty State Alert when No Filter Matches -->
         <div id="noSchedFound" class="card border-0 shadow-sm p-5 text-center my-4" style="display: none; border-radius: 18px;">
             <div class="py-4 text-muted">
