@@ -123,7 +123,6 @@ try {
                                 <a href="profile.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-user me-2 text-primary"></i> Profil Saya</a>
                                 <a href="diskusi_tim.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-comments me-2 text-info"></i> Pesan &amp; Chat</a>
                                 <a href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#offcanvasChat" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-users me-2 text-success"></i> Petugas Online</a>
-                                <a href="javascript:void(0);" onclick="toggleTheme()" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-circle-half-stroke me-2 text-warning"></i> Mode Light / Obsidian</a>
                                 <hr class="dropdown-divider my-1">
                                 <a href="logout.php" class="dropdown-item rounded-3 py-2 fs-12 text-danger fw-bold"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a>
                             </div>

@@ -74,8 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // Build update query dynamically
-        $fields = ["email = ?", "phone = ?", "theme_mode = ?"];
-        $params = [$email, $phone, $theme];
+        $fields = ["email = ?", "phone = ?"];
+        $params = [$email, $phone];
 
         if ($newAvatarPath !== null) {
             $fields[] = "avatar = ?";
@@ -97,10 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
 
-        setcookie('version', $theme, time() + (365*24*60*60), '/');
-        $_COOKIE['version'] = $theme;
-        $_SESSION['user_theme'] = $theme;
-        $msg = "Profil dan preferensi akun berhasil diperbarui!";
+        $msg = "Profil akun berhasil diperbarui!";
         
         // Force refresh user data from DB
         $currentUser = currentUser(true);
@@ -169,8 +166,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         <div class="p-3 bg-light rounded-3 text-start fs-12 text-muted">
                             <div class="mb-2"><i class="fa fa-envelope text-primary me-2"></i> <?= htmlspecialchars($currentUser['email']) ?></div>
                             <div class="mb-2"><i class="fa fa-phone text-success me-2"></i> <?= htmlspecialchars($currentUser['phone'] ?: 'Belum diisi') ?></div>
-                            <div class="mb-2"><i class="fa fa-shield-alt text-warning me-2"></i> Peran: <strong class="text-uppercase text-dark"><?= htmlspecialchars($currentUser['role']) ?></strong></div>
-                            <div><i class="fa fa-circle-half-stroke text-info me-2"></i> Tema Pilihan: <strong id="profileThemeTextDisplay" class="text-capitalize text-dark"><?= htmlspecialchars($activeTheme) ?> Mode</strong></div>
+                            <div><i class="fa fa-shield-alt text-warning me-2"></i> Peran: <strong class="text-uppercase text-dark"><?= htmlspecialchars($currentUser['role']) ?></strong></div>
                         </div>
                     </div>
                 </div>
@@ -179,8 +175,8 @@ require_once __DIR__ . '/includes/sidebar.php';
             <div class="col-xl-8 col-lg-7">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header border-0 pb-0">
-                        <h5 class="fw-bold mb-0"><i class="fa fa-user-pen text-primary me-2"></i> Pengaturan Data & Tampilan</h5>
-                        <small class="text-muted">Perbarui kontak dan preferensi tema mode Light atau Dark</small>
+                        <h5 class="fw-bold mb-0"><i class="fa fa-user-pen text-primary me-2"></i> Pengaturan Data Akun</h5>
+                        <small class="text-muted">Perbarui foto profil, kontak dinas, dan kata sandi akun Anda</small>
                     </div>
                     <div class="card-body p-4">
                         <div id="profileAlertContainer">
@@ -212,44 +208,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label font-w600 fs-13">Nomor Telepon / WhatsApp (Opsional)</label>
                                     <input type="text" name="phone" class="form-control" value="<?= htmlspecialchars($currentUser['phone']) ?>" placeholder="08xxxxxxxxxx (opsional)">
-                                </div>
-
-                                <div class="col-12 mb-3">
-                                    <label class="form-label font-w600 fs-13 mb-2 d-flex align-items-center">
-                                        <i class="fa fa-palette text-primary me-2"></i> Pilihan Mode Tampilan (Sesuai Preferensi Petugas)
-                                    </label>
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <div id="themeCardLight" class="p-3 rounded-3 border d-flex align-items-center justify-content-between theme-select-box <?= ($activeTheme === 'light') ? 'active-theme-card' : '' ?>" onclick="selectProfileTheme('light')">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="form-check me-3 mb-0">
-                                                        <input class="form-check-input" type="radio" name="theme_mode" id="themeLight" value="light" <?= ($activeTheme === 'light') ? 'checked' : '' ?> onchange="selectProfileTheme('light')">
-                                                    </div>
-                                                    <div>
-                                                        <label class="form-check-label fs-13 fw-bold d-block text-dark theme-title cursor-pointer mb-0" for="themeLight">
-                                                            <i class="fa fa-sun text-warning me-1"></i> Mode Terang (Light Mode)
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <span class="badge badge-sm badge-outline-warning ms-2 flex-shrink-0">Siang</span>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div id="themeCardDark" class="p-3 rounded-3 border d-flex align-items-center justify-content-between theme-select-box <?= ($activeTheme === 'dark') ? 'active-theme-card' : '' ?>" onclick="selectProfileTheme('dark')">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="form-check me-3 mb-0">
-                                                        <input class="form-check-input" type="radio" name="theme_mode" id="themeDark" value="dark" <?= ($activeTheme === 'dark') ? 'checked' : '' ?> onchange="selectProfileTheme('dark')">
-                                                    </div>
-                                                    <div>
-                                                        <label class="form-check-label fs-13 fw-bold d-block text-dark theme-title cursor-pointer mb-0" for="themeDark">
-                                                            <i class="fa fa-moon text-info me-1"></i> Mode Gelap (Dark Mode)
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <span class="badge badge-sm badge-outline-info ms-2 flex-shrink-0">Malam</span>
-                                            </div>
-                                        </div>
-                                    </div>
                                 </div>
 
                                 <h6 class="fw-bold text-primary mt-4 mb-3 border-top pt-3">
@@ -428,33 +386,6 @@ function triggerResetAvatar() {
                 document.getElementById('profileForm').submit();
             }
         });
-    }
-}
-
-function selectProfileTheme(theme) {
-    if (!theme || (theme !== 'light' && theme !== 'dark')) return;
-
-    const radioLight = document.getElementById('themeLight');
-    const radioDark = document.getElementById('themeDark');
-    const cardLight = document.getElementById('themeCardLight');
-    const cardDark = document.getElementById('themeCardDark');
-    const textDisplay = document.getElementById('profileThemeTextDisplay');
-
-    if (theme === 'dark') {
-        if (radioDark) radioDark.checked = true;
-        if (cardDark) cardDark.classList.add('active-theme-card');
-        if (cardLight) cardLight.classList.remove('active-theme-card');
-        if (textDisplay) textDisplay.textContent = 'Dark Mode';
-    } else {
-        if (radioLight) radioLight.checked = true;
-        if (cardLight) cardLight.classList.add('active-theme-card');
-        if (cardDark) cardDark.classList.remove('active-theme-card');
-        if (textDisplay) textDisplay.textContent = 'Light Mode';
-    }
-
-    // Call unified global theme setter for immediate preview & backend sync
-    if (typeof window.setThemeMode === 'function') {
-        window.setThemeMode(theme);
     }
 }
 </script>
