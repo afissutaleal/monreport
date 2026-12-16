@@ -308,7 +308,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 <a href="<?= $pkHrefAll ?>" class="hub-bento-stat hub-pop-card hub-pop-blue d-flex flex-column justify-content-between text-decoration-none" title="Buka Halaman Capaian PK">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="fs-11.5 fw-bold opacity-85">Rata-Rata Capaian PK <?= $selectedYear ?></span>
-                        <span class="badge rounded-pill fs-10 fw-bold hub-pop-pill">Capaian PK ↗</span>
+                        <span class="badge rounded-pill fs-10 fw-bold hub-pop-pill">↗</span>
                     </div>
                     <div class="d-flex align-items-baseline gap-2">
                         <span class="fs-28 fw-extrabold font-comfortaa text-white"><?= round($averagePkScore) ?>%</span>
@@ -320,7 +320,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 <a href="realisasi_anggaran.php?year=<?= (int)$selectedYear ?>" class="hub-bento-stat hub-pop-card hub-pop-emerald d-flex flex-column justify-content-between text-decoration-none" title="Buka Halaman Realisasi Anggaran">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="fs-11.5 fw-bold opacity-85">Realisasi Anggaran</span>
-                        <span class="badge rounded-pill fs-10.5 fw-bold hub-pop-pill"><?= $budgetPct ?>% ↗</span>
+                        <span class="badge rounded-pill fs-10.5 fw-bold hub-pop-pill">↗</span>
                     </div>
                     <div>
                         <div class="d-flex align-items-baseline gap-2">
@@ -343,7 +343,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 <a href="verification.php" class="hub-bento-stat hub-pop-card hub-pop-indigo d-flex flex-column justify-content-between text-decoration-none" title="Buka Halaman Pelaporan">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="fs-11.5 fw-bold opacity-85">Jumlah Laporan Masuk</span>
-                        <span class="badge rounded-pill fs-10 fw-bold hub-pop-pill">Pelaporan ↗</span>
+                        <span class="badge rounded-pill fs-10 fw-bold hub-pop-pill">↗</span>
                     </div>
                     <div class="d-flex align-items-baseline gap-2">
                         <span class="fs-28 fw-extrabold font-comfortaa text-white"><?= number_format($totalRealized) ?></span>
@@ -355,7 +355,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 <a href="schedules.php?view=calendar" class="hub-bento-stat hub-pop-card hub-pop-amber d-flex flex-column justify-content-between text-decoration-none" title="Buka Jadwal &amp; Kalender SPT">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="fs-11.5 fw-bold opacity-85">Jadwal &amp; Kalender SPT</span>
-                        <span class="badge rounded-pill fs-10 fw-bold hub-pop-pill">Timeline ↗</span>
+                        <span class="badge rounded-pill fs-10 fw-bold hub-pop-pill">↗</span>
                     </div>
                     <div class="d-flex align-items-baseline gap-2">
                         <span class="fs-20 fw-bold text-white">Lihat Kalender Kegiatan</span>
