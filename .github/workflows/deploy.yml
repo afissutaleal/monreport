@@ -1,4 +1,4 @@
-name: Auto Deploy to monreport.freedev.app (InfinityFree FTP)
+name: Auto Deploy to monreport.balmonsamarinda.com (cPanel FTP)
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   deploy:
-    name: Deploy Changed Files via FTP
+    name: Deploy to cPanel FTP
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -16,7 +16,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Upload changed files to InfinityFree FTP
+      - name: Sync files to cPanel FTP
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -37,34 +37,51 @@ jobs:
           if not server or not user or not password:
               raise SystemExit("Missing FTP secrets.")
 
-          if event_name == "workflow_dispatch" or not before_sha or before_sha == "0" * 40:
-              base_ref = "c2064dc"
-          else:
-              changed_check = subprocess.check_output(
-                  ["git", "diff", "--name-only", before_sha, current_sha], text=True
-              ).splitlines()
-              base_ref = "c2064dc" if ".github/workflows/deploy.yml" in changed_check else before_sha
-
-          files = subprocess.check_output(
-              ["git", "diff", "--name-only", "--diff-filter=ACMR", base_ref, current_sha],
-              text=True
-          ).splitlines()
-
-          skip_prefixes = (".github/", ".vscode/")
+          skip_dirs = {".git", ".github", ".vscode", "scratch"}
           skip_exact = {
               "Dockerfile", "docker-entrypoint.sh", "render.yaml",
-              ".dockerignore", ".cursorignore", ".geminiignore", "database/monreport_mysql.sql"
+              ".dockerignore", ".cursorignore", ".geminiignore",
+              "database/monreport_mysql.sql", "database/monreport_mysql.sql.zip"
           }
 
+          def is_skipped(rel):
+              parts = rel.split("/")
+              if parts[0] in skip_dirs:
+                  return True
+              if rel in skip_exact or rel.endswith((".bat", ".sqlite-wal", ".sqlite-shm")):
+                  return True
+              return False
+
+          # Full sync on workflow_dispatch or when deploy.yml changes; diff-only on normal pushes
+          full_sync = (event_name == "workflow_dispatch" or not before_sha or before_sha == "0" * 40)
+          if not full_sync:
+              changed = subprocess.check_output(
+                  ["git", "diff", "--name-only", before_sha, current_sha], text=True
+              ).splitlines()
+              if ".github/workflows/deploy.yml" in changed:
+                  full_sync = True
+
           upload_list = []
-          for f in files:
-              f = f.strip()
-              if not f or not os.path.isfile(f):
-                  continue
-              if f.startswith(skip_prefixes) or f in skip_exact or f.endswith((".bat", ".sqlite", ".sqlite-wal", ".sqlite-shm")):
-                  print(f"Skipping {f}")
-                  continue
-              upload_list.append(f)
+          if full_sync:
+              print("Running FULL sync to cPanel...")
+              for root, dirs, filenames in os.walk("."):
+                  dirs[:] = [d for d in dirs if d not in skip_dirs]
+                  for name in filenames:
+                      rel = os.path.relpath(os.path.join(root, name), ".").replace("\\", "/")
+                      if not is_skipped(rel):
+                          upload_list.append(rel)
+          else:
+              print(f"Running incremental sync ({before_sha[:7]}..{current_sha[:7]})...")
+              files = subprocess.check_output(
+                  ["git", "diff", "--name-only", "--diff-filter=ACMR", before_sha, current_sha],
+                  text=True
+              ).splitlines()
+              for f in files:
+                  f = f.strip()
+                  if f and os.path.isfile(f) and not is_skipped(f):
+                      upload_list.append(f)
+
+          print(f"Total files to sync: {len(upload_list)}")
 
           def connect_ftp():
               c = ftplib.FTP()
@@ -73,14 +90,18 @@ jobs:
               c.set_pasv(True)
               return c
 
-          print(f"Connecting to {server} (passive FTP)...")
           ftp = connect_ftp()
+          created_dirs = set()
 
           def ensure_dir(remote_dir):
+              if not remote_dir or remote_dir in created_dirs:
+                  return
               parts = [p for p in remote_dir.split("/") if p]
               cur = ""
               for p in parts:
                   cur += "/" + p
+                  if cur in created_dirs:
+                      continue
                   try:
                       ftp.cwd(cur)
                   except ftplib.error_perm:
@@ -88,56 +109,46 @@ jobs:
                           ftp.mkd(cur)
                       except ftplib.error_perm:
                           pass
+                  created_dirs.add(cur)
 
-          def upload_verified(rel):
+          def upload_file(rel):
               global ftp
               local_sz = os.path.getsize(rel)
-              remote_path = f"/htdocs/{rel}"
+              remote_path = f"/{rel}"
               remote_dir = os.path.dirname(remote_path)
-              for attempt in range(1, 5):
+
+              # During full sync, skip files that already exist with exact same size (except .php/.css/.js)
+              if full_sync and not rel.endswith((".php", ".css", ".js", ".html", ".json")):
+                  try:
+                      if ftp.size(remote_path) == local_sz:
+                          return
+                  except Exception:
+                      pass
+
+              for attempt in range(1, 4):
                   try:
                       ensure_dir(remote_dir)
                       ftp.cwd("/")
-                      time.sleep(0.35)
                       with open(rel, "rb") as fp:
                           ftp.storbinary(f"STOR {remote_path}", fp)
                       rsz = ftp.size(remote_path)
                       if rsz == local_sz:
-                          print(f"  OK {rel} ({rsz}/{local_sz} bytes)")
+                          print(f"  OK {rel} ({rsz} bytes)")
                           return
                       print(f"  Retry {attempt} for {rel}: remote={rsz}, local={local_sz}")
                   except Exception as ex:
-                      print(f"  Retry {attempt} for {rel} due to error: {ex}")
+                      print(f"  Retry {attempt} for {rel}: {ex}")
                   try:
                       ftp.quit()
                   except Exception:
                       pass
-                  time.sleep(1.5)
+                  time.sleep(1)
                   ftp = connect_ftp()
-              raise SystemExit(f"FAILED to upload {rel} with matching size after 4 attempts!")
+              raise SystemExit(f"FAILED to upload {rel} after 3 attempts!")
 
           for f in upload_list:
-              upload_verified(f)
-
-          # Repair any 0-byte or missing .php/.css files across the repo
-          if base_ref == "c2064dc":
-              print("Verifying all .php and key .css files on server...")
-              for root, dirs, filenames in os.walk("."):
-                  dirs[:] = [d for d in dirs if d not in {".git", ".github", ".vscode", "scratch", "uploads", "uploads_data", "vendor"}]
-                  for name in filenames:
-                      if not (name.endswith(".php") or (name.endswith(".css") and "assets/css" in root.replace("\\", "/"))):
-                          continue
-                      rel = os.path.relpath(os.path.join(root, name), ".").replace("\\", "/")
-                      remote_path = f"/htdocs/{rel}"
-                      local_sz = os.path.getsize(rel)
-                      try:
-                          rsz = ftp.size(remote_path)
-                      except Exception:
-                          rsz = None
-                      if rsz is None or rsz != local_sz:
-                          print(f"Repairing {rel} (remote={rsz}, local={local_sz})...")
-                          upload_verified(rel)
+              upload_file(f)
 
           ftp.quit()
-          print("FTP sync completed with 100% verified sizes!")
+          print("cPanel FTP sync completed!")
           PY
