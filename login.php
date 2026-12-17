@@ -1040,14 +1040,14 @@ $todayDateLabel = date('d M Y');
                             <button type="button" class="demo-chip" onclick="fillLogin('19770506 200803 1 001', 'password123')">
                                 <strong>Ketua Tim Montib:</strong> Andreo Yustiantoro Anjaya, ST
                             </button>
-                            <button type="button" class="demo-chip" onclick="fillLogin('19960310 201902 2 006', 'password123')">
-                                <strong>Admin Tim:</strong> Ade Ulfah Laelatussifa, Amd
-                            </button>
                             <button type="button" class="demo-chip" onclick="fillLogin('19880924 200803 1 001', 'password123')">
                                 <strong>Ketua Tim Sarpras:</strong> Rifyal, ST
                             </button>
                             <button type="button" class="demo-chip" onclick="fillLogin('19950215 201902 1 002', 'password123')">
                                 <strong>Ketua Tim Layanan:</strong> Muhammad Alif A.F, ST
+                            </button>
+                            <button type="button" class="demo-chip" onclick="fillLogin('19960310 201902 2 006', 'password123')">
+                                <strong>Admin Tim:</strong> Ade Ulfah Laelatussifa, Amd
                             </button>
                         </div>
                     </div>
