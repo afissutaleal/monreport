@@ -37,7 +37,7 @@ jobs:
           if not server or not user or not password:
               raise SystemExit("Missing FTP secrets.")
 
-          skip_dirs = {".git", ".github", ".vscode", "scratch"}
+          skip_dirs = {".git", ".github", ".vscode", "scratch", "mobile_android"}
           skip_exact = {
               "Dockerfile", "docker-entrypoint.sh", "render.yaml",
               ".dockerignore", ".cursorignore", ".geminiignore",

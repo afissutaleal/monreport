@@ -1,8 +1,10 @@
 {
+  "id": "index.php",
   "name": "MONREPORT Balmon Samarinda",
   "short_name": "MonReport",
   "description": "Sistem Monitoring & Pelaporan Balai Monitor SFR Kelas I Samarinda",
   "start_url": "index.php",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b1629",
@@ -11,12 +13,14 @@
     {
       "src": "assets/images/logo-monreport-icon.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "assets/images/logo-monreport-icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

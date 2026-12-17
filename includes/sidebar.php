@@ -185,6 +185,11 @@ $railCatLinks = [
             <span class="mr-rail-ico" style="color: #6366F1;"><i class="fa-solid fa-user-gear"></i></span>
             <span class="mr-rail-label">Akun Saya</span>
         </a>
+
+        <a href="download_app.php" class="mr-rail-item <?= $currentPage === 'download_app.php' ? 'is-active' : '' ?>" title="Download Aplikasi Android (APK) &amp; PWA iPhone">
+            <span class="mr-rail-ico" style="color: #10B981;"><i class="fa-solid fa-mobile-screen-button"></i></span>
+            <span class="mr-rail-label">Aplikasi Mobile</span>
+        </a>
     </div>
 
     <!-- Rail Footer Telemetry Pulse -->
