@@ -26,6 +26,9 @@ jobs:
             **/.git*/**
             .github/**
             .vscode/**
+            database/*.sqlite
+            database/*.sqlite*
+            database/monreport_mysql.sql
             *.bat
             Dockerfile
             docker-entrypoint.sh

@@ -2,13 +2,26 @@
 // config/database.php
 // Database configuration supporting SQLite (default, zero-setup) and MySQL
 
-define('DB_TYPE', getenv('DB_TYPE') ?: 'sqlite'); // 'sqlite' or 'mysql'
+$isInfinityFreeHost = isset($_SERVER['HTTP_HOST']) && (
+    stripos($_SERVER['HTTP_HOST'], 'freedev.app') !== false ||
+    stripos($_SERVER['HTTP_HOST'], 'infinityfree') !== false
+);
 
-define('MYSQL_HOST', getenv('DB_HOST') ?: '127.0.0.1');
-define('MYSQL_PORT', getenv('DB_PORT') ?: '3306');
-define('MYSQL_NAME', getenv('DB_NAME') ?: 'monreport_db');
-define('MYSQL_USER', getenv('DB_USER') ?: 'root');
-define('MYSQL_PASS', (getenv('DB_PASS') !== false && getenv('DB_PASS') !== null) ? getenv('DB_PASS') : '');
+if ($isInfinityFreeHost) {
+    define('DB_TYPE', 'mysql');
+    define('MYSQL_HOST', 'sql204.infinityfree.com');
+    define('MYSQL_PORT', '3306');
+    define('MYSQL_NAME', 'if0_43164556_monreport');
+    define('MYSQL_USER', 'if0_43164556');
+    define('MYSQL_PASS', 'uWeOvwIZT4IN');
+} else {
+    define('DB_TYPE', getenv('DB_TYPE') ?: 'sqlite'); // 'sqlite' or 'mysql'
+    define('MYSQL_HOST', getenv('DB_HOST') ?: '127.0.0.1');
+    define('MYSQL_PORT', getenv('DB_PORT') ?: '3306');
+    define('MYSQL_NAME', getenv('DB_NAME') ?: 'monreport_db');
+    define('MYSQL_USER', getenv('DB_USER') ?: 'root');
+    define('MYSQL_PASS', (getenv('DB_PASS') !== false && getenv('DB_PASS') !== null) ? getenv('DB_PASS') : '');
+}
 
 define('SQLITE_FILE', getenv('SQLITE_PATH') ?: (__DIR__ . '/../database/monreport.sqlite'));
 
