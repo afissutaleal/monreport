@@ -25,7 +25,7 @@ jobs:
           CURRENT_SHA: ${{ github.sha }}
         run: |
           python3 - <<'PY'
-          import os, subprocess, ftplib
+          import os, subprocess, ftplib, time
 
           server = os.environ.get("FTP_SERVER", "").strip()
           user = os.environ.get("FTP_USERNAME", "").strip()
@@ -66,11 +66,15 @@ jobs:
                   continue
               upload_list.append(f)
 
+          def connect_ftp():
+              c = ftplib.FTP()
+              c.connect(server, 21, timeout=30)
+              c.login(user, password)
+              c.set_pasv(True)
+              return c
+
           print(f"Connecting to {server} (passive FTP)...")
-          ftp = ftplib.FTP()
-          ftp.connect(server, 21, timeout=30)
-          ftp.login(user, password)
-          ftp.set_pasv(True)
+          ftp = connect_ftp()
 
           def ensure_dir(remote_dir):
               parts = [p for p in remote_dir.split("/") if p]
@@ -85,40 +89,55 @@ jobs:
                       except ftplib.error_perm:
                           pass
 
-          for f in upload_list:
-              remote_path = f"/htdocs/{f}"
+          def upload_verified(rel):
+              global ftp
+              local_sz = os.path.getsize(rel)
+              remote_path = f"/htdocs/{rel}"
               remote_dir = os.path.dirname(remote_path)
-              ensure_dir(remote_dir)
-              ftp.cwd("/")
-              print(f"Uploading {f} ({os.path.getsize(f)} bytes)...")
-              with open(f, "rb") as fp:
-                  ftp.storbinary(f"STOR {remote_path}", fp)
-              sz = ftp.size(remote_path)
-              print(f"  -> Uploaded OK (remote size: {sz} bytes)")
+              for attempt in range(1, 5):
+                  try:
+                      ensure_dir(remote_dir)
+                      ftp.cwd("/")
+                      time.sleep(0.35)
+                      with open(rel, "rb") as fp:
+                          ftp.storbinary(f"STOR {remote_path}", fp)
+                      rsz = ftp.size(remote_path)
+                      if rsz == local_sz:
+                          print(f"  OK {rel} ({rsz}/{local_sz} bytes)")
+                          return
+                      print(f"  Retry {attempt} for {rel}: remote={rsz}, local={local_sz}")
+                  except Exception as ex:
+                      print(f"  Retry {attempt} for {rel} due to error: {ex}")
+                  try:
+                      ftp.quit()
+                  except Exception:
+                      pass
+                  time.sleep(1.5)
+                  ftp = connect_ftp()
+              raise SystemExit(f"FAILED to upload {rel} with matching size after 4 attempts!")
 
-          # Repair any 0-byte or missing .php files when workflow is dispatched or deploy.yml updated
+          for f in upload_list:
+              upload_verified(f)
+
+          # Repair any 0-byte or missing .php/.css files across the repo
           if base_ref == "c2064dc":
-              print("Checking for any 0-byte or missing .php files on server...")
+              print("Verifying all .php and key .css files on server...")
               for root, dirs, filenames in os.walk("."):
                   dirs[:] = [d for d in dirs if d not in {".git", ".github", ".vscode", "scratch", "uploads", "uploads_data", "vendor"}]
                   for name in filenames:
-                      if not name.endswith(".php"):
+                      if not (name.endswith(".php") or (name.endswith(".css") and "assets/css" in root.replace("\\", "/"))):
                           continue
                       rel = os.path.relpath(os.path.join(root, name), ".").replace("\\", "/")
-                      if rel in upload_list:
-                          continue
                       remote_path = f"/htdocs/{rel}"
+                      local_sz = os.path.getsize(rel)
                       try:
                           rsz = ftp.size(remote_path)
                       except Exception:
                           rsz = None
-                      if rsz is None or rsz == 0:
-                          ensure_dir(os.path.dirname(remote_path))
-                          ftp.cwd("/")
-                          print(f"Repairing 0-byte/missing {rel} ({os.path.getsize(rel)} bytes)...")
-                          with open(rel, "rb") as fp:
-                              ftp.storbinary(f"STOR {remote_path}", fp)
+                      if rsz is None or rsz != local_sz:
+                          print(f"Repairing {rel} (remote={rsz}, local={local_sz})...")
+                          upload_verified(rel)
 
           ftp.quit()
-          print("FTP sync completed!")
+          print("FTP sync completed with 100% verified sizes!")
           PY
