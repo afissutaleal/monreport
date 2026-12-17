@@ -24,35 +24,78 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
           CURRENT_SHA: ${{ github.sha }}
         run: |
-          set -e
-          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
-            echo "Missing FTP secrets (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD)."
-            exit 1
-          fi
+          python3 - <<'PY'
+          import os, subprocess, ftplib
 
-          # On workflow_dispatch or if deploy.yml changed, sync all changes since c2064dc
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            BASE_REF="c2064dc"
-          elif git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA" | grep -q "^\.github/workflows/deploy\.yml$"; then
-            BASE_REF="c2064dc"
-          else
-            BASE_REF="$BEFORE_SHA"
-          fi
+          server = os.environ.get("FTP_SERVER", "").strip()
+          user = os.environ.get("FTP_USERNAME", "").strip()
+          password = os.environ.get("FTP_PASSWORD", "").strip()
+          before_sha = os.environ.get("BEFORE_SHA", "").strip()
+          current_sha = os.environ.get("CURRENT_SHA", "").strip()
+          event_name = "${{ github.event_name }}"
 
-          echo "Syncing changes from $BASE_REF to $CURRENT_SHA ..."
-          git diff --name-only --diff-filter=ACMR "$BASE_REF" "$CURRENT_SHA" | while IFS= read -r file; do
-            [ -z "$file" ] && continue
-            [ ! -f "$file" ] && continue
-            case "$file" in
-              .github/*|.vscode/*|*.bat|*.sqlite|*.sqlite*|database/monreport_mysql.sql|Dockerfile|docker-entrypoint.sh|render.yaml|.dockerignore|.cursorignore|.geminiignore)
-                echo "Skipping $file"
-                continue
-                ;;
-            esac
-            echo "Uploading $file ..."
-            curl --silent --show-error --fail --retry 3 --ftp-create-dirs \
-              -Q "-DELE /htdocs/$file" \
-              -T "$file" "ftp://$FTP_SERVER/htdocs/$file" \
-              --user "$FTP_USERNAME:$FTP_PASSWORD"
-          done
-          echo "FTP sync completed!"
+          if not server or not user or not password:
+              raise SystemExit("Missing FTP secrets.")
+
+          if event_name == "workflow_dispatch" or not before_sha or before_sha == "0" * 40:
+              base_ref = "c2064dc"
+          else:
+              changed_check = subprocess.check_output(
+                  ["git", "diff", "--name-only", before_sha, current_sha], text=True
+              ).splitlines()
+              base_ref = "c2064dc" if ".github/workflows/deploy.yml" in changed_check else before_sha
+
+          files = subprocess.check_output(
+              ["git", "diff", "--name-only", "--diff-filter=ACMR", base_ref, current_sha],
+              text=True
+          ).splitlines()
+
+          skip_prefixes = (".github/", ".vscode/")
+          skip_exact = {
+              "Dockerfile", "docker-entrypoint.sh", "render.yaml",
+              ".dockerignore", ".cursorignore", ".geminiignore", "database/monreport_mysql.sql"
+          }
+
+          upload_list = []
+          for f in files:
+              f = f.strip()
+              if not f or not os.path.isfile(f):
+                  continue
+              if f.startswith(skip_prefixes) or f in skip_exact or f.endswith((".bat", ".sqlite", ".sqlite-wal", ".sqlite-shm")):
+                  print(f"Skipping {f}")
+                  continue
+              upload_list.append(f)
+
+          print(f"Connecting to {server} (passive FTP)...")
+          ftp = ftplib.FTP()
+          ftp.connect(server, 21, timeout=30)
+          ftp.login(user, password)
+          ftp.set_pasv(True)
+
+          def ensure_dir(remote_dir):
+              parts = [p for p in remote_dir.split("/") if p]
+              cur = ""
+              for p in parts:
+                  cur += "/" + p
+                  try:
+                      ftp.cwd(cur)
+                  except ftplib.error_perm:
+                      try:
+                          ftp.mkd(cur)
+                      except ftplib.error_perm:
+                          pass
+
+          for f in upload_list:
+              remote_path = f"/htdocs/{f}"
+              remote_dir = os.path.dirname(remote_path)
+              ensure_dir(remote_dir)
+              ftp.cwd("/")
+              print(f"Uploading {f} ({os.path.getsize(f)} bytes)...")
+              with open(f, "rb") as fp:
+                  ftp.storbinary(f"STOR {remote_path}", fp)
+              sz = ftp.size(remote_path)
+              print(f"  -> Uploaded OK (remote size: {sz} bytes)")
+
+          ftp.quit()
+          print("FTP sync completed!")
+          PY
