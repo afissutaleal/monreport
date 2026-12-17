@@ -32,7 +32,7 @@ if (empty($identifier) || empty($password)) {
 try {
     $pdo = getDbConnection();
     $cleanId = str_replace(' ', '', $identifier);
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE (email = ? OR nip = ? OR replace(nip, ' ', '') = ?) AND status_active = 1");
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE (email = ? OR nip = ? OR replace(nip, ' ', '') = ?)");
     $stmt->execute([$identifier, $identifier, $cleanId]);
     $user = $stmt->fetch();
 

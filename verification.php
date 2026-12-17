@@ -156,6 +156,68 @@ $cStmt = $pdo->prepare($statusCountsBaseSql . " AND status = 'revision'");
 $cStmt->execute($statusCountsBaseParams);
 $totalRevision = (int)$cStmt->fetchColumn();
 
+// Analytics for Bento Dashboard: Monthly activity (Jan-Dec) & Top categories
+$monthlyCounts = array_fill(1, 12, 0);
+$monthlyVerifiedCounts = array_fill(1, 12, 0);
+$heatmapMatrix = []; // [cat_id][month] => count
+try {
+    $stMon = $pdo->query("SELECT category_id, MONTH(date_monitored) as m, status, COUNT(*) as cnt FROM monitoring_reports WHERE status != 'draft' AND date_monitored IS NOT NULL GROUP BY category_id, MONTH(date_monitored), status");
+    foreach ($stMon->fetchAll(PDO::FETCH_ASSOC) as $mr) {
+        $m = (int)$mr['m'];
+        $cid = (int)$mr['category_id'];
+        $cnt = (int)$mr['cnt'];
+        if ($m >= 1 && $m <= 12) {
+            $monthlyCounts[$m] += $cnt;
+            if ($mr['status'] === 'verified') {
+                $monthlyVerifiedCounts[$m] += $cnt;
+            }
+            $heatmapMatrix[$cid][$m] = ($heatmapMatrix[$cid][$m] ?? 0) + $cnt;
+        }
+    }
+} catch (Exception $e) {}
+
+// Recent / Upcoming Schedules for middle Bento card
+$bentoSchedules = [];
+try {
+    $bentoSchedules = $pdo->query("SELECT s.id, s.title, s.start_date, s.status, u.name as leader_name FROM monitoring_schedules s LEFT JOIN users u ON s.leader_id = u.id ORDER BY CASE WHEN s.status = 'in_progress' THEN 1 WHEN s.status = 'scheduled' THEN 2 ELSE 3 END, s.start_date DESC LIMIT 5")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {}
+
+// Recent Reports for Bottom-Middle Bento card
+$bentoRecentReports = [];
+try {
+    $bentoRecentReports = $pdo->query("SELECT r.id, r.report_code, r.title, r.status, r.updated_at, r.date_monitored, u.name as officer_name, c.short_title FROM monitoring_reports r JOIN users u ON r.user_id = u.id JOIN monitoring_categories c ON r.category_id = c.id WHERE r.status != 'draft' ORDER BY r.updated_at DESC, r.id DESC LIMIT 5")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {}
+
+// Top Active Officers (Kontribusi Petugas)
+$topActiveOfficers = [];
+try {
+    $topActiveOfficers = $pdo->query("
+        SELECT u.id, u.name, u.avatar, u.jabatan,
+               COUNT(r.id) as total_cnt,
+               SUM(CASE WHEN r.status = 'verified' THEN 1 ELSE 0 END) as tte_cnt
+        FROM users u
+        JOIN monitoring_reports r ON r.user_id = u.id
+        WHERE r.status != 'draft'
+        GROUP BY u.id, u.name, u.avatar, u.jabatan
+        ORDER BY total_cnt DESC, tte_cnt DESC
+        LIMIT 5
+    ")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {}
+
+// Priority Queue: Oldest reports waiting for TTE or stuck in revision
+$priorityPendingReports = [];
+try {
+    $priorityPendingReports = $pdo->query("
+        SELECT r.id, r.report_code, r.title, r.status, r.date_monitored, r.updated_at,
+               c.short_title, DATEDIFF(CURDATE(), COALESCE(DATE(r.updated_at), r.date_monitored)) as wait_days
+        FROM monitoring_reports r
+        JOIN monitoring_categories c ON r.category_id = c.id
+        WHERE r.status IN ('submitted', 'verified_katim', 'revision')
+        ORDER BY COALESCE(r.updated_at, r.date_monitored) ASC
+        LIMIT 5
+    ")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {}
+
 // Helper to build URL preserving category, status, and officer filters
 if (!function_exists('buildFilterUrl')) {
     function buildFilterUrl($newCat = null, $newStatus = null, $curCat = 0, $curStatus = '', $newOfficer = null, $curOfficer = 0) {
@@ -352,6 +414,240 @@ require_once __DIR__ . '/includes/sidebar.php';
 ?>
 
 <style>
+/* Bento Command Center (Adapts Automatically to MonReport Light & Dark Themes) */
+.rp-bento-root {
+    color: var(--mr-ink, #0f172a);
+}
+
+.rp-card {
+    background: var(--mr-surface, #ffffff);
+    border: 1px solid var(--mr-border, #e2e8f0);
+    border-radius: 16px;
+    padding: 18px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--mr-shadow, 0 4px 20px rgba(15, 23, 42, 0.045));
+}
+
+.rp-card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--mr-ink, #0f172a);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.rp-ink { color: var(--mr-ink, #0f172a) !important; }
+.rp-muted { color: var(--mr-muted, #64748b) !important; }
+.rp-border-top { border-top: 1px solid var(--mr-border, #e2e8f0) !important; }
+.rp-border-bottom { border-bottom: 1px solid var(--mr-border, #e2e8f0) !important; }
+.rp-inset-row {
+    background: var(--mr-surface-inset, #f8fafc);
+    border: 1px solid var(--mr-border, #e2e8f0);
+}
+
+.rp-topbar-search {
+    position: relative;
+    min-width: 230px;
+}
+.rp-topbar-search i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--mr-muted, #64748b);
+    font-size: 12px;
+}
+.rp-topbar-search input {
+    width: 100%;
+    background: var(--mr-surface, #ffffff);
+    border: 1px solid var(--mr-border, #e2e8f0);
+    color: var(--mr-ink, #0f172a);
+    border-radius: 10px;
+    padding: 7px 12px 7px 34px;
+    font-size: 12.5px;
+    outline: none;
+}
+.rp-topbar-search input::placeholder { color: var(--mr-muted, #94a3b8); }
+.rp-topbar-search input:focus { border-color: var(--mr-accent, #0070e0); }
+
+.rp-btn-new {
+    background: var(--mr-accent, #0070e0);
+    color: #ffffff !important;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 15px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 14px rgba(0, 112, 224, 0.25);
+}
+.rp-btn-new:hover { filter: brightness(1.08); }
+
+/* Treemap Distribution Card */
+.rp-treemap {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 6px;
+    min-height: 128px;
+}
+.rp-tm-tile {
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+.rp-tm-tile:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.rp-tm-tile.tm-big { grid-row: 1 / 3; background: linear-gradient(145deg, #7c3aed, #5b21b6); }
+.rp-tm-tile.tm-blue { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+.rp-tm-subrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rp-tm-tile.tm-green { background: linear-gradient(145deg, #10b981, #047857); }
+.rp-tm-tile.tm-amber { background: linear-gradient(145deg, #f59e0b, #d97706); }
+
+/* Mini Sparkline Bars */
+.rp-spark-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 44px;
+}
+.rp-spark-bar {
+    width: 6px;
+    border-radius: 3px 3px 0 0;
+    min-height: 6px;
+}
+.rp-kv-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--mr-muted, #64748b);
+    padding: 2px 0;
+}
+.rp-kv-row strong { color: var(--mr-ink, #0f172a); }
+
+/* Report Library Cards (Theme-Aware) */
+.rp-lib-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 10px;
+}
+.rp-lib-item {
+    background: var(--mr-surface-inset, #f8fafc);
+    border: 1px solid var(--mr-border, #e2e8f0);
+    border-radius: 12px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.rp-lib-item:hover {
+    border-color: var(--mr-accent, #0070e0);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+.rp-lib-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.rp-lib-tab {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mr-muted, #64748b);
+    text-decoration: none !important;
+    padding-bottom: 6px;
+    border-bottom: 2px solid transparent;
+}
+.rp-lib-tab.active, .rp-lib-tab:hover {
+    color: var(--mr-accent, #0070e0);
+    border-bottom-color: var(--mr-accent, #0070e0);
+}
+
+/* AI Assistant Card (Theme-Aware Soft Accent) */
+.rp-ai-card {
+    background: linear-gradient(155deg, rgba(99, 102, 241, 0.09) 0%, rgba(139, 92, 246, 0.12) 100%);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    border-radius: 16px;
+    padding: 18px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+body[data-theme-version="dark"] .rp-ai-card {
+    background: linear-gradient(155deg, rgba(88, 28, 135, 0.45) 0%, rgba(49, 46, 129, 0.55) 100%);
+    border-color: rgba(167, 139, 250, 0.35);
+}
+.rp-ai-textarea {
+    width: 100%;
+    background: var(--mr-surface, #ffffff);
+    border: 1px solid var(--mr-border, #e2e8f0);
+    border-radius: 10px;
+    color: var(--mr-ink, #0f172a);
+    font-size: 12px;
+    padding: 10px;
+    resize: none;
+    outline: none;
+}
+.rp-ai-textarea::placeholder { color: var(--mr-muted, #94a3b8); }
+
+/* Heatmap Grid */
+.rp-heatmap-row {
+    display: grid;
+    grid-template-columns: 110px repeat(12, 1fr);
+    gap: 4px;
+    align-items: center;
+    margin-bottom: 4px;
+}
+.rp-hm-cell {
+    height: 18px;
+    border-radius: 4px;
+    background: var(--mr-surface-inset, #eef2f6);
+    border: 1px solid var(--mr-border, rgba(15, 23, 42, 0.06));
+}
+.rp-hm-cell.lvl-1 { background: rgba(99, 102, 241, 0.28); }
+.rp-hm-cell.lvl-2 { background: rgba(99, 102, 241, 0.52); }
+.rp-hm-cell.lvl-3 { background: rgba(99, 102, 241, 0.78); }
+.rp-hm-cell.lvl-4 { background: #6366f1; }
+
+/* Theme-Aware Table & Controls inside Bento */
+.rp-bento-root .vp-table th {
+    background: var(--mr-surface-inset, #f8fafc);
+    color: var(--mr-muted, #64748b);
+    border-bottom: 1px solid var(--mr-border, #e2e8f0);
+}
+.rp-bento-root .vp-table td {
+    color: var(--mr-ink, #0f172a);
+    border-bottom: 1px solid var(--mr-border, #e2e8f0);
+}
+.rp-bento-root .vp-table tbody tr:hover {
+    background: var(--mr-surface-inset, #f8fafc);
+}
+.rp-bento-root .vp-control {
+    background: var(--mr-surface, #ffffff);
+    border-color: var(--mr-border, #e2e8f0);
+    color: var(--mr-ink, #0f172a);
+}
+
 .vp-shell {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
@@ -716,7 +1012,7 @@ body[data-theme-version="dark"] .vp-pager { border-top-color: rgba(148, 163, 184
 if (!function_exists('vpRenderStatusHtml')) {
     function vpRenderStatusHtml(string $status): string {
         if ($status === 'verified') {
-            return '<span class="badge rounded-pill fs-10.5 fw-bold px-2.5 py-1" style="background:rgba(16,185,129,.14);color:#059669;"><i class="fa fa-check-circle me-1"></i>Sah</span>'
+            return '<span class="badge rounded-pill fs-10.5 fw-bold px-2.5 py-1" style="background:rgba(16,185,129,.14);color:#059669;"><i class="fa fa-check-circle me-1"></i>Sudah di TTE</span>'
                  . '<div class="vp-steps" title="Petugas ✓ → Katim ✓ → Kabalmon ✓"><span class="vp-step-dot done"></span><span class="vp-step-line done"></span><span class="vp-step-dot done"></span><span class="vp-step-line done"></span><span class="vp-step-dot done"></span></div>';
         }
         if ($status === 'verified_katim') {
@@ -759,337 +1055,410 @@ if (!function_exists('vpRenderActionBtnsHtml')) {
 }
 ?>
 
+<?php
+$pctVer = $totalAll > 0 ? round(($totalVerified / $totalAll) * 100) : 0;
+$pctKatim = $totalAll > 0 ? round(($totalPendingKatim / $totalAll) * 100) : 0;
+$pctKabalmon = $totalAll > 0 ? round(($totalPendingKabalmon / $totalAll) * 100) : 0;
+$pctOther = max(0, 100 - $pctVer - $pctKatim - $pctKabalmon);
+$maxMonthCnt = max(1, max($monthlyCounts));
+$monthShorts = [1=>'Jan',2=>'Feb',3=>'Mar',4=>'Apr',5=>'Mei',6=>'Jun',7=>'Jul',8=>'Agu',9=>'Sep',10=>'Okt',11=>'Nov',12=>'Des'];
+
+$myActionTteCount = 0;
+$myActionSubmitCount = 0;
+foreach ($preparedReports as $pr) {
+    if (!empty($pr['can_sign_katim']) || !empty($pr['can_sign_kabalmon'])) $myActionTteCount++;
+    if (!empty($pr['can_submit_draft'])) $myActionSubmitCount++;
+}
+$myTotalActionCount = $myActionTteCount + $myActionSubmitCount;
+$myActionTargetUrl = $isUserKabalmon
+    ? buildFilterUrl(null, 'verified_katim', $catFilter, $statusFilter, null, $officerFilter)
+    : ($isUserKatim
+        ? buildFilterUrl(null, 'submitted', $catFilter, $statusFilter, null, $officerFilter)
+        : buildFilterUrl(null, 'draft', $catFilter, $statusFilter, null, $officerFilter));
+
+// Top 6 categories sorted by progress or count for Capaian per Kategori card
+$catProgressList = [];
+foreach ($categories as $cat) {
+    $cid = (int)$cat['id'];
+    $realCnt = (int)($categoryCounts[$cid] ?? 0);
+    $tarCnt = (int)($cat['target_annual'] ?? 0);
+    $pctCat = $tarCnt > 0 ? min(100, round(($realCnt / $tarCnt) * 100)) : ($realCnt > 0 ? 100 : 0);
+    $catProgressList[] = [
+        'id' => $cid,
+        'name' => $cat['short_title'] ?: $cat['name'],
+        'real' => $realCnt,
+        'target' => $tarCnt,
+        'pct' => $pctCat,
+        'color' => $catAccentMap[$cid] ?? '#0070E0'
+    ];
+}
+usort($catProgressList, fn($a, $b) => $b['real'] <=> $a['real']);
+$topCatProgress = array_slice($catProgressList, 0, 5);
+?>
 <div class="content-body" style="min-height: 75vh;">
     <div class="container-fluid">
-        <!-- Header Ringkas + Switcher 3 Mode Tampilan -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h2 class="font-comfortaa fw-bold mb-0 fs-18">Pelaporan &amp; Verifikasi Digital</h2>
-            </div>
-            <div class="vp-mode-switch" role="group" aria-label="Mode Tampilan">
-                <button type="button" class="vp-mode-btn active" id="vpBtnMode_ringkas" onclick="setVpViewMode('ringkas')">
-                    <i class="fa-solid fa-table-list"></i> Ringkas
-                </button>
-                <button type="button" class="vp-mode-btn" id="vpBtnMode_kartu" onclick="setVpViewMode('kartu')">
-                    <i class="fa-solid fa-grip"></i> Kartu
-                </button>
-                <button type="button" class="vp-mode-btn" id="vpBtnMode_kegiatan" onclick="setVpViewMode('kegiatan')">
-                    <i class="fa-solid fa-folder-tree"></i> Per Kegiatan
-                </button>
-            </div>
-        </div>
+        <div class="rp-bento-root">
 
-        <!-- 4 Kartu Filter Status Cepat (1-Klik) -->
-        <div class="vp-status-grid">
-            <a href="<?= htmlspecialchars(buildFilterUrl(null, '', $catFilter, $statusFilter, null, $officerFilter)) ?>"
-               class="vp-stat-tab <?= empty($statusFilter) ? 'active' : '' ?>"
-               style="--st-accent:#0070E0; --st-bg:rgba(0,112,224,0.06);">
+            <!-- TOP HEADER BAR -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-                    <div class="vp-stat-label"><span class="vp-stat-dot" style="background:#0070E0;"></span>Semua Berkas</div>
-                    <div class="vp-stat-num mt-1"><?= number_format($totalAll) ?></div>
+                    <h2 class="fw-bold rp-ink mb-1 fs-22" style="letter-spacing: -0.02em;">Pelaporan &amp; Verifikasi Digital</h2>
+                    <div class="fs-12.5 rp-muted"><?= htmlspecialchars($roleSubtitle) ?></div>
                 </div>
-                <i class="fa-solid fa-layer-group fs-18" style="color:#0070E0; opacity:.28;"></i>
-            </a>
-            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'submitted', $catFilter, $statusFilter, null, $officerFilter)) ?>"
-               class="vp-stat-tab <?= $statusFilter === 'submitted' ? 'active' : '' ?>"
-               style="--st-accent:#D97706; --st-bg:rgba(245,158,11,0.08);">
-                <div>
-                    <div class="vp-stat-label"><span class="vp-stat-dot" style="background:#F59E0B;"></span>Menunggu Katim</div>
-                    <div class="vp-stat-num mt-1" style="color:#D97706;"><?= number_format($totalPendingKatim) ?></div>
-                </div>
-                <i class="fa-solid fa-user-clock fs-18" style="color:#D97706; opacity:.3;"></i>
-            </a>
-            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified_katim', $catFilter, $statusFilter, null, $officerFilter)) ?>"
-               class="vp-stat-tab <?= $statusFilter === 'verified_katim' ? 'active' : '' ?>"
-               style="--st-accent:#0284C7; --st-bg:rgba(14,165,233,0.08);">
-                <div>
-                    <div class="vp-stat-label"><span class="vp-stat-dot" style="background:#0EA5E9;"></span>Menunggu Kabalmon</div>
-                    <div class="vp-stat-num mt-1" style="color:#0284C7;"><?= number_format($totalPendingKabalmon) ?></div>
-                </div>
-                <i class="fa-solid fa-stamp fs-18" style="color:#0284C7; opacity:.3;"></i>
-            </a>
-            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified', $catFilter, $statusFilter, null, $officerFilter)) ?>"
-               class="vp-stat-tab <?= $statusFilter === 'verified' ? 'active' : '' ?>"
-               style="--st-accent:#059669; --st-bg:rgba(16,185,129,0.08);">
-                <div>
-                    <div class="vp-stat-label"><span class="vp-stat-dot" style="background:#10B981;"></span>Sah &amp; Terverifikasi</div>
-                    <div class="vp-stat-num mt-1" style="color:#059669;"><?= number_format($totalVerified) ?></div>
-                </div>
-                <i class="fa-solid fa-circle-check fs-18" style="color:#059669; opacity:.3;"></i>
-            </a>
-            <?php if ($totalRevision > 0 || $statusFilter === 'revision'): ?>
-                <a href="<?= htmlspecialchars(buildFilterUrl(null, 'revision', $catFilter, $statusFilter, null, $officerFilter)) ?>"
-                   class="vp-stat-tab <?= $statusFilter === 'revision' ? 'active' : '' ?>"
-                   style="--st-accent:#DC2626; --st-bg:rgba(239,68,68,0.08);">
-                    <div>
-                        <div class="vp-stat-label"><span class="vp-stat-dot" style="background:#EF4444;"></span>Perlu Revisi</div>
-                        <div class="vp-stat-num mt-1" style="color:#DC2626;"><?= number_format($totalRevision) ?></div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="rp-topbar-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="verLiveSearch" placeholder="Cari kode, kegiatan, petugas..." oninput="filterVerItems(this.value)">
                     </div>
-                    <i class="fa-solid fa-rotate-left fs-18" style="color:#DC2626; opacity:.3;"></i>
-                </a>
-            <?php endif; ?>
-            <?php if ($myDraftCount > 0 || $statusFilter === 'draft' || ($currentUser['role'] ?? '') === 'petugas'): ?>
-                <a href="<?= htmlspecialchars(buildFilterUrl(null, 'draft', $catFilter, $statusFilter, null, $officerFilter)) ?>"
-                   class="vp-stat-tab <?= $statusFilter === 'draft' ? 'active' : '' ?>"
-                   style="--st-accent:#7C3AED; --st-bg:rgba(124,58,237,0.08);"
-                   title="Hanya menampilkan draft yang Anda buat atau yang mencantumkan nama Anda pada Surat Tugas (SPT)">
-                    <div>
-                        <div class="vp-stat-label"><span class="vp-stat-dot" style="background:#7C3AED;"></span>Draft Saya</div>
-                        <div class="vp-stat-num mt-1" style="color:#7C3AED;"><?= number_format($myDraftCount) ?></div>
+                    <div class="vp-mode-switch" role="group" aria-label="Mode Tampilan">
+                        <button type="button" class="vp-mode-btn active" id="vpBtnMode_kartu" onclick="setVpViewMode('kartu')">
+                            <i class="fa-solid fa-grip"></i> Kartu
+                        </button>
+                        <button type="button" class="vp-mode-btn" id="vpBtnMode_ringkas" onclick="setVpViewMode('ringkas')">
+                            <i class="fa-solid fa-table-list"></i> Tabel
+                        </button>
                     </div>
-                    <i class="fa-solid fa-file-pen fs-18" style="color:#7C3AED; opacity:.3;"></i>
-                </a>
-            <?php endif; ?>
-        </div>
-
-        <!-- Kontainer Utama Pelaporan -->
-        <div class="vp-shell overflow-hidden">
-            <?php if ($statusFilter === 'draft'): ?>
-                <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="background: rgba(124,58,237,0.05); font-size: 12px;">
-                    <div class="text-dark">
-                        <i class="fa-solid fa-file-pen text-primary me-1.5" style="color:#7C3AED !important;"></i>
-                        <strong>Draft Pribadi &amp; Tim SPT:</strong> Draft belum terlihat oleh Katim/Kabalmon. Klik <strong>Cek &amp; Submit</strong> untuk memeriksa kelengkapan berkas sebelum diajukan.
-                    </div>
-                    <a href="kegiatan_monitoring.php" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 fw-semibold">
-                        <i class="fa fa-plus me-1"></i> Input di 11 Kegiatan
+                    <a href="kegiatan_monitoring.php" class="rp-btn-new">
+                        <i class="fa-solid fa-plus"></i> Laporan Baru
                     </a>
                 </div>
-            <?php endif; ?>
-            <!-- Bar Pencarian & Filter Tunggal (Tanpa Duplikasi Pill) -->
-            <div class="vp-filter-bar">
-                <div class="vp-input-wrap">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text"
-                           id="verLiveSearch"
-                           class="vp-control"
-                           placeholder="Cari kode laporan, kegiatan, lokasi, atau petugas..."
-                           oninput="filterVerItems(this.value)">
-                </div>
-
-                <select class="form-select no-bootstrap-select vp-control" id="filterCatSelect" onchange="applyReportFilter()" style="width:auto; min-width:210px; max-width:260px;">
-                    <option value="0" <?= $catFilter == 0 ? 'selected' : '' ?>>Semua Jenis Kegiatan (<?= $globalTotalAll ?>)</option>
-                    <?php foreach ($categories as $cat):
-                        $cId = (int)$cat['id'];
-                        $cnt = $categoryCounts[$cId] ?? 0;
-                    ?>
-                        <option value="<?= $cId ?>" <?= $catFilter == $cId ? 'selected' : '' ?>>
-                            <?= sprintf('%02d', $cId) ?>. <?= htmlspecialchars($cat['short_title'] ?: $cat['name']) ?> (<?= $cnt ?>)
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-
-                <select class="form-select no-bootstrap-select vp-control" id="filterOfficerSelect" onchange="applyReportFilter()" style="width:auto; min-width:175px; max-width:220px;">
-                    <option value="0" <?= $officerFilter == 0 ? 'selected' : '' ?>>Semua Petugas</option>
-                    <?php foreach ($officersList as $off): ?>
-                        <option value="<?= $off['id'] ?>" <?= $officerFilter == $off['id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($off['name']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-
-                <input type="hidden" id="filterStatusSelect" value="<?= htmlspecialchars($statusFilter) ?>">
-
-                <?php if ($catFilter > 0 || !empty($statusFilter) || $officerFilter > 0): ?>
-                    <a href="verification.php" class="btn btn-outline-danger btn-xs rounded-pill px-3 fw-bold" style="height:36px; display:inline-flex; align-items:center;">
-                        <i class="fa fa-rotate-left me-1"></i>Reset
-                    </a>
-                <?php endif; ?>
             </div>
 
-            <?php if (empty($preparedReports)): ?>
-                <div class="text-center py-5 px-3">
-                    <i class="fa fa-inbox fs-36 text-muted opacity-50 mb-2 d-block"></i>
-                    <h6 class="fw-bold mb-1">Tidak Ada Laporan Pada Filter Ini</h6>
-                    <p class="text-muted fs-12 mb-3">Silakan ubah pilihan status/kategori atau tampilkan seluruh berkas.</p>
-                    <a href="verification.php" class="btn btn-primary btn-sm rounded-pill px-4">Tampilkan Semua Berkas</a>
-                </div>
-            <?php else: ?>
-
-                <!-- MODE 1: RINGKAS (1 TABEL TERPADU + PAGINATION) -->
-                <div id="vpView_ringkas">
-                    <div class="table-responsive">
-                        <table class="vp-table">
-                            <thead>
-                                <tr>
-                                    <th style="width: 135px;">Kode</th>
-                                    <th style="min-width: 220px;">Judul Laporan</th>
-                                    <th style="width: 155px;">Jenis Kegiatan</th>
-                                    <th style="width: 105px;">Tanggal</th>
-                                    <th style="width: 150px;">Lokasi</th>
-                                    <th style="width: 145px;">Petugas</th>
-                                    <th class="text-center" style="width: 118px;">Progres</th>
-                                    <th class="text-end" style="width: 110px;">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="vpRingkasTbody">
-                                <?php foreach ($preparedReports as $it): ?>
-                                    <tr class="vp-ringkas-row" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
-                                        <td class="text-nowrap">
-                                            <a href="report_detail.php?id=<?= $it['id'] ?>" class="font-mono-code fw-bold text-primary text-decoration-none fs-12" title="<?= htmlspecialchars($it['spt_no'] !== '' ? 'No. SPT: ' . $it['spt_no'] : $it['code']) ?>">
-                                                <?= htmlspecialchars($it['code']) ?>
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <a href="report_detail.php?id=<?= $it['id'] ?>" class="fw-semibold text-dark text-decoration-none d-block fs-12.5" style="line-height:1.35;" title="<?= htmlspecialchars($it['title']) ?>">
-                                                <?= htmlspecialchars($it['title']) ?>
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <span class="badge rounded-pill px-2.5 py-1 fw-semibold fs-10.5" style="background:<?= $it['cat_color'] ?>18; color:<?= $it['cat_color'] ?>;">
-                                                <?= htmlspecialchars($it['cat_short']) ?>
-                                            </span>
-                                        </td>
-                                        <td class="text-nowrap">
-                                            <span class="fw-semibold fs-12 text-dark"><?= htmlspecialchars($it['date_txt']) ?></span>
-                                        </td>
-                                        <td>
-                                            <span class="text-muted fs-12 text-truncate d-block" style="max-width:150px;" title="<?= htmlspecialchars($it['location']) ?>">
-                                                <i class="fa-solid fa-location-dot me-1 opacity-50"></i><?= htmlspecialchars($it['location']) ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="fs-12 text-dark text-truncate d-block" style="max-width:145px;" title="<?= htmlspecialchars($it['officer_name']) ?>">
-                                                <?= htmlspecialchars($it['officer_name']) ?>
-                                            </span>
-                                        </td>
-                                        <td class="text-center">
-                                            <div class="d-inline-flex flex-column align-items-center">
-                                                <?= vpRenderStatusHtml($it['status']) ?>
-                                            </div>
-                                        </td>
-                                        <td class="text-end text-nowrap">
-                                            <div class="d-inline-flex align-items-center gap-1">
-                                                <?= vpRenderActionBtnsHtml($it) ?>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="vp-pager" id="vpRingkasPager">
-                        <span class="text-muted" id="vpPagerInfo">Menampilkan berkas...</span>
-                        <div class="d-flex align-items-center gap-1.5">
-                            <button type="button" class="btn btn-light btn-xs border rounded-pill px-2.5" id="vpPagePrev" onclick="vpStepPage(-1)"><i class="fa fa-chevron-left me-1"></i>Sebelumnya</button>
-                            <span class="fw-bold px-2 text-dark" id="vpPageNum">1 / 1</span>
-                            <button type="button" class="btn btn-light btn-xs border rounded-pill px-2.5" id="vpPageNext" onclick="vpStepPage(1)">Berikutnya<i class="fa fa-chevron-right ms-1"></i></button>
-                            <button type="button" class="btn btn-outline-secondary btn-xs rounded-pill px-2.5 ms-1" id="vpShowAllBtn" onclick="vpToggleShowAll()">Lihat Semua</button>
+            <!-- ROW 1: 3 BENTO KPI CARDS -->
+            <div class="row g-3 mb-3">
+                <!-- Card 1: Distribusi Laporan (Treemap) -->
+                <div class="col-xl-4 col-md-6">
+                    <div class="rp-card">
+                        <div class="rp-card-title">
+                            <span>Distribusi Laporan</span>
+                            <span class="fs-11" style="color:#94a3b8;">Klik untuk filter</span>
+                        </div>
+                        <div class="rp-treemap">
+                            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-tm-tile tm-big">
+                                <span class="fs-11 fw-semibold opacity-90"><i class="fa-solid fa-circle-check me-1"></i>Sudah di TTE</span>
+                                <div>
+                                    <div class="fs-22 fw-extrabold lh-1"><?= $pctVer ?>%</div>
+                                    <div class="fs-10.5 opacity-75"><?= $totalVerified ?> berkas</div>
+                                </div>
+                            </a>
+                            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'submitted', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-tm-tile tm-blue">
+                                <span class="fs-10.5 fw-semibold opacity-90">Tunggu Katim</span>
+                                <div class="fs-16 fw-extrabold"><?= $pctKatim ?>% <span class="fs-10.5 fw-normal opacity-75">(<?= $totalPendingKatim ?>)</span></div>
+                            </a>
+                            <div class="rp-tm-subrow">
+                                <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified_katim', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-tm-tile tm-green">
+                                    <span class="fs-10 fw-semibold opacity-90">Kabalmon</span>
+                                    <div class="fs-14 fw-extrabold"><?= $totalPendingKabalmon ?></div>
+                                </a>
+                                <a href="<?= htmlspecialchars(buildFilterUrl(null, 'draft', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-tm-tile tm-amber">
+                                    <span class="fs-10 fw-semibold opacity-90">Draft</span>
+                                    <div class="fs-14 fw-extrabold"><?= $myDraftCount ?></div>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- MODE 2: KARTU (GRID VISUAL MUDAH DIPINDAI) -->
-                <div id="vpView_kartu" style="display: none;">
-                    <div class="vp-card-grid" id="vpKartuGrid">
-                        <?php foreach ($preparedReports as $it): ?>
-                            <div class="vp-item-card vp-kartu-item" style="--cat-c:<?= $it['cat_color'] ?>;" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
-                                <div>
-                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                                        <span class="badge rounded-pill px-2 py-1 fw-bold fs-10" style="background:<?= $it['cat_color'] ?>18; color:<?= $it['cat_color'] ?>;">
-                                            <?= htmlspecialchars($it['cat_short']) ?>
-                                        </span>
-                                        <span class="font-mono-code text-muted fs-10.5 fw-bold"><?= htmlspecialchars($it['code']) ?></span>
-                                    </div>
-                                    <a href="report_detail.php?id=<?= $it['id'] ?>" class="text-decoration-none">
-                                        <h6 class="fw-bold text-dark fs-13 mb-2" style="line-height:1.4;"><?= htmlspecialchars($it['title']) ?></h6>
-                                    </a>
-                                    <div class="d-flex flex-column gap-1 fs-11.5 text-muted">
-                                        <div><i class="fa-regular fa-calendar me-1.5 text-primary"></i><?= htmlspecialchars($it['date_txt']) ?></div>
-                                        <div class="text-truncate" title="<?= htmlspecialchars($it['location']) ?>"><i class="fa-solid fa-location-dot me-1.5 text-danger"></i><?= htmlspecialchars($it['location']) ?></div>
-                                        <div class="text-truncate" title="<?= htmlspecialchars($it['officer_name']) ?>"><i class="fa-regular fa-user me-1.5 text-secondary"></i><?= htmlspecialchars($it['officer_name']) ?></div>
-                                    </div>
-                                </div>
-                                <div class="pt-2 border-top d-flex align-items-center justify-content-between gap-2">
-                                    <div class="d-flex flex-column">
-                                        <?= vpRenderStatusHtml($it['status']) ?>
-                                    </div>
-                                    <div class="d-flex align-items-center gap-1">
-                                        <?= vpRenderActionBtnsHtml($it) ?>
-                                    </div>
-                                </div>
+                <!-- Card 2: Total Laporan Masuk + Sparkline -->
+                <div class="col-xl-4 col-md-6">
+                    <div class="rp-card">
+                        <div class="rp-card-title">
+                            <span>Laporan Masuk</span>
+                            <a href="<?= htmlspecialchars(buildFilterUrl(null, '', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="fs-11 text-decoration-none text-primary">Semua</a>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-end mb-2">
+                            <div>
+                                <div class="fs-28 fw-extrabold rp-ink lh-1"><?= number_format($totalAll) ?></div>
+                                <div class="fs-11 mt-1 text-success"><i class="fa-solid fa-arrow-trend-up me-1"></i><?= $globalTotalAll ?> total global</div>
                             </div>
-                        <?php endforeach; ?>
+                            <div class="rp-spark-bars">
+                                <?php for ($m = 1; $m <= 12; $m++):
+                                    $h = max(14, round(($monthlyCounts[$m] / $maxMonthCnt) * 100));
+                                ?>
+                                    <div class="rp-spark-bar" style="height:<?= $h ?>%; background: linear-gradient(180deg, #818cf8, #4f46e5);" title="<?= $monthShorts[$m] ?>: <?= $monthlyCounts[$m] ?>"></div>
+                                <?php endfor; ?>
+                            </div>
+                        </div>
+                        <div class="pt-2 rp-border-top">
+                            <div class="rp-kv-row"><span>Menunggu Katim</span><strong><?= $totalPendingKatim ?></strong></div>
+                            <div class="rp-kv-row"><span>Menunggu Kabalmon</span><strong><?= $totalPendingKabalmon ?></strong></div>
+                            <div class="rp-kv-row"><span>Perlu Revisi</span><strong><?= $totalRevision ?></strong></div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- MODE 3: PER KEGIATAN (ACCORDION LIPAT RAPI) -->
-                <div id="vpView_kegiatan" style="display: none;">
-                    <?php foreach ($orderedCatSections as $secIdx => $sec):
-                        $cm = $sec['meta'];
-                        $cid = (int)$cm['id'];
-                        $catItems = $sec['items'];
-                        $catModuleUrl = $categoryPageMap[$cid] ?? 'kegiatan_monitoring.php';
-                        $catAccent = $catAccentMap[$cid] ?? '#0070E0';
-                        $catVerifiedCnt = count(array_filter($catItems, fn($x) => $x['status'] === 'verified'));
-                        $catWaitCnt = count(array_filter($catItems, fn($x) => in_array($x['status'], ['submitted', 'verified_katim'], true)));
-                        $isOpenDefault = ($secIdx === 0 || $catFilter > 0);
-                    ?>
-                        <div class="vp-acc-item ver-cat-section" id="verCatSection_<?= $cid ?>">
-                            <div class="vp-acc-head <?= $isOpenDefault ? 'open' : '' ?>" onclick="toggleVpAcc(this, 'vpAccBody_<?= $cid ?>')">
-                                <div class="d-flex align-items-center gap-2.5">
-                                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; background: <?= $catAccent ?>1A; color: <?= $catAccent ?>;">
-                                        <span class="material-symbols-outlined fs-18"><?= htmlspecialchars($cm['material_icon'] ?: 'sensors') ?></span>
+                <!-- Card 3: Perlu Tindakan Anda (Personalized Action Queue) -->
+                <div class="col-xl-4 col-md-12">
+                    <div class="rp-card">
+                        <div class="rp-card-title">
+                            <span>Perlu Tindakan Anda</span>
+                            <a href="<?= htmlspecialchars($myActionTargetUrl) ?>" class="fs-11 text-decoration-none text-primary">Buka Antrean <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <div class="fs-28 fw-extrabold rp-ink lh-1"><?= number_format($myTotalActionCount) ?></div>
+                                <div class="fs-11 mt-1 <?= $myTotalActionCount > 0 ? 'text-warning fw-semibold' : 'text-success' ?>">
+                                    <i class="fa-solid <?= $myTotalActionCount > 0 ? 'fa-bell' : 'fa-circle-check' ?> me-1"></i>
+                                    <?= $myTotalActionCount > 0 ? 'Menunggu otorisasi / submit Anda' : 'Semua tugas Anda beres' ?>
+                                </div>
+                            </div>
+                            <div class="rp-lib-icon" style="width:46px;height:46px;border-radius:12px;background:rgba(245,158,11,0.14);color:#d97706;font-size:20px;">
+                                <i class="fa-solid fa-signature"></i>
+                            </div>
+                        </div>
+                        <div class="pt-2 rp-border-top">
+                            <div class="rp-kv-row"><span>Siap Anda TTE / Sahkan</span><strong><?= $myActionTteCount ?></strong></div>
+                            <div class="rp-kv-row"><span>Draft / Revisi Anda</span><strong><?= $myActionSubmitCount ?></strong></div>
+                            <div class="rp-kv-row"><span>Peran Aktif</span><strong><?= $isUserKabalmon ? 'Kepala Balai' : ($isUserKatim ? 'Ketua Tim' : 'Petugas PFR') ?></strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2: PUSTAKA LAPORAN + JADWAL SPT -->
+            <div class="row g-3 mb-3">
+                <!-- Left: Pustaka Laporan (Report Library) -->
+                <div class="col-xl-8">
+                    <div class="rp-card">
+                        <div>
+                            <div class="rp-card-title mb-2">
+                                <span><i class="fa-solid fa-folder-open text-primary me-2"></i>Pustaka Laporan</span>
+                                <span class="fs-11.5 rp-muted"><?= count($preparedReports) ?> berkas</span>
+                            </div>
+
+                            <!-- Status Tabs + Dropdown Filters -->
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 rp-border-bottom">
+                                <div class="d-flex flex-wrap gap-3">
+                                    <a href="<?= htmlspecialchars(buildFilterUrl(null, '', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= empty($statusFilter) ? 'active' : '' ?>">Semua</a>
+                                    <a href="<?= htmlspecialchars(buildFilterUrl(null, 'submitted', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'submitted' ? 'active' : '' ?>">Katim (<?= $totalPendingKatim ?>)</a>
+                                    <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified_katim', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'verified_katim' ? 'active' : '' ?>">Kabalmon (<?= $totalPendingKabalmon ?>)</a>
+                                    <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'verified' ? 'active' : '' ?>">Sudah di TTE (<?= $totalVerified ?>)</a>
+                                    <a href="<?= htmlspecialchars(buildFilterUrl(null, 'draft', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'draft' ? 'active' : '' ?>">Draft (<?= $myDraftCount ?>)</a>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-1.5">
+                                    <select class="form-select form-select-sm no-bootstrap-select vp-control" id="filterCatSelect" onchange="applyReportFilter()" style="width:auto; max-width:170px;">
+                                        <option value="0" <?= $catFilter == 0 ? 'selected' : '' ?>>Semua Kegiatan</option>
+                                        <?php foreach ($categories as $cat): $cId = (int)$cat['id']; ?>
+                                            <option value="<?= $cId ?>" <?= $catFilter == $cId ? 'selected' : '' ?>><?= sprintf('%02d', $cId) ?>. <?= htmlspecialchars($cat['short_title'] ?: $cat['name']) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <select class="form-select form-select-sm no-bootstrap-select vp-control" id="filterOfficerSelect" onchange="applyReportFilter()" style="width:auto; max-width:150px;">
+                                        <option value="0" <?= $officerFilter == 0 ? 'selected' : '' ?>>Semua Petugas</option>
+                                        <?php foreach ($officersList as $off): ?>
+                                            <option value="<?= $off['id'] ?>" <?= $officerFilter == $off['id'] ? 'selected' : '' ?>><?= htmlspecialchars($off['name']) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <input type="hidden" id="filterStatusSelect" value="<?= htmlspecialchars($statusFilter) ?>">
+                                </div>
+                            </div>
+
+                            <?php if (empty($preparedReports)): ?>
+                                <div class="text-center py-5">
+                                    <i class="fa fa-inbox fs-30 opacity-50 mb-2 d-block"></i>
+                                    <div class="fw-bold mb-1">Tidak Ada Laporan Pada Filter Ini</div>
+                                    <a href="verification.php" class="btn btn-sm btn-primary rounded-pill px-3 mt-2">Tampilkan Semua</a>
+                                </div>
+                            <?php else: ?>
+                                <!-- MODE KARTU (Grid seperti Report Library) -->
+                                <div id="vpView_kartu">
+                                    <div class="rp-lib-grid" id="vpKartuGrid" style="max-height: 410px; overflow-y: auto; padding-right: 4px;">
+                                        <?php foreach ($preparedReports as $it): ?>
+                                            <div class="rp-lib-item vp-kartu-item" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
+                                                <div>
+                                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                                        <span class="rp-lib-icon" style="background: <?= $it['cat_color'] ?>28; color: <?= $it['cat_color'] ?>;">
+                                                            <i class="fa-solid fa-file-lines"></i>
+                                                        </span>
+                                                        <span class="font-mono-code fs-10.5 fw-bold rp-muted"><?= htmlspecialchars($it['code']) ?></span>
+                                                    </div>
+                                                    <a href="report_detail.php?id=<?= $it['id'] ?>" class="text-decoration-none">
+                                                        <div class="fw-bold rp-ink fs-13 mb-1" style="line-height: 1.35;"><?= htmlspecialchars($it['title']) ?></div>
+                                                    </a>
+                                                    <div class="fs-11 rp-muted">
+                                                        <div class="text-truncate"><?= htmlspecialchars($it['cat_short']) ?> &bull; <?= htmlspecialchars($it['date_txt']) ?></div>
+                                                        <div class="text-truncate"><?= htmlspecialchars($it['officer_name']) ?></div>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex align-items-center justify-content-between gap-1 pt-2 rp-border-top">
+                                                    <div><?= vpRenderStatusHtml($it['status']) ?></div>
+                                                    <div class="d-flex align-items-center gap-1"><?= vpRenderActionBtnsHtml($it) ?></div>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
                                     </div>
-                                    <div>
-                                        <div class="fw-bold text-dark fs-13.5"><?= sprintf('%02d', $cid) ?>. <?= htmlspecialchars($cm['name']) ?></div>
-                                        <div class="text-muted fs-11">
-                                            <strong><?= count($catItems) ?></strong> Berkas &bull; <span class="text-success"><?= $catVerifiedCnt ?> Sah</span><?= $catWaitCnt > 0 ? " &bull; <span class='text-warning fw-semibold'>$catWaitCnt Menunggu</span>" : '' ?>
+                                </div>
+
+                                <!-- MODE TABEL (Ringkas + Pagination) -->
+                                <div id="vpView_ringkas" style="display: none;">
+                                    <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+                                        <table class="vp-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Kode</th>
+                                                    <th>Judul</th>
+                                                    <th>Tanggal</th>
+                                                    <th>Progres</th>
+                                                    <th class="text-end">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="vpRingkasTbody">
+                                                <?php foreach ($preparedReports as $it): ?>
+                                                    <tr class="vp-ringkas-row" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
+                                                        <td class="text-nowrap"><a href="report_detail.php?id=<?= $it['id'] ?>" class="font-mono-code fw-bold text-primary text-decoration-none fs-11.5"><?= htmlspecialchars($it['code']) ?></a></td>
+                                                        <td><a href="report_detail.php?id=<?= $it['id'] ?>" class="rp-ink text-decoration-none fs-12 fw-semibold"><?= htmlspecialchars($it['title']) ?></a></td>
+                                                        <td class="text-nowrap fs-11 rp-muted"><?= htmlspecialchars($it['date_txt']) ?></td>
+                                                        <td><?= vpRenderStatusHtml($it['status']) ?></td>
+                                                        <td class="text-end text-nowrap"><?= vpRenderActionBtnsHtml($it) ?></td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="vp-pager" id="vpRingkasPager">
+                                        <span class="rp-muted" id="vpPagerInfo">Menampilkan berkas...</span>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <button type="button" class="btn btn-light btn-xs border rounded-pill px-2" id="vpPagePrev" onclick="vpStepPage(-1)"><i class="fa fa-chevron-left"></i></button>
+                                            <span class="fw-bold px-2 rp-ink" id="vpPageNum">1 / 1</span>
+                                            <button type="button" class="btn btn-light btn-xs border rounded-pill px-2" id="vpPageNext" onclick="vpStepPage(1)"><i class="fa fa-chevron-right"></i></button>
+                                            <button type="button" class="btn btn-outline-secondary btn-xs rounded-pill px-2 ms-1" id="vpShowAllBtn" onclick="vpToggleShowAll()">Semua</button>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <a href="<?= htmlspecialchars($catModuleUrl) ?>" onclick="event.stopPropagation();" class="btn btn-light btn-xs border rounded-pill px-2.5 text-muted" style="font-size:11px;">
-                                        <i class="fa fa-arrow-up-right-from-square me-1"></i>Modul
-                                    </a>
-                                    <i class="fa fa-chevron-down vp-acc-chevron fs-11"></i>
-                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Jadwal Monitoring & SPT (Scheduled Reports) -->
+                <div class="col-xl-4">
+                    <div class="rp-card">
+                        <div>
+                            <div class="rp-card-title">
+                                <span><i class="fa-solid fa-calendar-check text-primary me-2"></i>Jadwal SPT</span>
+                                <a href="schedules.php?view=calendar" class="fs-11 text-decoration-none text-primary">Lihat Semua</a>
                             </div>
-                            <div id="vpAccBody_<?= $cid ?>" style="<?= $isOpenDefault ? '' : 'display:none;' ?>">
-                                <div class="table-responsive">
-                                    <table class="vp-table">
-                                        <thead>
-                                            <tr>
-                                                <th style="width: 130px;">Kode</th>
-                                                <th>Kegiatan</th>
-                                                <th style="width: 100px;">Tanggal</th>
-                                                <th style="width: 150px;">Lokasi</th>
-                                                <th style="width: 140px;">Petugas</th>
-                                                <th class="text-center" style="width: 130px;">Progres</th>
-                                                <th class="text-end" style="width: 115px;">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php foreach ($catItems as $it): ?>
-                                                <tr class="ver-data-row" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
-                                                    <td class="text-nowrap">
-                                                        <a href="report_detail.php?id=<?= $it['id'] ?>" class="fw-bold font-mono-code text-primary text-decoration-none fs-12"><?= htmlspecialchars($it['code']) ?></a>
-                                                    </td>
-                                                    <td>
-                                                        <a href="report_detail.php?id=<?= $it['id'] ?>" class="fw-semibold text-dark text-decoration-none fs-12" style="line-height:1.35;"><?= htmlspecialchars($it['title']) ?></a>
-                                                    </td>
-                                                    <td class="fs-11.5 text-nowrap text-muted"><?= htmlspecialchars($it['date_txt']) ?></td>
-                                                    <td class="fs-11.5 text-muted text-truncate" style="max-width:150px;"><?= htmlspecialchars($it['location']) ?></td>
-                                                    <td class="fs-11.5 text-truncate" style="max-width:140px;"><?= htmlspecialchars($it['officer_name']) ?></td>
-                                                    <td class="text-center">
-                                                        <div class="d-inline-flex flex-column align-items-center">
-                                                            <?= vpRenderStatusHtml($it['status']) ?>
-                                                        </div>
-                                                    </td>
-                                                    <td class="text-end text-nowrap">
-                                                        <div class="d-inline-flex align-items-center gap-1">
-                                                            <?= vpRenderActionBtnsHtml($it) ?>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
+                            <div class="d-flex flex-column gap-2">
+                                <?php if (empty($bentoSchedules)): ?>
+                                    <div class="fs-12 text-center py-4 rp-muted">Belum ada jadwal monitoring aktif.</div>
+                                <?php else: foreach ($bentoSchedules as $sch):
+                                    $schDate = !empty($sch['start_date']) ? date('d M Y', strtotime($sch['start_date'])) : '-';
+                                    $schActive = ($sch['status'] === 'in_progress');
+                                ?>
+                                    <a href="schedules.php?view=calendar" class="d-flex align-items-center justify-content-between gap-2 p-2.5 rounded-3 text-decoration-none rp-inset-row">
+                                        <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+                                            <div class="rp-lib-icon rounded-circle bg-primary bg-opacity-10 text-primary">
+                                                <i class="fa-regular fa-calendar"></i>
+                                            </div>
+                                            <div class="overflow-hidden">
+                                                <div class="fs-12 fw-bold rp-ink text-truncate"><?= htmlspecialchars($sch['title']) ?></div>
+                                                <div class="fs-10.5 text-truncate rp-muted"><?= htmlspecialchars($schDate) ?> &bull; <?= htmlspecialchars($sch['leader_name'] ?: '-') ?></div>
+                                            </div>
+                                        </div>
+                                        <span class="badge rounded-pill fs-10 <?= $schActive ? 'bg-success' : 'bg-secondary' ?>"><?= $schActive ? 'Jalan' : 'Jadwal' ?></span>
+                                    </a>
+                                <?php endforeach; endif; ?>
                             </div>
                         </div>
-                    <?php endforeach; ?>
+                        <div class="pt-3 mt-3 rp-border-top">
+                            <a href="schedule_add.php" class="btn btn-sm btn-outline-primary w-100 rounded-pill fw-bold">
+                                <i class="fa-solid fa-plus me-1"></i> Tambah Jadwal SPT
+                            </a>
+                        </div>
+                    </div>
                 </div>
-            <?php endif; ?>
+            </div>
+
+            <!-- ROW 3: BOTTOM OPERATIONAL INSIGHTS -->
+            <div class="row g-3">
+                <!-- Bottom Left: Capaian per Kategori Monitoring (Realisasi vs Target) -->
+                <div class="col-xl-5">
+                    <div class="rp-card">
+                        <div class="rp-card-title">
+                            <span><i class="fa-solid fa-bullseye text-primary me-2"></i>Capaian per Kategori</span>
+                            <a href="kegiatan_monitoring.php" class="fs-11 text-decoration-none text-primary">11 Kegiatan</a>
+                        </div>
+                        <div class="d-flex flex-column gap-2.5">
+                            <?php foreach ($topCatProgress as $cp): ?>
+                                <a href="<?= htmlspecialchars(buildFilterUrl($cp['id'], $statusFilter, $catFilter, $statusFilter, null, $officerFilter)) ?>" class="text-decoration-none">
+                                    <div class="d-flex justify-content-between align-items-center fs-12 mb-1">
+                                        <span class="fw-semibold rp-ink text-truncate me-2"><?= htmlspecialchars($cp['name']) ?></span>
+                                        <span class="font-mono-code fs-11 rp-muted flex-shrink-0">
+                                            <strong class="rp-ink"><?= $cp['real'] ?></strong><?= $cp['target'] > 0 ? ' / ' . $cp['target'] : ' laporan' ?>
+                                            <?= $cp['target'] > 0 ? ' (' . $cp['pct'] . '%)' : '' ?>
+                                        </span>
+                                    </div>
+                                    <div class="progress" style="height: 6px; border-radius: 99px; background: var(--mr-surface-inset, #eef2f6);">
+                                        <div class="progress-bar rounded-pill" style="width: <?= $cp['pct'] ?>%; background: <?= $cp['color'] ?>;"></div>
+                                    </div>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Middle: Kontribusi Petugas Teraktif -->
+                <div class="col-xl-4 col-md-6">
+                    <div class="rp-card">
+                        <div class="rp-card-title">
+                            <span><i class="fa-solid fa-users text-success me-2"></i>Kontribusi Petugas</span>
+                            <span class="fs-11 rp-muted">Klik untuk filter</span>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <?php if (empty($topActiveOfficers)): ?>
+                                <div class="fs-12 text-center py-4 rp-muted">Belum ada data kontribusi petugas.</div>
+                            <?php else: foreach ($topActiveOfficers as $idx => $ao): ?>
+                                <a href="<?= htmlspecialchars(buildFilterUrl(null, $statusFilter, $catFilter, $statusFilter, (int)$ao['id'], $officerFilter)) ?>"
+                                   class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 text-decoration-none rp-inset-row">
+                                    <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+                                        <img src="<?= htmlspecialchars($ao['avatar'] ?: 'assets/images/avatar/1.jpg') ?>" class="rounded-circle border" width="30" height="30" style="object-fit:cover;" alt="">
+                                        <div class="overflow-hidden">
+                                            <div class="fs-12 fw-bold rp-ink text-truncate"><?= htmlspecialchars($ao['name']) ?></div>
+                                            <div class="fs-10.5 rp-muted text-truncate"><?= (int)$ao['tte_cnt'] ?> Sudah di TTE</div>
+                                        </div>
+                                    </div>
+                                    <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-2.5 py-1 fs-11 fw-bold flex-shrink-0">
+                                        <?= (int)$ao['total_cnt'] ?> Berkas
+                                    </span>
+                                </a>
+                            <?php endforeach; endif; ?>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Right: Antrean Prioritas (Menunggu Terlama / Revisi) -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="rp-card">
+                        <div class="rp-card-title">
+                            <span><i class="fa-solid fa-hourglass-half text-warning me-2"></i>Antrean Prioritas</span>
+                            <span class="fs-11 rp-muted">Terlama</span>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <?php if (empty($priorityPendingReports)): ?>
+                                <div class="fs-12 text-center py-4 text-success fw-semibold">
+                                    <i class="fa-solid fa-circle-check d-block fs-24 mb-2"></i>
+                                    Tidak ada antrean tertunda!
+                                </div>
+                            <?php else: foreach ($priorityPendingReports as $pp):
+                                $wDays = max(0, (int)($pp['wait_days'] ?? 0));
+                                $stLbl = $pp['status'] === 'revision' ? 'Revisi' : ($pp['status'] === 'verified_katim' ? 'Tunggu Kabalmon' : 'Tunggu Katim');
+                                $stCol = $pp['status'] === 'revision' ? '#ef4444' : ($pp['status'] === 'verified_katim' ? '#0284c7' : '#d97706');
+                            ?>
+                                <a href="report_detail.php?id=<?= (int)$pp['id'] ?>" class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 text-decoration-none rp-inset-row">
+                                    <div class="overflow-hidden">
+                                        <div class="fs-11.5 fw-bold rp-ink text-truncate"><?= htmlspecialchars($pp['report_code']) ?> &bull; <?= htmlspecialchars($pp['short_title']) ?></div>
+                                        <div class="fs-10.5 fw-semibold" style="color: <?= $stCol ?>;"><?= $stLbl ?></div>
+                                    </div>
+                                    <span class="badge rounded-pill px-2 py-1 fs-10 fw-bold flex-shrink-0" style="background: <?= $stCol ?>18; color: <?= $stCol ?>;">
+                                        <?= $wDays > 0 ? $wDays . ' hr' : 'Baru' ?>
+                                    </span>
+                                </a>
+                            <?php endforeach; endif; ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 </div>
@@ -1494,7 +1863,7 @@ let vpShowAll = false;
 let vpCurrentQuery = '';
 
 function setVpViewMode(mode) {
-    ['ringkas', 'kartu', 'kegiatan'].forEach(m => {
+    ['ringkas', 'kartu'].forEach(m => {
         const panel = document.getElementById('vpView_' + m);
         const btn = document.getElementById('vpBtnMode_' + m);
         if (panel) panel.style.display = (m === mode) ? 'block' : 'none';
@@ -1502,14 +1871,6 @@ function setVpViewMode(mode) {
     });
     try { localStorage.setItem('monreport_ver_view', mode); } catch (e) {}
     if (mode === 'ringkas') vpRenderRingkasPage();
-}
-
-function toggleVpAcc(headEl, bodyId) {
-    const body = document.getElementById(bodyId);
-    if (!body) return;
-    const isHidden = (body.style.display === 'none');
-    body.style.display = isHidden ? 'block' : 'none';
-    headEl.classList.toggle('open', isHidden);
 }
 
 function vpRenderRingkasPage() {
@@ -1566,30 +1927,47 @@ function filterVerItems(query) {
         const blob = card.getAttribute('data-search') || '';
         card.style.display = (!vpCurrentQuery || blob.indexOf(vpCurrentQuery) !== -1) ? '' : 'none';
     });
-    // 3. Per Kegiatan accordion
-    document.querySelectorAll('#vpView_kegiatan .ver-cat-section').forEach(section => {
-        let visibleCount = 0;
-        section.querySelectorAll('.ver-data-row').forEach(row => {
-            const blob = row.getAttribute('data-search') || '';
-            const match = !vpCurrentQuery || blob.indexOf(vpCurrentQuery) !== -1;
-            row.style.display = match ? '' : 'none';
-            if (match) visibleCount++;
-        });
-        section.style.display = visibleCount > 0 ? '' : 'none';
-        if (vpCurrentQuery && visibleCount > 0) {
-            const body = section.querySelector('[id^="vpAccBody_"]');
-            const head = section.querySelector('.vp-acc-head');
-            if (body) body.style.display = 'block';
-            if (head) head.classList.add('open');
+}
+
+function askBentoAi() {
+    const input = document.getElementById('rpAiInput');
+    const btn = document.getElementById('rpAiAskBtn');
+    const box = document.getElementById('rpAiAnswerBox');
+    const q = (input?.value || '').trim();
+    if (!q || !box) return;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Memproses...';
+    box.classList.remove('d-none');
+    box.innerHTML = '<span style="color:#c4b5fd;">Menghubungi Asisten PFR...</span>';
+
+    fetch('api/pfr_ai_tutor.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ question: q, history: [] })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            box.innerHTML = (data.answer || '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        } else {
+            box.textContent = data.message || 'Gagal memproses pertanyaan.';
         }
+    })
+    .catch(() => {
+        box.textContent = 'Tidak dapat terhubung ke server AI.';
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-sparkles me-1"></i> Tanya AI Sekarang';
     });
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    let savedMode = 'ringkas';
+    let savedMode = 'kartu';
     try {
         const stored = localStorage.getItem('monreport_ver_view');
-        if (stored && ['ringkas', 'kartu', 'kegiatan'].includes(stored)) savedMode = stored;
+        if (stored && ['ringkas', 'kartu'].includes(stored)) savedMode = stored;
     } catch (e) {}
     setVpViewMode(savedMode);
 });

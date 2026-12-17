@@ -931,6 +931,63 @@ body[data-theme-preset="rose-graphite"] {
     --bs-primary: #A855F7;
 }
 
+/* Hybrid Preset 1: Slate Hybrid (Dark Navigation + Crisp Light Content) */
+body[data-theme-preset="slate-hybrid"] {
+    --mr-bg: #F1F5F9;
+    --mr-surface: #FFFFFF;
+    --mr-surface-inset: #F8FAFC;
+    --mr-rail-bg: rgba(24, 34, 58, 0.96);
+    --mr-topbar-bg: rgba(24, 34, 58, 0.92);
+    --mr-border: #E2E8F0;
+    --mr-border-strong: #CBD5E1;
+    --mr-ink: #0F172A;
+    --mr-muted: #64748B;
+    --mr-accent: #2563EB;
+    --mr-accent-2: #0EA5E9;
+    --mr-canvas: #F1F5F9;
+    --primary: #2563EB;
+    --bs-primary: #2563EB;
+}
+body[data-theme-preset="slate-hybrid"] .mr-rail,
+body[data-theme-preset="slate-hybrid"] .mr-topbar {
+    color: #F1F5F9;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+body[data-theme-preset="slate-hybrid"] .mr-rail-brand-title,
+body[data-theme-preset="slate-hybrid"] .mr-rail-item,
+body[data-theme-preset="slate-hybrid"] .mr-rail-subitem,
+body[data-theme-preset="slate-hybrid"] .mr-topbar-title,
+body[data-theme-preset="slate-hybrid"] .mr-nav-pill-btn {
+    color: #E2E8F0 !important;
+}
+body[data-theme-preset="slate-hybrid"] .mr-rail-brand-sub,
+body[data-theme-preset="slate-hybrid"] .mr-rail-section,
+body[data-theme-preset="slate-hybrid"] .mr-rail-footer .text-muted {
+    color: #94A3B8 !important;
+}
+body[data-theme-preset="slate-hybrid"] .mr-nav-pill-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Hybrid Preset 2: Soft Dusk (Balanced Medium-Dark, Not Pitch Black) */
+body[data-theme-preset="soft-dusk"] {
+    --mr-bg: #1E293B;
+    --mr-surface: #273549;
+    --mr-surface-inset: #314158;
+    --mr-rail-bg: rgba(23, 32, 51, 0.94);
+    --mr-topbar-bg: rgba(28, 39, 59, 0.90);
+    --mr-border: rgba(148, 163, 184, 0.22);
+    --mr-border-strong: rgba(148, 163, 184, 0.35);
+    --mr-ink: #F1F5F9;
+    --mr-muted: #CBD5E1;
+    --mr-accent: #6366F1;
+    --mr-accent-2: #38BDF8;
+    --mr-canvas: #1E293B;
+    --primary: #6366F1;
+    --bs-primary: #6366F1;
+}
+
 /* Accent harmonization for custom presets */
 body[data-theme-preset]:not([data-theme-preset="nordic-light"]):not([data-theme-preset="obsidian-dark"]) .mr-rail-item.is-active,
 body[data-theme-preset]:not([data-theme-preset="nordic-light"]):not([data-theme-preset="obsidian-dark"]) .sfr-nav-tabs .nav-link.active,
@@ -948,6 +1005,8 @@ body[data-theme-preset]:not([data-theme-preset="nordic-light"]):not([data-theme-
 body[data-theme-preset="emerald-breeze"] .card,
 body[data-theme-preset="warm-sand"] .card,
 body[data-theme-preset="lavender-mist"] .card,
+body[data-theme-preset="slate-hybrid"] .card,
+body[data-theme-preset="soft-dusk"] .card,
 body[data-theme-preset="midnight-ocean"] .card,
 body[data-theme-preset="forest-night"] .card,
 body[data-theme-preset="rose-graphite"] .card {

@@ -11,6 +11,7 @@ if (!in_array($themeVersion, ['light', 'dark'])) {
 }
 $validThemePresets = [
     'nordic-light', 'emerald-breeze', 'warm-sand', 'lavender-mist',
+    'slate-hybrid', 'soft-dusk',
     'obsidian-dark', 'midnight-ocean', 'forest-night', 'rose-graphite'
 ];
 $themePreset = $_COOKIE['mr_theme_preset'] ?? ($themeVersion === 'dark' ? 'obsidian-dark' : 'nordic-light');
@@ -77,7 +78,7 @@ if (!in_array($themePreset, $validThemePresets, true)) {
         }
         var savedPreset = localStorage.getItem('monreport_theme_preset');
         if (savedPreset) {
-            var darkPresets = ['obsidian-dark', 'midnight-ocean', 'forest-night', 'rose-graphite'];
+            var darkPresets = ['obsidian-dark', 'midnight-ocean', 'forest-night', 'rose-graphite', 'soft-dusk'];
             var baseVer = darkPresets.indexOf(savedPreset) !== -1 ? 'dark' : 'light';
             document.body.setAttribute('data-theme-preset', savedPreset);
             document.body.setAttribute('data-theme-version', baseVer);

@@ -165,6 +165,11 @@ $railCatLinks = [
             <span class="mr-rail-label">Kalender Pribadi</span>
         </a>
 
+        <a href="pengetahuan_pfr.php?year=<?= $activeAppYear ?>" class="mr-rail-item <?= $currentPage === 'pengetahuan_pfr.php' ? 'is-active' : '' ?>" title="Pusat Pengetahuan &amp; Regulasi PFR">
+            <span class="mr-rail-ico" style="color: #14B8A6;"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="mr-rail-label">Pengetahuan PFR</span>
+        </a>
+
         <div class="mr-rail-section">Tim &amp; Akun</div>
 
         <a href="diskusi_tim.php" class="mr-rail-item <?= in_array($currentPage, ['diskusi_tim.php', 'chat.php', 'users.php', 'active_officers.php']) ? 'is-active' : '' ?>" title="Diskusi Tim & Personil Balmon">

@@ -204,6 +204,142 @@ require_once __DIR__ . '/includes/sidebar.php';
     box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
 }
 
+/* Polished Left Chat Sidebar */
+.dt-sidebar {
+    background: #f8fafc;
+    max-height: 660px;
+}
+body[data-theme-version="dark"] .dt-sidebar {
+    background: #0f172a;
+}
+.dt-search-box {
+    position: relative;
+}
+.dt-search-box i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 13px;
+    pointer-events: none;
+}
+.dt-search-input {
+    padding: 9px 14px 9px 36px;
+    font-size: 13.5px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: #ffffff;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.dt-search-input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+.dt-section-head {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+.dt-room-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1e293b;
+    text-decoration: none !important;
+    transition: background 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+.dt-room-link:hover {
+    background: #eef2ff;
+    color: #1d4ed8;
+}
+.dt-room-link.is-active {
+    background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+    color: #ffffff !important;
+    font-weight: 700;
+    box-shadow: 0 6px 14px rgba(59, 130, 246, 0.28);
+}
+.dt-room-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.dt-dm-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    color: #1e293b;
+    text-decoration: none !important;
+    transition: background 0.16s ease, transform 0.14s ease;
+}
+.dt-dm-link:hover {
+    background: #ffffff;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+.dt-dm-link.is-active {
+    background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+    color: #ffffff !important;
+    box-shadow: 0 6px 14px rgba(59, 130, 246, 0.26);
+}
+.dt-dm-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.dt-dm-sub {
+    font-size: 11.5px;
+    color: #64748b;
+    line-height: 1.2;
+}
+.dt-dm-link.is-active .dt-dm-sub {
+    color: rgba(255, 255, 255, 0.82);
+}
+.dt-more-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    border: 1.5px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+.dt-more-btn:hover {
+    border-color: #3b82f6;
+    color: #2563eb;
+    background: #eff6ff;
+}
+body[data-theme-version="dark"] .dt-room-link,
+body[data-theme-version="dark"] .dt-dm-link {
+    color: #e2e8f0;
+}
+body[data-theme-version="dark"] .dt-room-link:hover,
+body[data-theme-version="dark"] .dt-dm-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+body[data-theme-version="dark"] .dt-search-input,
+body[data-theme-version="dark"] .dt-more-btn {
+    background: #1e293b;
+    border-color: rgba(148, 163, 184, 0.2);
+    color: #e2e8f0;
+}
+
 .chat-bubble-me {
     background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
     color: #ffffff;
@@ -525,14 +661,17 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <div class="row g-0 h-100">
 
                         <!-- Left Panel: Simpel Grup Tim & Personil -->
-                        <div class="col-xl-3 col-lg-4 border-end d-flex flex-column bg-light bg-opacity-50" style="max-height: 640px;">
-                            <div class="p-2.5 border-bottom bg-white">
-                                <input type="text" id="officerSearchInput" class="form-control form-control-sm rounded-pill" placeholder="Cari grup atau nama..." onkeyup="filterOfficersList()">
+                        <div class="col-xl-3 col-lg-4 border-end d-flex flex-column dt-sidebar">
+                            <div class="p-3 border-bottom bg-white">
+                                <div class="dt-search-box">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="officerSearchInput" class="form-control dt-search-input" placeholder="Cari grup atau nama..." onkeyup="filterOfficersList()">
+                                </div>
                             </div>
 
                             <!-- Grup Tim Kerja (Ringkas) -->
-                            <div class="p-2 border-bottom">
-                                <div class="fs-10 fw-bold text-uppercase text-muted px-2 mb-1">Grup Tim</div>
+                            <div class="p-3 border-bottom">
+                                <div class="dt-section-head px-1 mb-2">Grup Tim</div>
                                 <div class="d-flex flex-column gap-1">
                                     <?php
                                     $simpleRooms = [
@@ -544,34 +683,82 @@ require_once __DIR__ . '/includes/sidebar.php';
                                     foreach ($simpleRooms as $sr):
                                         $isAct = ($room === $sr['key']);
                                     ?>
-                                        <a href="diskusi_tim.php?room=<?= $sr['key'] ?>" class="d-flex align-items-center gap-2 px-2.5 py-1.5 rounded-2 text-decoration-none <?= $isAct ? 'bg-primary text-white fw-bold' : 'text-dark' ?>" style="font-size: 12.5px;">
-                                            <span class="rounded-circle flex-shrink-0" style="width:9px;height:9px;background:<?= $isAct ? '#fff' : $sr['dot'] ?>;"></span>
+                                        <a href="diskusi_tim.php?room=<?= $sr['key'] ?>" class="dt-room-link <?= $isAct ? 'is-active' : '' ?>">
+                                            <span class="dt-room-dot" style="background:<?= $isAct ? '#fff' : $sr['dot'] ?>; box-shadow: 0 0 0 3px <?= $isAct ? 'rgba(255,255,255,0.25)' : $sr['dot'] . '24' ?>;"></span>
                                             <span class="text-truncate"><?= $sr['label'] ?></span>
                                         </a>
                                     <?php endforeach; ?>
                                 </div>
                             </div>
 
-                            <!-- Pesan Langsung (Ringkas) -->
-                            <div class="p-2 flex-grow-1 d-flex flex-column overflow-hidden">
-                                <div class="fs-10 fw-bold text-uppercase text-muted px-2 mb-1">Pesan Langsung</div>
-                                <div class="flex-grow-1" id="officersListContainer" style="overflow-y: auto;">
-                                    <ul class="list-unstyled mb-0" id="officersUl">
-                                        <?php foreach ($officers as $off):
+                            <!-- Pesan Langsung (Ringkas: 5 Teratas + Panah Lainnya) -->
+                            <div class="p-3 flex-grow-1 d-flex flex-column overflow-hidden">
+                                <div class="d-flex align-items-center justify-content-between px-1 mb-2">
+                                    <span class="dt-section-head">Pesan Langsung</span>
+                                    <?php if (count($officers) > 5): ?>
+                                        <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-2 py-1 fs-10.5 fw-bold"><?= count($officers) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="flex-grow-1 pe-1" id="officersListContainer" style="overflow-y: auto;">
+                                    <?php
+                                    $topOfficers = array_slice($officers, 0, 5);
+                                    $extraOfficers = array_slice($officers, 5);
+                                    $hasActiveInExtra = false;
+                                    foreach ($extraOfficers as $eo) {
+                                        if ($room === 'direct' && $targetUserId == $eo['id']) {
+                                            $hasActiveInExtra = true;
+                                            break;
+                                        }
+                                    }
+                                    ?>
+                                    <ul class="list-unstyled d-flex flex-column gap-1 mb-0" id="officersUl">
+                                        <?php foreach ($topOfficers as $off):
                                             $isMe = ($off['id'] == $currentUser['id']);
                                             $isTargetActive = ($room === 'direct' && $targetUserId == $off['id']);
                                         ?>
                                             <li class="officer-item-row" data-team="all" data-name="<?= strtolower(htmlspecialchars($off['name'] . ' ' . $off['jabatan'])) ?>">
-                                                <a href="diskusi_tim.php?user_id=<?= $off['id'] ?>&room=direct" class="d-flex align-items-center gap-2 px-2 py-1.5 rounded-2 text-decoration-none <?= $isTargetActive ? 'bg-primary text-white fw-bold' : 'text-dark' ?>">
+                                                <a href="diskusi_tim.php?user_id=<?= $off['id'] ?>&room=direct" class="dt-dm-link <?= $isTargetActive ? 'is-active' : '' ?>">
                                                     <div class="position-relative flex-shrink-0">
-                                                        <img src="<?= htmlspecialchars($off['avatar'] ?: 'assets/images/avatar/1.jpg') ?>" class="rounded-circle" width="28" height="28" alt="">
-                                                        <span class="position-absolute bottom-0 end-0 <?= $off['is_online'] ? 'online-dot-pulse' : 'offline-dot' ?>" style="width:8px;height:8px;"></span>
+                                                        <img src="<?= htmlspecialchars($off['avatar'] ?: 'assets/images/avatar/1.jpg') ?>" class="rounded-circle border border-2 border-white shadow-sm" width="34" height="34" style="object-fit: cover;" alt="">
+                                                        <span class="position-absolute bottom-0 end-0 <?= $off['is_online'] ? 'online-dot-pulse' : 'offline-dot' ?>" style="width:9px;height:9px;"></span>
                                                     </div>
-                                                    <span class="fs-12 text-truncate"><?= htmlspecialchars($off['name']) ?><?= $isMe ? ' (Anda)' : '' ?></span>
+                                                    <div class="overflow-hidden">
+                                                        <div class="dt-dm-name text-truncate"><?= htmlspecialchars($off['name']) ?><?= $isMe ? ' (Anda)' : '' ?></div>
+                                                        <div class="dt-dm-sub text-truncate"><?= !empty($off['jabatan']) ? htmlspecialchars($off['jabatan']) : ($off['is_online'] ? 'Online' : 'Offline') ?></div>
+                                                    </div>
                                                 </a>
                                             </li>
                                         <?php endforeach; ?>
                                     </ul>
+
+                                    <?php if (!empty($extraOfficers)): ?>
+                                        <ul class="list-unstyled d-flex flex-column gap-1 mt-1 mb-0 <?= $hasActiveInExtra ? '' : 'd-none' ?>" id="officersExtraUl">
+                                            <?php foreach ($extraOfficers as $off):
+                                                $isMe = ($off['id'] == $currentUser['id']);
+                                                $isTargetActive = ($room === 'direct' && $targetUserId == $off['id']);
+                                            ?>
+                                                <li class="officer-item-row" data-team="all" data-name="<?= strtolower(htmlspecialchars($off['name'] . ' ' . $off['jabatan'])) ?>">
+                                                    <a href="diskusi_tim.php?user_id=<?= $off['id'] ?>&room=direct" class="dt-dm-link <?= $isTargetActive ? 'is-active' : '' ?>">
+                                                        <div class="position-relative flex-shrink-0">
+                                                            <img src="<?= htmlspecialchars($off['avatar'] ?: 'assets/images/avatar/1.jpg') ?>" class="rounded-circle border border-2 border-white shadow-sm" width="34" height="34" style="object-fit: cover;" alt="">
+                                                            <span class="position-absolute bottom-0 end-0 <?= $off['is_online'] ? 'online-dot-pulse' : 'offline-dot' ?>" style="width:9px;height:9px;"></span>
+                                                        </div>
+                                                        <div class="overflow-hidden">
+                                                            <div class="dt-dm-name text-truncate"><?= htmlspecialchars($off['name']) ?><?= $isMe ? ' (Anda)' : '' ?></div>
+                                                            <div class="dt-dm-sub text-truncate"><?= !empty($off['jabatan']) ? htmlspecialchars($off['jabatan']) : ($off['is_online'] ? 'Online' : 'Offline') ?></div>
+                                                        </div>
+                                                    </a>
+                                                </li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                        <button type="button"
+                                                class="dt-more-btn"
+                                                id="toggleExtraOfficersBtn"
+                                                onclick="toggleExtraOfficers()">
+                                            <span id="toggleExtraOfficersLabel"><?= $hasActiveInExtra ? 'Sembunyikan' : 'Lainnya (' . count($extraOfficers) . ')' ?></span>
+                                            <i class="fa-solid <?= $hasActiveInExtra ? 'fa-chevron-up' : 'fa-chevron-down' ?> fs-11" id="toggleExtraOfficersIcon"></i>
+                                        </button>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>
@@ -967,8 +1154,23 @@ function setOfficerFilter(team, btnEl) {
     filterOfficersList();
 }
 
+function toggleExtraOfficers() {
+    const extraUl = document.getElementById('officersExtraUl');
+    const lbl = document.getElementById('toggleExtraOfficersLabel');
+    const icon = document.getElementById('toggleExtraOfficersIcon');
+    if (!extraUl) return;
+    const isHidden = extraUl.classList.toggle('d-none');
+    const extraCount = extraUl.querySelectorAll('.officer-item-row').length;
+    if (lbl) lbl.textContent = isHidden ? `Lainnya (${extraCount})` : 'Sembunyikan';
+    if (icon) icon.className = isHidden ? 'fa-solid fa-chevron-down fs-10' : 'fa-solid fa-chevron-up fs-10';
+}
+
 function filterOfficersList() {
     const searchVal = (document.getElementById('officerSearchInput').value || '').toLowerCase().trim();
+    const extraUl = document.getElementById('officersExtraUl');
+    if (extraUl && searchVal) {
+        extraUl.classList.remove('d-none');
+    }
     const rows = document.querySelectorAll('.officer-item-row');
 
     rows.forEach(row => {

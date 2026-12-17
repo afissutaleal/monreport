@@ -164,6 +164,47 @@
                         </button>
                     </div>
 
+                    <div class="fs-11 fw-bold text-uppercase text-muted mb-2 mt-3 d-flex align-items-center gap-1.5">
+                        <i class="fa-solid fa-circle-half-stroke text-primary"></i> Perpaduan Gelap &amp; Terang (Hybrid)
+                    </div>
+                    <div class="mr-theme-grid mb-3">
+                        <button type="button" class="mr-theme-option" data-preset="slate-hybrid" onclick="setThemePreset('slate-hybrid')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#F1F5F9;">
+                                <div class="mr-theme-swatch-rail" style="background:#18223A; border:1px solid #334155;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#18223A;"><span class="mr-theme-swatch-dot" style="background:#38BDF8;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#FFFFFF; border:1px solid #CBD5E1;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#DBEAFE;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Slate Hybrid</div>
+                                <div class="mr-theme-sub">Navigasi Gelap + Isi Terang</div>
+                            </div>
+                        </button>
+
+                        <button type="button" class="mr-theme-option" data-preset="soft-dusk" onclick="setThemePreset('soft-dusk')">
+                            <span class="mr-theme-check"><i class="fa-solid fa-check"></i></span>
+                            <div class="mr-theme-swatch" style="background:#1E293B;">
+                                <div class="mr-theme-swatch-rail" style="background:#172033; border:1px solid #334155;"></div>
+                                <div class="mr-theme-swatch-main">
+                                    <div class="mr-theme-swatch-bar" style="background:#273549;"><span class="mr-theme-swatch-dot" style="background:#818CF8;"></span></div>
+                                    <div class="mr-theme-swatch-cards">
+                                        <div class="mr-theme-swatch-card" style="background:#273549; border:1px solid #475569;"></div>
+                                        <div class="mr-theme-swatch-card" style="background:#4338CA;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mr-theme-name">Soft Dusk</div>
+                                <div class="mr-theme-sub">Gelap Lembut (Tidak Pekat)</div>
+                            </div>
+                        </button>
+                    </div>
+
                     <div class="fs-11 fw-bold text-uppercase text-muted mb-2 d-flex align-items-center gap-1.5">
                         <i class="fa-solid fa-moon text-info"></i> Tema Gelap (Dark)
                     </div>
@@ -268,6 +309,8 @@
         'emerald-breeze': { base: 'light', label: 'Emerald Fresh' },
         'warm-sand':      { base: 'light', label: 'Warm Paper' },
         'lavender-mist':  { base: 'light', label: 'Royal Violet' },
+        'slate-hybrid':   { base: 'light', label: 'Slate Hybrid' },
+        'soft-dusk':      { base: 'dark',  label: 'Soft Dusk' },
         'obsidian-dark':  { base: 'dark',  label: 'Obsidian Dark' },
         'midnight-ocean': { base: 'dark',  label: 'Midnight Ocean' },
         'forest-night':   { base: 'dark',  label: 'Forest Night' },

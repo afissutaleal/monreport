@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $pdo = getDbConnection();
         $cleanId = str_replace(' ', '', $identifier);
-        $stmt = $pdo->prepare("SELECT * FROM users WHERE (email = ? OR nip = ? OR replace(nip, ' ', '') = ?) AND status_active = 1");
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE (email = ? OR nip = ? OR replace(nip, ' ', '') = ?)");
         $stmt->execute([$identifier, $identifier, $cleanId]);
         $user = $stmt->fetch();
 
@@ -49,8 +49,142 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$themeVersion = $_COOKIE['version'] ?? 'light';
-$startBloomed = !empty($error);
+// Daily PFR Knowledge Bank (automatically rotates every day)
+$pfrKnowledgeList = [
+    [
+        'category' => 'Dasar Spektrum',
+        'icon' => 'fa-wave-square',
+        'badge' => '3 kHz – 3000 GHz',
+        'title' => 'Apa itu Spektrum Frekuensi Radio?',
+        'body' => 'Spektrum frekuensi radio adalah susunan pita frekuensi gelombang elektromagnetik di bawah 3000 GHz yang merambat di ruang bebas tanpa pemandu fisik. Karena sifatnya terbatas dan dapat digunakan lintas batas negara, spektrum dikategorikan sebagai sumber daya alam terbatas yang wajib dikelola negara.',
+        'relevance' => 'PFR bertugas mengawasi, mengukur, dan menertibkan pemanfaatan spektrum agar bebas dari gangguan dan tepat guna.'
+    ],
+    [
+        'category' => 'Regulasi Global',
+        'icon' => 'fa-globe',
+        'badge' => 'ITU-R • 3–4 Tahun Sekali',
+        'title' => 'Apa itu WRC (World Radiocommunication Conference)?',
+        'body' => 'WRC adalah konferensi tingkat dunia yang diselenggarakan oleh International Telecommunication Union (ITU) setiap 3 hingga 4 tahun sekali untuk meninjau dan merevisi Radio Regulations (RR)—perjanjian internasional yang mengatur penggunaan spektrum frekuensi radio dan orbit satelit secara global.',
+        'relevance' => 'Hasil WRC menjadi dasar pembaruan Tabel Alokasi Spektrum Frekuensi Radio (TASFR) nasional yang diawasi PFR.'
+    ],
+    [
+        'category' => 'Infrastruktur Seluler',
+        'icon' => 'fa-tower-cell',
+        'badge' => 'Akses Radio Seluler',
+        'title' => 'Apa itu BTS (Base Transceiver Station)?',
+        'body' => 'BTS adalah infrastruktur pemancar dan penerima sinyal radio yang menghubungkan perangkat seluler pengguna (HP/modem) dengan jaringan operator telekomunikasi. Setiap sektor antena BTS bekerja pada pita frekuensi tertentu (seperti 900, 1800, 2100, atau 2300 MHz) dan wajib memiliki Izin Stasiun Radio (ISR).',
+        'relevance' => 'PFR melakukan verifikasi teknis parameter BTS (frekuensi, daya pancar, azimuth) serta uji kualitas layanan (QoS).'
+    ],
+    [
+        'category' => 'Perizinan Spektrum',
+        'icon' => 'fa-file-shield',
+        'badge' => 'Legalitas Pancaran',
+        'title' => 'Mengenal ISR (Izin Stasiun Radio)',
+        'body' => 'ISR adalah izin penggunaan spektrum frekuensi radio dalam bentuk kanal frekuensi tertentu untuk setiap stasiun radio berdasarkan persyaratan teknis yang ditetapkan. Pemilik stasiun radio wajib membayar Biaya Hak Penggunaan (BHP) Frekuensi setiap tahun sebagai PNBP negara.',
+        'relevance' => 'Saat inspeksi dan penertiban, PFR mencocokkan data pancaran di lapangan dengan parameter teknis yang tertera di ISR.'
+    ],
+    [
+        'category' => 'Tata Kelola Nasional',
+        'icon' => 'fa-table-cells',
+        'badge' => 'Alokasi Pita',
+        'title' => 'Apa itu TASFR?',
+        'body' => 'Tabel Alokasi Spektrum Frekuensi Radio Indonesia (TASFR) adalah peta resmi pembagian pita frekuensi dari 8,3 kHz hingga 3000 GHz untuk berbagai dinas radiokomunikasi—seperti Dinas Tetap, Bergerak Darat, Penyiaran, Penerbangan, Maritim, hingga Satelit.',
+        'relevance' => 'TASFR menjadi rujukan utama PFR dalam menentukan apakah suatu pancaran berada di pita yang sesuai peruntukannya.'
+    ],
+    [
+        'category' => 'Penanganan Gangguan',
+        'icon' => 'fa-bolt',
+        'badge' => 'Interferensi Radio',
+        'title' => 'Jenis Gangguan (Interferensi) Frekuensi',
+        'body' => 'Interferensi terjadi ketika sinyal yang tidak diinginkan mengganggu penerimaan sinyal sah. Penyebab umumnya meliputi co-channel interference (frekuensi sama), adjacent-channel (kanal bersebelahan), spurious emission, hingga intermodulasi akibat perangkat tidak standar.',
+        'relevance' => 'PFR menangani laporan gangguan menggunakan spectrum analyzer dan teknik pelacakan arah (Direction Finding).'
+    ],
+    [
+        'category' => 'Teknik Pelacakan',
+        'icon' => 'fa-location-crosshairs',
+        'badge' => 'DF • AOA & TDOA',
+        'title' => 'Direction Finding (DF) di Lapangan',
+        'body' => 'Direction Finding adalah metode menentukan arah dan lokasi sumber pemancar radio menggunakan antena directional atau sistem sensor tetap/bergerak. Teknik modern menggabungkan Angle of Arrival (AOA) dan Time Difference of Arrival (TDOA) untuk memetakan titik koordinat pemancar secara presisi.',
+        'relevance' => 'Menjadi senjata utama tim Montib PFR saat memburu pemancar ilegal atau sumber gangguan penerbangan.'
+    ],
+    [
+        'category' => 'Transmisi Backbone',
+        'icon' => 'fa-satellite-dish',
+        'badge' => 'SHF • Point-to-Point',
+        'title' => 'Mengenal Microwave Link',
+        'body' => 'Microwave Link adalah sistem komunikasi radio titik-ke-titik (point-to-point) menggunakan gelombang mikro berfrekuensi tinggi (umumnya 6–38 GHz) untuk menghubungkan menara BTS atau antar-gedung dengan kapasitas data besar. Jalurnya wajib bebas hambatan (Line of Sight).',
+        'relevance' => 'PFR memeriksa kesesuaian frekuensi TX/RX, polarisasi, dan diameter antena parabola agar tidak saling mengganggu.'
+    ],
+    [
+        'category' => 'Keselamatan Jiwa',
+        'icon' => 'fa-plane-up',
+        'badge' => '108 – 137 MHz • Prioritas',
+        'title' => 'Proteksi Pita Penerbangan (Airband)',
+        'body' => 'Pita frekuensi 108–117,975 MHz digunakan untuk navigasi penerbangan (VOR/ILS) dan 118–137 MHz untuk komunikasi suara pilot dengan ATC. Karena menyangkut keselamatan nyawa manusia (safety of life), pita ini memiliki prioritas proteksi tertinggi terhadap segala bentuk gangguan.',
+        'relevance' => 'Harmonik atau pancaran berlebih dari radio FM (87,5–108 MHz) sering menjadi target penertiban prioritas PFR.'
+    ],
+    [
+        'category' => 'Penyiaran Radio',
+        'icon' => 'fa-radio',
+        'badge' => '87,5 – 108 MHz',
+        'title' => 'Parameter Teknis Radio Siaran FM',
+        'body' => 'Stasiun radio FM komersial maupun komunitas beroperasi pada pita VHF 87,5–108 MHz dengan lebar kanal standar 200 kHz dan deviasi frekuensi maksimum ±75 kHz. Pancaran yang melebihi batas deviasi atau menimbulkan spurious berisiko meluber ke kanal tetangga.',
+        'relevance' => 'PFR rutin memantau okupansi, deviasi, dan kesesuaian lokasi pemancar FM terhadap izin siaran.'
+    ],
+    [
+        'category' => 'Penyiaran Televisi',
+        'icon' => 'fa-tv',
+        'badge' => 'UHF • DVB-T2',
+        'title' => 'TV Digital & Digital Dividend 700 MHz',
+        'body' => 'Migrasi TV analog ke digital (Analog Switch Off) menggunakan standar DVB-T2 memungkinkan beberapa program TV disiarkan dalam satu kanal multipleks (MUX). Efisiensi ini membebaskan pita 700 MHz (Digital Dividend) untuk layanan broadband 4G/5G.',
+        'relevance' => 'PFR mengawasi kanal MUX TV Digital agar bebas dari sisa pancaran analog ilegal dan gangguan pita 700 MHz.'
+    ],
+    [
+        'category' => 'Propagasi Gelombang',
+        'icon' => 'fa-earth-asia',
+        'badge' => '3 – 30 MHz • Ionosfer',
+        'title' => 'Mengapa Pita HF Bisa Menjangkau Ribuan Km?',
+        'body' => 'Gelombang radio pada pita High Frequency (HF, 3–30 MHz) mampu memantul pada lapisan ionosfer di atmosfer bumi (sky wave). Mekanisme ini memungkinkan komunikasi jarak jauh lintas pulau dan samudra tanpa perlu satelit atau menara repeater.',
+        'relevance' => 'Di Kalimantan, pita HF masih krusial untuk komunikasi maritim, pelayaran sungai, dan daerah blankspot.'
+    ],
+    [
+        'category' => 'Standar Perangkat',
+        'icon' => 'fa-microchip',
+        'badge' => 'Sertifikasi Alat',
+        'title' => 'Pentingnya Sertifikasi Alat & Perangkat Telekomunikasi',
+        'body' => 'Setiap alat atau perangkat telekomunikasi yang dibuat, dirakit, atau dimasukkan ke Indonesia wajib memenuhi persyaratan teknis dan bersertifikat resmi. Perangkat ilegal tanpa sertifikasi kerap memancarkan sinyal liar di luar pita izin dan merusak kualitas jaringan sekitar.',
+        'relevance' => 'Dalam operasi penertiban alat, PFR memeriksa label sertifikasi dan menguji kelayakan spektrum perangkat di lapangan.'
+    ],
+    [
+        'category' => 'Identifikasi Sinyal',
+        'icon' => 'fa-wave-square',
+        'badge' => 'Kode Emisi ITU',
+        'title' => 'Membaca Kelas Emisi (Misal: 200KF8E)',
+        'body' => 'ITU mendefinisikan jenis pancaran radio dengan kode standar: 4 karakter pertama menunjukkan bandwidth (misal 200K = 200 kHz), diikuti jenis modulasi pembawa (F = FM, A = AM, G = Phase), sifat sinyal pemodulasi, dan tipe informasi yang dikirim (E = Telefoni/Suara).',
+        'relevance' => 'Pemahaman kelas emisi membantu PFR mengidentifikasi jenis sinyal saat menganalisis spektrum di receiver monitoring.'
+    ],
+    [
+        'category' => 'Pengukuran Kualitas',
+        'icon' => 'fa-signal',
+        'badge' => 'Drive Test & QoS',
+        'title' => 'Parameter Dasar Uji QoS Seluler',
+        'body' => 'Pengukuran Quality of Service (QoS) menilai kinerja nyata jaringan operator dari sisi pengguna. Indikator utamanya mencakup RSRP (kekuatan sinyal terima), SINR (rasio sinyal terhadap gangguan & derau), kecepatan unduh/unggah (throughput), serta latensi.',
+        'relevance' => 'Tim Layanan & Monitoring PFR melaksanakan drive test rutin untuk memastikan masyarakat mendapat layanan prima.'
+    ],
+    [
+        'category' => 'Badan Dunia',
+        'icon' => 'fa-landmark',
+        'badge' => 'ITU Region 3',
+        'title' => 'Mengenal ITU dan Pembagian Wilayah Dunia',
+        'body' => 'ITU membagi dunia ke dalam 3 wilayah alokasi frekuensi: Region 1 (Eropa, Afrika, Timur Tengah), Region 2 (Amerika), dan Region 3 (Asia-Pasifik termasuk Indonesia). Pembagian ini mempertimbangkan perbedaan kebutuhan layanan dan geografi antar-benua.',
+        'relevance' => 'Koordinasi lintas batas di Kalimantan (Indonesia–Malaysia) mengacu pada ketentuan ITU Region 3.'
+    ]
+];
+
+// Deterministic daily index based on server date (Asia/Makassar / local date)
+$daysSinceEpoch = (int) floor(strtotime(date('Y-m-d')) / 86400);
+$dailyIndex = $daysSinceEpoch % count($pfrKnowledgeList);
+$todayDateLabel = date('d M Y');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -58,31 +192,30 @@ $startBloomed = !empty($error);
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Portal Akses - MONREPORT Balmon Samarinda</title>
+    <title>Masuk - MONREPORT Balmon Samarinda</title>
     <link rel="shortcut icon" type="image/png" href="assets/images/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
-            /* Natural Botanical Plant Palette (No Neon) */
-            --bg-mist-top: #edf4ee;
-            --bg-mist-mid: #ddebe0;
-            --bg-mist-bot: #cfe2d3;
-            --leaf-dark: #1b4332;
-            --leaf-forest: #2d6a4f;
-            --leaf-mid: #40916c;
-            --leaf-sage: #52796f;
-            --leaf-soft: #74a57f;
-            --leaf-pale: #b7d3be;
-            --terracotta: #c26d3a;
-            --terracotta-dark: #9c4f24;
-            --sun-warm: #e9b44c;
-            --card-bg: rgba(255, 255, 255, 0.92);
-            --card-border: rgba(45, 106, 79, 0.16);
-            --ink-main: #183024;
-            --ink-muted: #527060;
+            --page-bg: #f3f5ff;
+            --card-white: #ffffff;
+            --teal-primary: #4f46e5;
+            --teal-primary-hover: #4338ca;
+            --teal-deep: #312e81;
+            --teal-mid: #6366f1;
+            --accent-yellow: #fbbf24;
+            --accent-yellow-hover: #f59e0b;
+            --ink-dark: #1e1b4b;
+            --ink-body: #475569;
+            --ink-muted: #7c859e;
+            --border-light: #e2e6f3;
+            --border-focus: #4f46e5;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --danger-text: #b91c1c;
         }
 
         * {
@@ -94,851 +227,962 @@ $startBloomed = !empty($error);
         html, body {
             min-height: 100%;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-mist-top);
-            color: var(--ink-main);
-            overflow-x: hidden;
+            background: var(--page-bg);
+            color: var(--ink-dark);
+            -webkit-font-smoothing: antialiased;
         }
 
         ::selection {
-            background: var(--leaf-forest);
+            background: var(--teal-primary);
             color: #ffffff;
         }
 
-        /* Lush Botanical Garden Stage */
-        .garden-stage {
+        .login-viewport {
             position: relative;
             min-height: 100vh;
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 28px 16px 36px;
-            background:
-                radial-gradient(circle at 50% 18%, rgba(255, 248, 225, 0.85) 0%, transparent 55%),
-                linear-gradient(180deg, var(--bg-mist-top) 0%, var(--bg-mist-mid) 55%, var(--bg-mist-bot) 100%);
+            padding: 24px 18px;
             overflow: hidden;
-            transition: background 0.8s ease;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(236, 72, 153, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.1) 0%, transparent 55%),
+                var(--page-bg);
         }
 
-        /* Subtle Sun Rays in Morning Garden */
-        .garden-sun {
+        /* Spectrum Analyzer Grid & Interactive Cursor Glow */
+        .bg-spectrum-grid {
             position: fixed;
-            top: -90px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 480px;
-            height: 480px;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(to right, rgba(99, 102, 241, 0.065) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.065) 1px, transparent 1px);
+            background-size: 44px 44px;
+        }
+
+        .bg-cursor-glow {
+            position: fixed;
+            width: 340px;
+            height: 340px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(233, 180, 76, 0.24) 0%, rgba(233, 180, 76, 0.06) 45%, transparent 70%);
             pointer-events: none;
             z-index: 1;
-            transition: transform 0.9s ease, opacity 0.9s ease;
-            opacity: 0.55;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(236, 72, 153, 0.12) 40%, transparent 72%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
         }
 
-        body.garden-bloomed .garden-sun {
-            opacity: 1;
-            transform: translateX(-50%) scale(1.18);
-        }
-
-        /* Animated Background Botanical Plants (Monstera, Palem, Pisang-pisangan) */
-        .botanical-layer {
+        .bg-touch-ripple {
             position: fixed;
-            inset: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
             pointer-events: none;
-            z-index: 2;
+            z-index: 1;
+            transform: translate(-50%, -50%) scale(0.4);
+            border: 2px solid rgba(99, 102, 241, 0.45);
+            box-shadow: 0 0 14px rgba(236, 72, 153, 0.25);
+            animation: bgRippleOut 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes bgRippleOut {
+            0%   { transform: translate(-50%, -50%) scale(0.4); opacity: 0.85; }
+            100% { transform: translate(-50%, -50%) scale(5.2); opacity: 0; }
+        }
+
+        /* Main Split Card Container */
+        .split-card {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 1040px;
+            min-height: 600px;
+            background: var(--card-white);
+            border-radius: 20px;
+            box-shadow:
+                0 24px 60px rgba(49, 46, 129, 0.14),
+                0 4px 16px rgba(49, 46, 129, 0.06);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             overflow: hidden;
         }
 
-        @keyframes swaySlow {
-            0%, 100% { transform: rotate(-2.5deg) translateY(0); }
-            50% { transform: rotate(2.8deg) translateY(-3px); }
-        }
-
-        @keyframes swayReverse {
-            0%, 100% { transform: rotate(2.5deg) translateY(0); }
-            50% { transform: rotate(-2.8deg) translateY(-3px); }
-        }
-
-        @keyframes swayPalm {
-            0%, 100% { transform: rotate(-3.5deg); }
-            50% { transform: rotate(3.2deg); }
-        }
-
-        .plant-monstera-left {
-            position: absolute;
-            left: -28px;
-            bottom: -18px;
-            width: clamp(190px, 26vw, 340px);
-            transform-origin: bottom left;
-            animation: swaySlow 6.5s ease-in-out infinite;
-            opacity: 0.88;
-            transition: transform 0.8s ease, opacity 0.8s ease;
-        }
-
-        .plant-palm-right {
-            position: absolute;
-            right: -30px;
-            bottom: -20px;
-            width: clamp(200px, 28vw, 360px);
-            transform-origin: bottom right;
-            animation: swayPalm 7.2s ease-in-out infinite;
-            opacity: 0.9;
-        }
-
-        .plant-banana-top-left {
-            position: absolute;
-            left: -35px;
-            top: -20px;
-            width: clamp(160px, 22vw, 290px);
-            transform-origin: top left;
-            animation: swayReverse 8s ease-in-out infinite;
-            opacity: 0.72;
-        }
-
-        .plant-heliconia-top-right {
-            position: absolute;
-            right: -35px;
-            top: -15px;
-            width: clamp(160px, 21vw, 280px);
-            transform-origin: top right;
-            animation: swaySlow 7.6s ease-in-out infinite;
-            opacity: 0.72;
-        }
-
-        .plant-fern-bottom-center {
-            position: absolute;
-            left: 50%;
-            bottom: -16px;
-            transform: translateX(-50%);
-            width: clamp(280px, 46vw, 540px);
-            opacity: 0.55;
-        }
-
-        /* CENTERPIECE: Interactive Watering Scene (Before Login Card Opens) */
-        .center-garden-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 25;
+        /* LEFT PANEL: Clean White Login Form */
+        .left-panel {
+            padding: 40px 52px 32px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 24px 18px;
-            background: rgba(237, 244, 238, 0.52);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
-        }
-
-        body.garden-bloomed .center-garden-overlay {
-            opacity: 0;
-            visibility: hidden;
-            transform: scale(1.04);
-            pointer-events: none;
-        }
-
-        .garden-welcome-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 15px;
-            border-radius: 999px;
-            background: rgba(45, 106, 79, 0.12);
-            border: 1px solid rgba(45, 106, 79, 0.28);
-            color: var(--leaf-dark);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            margin-bottom: 14px;
-        }
-
-        .center-garden-overlay h2 {
-            font-family: 'Comfortaa', sans-serif;
-            font-size: clamp(22px, 4vw, 32px);
-            font-weight: 700;
-            color: var(--leaf-dark);
-            margin-bottom: 8px;
-            letter-spacing: -0.02em;
-        }
-
-        .center-garden-overlay p {
-            max-width: 440px;
-            font-size: 13.5px;
-            line-height: 1.6;
-            color: var(--ink-muted);
-            margin-bottom: 18px;
-        }
-
-        /* Center Interactive Pot + Watering Can Stage */
-        .center-pot-trigger {
+            justify-content: space-between;
+            background: var(--card-white);
             position: relative;
-            background: rgba(255, 255, 255, 0.72);
-            border: 1.5px solid rgba(45, 106, 79, 0.22);
-            border-radius: 32px;
-            padding: 18px 28px 16px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            box-shadow: 0 18px 42px -12px rgba(27, 67, 50, 0.18);
-            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-            margin-bottom: 20px;
+            z-index: 2;
         }
 
-        .center-pot-trigger:hover {
-            transform: translateY(-3px);
-            border-color: var(--leaf-forest);
-            box-shadow: 0 22px 48px -12px rgba(27, 67, 50, 0.25);
-        }
-
-        .center-pot-svg {
-            width: 170px;
-            height: 145px;
-            overflow: visible;
-        }
-
-        .can-group {
-            transform-origin: 120px 36px;
-            animation: canHover 2.8s ease-in-out infinite;
-            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        @keyframes canHover {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-4px) rotate(-4deg); }
-        }
-
-        .center-pot-trigger.is-watering .can-group,
-        body.garden-bloomed .can-group {
-            animation: none;
-            transform: rotate(-28deg) translate(-8px, 6px);
-        }
-
-        .center-drops {
-            opacity: 0;
-            transition: opacity 0.2s ease;
-        }
-
-        .center-pot-trigger.is-watering .center-drops {
-            opacity: 1;
-        }
-
-        @keyframes dropPour {
-            0% { transform: translateY(0); opacity: 0.95; }
-            100% { transform: translateY(26px); opacity: 0; }
-        }
-
-        .center-pot-trigger.is-watering .cd1 { animation: dropPour 0.48s ease-in infinite; }
-        .center-pot-trigger.is-watering .cd2 { animation: dropPour 0.48s ease-in infinite 0.16s; }
-        .center-pot-trigger.is-watering .cd3 { animation: dropPour 0.48s ease-in infinite 0.3s; }
-
-        .sprout-grow {
-            transform-origin: 72px 104px;
-            transform: scale(0.75);
-            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .center-pot-trigger.is-watering .sprout-grow,
-        body.garden-bloomed .sprout-grow {
-            transform: scale(1.12);
-        }
-
-        .bloom-petals {
-            transform-origin: 72px 52px;
-            transform: scale(0);
-            opacity: 0;
-            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s, opacity 0.4s ease 0.15s;
-        }
-
-        .center-pot-trigger.is-watering .bloom-petals,
-        body.garden-bloomed .bloom-petals {
-            transform: scale(1);
-            opacity: 1;
-        }
-
-        .water-cta-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            padding: 13px 28px;
-            border-radius: 999px;
-            border: none;
-            background: linear-gradient(135deg, var(--leaf-forest) 0%, var(--leaf-dark) 100%);
-            color: #ffffff;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 12px 28px rgba(27, 67, 50, 0.28);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .water-cta-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 16px 34px rgba(27, 67, 50, 0.36);
-        }
-
-        /* CENTERED SINGLE-COLUMN BOTANICAL LOGIN CARD (Completely New Layout!) */
-        .login-card-wrap {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            max-width: 455px;
-            opacity: 0;
-            transform: translateY(20px) scale(0.96);
-            filter: blur(4px);
-            pointer-events: none;
-            transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        body.garden-bloomed .login-card-wrap {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            filter: blur(0);
-            pointer-events: auto;
-        }
-
-        .botanical-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--card-border);
-            border-radius: 28px;
-            padding: 32px 30px 26px;
-            box-shadow:
-                0 24px 60px -16px rgba(27, 67, 50, 0.22),
-                0 0 0 1px rgba(255, 255, 255, 0.6) inset;
-        }
-
-        .card-brand-head {
-            text-align: center;
-            margin-bottom: 22px;
-        }
-
-        .brand-emblem {
-            width: 60px;
-            height: 60px;
-            margin: 0 auto 12px;
-            border-radius: 18px;
-            background: #ffffff;
-            border: 1px solid rgba(45, 106, 79, 0.16);
-            padding: 7px;
+        .brand-row {
             display: flex;
             align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 20px rgba(27, 67, 50, 0.1);
-        }
-
-        .brand-emblem img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .card-brand-head h1 {
-            font-family: 'Comfortaa', sans-serif;
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--leaf-dark);
-            letter-spacing: 0.01em;
-            margin-bottom: 4px;
-        }
-
-        .card-brand-head .sub-unit {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--leaf-forest);
-            letter-spacing: 0.06em;
-        }
-
-        .card-brand-head .leaf-divider {
-            display: flex;
-            align-items: center;
-            justify-content: center;
             gap: 10px;
-            margin-top: 14px;
-            color: var(--leaf-soft);
-            font-size: 12px;
         }
 
-        .card-brand-head .leaf-divider::before,
-        .card-brand-head .leaf-divider::after {
-            content: '';
-            height: 1px;
-            width: 56px;
-            background: linear-gradient(90deg, transparent, rgba(45, 106, 79, 0.28), transparent);
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            object-fit: contain;
+            background: #eef2ff;
+            padding: 4px;
+            border: 1px solid rgba(79, 70, 229, 0.18);
         }
 
-        .alert-botanical {
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--ink-dark);
+        }
+
+        .brand-sub {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--teal-primary);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .form-section {
+            margin: auto 0;
+            padding: 24px 0 18px;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--ink-dark);
+            letter-spacing: -0.025em;
+            margin-bottom: 6px;
+        }
+
+        .welcome-subtitle {
+            font-size: 13.5px;
+            color: var(--ink-muted);
+            margin-bottom: 26px;
+        }
+
+        .alert-error {
             display: flex;
             align-items: center;
             gap: 10px;
             padding: 11px 14px;
-            border-radius: 14px;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #b91c1c;
+            border-radius: 10px;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger-text);
             font-size: 13px;
             font-weight: 600;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
-        .field-group {
-            margin-bottom: 15px;
-        }
-
-        .field-label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--leaf-dark);
-            margin-bottom: 6px;
-        }
-
-        .input-shell {
+        /* Outlined Floating-Inside Input Box (matching reference image) */
+        .input-box {
             position: relative;
+            border: 1.5px solid var(--border-light);
+            border-radius: 10px;
+            padding: 9px 14px 10px;
+            margin-bottom: 14px;
+            background: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(15, 104, 88, 0.1);
+        }
+
+        .input-box label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ink-muted);
+            margin-bottom: 3px;
+            letter-spacing: 0.01em;
+        }
+
+        .input-row {
             display: flex;
             align-items: center;
-            background: #f8fbf8;
-            border: 1.5px solid #cde0d1;
-            border-radius: 14px;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            gap: 8px;
         }
 
-        .input-shell:focus-within {
-            background: #ffffff;
-            border-color: var(--leaf-forest);
-            box-shadow: 0 0 0 3.5px rgba(45, 106, 79, 0.14);
-        }
-
-        .input-icon {
-            padding: 0 11px 0 14px;
-            color: var(--leaf-forest);
-            font-size: 14px;
-        }
-
-        .input-shell input {
+        .input-box input {
             width: 100%;
-            background: transparent;
             border: none;
             outline: none;
-            color: var(--ink-main);
+            background: transparent;
             font-family: inherit;
-            font-size: 13.5px;
-            font-weight: 500;
-            padding: 12px 12px 12px 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-dark);
         }
 
-        .input-shell input::placeholder {
-            color: #849c8d;
+        .input-box input::placeholder {
+            color: #b4c2bc;
+            font-weight: 400;
         }
 
         .toggle-pw-btn {
-            background: none;
             border: none;
-            color: #6b8775;
-            padding: 0 14px;
+            background: transparent;
+            color: var(--ink-muted);
             cursor: pointer;
+            padding: 2px 4px;
             font-size: 14px;
-            transition: color 0.2s ease;
+            transition: color 0.15s ease;
         }
 
         .toggle-pw-btn:hover {
-            color: var(--leaf-dark);
+            color: var(--teal-primary);
         }
 
-        .btn-submit {
-            width: 100%;
-            margin-top: 6px;
-            padding: 13px 20px;
-            border: none;
-            border-radius: 14px;
-            background: linear-gradient(135deg, var(--leaf-mid) 0%, var(--leaf-forest) 55%, var(--leaf-dark) 100%);
-            color: #ffffff;
-            font-family: inherit;
-            font-size: 13.5px;
-            font-weight: 800;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            box-shadow: 0 10px 24px rgba(27, 67, 50, 0.26);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .btn-submit:hover {
-            transform: translateY(-1.5px);
-            box-shadow: 0 14px 28px rgba(27, 67, 50, 0.34);
-        }
-
-        /* Collapsible Quick Demo Helper */
-        .demo-section {
-            margin-top: 18px;
-            padding-top: 14px;
-            border-top: 1px solid rgba(45, 106, 79, 0.14);
-        }
-
-        .demo-toggle {
-            width: 100%;
-            background: #f2f7f3;
-            border: 1px solid #cde0d1;
-            border-radius: 12px;
-            padding: 9px 12px;
-            color: var(--leaf-dark);
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
+        /* Remember & Help Row */
+        .options-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            cursor: pointer;
-            transition: border-color 0.2s ease, background-color 0.2s ease;
+            margin: 6px 0 22px;
+            font-size: 12.5px;
         }
 
-        .demo-toggle:hover {
-            border-color: var(--leaf-forest);
-            background: #e7f2ea;
+        .remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--ink-body);
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .remember-label input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--teal-primary);
+            cursor: pointer;
+        }
+
+        .forgot-btn {
+            border: none;
+            background: transparent;
+            color: #d9534f;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .forgot-btn:hover {
+            text-decoration: underline;
+        }
+
+        .forgot-hint {
+            display: none;
+            margin-top: -12px;
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .forgot-hint.show {
+            display: block;
+        }
+
+        /* Action Buttons Stack (Primary on top, Secondary below) */
+        .action-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 44px;
+            border: none;
+            border-radius: 9px;
+            background: var(--teal-primary);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+            box-shadow: 0 6px 16px rgba(15, 104, 88, 0.24);
+        }
+
+        .btn-login:hover {
+            background: var(--teal-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            height: 42px;
+            border: 1.5px solid #cfd9d4;
+            border-radius: 9px;
+            background: #ffffff;
+            color: var(--ink-dark);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--teal-primary);
+            color: var(--teal-primary);
+            background: #f6fbf9;
+        }
+
+        /* Quick Demo Drawer */
+        .demo-drawer {
+            display: none;
+            margin-top: 14px;
+            padding: 10px;
+            border-radius: 10px;
+            background: #f6f9f7;
+            border: 1px solid var(--border-light);
+        }
+
+        .demo-drawer.open {
+            display: block;
+        }
+
+        .demo-drawer-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
         }
 
         .demo-list {
-            display: none;
-            grid-template-columns: 1fr;
-            gap: 6px;
-            margin-top: 9px;
-        }
-
-        .demo-list.open {
-            display: grid;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-height: 155px;
+            overflow-y: auto;
         }
 
         .demo-chip {
             width: 100%;
             text-align: left;
-            padding: 8px 11px;
-            border-radius: 10px;
-            background: #f8fbf8;
-            border: 1px solid #d7e6da;
-            color: var(--ink-main);
+            padding: 7px 10px;
+            border-radius: 7px;
+            border: 1px solid #e1eae5;
+            background: #ffffff;
+            color: var(--ink-dark);
             font-family: inherit;
-            font-size: 11.5px;
+            font-size: 12px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: border-color 0.15s ease, background 0.15s ease;
         }
 
         .demo-chip:hover {
-            border-color: var(--leaf-forest);
-            background: #e9f4ec;
-            transform: translateX(2px);
+            border-color: var(--teal-primary);
+            background: #eef7f4;
         }
 
         .demo-chip strong {
-            color: var(--leaf-forest);
+            color: var(--teal-primary);
         }
 
-        /* Card Footer */
-        .card-footer {
-            margin-top: 18px;
+        .left-footer {
+            font-size: 11.5px;
+            color: var(--ink-muted);
+            line-height: 1.5;
             padding-top: 12px;
-            border-top: 1px solid rgba(45, 106, 79, 0.12);
+            border-top: 1px solid #f0f3f1;
+        }
+
+        /* CENTER DIVIDER BADGE (Yellow Circle on Split Seam) */
+        .center-seam-btn {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 4px solid #ffffff;
+            background: var(--accent-yellow);
+            color: #ffffff;
             display: flex;
-            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .center-seam-btn:hover {
+            background: var(--accent-yellow-hover);
+            transform: translate(-50%, -50%) scale(1.08);
+        }
+
+        .center-seam-btn i {
+            font-size: 13px;
+            margin-left: 2px;
+        }
+
+        /* RIGHT PANEL: Colorful Cheerful Daily PFR Knowledge Panel */
+        .right-panel {
+            position: relative;
+            padding: 36px 42px 32px 52px;
+            background:
+                radial-gradient(circle at 85% 18%, rgba(56, 189, 248, 0.45) 0%, transparent 48%),
+                radial-gradient(circle at 18% 85%, rgba(251, 191, 36, 0.28) 0%, transparent 45%),
+                linear-gradient(140deg, #4338ca 0%, #7c3aed 48%, #db2777 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        /* Animated Frequency Watermark & Live Spectrum Bars */
+        .spectrum-watermark {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.24;
+            z-index: 1;
+        }
+
+        @keyframes rfPulseRing {
+            0%   { transform: scale(0.88); opacity: 0.75; }
+            50%  { transform: scale(1.06); opacity: 0.35; }
+            100% { transform: scale(0.88); opacity: 0.75; }
+        }
+
+        @keyframes rfWaveSlide {
+            0%   { transform: translateX(0px); }
+            100% { transform: translateX(-150px); }
+        }
+
+        .rf-ring {
+            transform-origin: 380px 140px;
+            animation: rfPulseRing 4.2s ease-in-out infinite;
+        }
+        .rf-ring-2 { animation-delay: 0.8s; }
+        .rf-ring-3 { animation-delay: 1.6s; }
+
+        .rf-wave-flow {
+            animation: rfWaveSlide 6s linear infinite;
+        }
+
+        /* Colorful Dancing Spectrum Equalizer Bars */
+        .rf-eq-bars {
+            position: absolute;
+            left: 48px;
+            right: 42px;
+            bottom: 72px;
+            height: 46px;
+            display: flex;
+            align-items: flex-end;
+            gap: 5px;
+            pointer-events: none;
+            opacity: 0.32;
+            z-index: 1;
+        }
+
+        @keyframes eqDance {
+            0%, 100% { transform: scaleY(0.28); }
+            50%      { transform: scaleY(1); }
+        }
+
+        .rf-eq-bar {
+            flex: 1;
+            height: 100%;
+            border-radius: 4px 4px 0 0;
+            transform-origin: bottom center;
+            animation: eqDance 1.3s ease-in-out infinite;
+        }
+
+        .knowledge-top {
+            position: relative;
+            z-index: 2;
+            display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            font-size: 11px;
-            color: var(--ink-muted);
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
-        .footer-link-btn {
-            background: none;
-            border: none;
-            color: var(--leaf-forest);
-            font-family: inherit;
+        .daily-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.11);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             font-size: 11.5px;
             font-weight: 600;
+            color: #e6f4ef;
+            backdrop-filter: blur(6px);
+        }
+
+        .daily-pill .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-yellow);
+            box-shadow: 0 0 8px rgba(245, 183, 22, 0.8);
+        }
+
+        .date-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.72);
+            background: rgba(0, 0, 0, 0.22);
+            padding: 5px 10px;
+            border-radius: 7px;
+        }
+
+        .knowledge-card {
+            position: relative;
+            z-index: 2;
+            margin: auto 0;
+            padding: 24px 0;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .knowledge-card.is-switching {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        .k-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .k-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(245, 183, 22, 0.16);
+            border: 1px solid rgba(245, 183, 22, 0.35);
+            color: var(--accent-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .k-category {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #bae6fd;
+        }
+
+        .k-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.75);
+            margin-top: 2px;
+        }
+
+        .k-title {
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1.28;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 14px;
+        }
+
+        .k-body {
+            font-size: 14px;
+            line-height: 1.68;
+            color: rgba(235, 245, 241, 0.88);
+            margin-bottom: 18px;
+        }
+
+        .k-relevance {
+            padding: 13px 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 3px solid var(--accent-yellow);
+            font-size: 12.8px;
+            line-height: 1.55;
+            color: #e9f5f0;
+        }
+
+        .k-relevance strong {
+            color: var(--accent-yellow);
+            font-weight: 700;
+        }
+
+        /* Bottom Navigation Arrows (matching reference image bottom-right) */
+        .knowledge-bottom {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 12px;
+        }
+
+        .k-counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-tag {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(245, 183, 22, 0.2);
+            color: var(--accent-yellow);
+            border: 1px solid rgba(245, 183, 22, 0.35);
+        }
+
+        .today-tag.hidden {
+            display: none;
+        }
+
+        .nav-arrows {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-arrow-btn {
+            width: 38px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            transition: color 0.2s ease;
+            justify-content: center;
+            font-size: 13px;
+            transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
         }
 
-        .footer-link-btn:hover {
-            color: var(--leaf-dark);
-            text-decoration: underline;
+        .nav-arrow-btn.primary-arrow {
+            background: #ffffff;
+            color: var(--teal-deep);
+            border-color: #ffffff;
         }
 
-        @media (max-width: 575.98px) {
-            .garden-stage {
-                padding: 18px 12px 28px;
+        .nav-arrow-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .nav-arrow-btn.primary-arrow:hover {
+            background: var(--accent-yellow);
+            border-color: var(--accent-yellow);
+            color: var(--teal-deep);
+        }
+
+        /* Responsive Mobile / Tablet */
+        @media (max-width: 860px) {
+            .split-card {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+                min-height: auto;
             }
-            .botanical-card {
-                padding: 24px 18px 20px;
-                border-radius: 22px;
+
+            .left-panel {
+                padding: 32px 26px 26px;
             }
-            .plant-monstera-left {
-                width: 150px;
-                left: -34px;
-                bottom: -24px;
-                opacity: 0.72;
+
+            .center-seam-btn {
+                display: none;
             }
-            .plant-palm-right {
-                width: 155px;
-                right: -34px;
-                bottom: -24px;
-                opacity: 0.72;
+
+            .right-panel {
+                padding: 28px 26px 26px;
             }
-            .plant-banana-top-left,
-            .plant-heliconia-top-right {
-                width: 125px;
-                opacity: 0.55;
-            }
-            .card-footer {
-                flex-direction: column;
-                align-items: flex-start;
+
+            .k-title {
+                font-size: 20px;
             }
         }
     </style>
 </head>
-<body class="<?= $startBloomed ? 'garden-bloomed' : '' ?>" data-theme-version="<?= htmlspecialchars($themeVersion) ?>">
+<body>
+    <main class="login-viewport" id="loginViewport">
+        <!-- Interactive Spectrum Grid + Cursor Touch Layer -->
+        <div class="bg-spectrum-grid" aria-hidden="true"></div>
+        <div class="bg-cursor-glow" id="bgCursorGlow" aria-hidden="true"></div>
 
-    <div class="garden-sun"></div>
-
-    <!-- Animated Tropical Plants Background (Monstera, Palem, Pisang-pisangan, Pakis) -->
-    <div class="botanical-layer" aria-hidden="true">
-        <!-- Top-Left: Pisang-pisangan (Banana / Heliconia Leaves) -->
-        <svg class="plant-banana-top-left" viewBox="0 0 240 220" fill="none">
-            <path d="M-10 -10 C40 40, 120 70, 185 135 C120 125, 50 95, -10 25 Z" fill="#40916c"/>
-            <path d="M-10 -10 C50 20, 145 30, 215 68 C145 78, 65 65, -10 10 Z" fill="#2d6a4f"/>
-            <path d="M-10 35 C30 85, 85 130, 125 190 C70 165, 20 115, -10 55 Z" fill="#52796f"/>
-            <path d="M0 0 C60 40, 125 75, 185 135" stroke="#b7d3be" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-            <path d="M0 0 C75 25, 145 45, 215 68" stroke="#b7d3be" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-        </svg>
-
-        <!-- Top-Right: Heliconia / Pisang-pisangan Merah-Hijau -->
-        <svg class="plant-heliconia-top-right" viewBox="0 0 240 220" fill="none">
-            <path d="M250 -10 C190 35, 110 60, 45 120 C115 115, 185 85, 250 25 Z" fill="#2d6a4f"/>
-            <path d="M250 25 C195 75, 130 120, 85 185 C145 160, 205 110, 250 55 Z" fill="#40916c"/>
-            <path d="M125 75 C115 95, 105 110, 92 125 C112 122, 125 112, 135 95 Z" fill="#c26d3a"/>
-            <path d="M110 96 C100 116, 92 128, 82 142 C100 138, 112 126, 120 110 Z" fill="#e07a47"/>
-        </svg>
-
-        <!-- Bottom-Left: Monstera Deliciosa -->
-        <svg class="plant-monstera-left" viewBox="0 0 260 250" fill="none">
-            <!-- Stem -->
-            <path d="M20 260 Q65 180 125 115" stroke="#1b4332" stroke-width="7" stroke-linecap="round"/>
-            <path d="M10 260 Q50 210 75 165" stroke="#2d6a4f" stroke-width="5.5" stroke-linecap="round"/>
-            <!-- Large Fenestrated Monstera Leaf -->
-            <path d="M125 115 C95 65, 130 22, 178 36 C215 47, 232 95, 204 135 C190 155, 165 168, 145 164 C132 152, 130 135, 125 115 Z" fill="#2d6a4f"/>
-            <!-- Split fenestrations -->
-            <path d="M150 62 L188 70 M155 92 L205 102 M148 122 L192 130" stroke="#ddebe0" stroke-width="6" stroke-linecap="round"/>
-            <!-- Secondary Monstera Leaf -->
-            <path d="M75 165 C35 145, 25 105, 58 88 C88 73, 122 96, 115 135 C110 156, 92 168, 75 165 Z" fill="#40916c"/>
-            <path d="M58 112 L86 122 M64 135 L95 142" stroke="#ddebe0" stroke-width="5" stroke-linecap="round"/>
-            <!-- Small Terracotta Pot Accent -->
-            <ellipse cx="42" cy="240" rx="45" ry="18" fill="#1b4332" opacity="0.35"/>
-        </svg>
-
-        <!-- Bottom-Right: Palem Tropis (Palm Fronds) -->
-        <svg class="plant-palm-right" viewBox="0 0 270 260" fill="none">
-            <!-- Main Arching Palm Frond 1 -->
-            <path d="M245 260 Q205 155 110 75" stroke="#1b4332" stroke-width="5" stroke-linecap="round"/>
-            <path d="M195 170 C165 155, 135 165, 115 182 C145 180, 175 178, 195 170 Z" fill="#2d6a4f"/>
-            <path d="M175 142 C140 122, 108 130, 86 148 C118 148, 150 148, 175 142 Z" fill="#40916c"/>
-            <path d="M152 115 C115 95, 82 102, 62 120 C95 122, 126 120, 152 115 Z" fill="#2d6a4f"/>
-            <path d="M130 92 C98 72, 68 76, 52 94 C80 96, 106 96, 130 92 Z" fill="#52796f"/>
-            <!-- Secondary Frond 2 -->
-            <path d="M250 260 Q235 175 185 110" stroke="#2d6a4f" stroke-width="4.5" stroke-linecap="round"/>
-            <path d="M225 185 C205 160, 180 155, 160 164 C185 172, 205 180, 225 185 Z" fill="#40916c"/>
-            <path d="M210 150 C188 122, 162 116, 144 126 C168 135, 190 144, 210 150 Z" fill="#52796f"/>
-            <path d="M196 122 C178 96, 156 90, 140 100 C160 108, 178 116, 196 122 Z" fill="#74a57f"/>
-        </svg>
-
-        <!-- Bottom-Center: Soft Ferns / Pakis -->
-        <svg class="plant-fern-bottom-center" viewBox="0 0 420 90" fill="none">
-            <path d="M40 90 Q110 45 180 80 Q115 78 40 90 Z" fill="#52796f"/>
-            <path d="M380 90 Q310 45 240 80 Q305 78 380 90 Z" fill="#40916c"/>
-            <path d="M130 90 Q210 35 290 90 Z" fill="#74a57f" opacity="0.65"/>
-        </svg>
-    </div>
-
-    <!-- CENTERPIECE: Interactive Siram Tanaman Scene -->
-    <div class="center-garden-overlay" id="centerGardenOverlay">
-        <div class="garden-welcome-badge">
-            <i class="fa-solid fa-leaf"></i> TAMAN DIGITAL • BALMON KELAS I SAMARINDA
-        </div>
-        <h2>Siram Tanaman &amp; Buka Portal</h2>
-        <p>Sentuh pot tanaman atau tombol di bawah untuk menyiram tunas di tengah taman dan membuka portal MONREPORT.</p>
-
-        <button type="button" class="center-pot-trigger" id="centerPotBtn" onclick="waterCenterGarden()" aria-label="Siram tanaman untuk membuka portal login">
-            <svg class="center-pot-svg" viewBox="0 0 165 145" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Ground Shadow -->
-                <ellipse cx="72" cy="134" rx="40" ry="6" fill="#1b4332" opacity="0.16"/>
-
-                <!-- Terracotta Pot -->
-                <path d="M46 104h52l-6 26a4 4 0 0 1-4 3H56a4 4 0 0 1-4-3l-6-26z" fill="#c26d3a"/>
-                <rect x="42" y="97" width="60" height="9" rx="4.5" fill="#d9824c"/>
-                <ellipse cx="72" cy="97" rx="23" ry="3.5" fill="#5c2d12" opacity="0.55"/>
-
-                <!-- Growing Center Monstera/Sprout -->
-                <g class="sprout-grow">
-                    <path d="M72 97V60" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
-                    <!-- Left Leaf -->
-                    <path d="M72 82C54 82 43 69 48 58C59 58 69 67 72 82Z" fill="#40916c"/>
-                    <path d="M54 66L65 73" stroke="#ddebe0" stroke-width="2" stroke-linecap="round"/>
-                    <!-- Right Leaf -->
-                    <path d="M72 76C90 76 101 63 96 52C85 52 75 61 72 76Z" fill="#2d6a4f"/>
-                    <path d="M90 60L79 67" stroke="#ddebe0" stroke-width="2" stroke-linecap="round"/>
-                </g>
-
-                <!-- Blooming Flower when watered -->
-                <g class="bloom-petals">
-                    <circle cx="72" cy="46" r="6" fill="#e9b44c"/>
-                    <circle cx="65" cy="51" r="5" fill="#52796f"/>
-                    <circle cx="79" cy="51" r="5" fill="#40916c"/>
-                    <circle cx="72" cy="56" r="5" fill="#74a57f"/>
-                    <circle cx="72" cy="51" r="3.5" fill="#fef08a"/>
-                </g>
-
-                <!-- Watering Can Positioned Above Center-Right -->
-                <g class="can-group">
-                    <path d="M136 22c8 0 12 6 12 13s-4 11-12 11" stroke="#40916c" stroke-width="4" stroke-linecap="round" fill="none"/>
-                    <path d="M110 32L93 20" stroke="#2d6a4f" stroke-width="4.5" stroke-linecap="round"/>
-                    <ellipse cx="91.5" cy="19" rx="3" ry="4.5" transform="rotate(-35 91.5 19)" fill="#74a57f"/>
-                    <rect x="110" y="20" width="28" height="26" rx="6" fill="#2d6a4f"/>
-                    <rect x="115" y="20" width="18" height="5" rx="2.5" fill="#74a57f"/>
-                </g>
-
-                <!-- Falling Water Droplets -->
-                <g class="center-drops">
-                    <path class="cd1" d="M84 30c0 3-2.2 5-2.2 5S79.6 33 79.6 30a2.2 2.2 0 0 1 4.4 0z" fill="#38bdf8"/>
-                    <path class="cd2" d="M77 38c0 3-2.2 5-2.2 5S72.6 41 72.6 38a2.2 2.2 0 0 1 4.4 0z" fill="#0ea5e9"/>
-                    <path class="cd3" d="M87 42c0 3-2.2 5-2.2 5S82.6 45 82.6 42a2.2 2.2 0 0 1 4.4 0z" fill="#38bdf8"/>
-                </g>
-            </svg>
-        </button>
-
-        <button type="button" class="water-cta-btn" onclick="waterCenterGarden()">
-            <i class="fa-solid fa-droplet"></i>
-            <span>Siram Tanaman &amp; Masuk</span>
-        </button>
-    </div>
-
-    <!-- MAIN STAGE: Centered Single-Column Botanical Login Card -->
-    <main class="garden-stage">
-        <div class="login-card-wrap">
-            <div class="botanical-card">
-                <div class="card-brand-head">
-                    <div class="brand-emblem">
-                        <img src="assets/images/logo-monreport.png" alt="Logo MONREPORT">
-                    </div>
-                    <h1>MONREPORT</h1>
-                    <div class="sub-unit">BALMON KELAS I SAMARINDA • KALTIM</div>
-                    <div class="leaf-divider">
-                        <i class="fa-solid fa-leaf"></i>
+        <div class="split-card">
+            <!-- LEFT: White Login Form Panel -->
+            <section class="left-panel">
+                <div class="brand-row">
+                    <img src="assets/images/logo-monreport.png" alt="Logo MONREPORT" class="brand-logo">
+                    <div class="brand-text">
+                        <span class="brand-name">MONREPORT</span>
+                        <span class="brand-sub">Balmon Kelas I Samarinda</span>
                     </div>
                 </div>
 
-                <?php if ($error): ?>
-                    <div class="alert-botanical" role="alert">
-                        <i class="fa-solid fa-circle-exclamation"></i>
-                        <span><?= htmlspecialchars($error) ?></span>
-                    </div>
-                <?php endif; ?>
+                <div class="form-section">
+                    <h1 class="welcome-title">Selamat Datang!</h1>
+                    <p class="welcome-subtitle">Silakan masuk ke akun petugas Anda.</p>
 
-                <form action="login.php" method="POST">
-                    <div class="field-group">
-                        <label class="field-label" for="loginIdentifier">NIP atau Email Dinas</label>
-                        <div class="input-shell">
-                            <span class="input-icon"><i class="fa-solid fa-user"></i></span>
-                            <input type="text" name="identifier" id="loginIdentifier" placeholder="Masukkan NIP atau Email" required autofocus>
+                    <?php if ($error): ?>
+                        <div class="alert-error" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span><?= htmlspecialchars($error) ?></span>
                         </div>
-                    </div>
+                    <?php endif; ?>
 
-                    <div class="field-group">
-                        <label class="field-label" for="loginPassword">Kata Sandi</label>
-                        <div class="input-shell">
-                            <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
-                            <input type="password" name="password" id="loginPassword" placeholder="Masukkan kata sandi" required>
-                            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()" aria-label="Tampilkan atau sembunyikan kata sandi">
-                                <i class="fa-regular fa-eye" id="pwEyeIcon"></i>
+                    <form action="login.php" method="POST" id="loginForm">
+                        <div class="input-box">
+                            <label for="loginIdentifier">NIP atau Email Dinas</label>
+                            <div class="input-row">
+                                <input type="text" name="identifier" id="loginIdentifier" placeholder="contoh: 19960310 201902 2 006" required autofocus>
+                            </div>
+                        </div>
+
+                        <div class="input-box">
+                            <label for="loginPassword">Kata Sandi</label>
+                            <div class="input-row">
+                                <input type="password" name="password" id="loginPassword" placeholder="••••••••" required>
+                                <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()" aria-label="Tampilkan atau sembunyikan kata sandi">
+                                    <i class="fa-regular fa-eye" id="pwEyeIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="options-row">
+                            <label class="remember-label">
+                                <input type="checkbox" id="rememberNip">
+                                <span>Ingat NIP saya</span>
+                            </label>
+                            <button type="button" class="forgot-btn" onclick="toggleForgotHint()">Lupa kata sandi?</button>
+                        </div>
+
+                        <div class="forgot-hint" id="forgotHint">
+                            Silakan hubungi <strong>Admin Tim</strong> untuk melakukan reset kata sandi akun MONREPORT Anda.
+                        </div>
+
+                        <div class="action-row">
+                            <button type="submit" class="btn-login">
+                                <span>Masuk</span>
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="toggleDemoAccounts()">
+                                <i class="fa-solid fa-key" style="font-size: 12px; color: var(--teal-primary);"></i>
+                                <span>Akun Demo</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Quick Demo Login Helper (Preserved) -->
+                    <div class="demo-drawer" id="demoDrawer">
+                        <div class="demo-drawer-title">Pilih Akun Petugas (Demo)</div>
+                        <div class="demo-list">
+                            <button type="button" class="demo-chip" onclick="fillLogin('19711129 199103 1 000', 'password123')">
+                                <strong>Kepala Balai:</strong> Edi Mulyono, S.Kom, M.M
+                            </button>
+                            <button type="button" class="demo-chip" onclick="fillLogin('19770506 200803 1 001', 'password123')">
+                                <strong>Ketua Tim Montib:</strong> Andreo Yustiantoro Anjaya, ST
+                            </button>
+                            <button type="button" class="demo-chip" onclick="fillLogin('19960310 201902 2 006', 'password123')">
+                                <strong>Admin Tim:</strong> Ade Ulfah Laelatussifa, Amd
+                            </button>
+                            <button type="button" class="demo-chip" onclick="fillLogin('19880924 200803 1 001', 'password123')">
+                                <strong>Ketua Tim Sarpras:</strong> Rifyal, ST
+                            </button>
+                            <button type="button" class="demo-chip" onclick="fillLogin('19950215 201902 1 002', 'password123')">
+                                <strong>Ketua Tim Layanan:</strong> Muhammad Alif A.F, ST
                             </button>
                         </div>
                     </div>
+                </div>
 
-                    <button type="submit" class="btn-submit">
-                        <i class="fa-solid fa-seedling"></i>
-                        <span>Masuk ke Sistem</span>
-                    </button>
-                </form>
+                <div class="left-footer">
+                    Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda &copy; <?= date('Y') ?>.
+                </div>
+            </section>
 
-                <!-- Quick Demo Login Helper (Preserved) -->
-                <div class="demo-section">
-                    <button type="button" class="demo-toggle" onclick="toggleDemoAccounts()">
-                        <span><i class="fa-solid fa-key me-1" style="color: var(--leaf-forest);"></i> Quick Demo Login (Akun Petugas)</span>
-                        <i class="fa-solid fa-chevron-down" id="demoChevron"></i>
-                    </button>
-                    <div class="demo-list" id="demoList">
-                        <button type="button" class="demo-chip" onclick="fillLogin('19711129 199103 1 000', 'password123')">
-                            <strong>Kepala Balai:</strong> Edi Mulyono, S.Kom, M.M
-                        </button>
-                        <button type="button" class="demo-chip" onclick="fillLogin('19770506 200803 1 001', 'password123')">
-                            <strong>Ketua Tim Montib:</strong> Andreo Yustiantoro Anjaya, ST
-                        </button>
-                        <button type="button" class="demo-chip" onclick="fillLogin('19960310 201902 2 006', 'password123')">
-                            <strong>Admin Tim:</strong> Ade Ulfah Laelatussifa, Amd
-                        </button>
-                        <button type="button" class="demo-chip" onclick="fillLogin('19880924 200803 1 001', 'password123')">
-                            <strong>Ketua Tim Sarpras:</strong> Rifyal, ST
-                        </button>
-                        <button type="button" class="demo-chip" onclick="fillLogin('19950215 201902 1 002', 'password123')">
-                            <strong>Ketua Tim Layanan:</strong> Muhammad Alif A.F, ST
-                        </button>
+            <!-- CENTER YELLOW SEAM BUTTON -->
+            <button type="button" class="center-seam-btn" onclick="nextKnowledge()" title="Lihat wawasan PFR berikutnya" aria-label="Wawasan PFR berikutnya">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-left: 2px;">
+                    <path d="M8 5.14v14l11-7-11-7z"/>
+                </svg>
+            </button>
+
+            <!-- RIGHT: Daily PFR Knowledge Panel -->
+            <aside class="right-panel" aria-label="Wawasan Harian PFR">
+                <!-- Animated Radio Frequency & Sine Wave Watermark -->
+                <svg class="spectrum-watermark" viewBox="0 0 500 600" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                    <circle class="rf-ring" cx="380" cy="140" r="85" stroke="#fde68a" stroke-width="2"/>
+                    <circle class="rf-ring rf-ring-2" cx="380" cy="140" r="145" stroke="#7dd3fc" stroke-width="1.6"/>
+                    <circle class="rf-ring rf-ring-3" cx="380" cy="140" r="210" stroke="#f9a8d4" stroke-width="1.4"/>
+                    <circle cx="380" cy="140" r="285" stroke="#ffffff" stroke-width="1" stroke-dasharray="6 6"/>
+                    <g class="rf-wave-flow">
+                        <path d="M0 440 Q 37.5 395, 75 440 T 150 440 T 225 440 T 300 440 T 375 440 T 450 440 T 525 440 T 600 440 T 675 440 T 750 440" stroke="#7dd3fc" stroke-width="2.2" fill="none"/>
+                        <path d="M0 462 Q 37.5 422, 75 462 T 150 462 T 225 462 T 300 462 T 375 462 T 450 462 T 525 462 T 600 462 T 675 462 T 750 462" stroke="#fde68a" stroke-width="1.5" fill="none"/>
+                    </g>
+                </svg>
+
+                <!-- Live Colorful RF Spectrum Equalizer Bars -->
+                <div class="rf-eq-bars" aria-hidden="true">
+                    <?php
+                    $eqColors = ['#38bdf8','#60a5fa','#a78bfa','#f472b6','#fb7185','#fbbf24','#38bdf8','#818cf8','#e879f9','#fbbf24','#38bdf8','#60a5fa','#f472b6','#a78bfa','#fbbf24','#38bdf8'];
+                    foreach ($eqColors as $idx => $col):
+                        $dur = number_format(0.85 + (($idx * 17) % 9) * 0.11, 2);
+                        $del = number_format((($idx * 13) % 7) * 0.12, 2);
+                    ?>
+                        <div class="rf-eq-bar" style="background: <?= $col ?>; animation-duration: <?= $dur ?>s; animation-delay: -<?= $del ?>s;"></div>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="knowledge-top">
+                    <div class="daily-pill">
+                        <span class="dot"></span>
+                        <span>Wawasan PFR Hari Ini</span>
+                    </div>
+                    <div class="date-chip" id="todayDateChip"><?= htmlspecialchars($todayDateLabel) ?></div>
+                </div>
+
+                <?php $todayItem = $pfrKnowledgeList[$dailyIndex]; ?>
+                <div class="knowledge-card" id="knowledgeCard">
+                    <div class="k-meta-row">
+                        <div class="k-icon-box" id="kIconBox">
+                            <i class="fa-solid <?= htmlspecialchars($todayItem['icon']) ?>" id="kIcon"></i>
+                        </div>
+                        <div>
+                            <div class="k-category" id="kCategory"><?= htmlspecialchars($todayItem['category']) ?></div>
+                            <div class="k-badge" id="kBadge"><?= htmlspecialchars($todayItem['badge']) ?></div>
+                        </div>
+                    </div>
+
+                    <h2 class="k-title" id="kTitle"><?= htmlspecialchars($todayItem['title']) ?></h2>
+                    <p class="k-body" id="kBody"><?= htmlspecialchars($todayItem['body']) ?></p>
+
+                    <div class="k-relevance" id="kRelevance">
+                        <strong>Peran PFR:</strong> <span id="kRelevanceText"><?= htmlspecialchars($todayItem['relevance']) ?></span>
                     </div>
                 </div>
 
-                <div class="card-footer">
-                    <button type="button" class="footer-link-btn" onclick="resetGardenOverlay()">
-                        <i class="fa-solid fa-droplet"></i> Siram ulang taman
-                    </button>
-                    <span>BALMON SAMARINDA &copy; 2026</span>
+                <div class="knowledge-bottom">
+                    <div class="k-counter">
+                        <span id="kCounterText"><?= ($dailyIndex + 1) ?> / <?= count($pfrKnowledgeList) ?></span>
+                        <span class="today-tag" id="todayTag">Edisi Hari Ini</span>
+                    </div>
+                    <div class="nav-arrows">
+                        <button type="button" class="nav-arrow-btn" onclick="prevKnowledge()" title="Wawasan sebelumnya" aria-label="Wawasan sebelumnya">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 12H5M12 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="nav-arrow-btn primary-arrow" onclick="nextKnowledge()" title="Wawasan berikutnya" aria-label="Wawasan berikutnya">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-            </div>
+            </aside>
         </div>
     </main>
 
     <script>
-    function waterCenterGarden() {
-        const pot = document.getElementById('centerPotBtn');
-        if (pot) pot.classList.add('is-watering');
+    const pfrKnowledgeList = <?= json_encode($pfrKnowledgeList, JSON_UNESCAPED_UNICODE) ?>;
+    const dailyIndex = <?= (int) $dailyIndex ?>;
+    let currentIndex = dailyIndex;
+
+    function renderKnowledge(index) {
+        const card = document.getElementById('knowledgeCard');
+        const item = pfrKnowledgeList[index];
+        if (!card || !item) return;
+
+        card.classList.add('is-switching');
         setTimeout(() => {
-            document.body.classList.add('garden-bloomed');
-            try { sessionStorage.setItem('monreport_garden_bloomed', '1'); } catch (e) {}
-            if (pot) pot.classList.remove('is-watering');
-            setTimeout(() => {
-                const idInput = document.getElementById('loginIdentifier');
-                if (idInput) idInput.focus();
-            }, 350);
-        }, 680);
+            document.getElementById('kIcon').className = 'fa-solid ' + item.icon;
+            document.getElementById('kCategory').textContent = item.category;
+            document.getElementById('kBadge').textContent = item.badge;
+            document.getElementById('kTitle').textContent = item.title;
+            document.getElementById('kBody').textContent = item.body;
+            document.getElementById('kRelevanceText').textContent = item.relevance;
+            document.getElementById('kCounterText').textContent = (index + 1) + ' / ' + pfrKnowledgeList.length;
+
+            const todayTag = document.getElementById('todayTag');
+            if (todayTag) {
+                todayTag.classList.toggle('hidden', index !== dailyIndex);
+            }
+            card.classList.remove('is-switching');
+        }, 160);
     }
 
-    function resetGardenOverlay() {
-        document.body.classList.remove('garden-bloomed');
-        try { sessionStorage.setItem('monreport_garden_bloomed', '0'); } catch (e) {}
+    function nextKnowledge() {
+        currentIndex = (currentIndex + 1) % pfrKnowledgeList.length;
+        renderKnowledge(currentIndex);
+    }
+
+    function prevKnowledge() {
+        currentIndex = (currentIndex - 1 + pfrKnowledgeList.length) % pfrKnowledgeList.length;
+        renderKnowledge(currentIndex);
     }
 
     function fillLogin(nip, pass) {
-        document.body.classList.add('garden-bloomed');
-        try { sessionStorage.setItem('monreport_garden_bloomed', '1'); } catch (e) {}
         document.getElementById('loginIdentifier').value = nip;
         document.getElementById('loginPassword').value = pass;
+        document.getElementById('demoDrawer').classList.remove('open');
     }
 
     function togglePasswordVisibility() {
@@ -953,24 +1197,89 @@ $startBloomed = !empty($error);
     }
 
     function toggleDemoAccounts() {
-        const list = document.getElementById('demoList');
-        const chev = document.getElementById('demoChevron');
-        if (!list) return;
-        const open = list.classList.toggle('open');
-        if (chev) {
-            chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
-            chev.style.transition = 'transform 0.2s ease';
-        }
+        const drawer = document.getElementById('demoDrawer');
+        if (drawer) drawer.classList.toggle('open');
     }
 
+    function toggleForgotHint() {
+        const hint = document.getElementById('forgotHint');
+        if (hint) hint.classList.toggle('show');
+    }
+
+    // Remember NIP using localStorage
     (function() {
-        <?php if (!$startBloomed): ?>
+        const idInput = document.getElementById('loginIdentifier');
+        const rememberCb = document.getElementById('rememberNip');
+        const form = document.getElementById('loginForm');
+
         try {
-            if (sessionStorage.getItem('monreport_garden_bloomed') === '1') {
-                document.body.classList.add('garden-bloomed');
+            const savedNip = localStorage.getItem('monreport_saved_nip');
+            if (savedNip && idInput) {
+                idInput.value = savedNip;
+                if (rememberCb) rememberCb.checked = true;
+            }
+            if (form) {
+                form.addEventListener('submit', function() {
+                    if (rememberCb && rememberCb.checked && idInput) {
+                        localStorage.setItem('monreport_saved_nip', idInput.value.trim());
+                    } else {
+                        localStorage.removeItem('monreport_saved_nip');
+                    }
+                });
             }
         } catch (e) {}
-        <?php endif; ?>
+    })();
+
+    // Interactive Cursor Glow & Touch Ripple on Login Background
+    (function() {
+        const viewport = document.getElementById('loginViewport');
+        const glow = document.getElementById('bgCursorGlow');
+        if (!viewport || !glow) return;
+
+        let lastRippleTime = 0;
+        const rippleColors = [
+            'rgba(99, 102, 241, 0.5)',
+            'rgba(236, 72, 153, 0.45)',
+            'rgba(56, 189, 248, 0.5)',
+            'rgba(251, 191, 36, 0.55)'
+        ];
+        let colorIdx = 0;
+
+        function spawnRipple(x, y) {
+            const el = document.createElement('span');
+            el.className = 'bg-touch-ripple';
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            el.style.borderColor = rippleColors[colorIdx % rippleColors.length];
+            colorIdx++;
+            viewport.appendChild(el);
+            setTimeout(() => el.remove(), 920);
+        }
+
+        viewport.addEventListener('mousemove', function(e) {
+            glow.style.opacity = '1';
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+
+            // Spawn gentle touch ripple when hovering over background outside the card
+            if (!e.target.closest('.split-card')) {
+                const now = Date.now();
+                if (now - lastRippleTime > 160) {
+                    lastRippleTime = now;
+                    spawnRipple(e.clientX, e.clientY);
+                }
+            }
+        });
+
+        viewport.addEventListener('mouseleave', function() {
+            glow.style.opacity = '0';
+        });
+
+        viewport.addEventListener('click', function(e) {
+            if (!e.target.closest('.split-card')) {
+                spawnRipple(e.clientX, e.clientY);
+            }
+        });
     })();
     </script>
 </body>
