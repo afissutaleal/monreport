@@ -51,6 +51,7 @@ jobs:
             esac
             echo "Uploading $file ..."
             curl --silent --show-error --fail --retry 3 --ftp-create-dirs \
+              -Q "-DELE /htdocs/$file" \
               -T "$file" "ftp://$FTP_SERVER/htdocs/$file" \
               --user "$FTP_USERNAME:$FTP_PASSWORD"
           done
