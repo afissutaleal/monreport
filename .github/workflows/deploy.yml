@@ -44,13 +44,38 @@ jobs:
               "database/monreport_mysql.sql", "database/monreport_mysql.sql.zip"
           }
 
-          def is_skipped(rel):
+          def is_skipped(rel, is_infinityfree=False):
               parts = rel.split("/")
               if parts[0] in skip_dirs:
                   return True
               if rel in skip_exact or rel.endswith((".bat", ".sqlite-wal", ".sqlite-shm")):
                   return True
+              if is_infinityfree:
+                  if rel.endswith(".sqlite") or parts[0] == "templates":
+                      return True
+                  if os.path.getsize(rel) > 9500000:
+                      print(f"Skipping >9.5MB file on InfinityFree: {rel}")
+                      return True
               return False
+
+          def connect_ftp():
+              c = ftplib.FTP()
+              c.connect(server, 21, timeout=30)
+              c.login(user, password)
+              c.set_pasv(True)
+              return c
+
+          ftp = connect_ftp()
+          is_infinityfree = False
+          try:
+              ftp.cwd("/htdocs")
+              is_infinityfree = True
+              ftp.cwd("/")
+          except Exception:
+              is_infinityfree = False
+
+          remote_prefix = "/htdocs" if is_infinityfree else ""
+          print(f"Detected target: {'InfinityFree (/htdocs)' if is_infinityfree else 'cPanel (/)'}")
 
           # Full sync on workflow_dispatch or when deploy.yml changes; diff-only on normal pushes
           full_sync = (event_name == "workflow_dispatch" or not before_sha or before_sha == "0" * 40)
@@ -63,12 +88,12 @@ jobs:
 
           upload_list = []
           if full_sync:
-              print("Running FULL sync to cPanel...")
+              print("Running FULL sync...")
               for root, dirs, filenames in os.walk("."):
                   dirs[:] = [d for d in dirs if d not in skip_dirs]
                   for name in filenames:
                       rel = os.path.relpath(os.path.join(root, name), ".").replace("\\", "/")
-                      if not is_skipped(rel):
+                      if not is_skipped(rel, is_infinityfree):
                           upload_list.append(rel)
           else:
               print(f"Running incremental sync ({before_sha[:7]}..{current_sha[:7]})...")
@@ -78,19 +103,10 @@ jobs:
               ).splitlines()
               for f in files:
                   f = f.strip()
-                  if f and os.path.isfile(f) and not is_skipped(f):
+                  if f and os.path.isfile(f) and not is_skipped(f, is_infinityfree):
                       upload_list.append(f)
 
           print(f"Total files to sync: {len(upload_list)}")
-
-          def connect_ftp():
-              c = ftplib.FTP()
-              c.connect(server, 21, timeout=30)
-              c.login(user, password)
-              c.set_pasv(True)
-              return c
-
-          ftp = connect_ftp()
           created_dirs = set()
 
           def ensure_dir(remote_dir):
@@ -114,7 +130,7 @@ jobs:
           def upload_file(rel):
               global ftp
               local_sz = os.path.getsize(rel)
-              remote_path = f"/{rel}"
+              remote_path = f"{remote_prefix}/{rel}"
               remote_dir = os.path.dirname(remote_path)
 
               # During full sync, skip files that already exist with exact same size (except .php/.css/.js)
