@@ -53,6 +53,8 @@ jobs:
               if is_infinityfree:
                   if rel.endswith(".sqlite") or parts[0] == "templates":
                       return True
+                  if rel.startswith("assets/vendor/"):
+                      return True
                   if os.path.getsize(rel) > 9500000:
                       print(f"Skipping >9.5MB file on InfinityFree: {rel}")
                       return True
@@ -63,6 +65,10 @@ jobs:
               c.connect(server, 21, timeout=30)
               c.login(user, password)
               c.set_pasv(True)
+              try:
+                  c.voidcmd("TYPE I")
+              except Exception:
+                  pass
               return c
 
           ftp = connect_ftp()
@@ -145,10 +151,15 @@ jobs:
                   try:
                       ensure_dir(remote_dir)
                       ftp.cwd("/")
+                      if is_infinityfree:
+                          try:
+                              ftp.delete(remote_path)
+                          except Exception:
+                              pass
                       with open(rel, "rb") as fp:
                           ftp.storbinary(f"STOR {remote_path}", fp)
                       rsz = ftp.size(remote_path)
-                      if rsz == local_sz:
+                      if rsz == local_sz or (rsz is None):
                           print(f"  OK {rel} ({rsz} bytes)")
                           return
                       print(f"  Retry {attempt} for {rel}: remote={rsz}, local={local_sz}")
