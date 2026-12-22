@@ -6,6 +6,9 @@ require_once __DIR__ . '/includes/category_definitions.php';
 require_once __DIR__ . '/includes/signature_helper.php';
 require_once __DIR__ . '/includes/nota_dinas_helper.php';
 require_once __DIR__ . '/includes/sfr_official_docs_helper.php';
+require_once __DIR__ . '/includes/tvd_official_docs_helper.php';
+require_once __DIR__ . '/includes/mwl_official_docs_helper.php';
+require_once __DIR__ . '/includes/universal_official_docs_helper.php';
 require_once __DIR__ . '/includes/penertiban_helper.php';
 
 $pdo = getDbConnection();
@@ -44,6 +47,9 @@ $techFields = getCategoryTechnicalFields($report['category_id']);
 $isPenertiban = in_array((int)$report['category_id'], [7, 8]);
 $isApt = ((int)$report['category_id'] === 8);
 $isSfr = ((int)$report['category_id'] === 1);
+$isTvd = ((int)$report['category_id'] === 4);
+$isMwl = ((int)$report['category_id'] === 2);
+$isUnivMon = (!$isSfr && !$isTvd && !$isMwl && !$isPenertiban);
 
 // Tentukan Katim berwenang berdasarkan kategori & Pejabat Kabalmon
 $designatedKatim = getDesignatedKatimForReport($report, $pdo);
@@ -78,6 +84,9 @@ if (!$ndKabalmonData && $report['status'] === 'verified') {
 }
 
 $sfrOfficialCtx = $isSfr ? sfrExtractOfficialContext($pdo, $report, $ndKatimData, $ndKabalmonData) : null;
+$tvdOfficialCtx = $isTvd ? tvdExtractOfficialContext($pdo, $report, $ndKatimData, $ndKabalmonData) : null;
+$mwlOfficialCtx = $isMwl ? mwlExtractOfficialContext($pdo, $report, $ndKatimData, $ndKabalmonData) : null;
+$univOfficialCtx = $isUnivMon ? univExtractOfficialContext($pdo, $report, $ndKatimData, $ndKabalmonData) : null;
 
 // Petugas Pembuat mengikuti petugas yang sedang login
 $makerUser = [
@@ -453,7 +462,7 @@ require_once __DIR__ . '/includes/sidebar.php';
         display: table-header-group;
     }
 
-    /* Pemisah Halaman Bersih */
+    /* Pemisah Halaman Bersih (Hanya saat Cetak Semua Berkas / Bundled) */
     .page-break {
         page-break-after: always !important;
         break-after: page !important;
@@ -461,6 +470,17 @@ require_once __DIR__ . '/includes/sidebar.php';
         height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
+    }
+
+    body.printing-single .page-break {
+        display: none !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    body.printing-single .sfr-sheet-nodin-kbm {
+        min-height: auto !important;
+        height: auto !important;
     }
 }
 
@@ -588,25 +608,51 @@ require_once __DIR__ . '/includes/sidebar.php';
                                     <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bundled" onclick="switchDocView('bundled')" style="font-size: 10.5px;">
                                         <i class="fa fa-layer-group me-1"></i> Semua Berkas
                                     </button>
+                                <?php elseif ($isTvd): ?>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold active btn-primary text-white flex-fill text-nowrap" id="btnView_disposisi" onclick="switchDocView('disposisi')" style="font-size: 10.5px;">
+                                        <i class="fa fa-stamp me-1"></i> 0. Disposisi
+                                    </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_kabalmon" onclick="switchDocView('nota_kabalmon')" style="font-size: 10.5px;">
+                                        <i class="fa fa-file-signature text-primary me-1"></i> 1. Nodin Kabalmon
+                                    </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_katim" onclick="switchDocView('nota_katim')" style="font-size: 10.5px;">
+                                        <i class="fa fa-file-contract text-success me-1"></i> 2. Nodin Katim
+                                    </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_report" onclick="switchDocView('report')" style="font-size: 10.5px;">
+                                        <i class="fa fa-book text-primary me-1"></i> 3. Laporan
+                                    </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_lampiran" onclick="switchDocView('lampiran')" style="font-size: 10.5px;">
+                                        <i class="fa fa-table text-info me-1"></i> 4–5. Lampiran ROL &amp; Data
+                                    </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_lampiran_gambar" onclick="switchDocView('lampiran_gambar')" style="font-size: 10.5px;">
+                                        <i class="fa fa-images text-warning me-1"></i> 6. Lampiran Gambar
+                                    </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bap" onclick="switchDocView('bap')" style="font-size: 10.5px;">
+                                        <i class="fa fa-clipboard-check text-danger me-1"></i> 7. BAP
+                                    </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bundled" onclick="switchDocView('bundled')" style="font-size: 10.5px;">
+                                        <i class="fa fa-layer-group me-1"></i> Semua Berkas
+                                    </button>
                                 <?php else: ?>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2.5 py-1.5 fw-semibold active btn-primary text-white flex-fill text-nowrap" id="btnView_report" onclick="switchDocView('report')" style="font-size: 11px;">
-                                        <i class="fa fa-book me-1"></i> Buku Laporan
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold active btn-primary text-white flex-fill text-nowrap" id="btnView_disposisi" onclick="switchDocView('disposisi')" style="font-size: 10.5px;">
+                                        <i class="fa fa-stamp me-1"></i> 0. Disposisi
                                     </button>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2.5 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_katim" onclick="switchDocView('nota_katim')" style="font-size: 11px;">
-                                        <i class="fa fa-file-contract text-success me-1"></i> Nodin Katim
-                                        <?php if ($ndKatimData): ?><span class="badge bg-success text-white rounded-pill ms-1 font-monospace" style="font-size: 8px;">&#10003;</span><?php endif; ?>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_kabalmon" onclick="switchDocView('nota_kabalmon')" style="font-size: 10.5px;">
+                                        <i class="fa fa-file-signature text-primary me-1"></i> 1. Nodin Kabalmon
                                     </button>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2.5 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_disposisi" onclick="switchDocView('disposisi')" style="font-size: 11px;">
-                                        <i class="fa fa-stamp text-danger me-1"></i> Disposisi
-                                        <?php if ($ndKabalmonData): ?><span class="badge bg-danger text-white rounded-pill ms-1 font-monospace" style="font-size: 8px;">&#10003;</span><?php endif; ?>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_katim" onclick="switchDocView('nota_katim')" style="font-size: 10.5px;">
+                                        <i class="fa fa-file-contract text-success me-1"></i> 2. Nodin Katim
                                     </button>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2.5 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bap" onclick="switchDocView('bap')" style="font-size: 11px;">
-                                        <i class="fa fa-clipboard-check text-warning me-1"></i> BAP
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_report" onclick="switchDocView('report')" style="font-size: 10.5px;">
+                                        <i class="fa fa-book text-primary me-1"></i> 3. Laporan
                                     </button>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2.5 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_detail" onclick="switchDocView('detail')" style="font-size: 11px;">
-                                        <i class="fa fa-table-list text-secondary me-1"></i> Data Teknis
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_lampiran" onclick="switchDocView('lampiran')" style="font-size: 10.5px;">
+                                        <i class="fa fa-table text-info me-1"></i> 4. Lampiran
                                     </button>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2.5 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bundled" onclick="switchDocView('bundled')" style="font-size: 11px;">
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bap" onclick="switchDocView('bap')" style="font-size: 10.5px;">
+                                        <i class="fa fa-clipboard-check text-warning me-1"></i> 5. BAP
+                                    </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bundled" onclick="switchDocView('bundled')" style="font-size: 10.5px;">
                                         <i class="fa fa-layer-group me-1"></i> Semua Berkas
                                     </button>
                                 <?php endif; ?>
@@ -652,11 +698,11 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <?php endif; ?>
 
                 <!-- 0. DOKUMEN: LEMBAR DISPOSISI KABALMON -->
-                <div id="docViewDisposisi" class="doc-view-item doc-collapse-card mb-2.5 <?= (!$ndKabalmonData && !$isSfr) ? 'd-print-none' : '' ?>" style="display: <?= $isSfr ? 'block' : 'none' ?>;">
+                <div id="docViewDisposisi" class="doc-view-item doc-collapse-card mb-2.5 <?= (!$ndKabalmonData && !$isSfr && !$isTvd && !$isMwl && !$isUnivMon) ? 'd-print-none' : '' ?>" style="display: <?= ($isSfr || $isTvd || $isMwl || $isUnivMon) ? 'block' : 'none' ?>;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #fee2e2;">
-                        <?php if ($isSfr): ?>
+                        <?php if ($isSfr || $isTvd || $isMwl || $isUnivMon): ?>
                         <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
-                            <a href="print_sfr_bundle.php?id=<?= $report['id'] ?>&doc=disposisi" target="_blank" class="btn btn-outline-danger btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
+                            <a href="<?= $isSfr ? 'print_sfr_bundle.php' : ($isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php')) ?>?id=<?= $report['id'] ?>&doc=disposisi" target="_blank" class="btn btn-outline-danger btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </a>
                         </div>
@@ -690,25 +736,25 @@ require_once __DIR__ . '/includes/sidebar.php';
                         <?php endif; ?>
                         <div class="collapse show" id="collapseDisposisi">
                             <div class="card-body p-0">
-                                <?= $isSfr ? renderSfrDisposisiKabalmonHtml($sfrOfficialCtx) : renderLembarDisposisiKabalmonHtml($ndKabalmonData) ?>
+                                <?= $isSfr ? renderSfrDisposisiKabalmonHtml($sfrOfficialCtx) : ($isTvd ? renderSfrDisposisiKabalmonHtml($tvdOfficialCtx) : ($isMwl ? renderSfrDisposisiKabalmonHtml($mwlOfficialCtx) : ($isUnivMon ? renderSfrDisposisiKabalmonHtml($univOfficialCtx) : renderLembarDisposisiKabalmonHtml($ndKabalmonData)))) ?>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="page-break <?= !$ndKabalmonData ? 'd-none' : 'd-none d-print-block' ?>" id="pbDisposisi"></div>
 
-                <?php if ($isSfr): ?>
-                <!-- 1B. DOKUMEN: NOTA DINAS KABALMON (Persis 1. NOTA DINAS KABALMON.docx) -->
+                <?php if ($isSfr || $isTvd || $isMwl || $isUnivMon): ?>
+                <!-- 1B. DOKUMEN: NOTA DINAS KABALMON -->
                 <div id="docViewNotaKabalmon" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #bfdbfe;">
                         <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
-                            <a href="print_sfr_bundle.php?id=<?= $report['id'] ?>&doc=nota_kabalmon" target="_blank" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
+                            <a href="<?= $isSfr ? 'print_sfr_bundle.php' : ($isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php')) ?>?id=<?= $report['id'] ?>&doc=nota_kabalmon" target="_blank" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </a>
                         </div>
                         <div class="collapse show" id="collapseNotaKabalmon">
                             <div class="card-body p-0">
-                                <?= renderSfrNotaDinasKabalmonHtml($sfrOfficialCtx) ?>
+                                <?= $isSfr ? renderSfrNotaDinasKabalmonHtml($sfrOfficialCtx) : ($isTvd ? renderTvdNotaDinasKabalmonHtml($tvdOfficialCtx) : ($isMwl ? renderMwlNotaDinasKabalmonHtml($mwlOfficialCtx) : renderUnivNotaDinasKabalmonHtml($univOfficialCtx))) ?>
                             </div>
                         </div>
                     </div>
@@ -747,15 +793,21 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
-                                <button type="button" class="btn btn-outline-success btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('nota_katim')" style="font-size: 10.5px;">
-                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                </button>
+                                <?php if ($isTvd || $isMwl || $isUnivMon): ?>
+                                    <a href="<?= $isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php') ?>?id=<?= $report['id'] ?>&doc=nota_katim" target="_blank" class="btn btn-outline-success btn-xs rounded-pill px-2 py-0.5" style="font-size: 10.5px;">
+                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                    </a>
+                                <?php else: ?>
+                                    <button type="button" class="btn btn-outline-success btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('nota_katim')" style="font-size: 10.5px;">
+                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                    </button>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <?php endif; ?>
                         <div class="collapse show" id="collapseNotaKatim">
                             <div class="card-body p-0">
-                                <?= $isSfr ? renderSfrNotaDinasKatimHtml($sfrOfficialCtx) : renderNotaDinasKatimHtml($ndKatimData) ?>
+                                <?= $isSfr ? renderSfrNotaDinasKatimHtml($sfrOfficialCtx) : ($isTvd ? renderTvdNotaDinasKatimHtml($tvdOfficialCtx) : ($isMwl ? renderMwlNotaDinasKatimHtml($mwlOfficialCtx) : ($isUnivMon ? renderUnivNotaDinasKatimHtml($univOfficialCtx) : renderNotaDinasKatimHtml($ndKatimData)))) ?>
                             </div>
                         </div>
                     </div>
@@ -763,7 +815,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <div class="page-break <?= (!$ndKatimData && !$isSfr) ? 'd-none' : 'd-none d-print-block' ?>" id="pbNotaKatim"></div>
 
                 <!-- 3. DOKUMEN: BUKU LAPORAN PENGUKURAN (BAB I - III) -->
-                <div id="docViewReportBook" class="doc-view-item doc-collapse-card mb-2.5" style="display: <?= $isSfr ? 'none' : 'block' ?>;">
+                <div id="docViewReportBook" class="doc-view-item doc-collapse-card mb-2.5" style="display: <?= ($isSfr || $isTvd || $isMwl || $isUnivMon) ? 'none' : 'block' ?>;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #dbeafe;">
                         <?php if ($isSfr): ?>
                         <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between d-print-none sfr-single-doc-hdr">
@@ -802,9 +854,15 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('report')" style="font-size: 10.5px;">
-                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                </button>
+                                <?php if ($isTvd || $isMwl || $isUnivMon): ?>
+                                    <a href="<?= $isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php') ?>?id=<?= $report['id'] ?>&doc=laporan" target="_blank" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" style="font-size: 10.5px;">
+                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                    </a>
+                                <?php else: ?>
+                                    <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('report')" style="font-size: 10.5px;">
+                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                    </button>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <?php endif; ?>
@@ -812,6 +870,18 @@ require_once __DIR__ . '/includes/sidebar.php';
                             <?php if ($isSfr): ?>
                                 <div class="card-body p-0 sfr-report-scrollbox" id="sfrLaporanScrollBox">
                                     <?= renderSfrLaporan15PitaHtml($sfrOfficialCtx) ?>
+                                </div>
+                            <?php elseif ($isTvd): ?>
+                                <div class="card-body p-0">
+                                    <?= renderTvdLaporanHtml($tvdOfficialCtx) ?>
+                                </div>
+                            <?php elseif ($isMwl): ?>
+                                <div class="card-body p-0">
+                                    <?= renderMwlLaporanHtml($mwlOfficialCtx) ?>
+                                </div>
+                            <?php elseif ($isUnivMon): ?>
+                                <div class="card-body p-0">
+                                    <?= renderUnivLaporanHtml($univOfficialCtx) ?>
                                 </div>
                             <?php else: ?>
                                 <div class="card-body p-0">
@@ -823,24 +893,45 @@ require_once __DIR__ . '/includes/sidebar.php';
                 </div>
                 <div class="page-break d-none d-print-block" id="pbReportBook"></div>
 
-                <?php if ($isSfr): ?>
-                <!-- 4B. DOKUMEN: LAMPIRAN REKAP LEGALITAS & DATA ROL 15 PITA (Persis 5. LAMPIRAN ROL FIX.xlsx) -->
+                <?php if ($isSfr || $isTvd || $isMwl || $isUnivMon): ?>
+                <!-- 4B. DOKUMEN: LAMPIRAN -->
                 <div id="docViewLampiranSfr" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #bae6fd;">
                         <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
-                            <a href="print_sfr_bundle.php?id=<?= $report['id'] ?>&doc=lampiran" target="_blank" class="btn btn-outline-info btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
+                            <a href="<?= $isSfr ? 'print_sfr_bundle.php' : ($isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php')) ?>?id=<?= $report['id'] ?>&doc=lampiran" target="_blank" class="btn btn-outline-info btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </a>
                         </div>
                         <div class="collapse show" id="collapseLampiranSfr">
                             <div class="card-body p-0">
-                                <?= renderSfrLampiran15PitaHtml($sfrOfficialCtx) ?>
+                                <?= $isSfr ? renderSfrLampiran15PitaHtml($sfrOfficialCtx) : ($isTvd ? renderTvdLampiranHtml($tvdOfficialCtx) : ($isMwl ? renderMwlLampiranHtml($mwlOfficialCtx) : renderUnivLampiranHtml($univOfficialCtx))) ?>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="page-break d-none d-print-block" id="pbLampiranSfr"></div>
+                <?php endif; ?>
 
+                <?php if ($isTvd): ?>
+                <!-- 6. DOKUMEN: LAMPIRAN GAMBAR HASIL PENGUKURAN TV DIGITAL -->
+                <div id="docViewLampiranGambarTvd" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
+                    <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #fde68a;">
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <a href="print_tvd_bundle.php?id=<?= $report['id'] ?>&doc=lampiran_gambar" target="_blank" class="btn btn-outline-warning btn-xs rounded-pill px-2.5 py-0.5 text-dark" style="font-size: 10.5px;">
+                                <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                            </a>
+                        </div>
+                        <div class="collapse show" id="collapseLampiranGambarTvd">
+                            <div class="card-body p-0">
+                                <?= renderTvdLampiranGambarHtml($tvdOfficialCtx) ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="page-break d-none d-print-block" id="pbLampiranGambarTvd"></div>
+                <?php endif; ?>
+
+                <?php if ($isSfr): ?>
                 <!-- 5. DOKUMEN: SURAT PERINTAH TUGAS (SPT — PERSIS SESUAI FILE YANG DIUNGGAH) -->
                 <div id="docViewSptSfr" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #fecaca;">
@@ -906,7 +997,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
                             <div class="d-flex align-items-center">
                                 <div class="me-2 text-center d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                                    <img src="assets/images/logo-monreport.png" alt="Logo Balmon" style="width: 100%; height: 100%; object-fit: contain;">
+                                    <img src="assets/images/logo_komdigi.png" alt="Logo Balmon" style="width: 100%; height: 100%; object-fit: contain;">
                                 </div>
                                 <div>
                                     <div class="text-uppercase fw-bold text-muted mb-0" style="font-size: 10.5px;">KEMENTERIAN KOMUNIKASI DAN DIGITAL REPUBLIK INDONESIA</div>
@@ -1471,14 +1562,20 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
-                                <button type="button" class="btn btn-outline-warning btn-xs rounded-pill px-2 py-0.5 text-dark fw-semibold" onclick="event.stopPropagation(); printSingleDoc('bap')" style="font-size: 10.5px;">
-                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                </button>
+                                <?php if ($isTvd || $isMwl): ?>
+                                    <a href="<?= $isTvd ? 'print_tvd_bundle.php' : 'print_mwl_bundle.php' ?>?id=<?= $report['id'] ?>&doc=bap" target="_blank" class="btn btn-outline-warning btn-xs rounded-pill px-2 py-0.5 text-dark fw-semibold" style="font-size: 10.5px;">
+                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                    </a>
+                                <?php else: ?>
+                                    <button type="button" class="btn btn-outline-warning btn-xs rounded-pill px-2 py-0.5 text-dark fw-semibold" onclick="event.stopPropagation(); printSingleDoc('bap')" style="font-size: 10.5px;">
+                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                    </button>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <div class="collapse show" id="collapseBap">
                             <div class="card-body p-0">
-                                <?= renderBeritaAcaraPemeriksaanHtml($report) ?>
+                                <?= $isTvd ? renderTvdBapHtml($tvdOfficialCtx) : renderBeritaAcaraPemeriksaanHtml($report) ?>
                             </div>
                         </div>
                     </div>
@@ -1852,8 +1949,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                             <div class="fw-bold text-dark fs-11"><i class="fa fa-stamp text-primary me-1"></i> Kabalmon: <?= htmlspecialchars($report['kabalmon_name'] ?: $kabalmonUser['name']) ?></div>
                             <small class="text-muted"><?= !empty($report['kabalmon_verified_at']) ? date('d/m/Y H:i', strtotime($report['kabalmon_verified_at'])) . ' WITA' : 'Disahkan' ?></small>
                         </div>
-                        <?php if ($isSfr): ?>
-                        <a href="print_sfr_bundle.php?id=<?= $report['id'] ?>&doc=all" target="_blank" class="btn btn-success btn-sm w-100 fw-bold shadow-sm">
+                        <?php if ($isSfr || $isTvd || $isMwl || $isUnivMon): ?>
+                        <a href="<?= $isSfr ? 'print_sfr_bundle.php' : ($isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php')) ?>?id=<?= $report['id'] ?>&doc=all" target="_blank" class="btn btn-success btn-sm w-100 fw-bold shadow-sm">
                             <i class="fa fa-print me-1"></i> Cetak Semua Berkas Sah
                         </a>
                         <?php else: ?>
@@ -2093,17 +2190,42 @@ require_once __DIR__ . '/includes/sidebar.php';
     page-break-after: always;
     break-after: page;
 }
+@media print {
+    body.printing-single .page-break {
+        display: none !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+        height: 0 !important;
+    }
+    body.printing-single .sfr-sheet,
+    body.printing-single .sfr-sheet-a4,
+    body.printing-single .sfr-sheet-nodin-kbm {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        width: 100% !important;
+        max-width: 210mm !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+    body.printing-single .sfr-sheet-nodin-kbm {
+        padding: 16mm 18mm 10mm 18mm !important;
+    }
+}
 </style>
 
 <script>
 const isPenertibanReport = <?= $isPenertiban ? 'true' : 'false' ?>;
 const isAptReport = <?= $isApt ? 'true' : 'false' ?>;
 const isSfrReport = <?= $isSfr ? 'true' : 'false' ?>;
-let currentDocViewMode = isAptReport ? 'ba_periksa_apt' : (isPenertibanReport ? 'undangan' : (isSfrReport ? 'disposisi' : 'report'));
+const isTvdReport = <?= $isTvd ? 'true' : 'false' ?>;
+const isMwlReport = <?= $isMwl ? 'true' : 'false' ?>;
+const isUnivReport = <?= $isUnivMon ? 'true' : 'false' ?>;
+let currentDocViewMode = isAptReport ? 'ba_periksa_apt' : (isPenertibanReport ? 'undangan' : ((isSfrReport || isTvdReport || isMwlReport || isUnivReport) ? 'disposisi' : 'report'));
 
 function switchDocView(mode) {
     currentDocViewMode = mode;
-    const views = ['disposisi', 'nota_kabalmon', 'nota_katim', 'report', 'lampiran', 'spt', 'bap', 'detail', 'bundled', 'ba_periksa_apt', 'undangan', 'teguran', 'ba_henti', 'ba_segel', 'ba_sanggup', 'ba_serah'];
+    const views = ['disposisi', 'nota_kabalmon', 'nota_katim', 'report', 'lampiran', 'lampiran_gambar', 'spt', 'bap', 'detail', 'bundled', 'ba_periksa_apt', 'undangan', 'teguran', 'ba_henti', 'ba_segel', 'ba_sanggup', 'ba_serah'];
     views.forEach(v => {
         const btn = document.getElementById('btnView_' + v);
         if (btn) {
@@ -2122,6 +2244,7 @@ function switchDocView(mode) {
     const secNotaKatim = document.getElementById('docViewNotaKatim');
     const secReportBook = document.getElementById('docViewReportBook');
     const secLampiranSfr = document.getElementById('docViewLampiranSfr');
+    const secLampiranGambarTvd = document.getElementById('docViewLampiranGambarTvd');
     const secSptSfr = document.getElementById('docViewSptSfr');
     const secDetailRaw = document.getElementById('docViewDetailRaw');
     const secBap = document.getElementById('docViewBap');
@@ -2165,6 +2288,7 @@ function switchDocView(mode) {
         if (secNotaKatim) secNotaKatim.style.display = isPenertibanReport ? 'none' : 'block';
         if (secReportBook) secReportBook.style.display = isPenertibanReport ? 'none' : 'block';
         if (secLampiranSfr) secLampiranSfr.style.display = isPenertibanReport ? 'none' : 'block';
+        if (secLampiranGambarTvd) secLampiranGambarTvd.style.display = isPenertibanReport ? 'none' : 'block';
         if (secSptSfr) secSptSfr.style.display = isPenertibanReport ? 'none' : 'block';
         if (secDetailRaw) secDetailRaw.style.display = isPenertibanReport ? 'none' : 'block';
         if (secBap) secBap.style.display = isPenertibanReport ? 'none' : 'block';
@@ -2188,6 +2312,7 @@ function switchDocView(mode) {
         if (secNotaKatim) secNotaKatim.style.display = 'none';
         if (secReportBook) secReportBook.style.display = 'none';
         if (secLampiranSfr) secLampiranSfr.style.display = 'none';
+        if (secLampiranGambarTvd) secLampiranGambarTvd.style.display = 'none';
         if (secSptSfr) secSptSfr.style.display = 'none';
         if (secDetailRaw) secDetailRaw.style.display = 'none';
         if (secBap) secBap.style.display = 'none';
@@ -2224,6 +2349,11 @@ function switchDocView(mode) {
         if (mode === 'lampiran' && secLampiranSfr) {
             secLampiranSfr.style.display = 'block';
             const c = document.getElementById('collapseLampiranSfr');
+            if (c) bootstrap.Collapse.getOrCreateInstance(c, { toggle: false }).show();
+        }
+        if (mode === 'lampiran_gambar' && secLampiranGambarTvd) {
+            secLampiranGambarTvd.style.display = 'block';
+            const c = document.getElementById('collapseLampiranGambarTvd');
             if (c) bootstrap.Collapse.getOrCreateInstance(c, { toggle: false }).show();
         }
         if (mode === 'spt' && secSptSfr) {
@@ -2304,8 +2434,11 @@ function toggleAllDocCollapses(show) {
 
 function printSingleDoc(mode) {
     if (mode === 'bundled') {
+        document.body.classList.remove('printing-single');
+        document.querySelectorAll('.doc-view-item').forEach(el => el.classList.remove('d-print-none'));
         switchDocView('bundled');
     } else {
+        document.body.classList.add('printing-single');
         switchDocView(mode);
         const targetMap = {
             'disposisi': 'docViewDisposisi',
@@ -2313,6 +2446,7 @@ function printSingleDoc(mode) {
             'nota_katim': 'docViewNotaKatim',
             'report': 'docViewReportBook',
             'lampiran': 'docViewLampiranSfr',
+            'lampiran_gambar': 'docViewLampiranGambarTvd',
             'detail': 'docViewDetailRaw',
             'bap': 'docViewBap',
             'ba_periksa_apt': 'docViewBaPeriksaApt',
@@ -2324,14 +2458,23 @@ function printSingleDoc(mode) {
             'ba_serah': 'docViewBaSerah'
         };
         const tid = targetMap[mode];
-        if (tid) {
-            const el = document.getElementById(tid);
-            if (el) el.classList.remove('d-print-none');
-        }
+        document.querySelectorAll('.doc-view-item').forEach(el => {
+            if (tid && el.id === tid) {
+                el.classList.remove('d-print-none');
+            } else {
+                el.classList.add('d-print-none');
+            }
+        });
     }
+    const cleanup = () => {
+        document.body.classList.remove('printing-single');
+        document.querySelectorAll('.doc-view-item').forEach(el => el.classList.remove('d-print-none'));
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
     setTimeout(() => {
         window.print();
-    }, 250);
+    }, 200);
 }
 
 // Initial switch if penertiban or ?tab= query param

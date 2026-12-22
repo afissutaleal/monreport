@@ -3,6 +3,7 @@
 require_once __DIR__ . '/includes/auth.php';
 requireAuth();
 require_once __DIR__ . '/includes/modules/monitoring_year_helper.php';
+require_once __DIR__ . '/includes/modules/monitoring_budget_helper.php';
 if (file_exists(__DIR__ . '/includes/reporting_apps.php')) {
     require_once __DIR__ . '/includes/reporting_apps.php';
 }
@@ -12,6 +13,25 @@ $currentUser = currentUser();
 $selectedYear = monGetSelectedYear();
 $availableYears = monGetAvailableYears();
 $focusCode = strtoupper(trim((string)($_GET['code'] ?? '')));
+
+$budgetData = monBudgetEnsureAndLoad($pdo, $selectedYear);
+$budgetPagu = (float)($budgetData['total_pagu'] ?? 0);
+$budgetReal = (float)($budgetData['total_real'] ?? 0);
+$budgetSisa = (float)($budgetData['total_sisa'] ?? 0);
+$budgetPct = (float)($budgetData['pct'] ?? 0);
+$budgetRoCount = count($budgetData['rows'] ?? []);
+$fmtRpShort = static function (float $val): string {
+    if ($val >= 1000000000) {
+        return 'Rp ' . number_format($val / 1000000000, 2, ',', '.') . ' M';
+    }
+    if ($val >= 1000000) {
+        return 'Rp ' . number_format($val / 1000000, 1, ',', '.') . ' Jt';
+    }
+    if ($val >= 1000) {
+        return 'Rp ' . number_format($val / 1000, 0, ',', '.') . ' Rb';
+    }
+    return 'Rp ' . number_format($val, 0, ',', '.');
+};
 
 $successMsg = '';
 $errorMsg = '';
@@ -245,6 +265,11 @@ require_once __DIR__ . '/includes/sidebar.php';
                             <span class="pk-hero-nd">
                                 <?= htmlspecialchars((string)($currentYearMeta['legal_basis'] ?: 'Nota Dinas No: 224/DJID.6/PR.04.01/02/2026')) ?>
                             </span>
+                            <?php if (!empty($currentYearMeta['nota_dinas_file'])): ?>
+                                <a href="<?= htmlspecialchars((string)$currentYearMeta['nota_dinas_file']) ?>" target="_blank" class="pk-hero-pill text-decoration-none" style="background: rgba(16,185,129,0.22); border-color: rgba(110,231,183,0.45);">
+                                    <i class="fa-solid fa-file-arrow-down text-success-emphasis"></i> Lihat Dokumen ND
+                                </a>
+                            <?php endif; ?>
                         </div>
                         <h3 class="fw-extrabold mb-1 text-white" style="font-size: 21px; letter-spacing: -0.01em;">
                             Rincian Realisasi Capaian PK Tiap Indikator — TA <?= (int)$selectedYear ?>
@@ -658,6 +683,63 @@ require_once __DIR__ . '/includes/sidebar.php';
                         </div>
                     </article>
                 <?php endforeach; ?>
+
+                <?php
+                $budgetAccent = '#10B981';
+                $budgetBarColor = $budgetPct >= 95 ? '#10B981' : ($budgetPct >= 75 ? '#0EA5E9' : '#F59E0B');
+                $budgetStLabel = $budgetPagu <= 0 ? 'Belum Diisi' : ($budgetPct >= 95 ? 'Optimal' : ($budgetPct >= 75 ? 'Berjalan' : 'Perlu Serapan'));
+                $budgetStCls = $budgetPagu <= 0 ? 'bg-secondary-subtle text-secondary' : ($budgetPct >= 95 ? 'bg-success-subtle text-success' : ($budgetPct >= 75 ? 'bg-info-subtle text-info' : 'bg-warning-subtle text-warning'));
+                ?>
+                <article class="km-card pk-detail-item"
+                         id="pk-card-ANGGARAN"
+                         style="--card-accent: <?= $budgetAccent ?>;"
+                         data-status="budget">
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span class="font-mono-code fs-11 fw-bold" style="color: <?= $budgetAccent ?>;">ANGGARAN</span>
+                            <span class="badge rounded-pill <?= $budgetStCls ?> fw-bold px-2.5 py-1 fs-10.5">
+                                <?= htmlspecialchars($budgetStLabel) ?>
+                            </span>
+                        </div>
+
+                        <div class="km-card-head">
+                            <div class="km-icon-box" style="background: <?= $budgetAccent ?>;">
+                                <i class="material-symbols-outlined" style="font-size: 21px;">account_balance_wallet</i>
+                            </div>
+                            <div class="overflow-hidden flex-grow-1">
+                                <h3 class="km-card-title" title="Realisasi Anggaran Kegiatan Monitoring">
+                                    Realisasi Anggaran
+                                </h3>
+                                <div class="km-card-sub" title="Serapan anggaran kegiatan monitoring, penertiban &amp; sarpras TA <?= (int)$selectedYear ?> (<?= $budgetRoCount ?> RO)">
+                                    Serapan anggaran monitoring, penertiban &amp; sarpras (<?= $budgetRoCount ?> RO)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="km-mini-stats">
+                            <div class="km-mini-box" title="Total Pagu: Rp <?= number_format($budgetPagu, 0, ',', '.') ?>">
+                                <div class="text-muted fs-10 fw-bold text-uppercase">Total Pagu</div>
+                                <div class="fs-15 fw-extrabold font-monospace"><?= htmlspecialchars($fmtRpShort($budgetPagu)) ?></div>
+                            </div>
+                            <div class="km-mini-box" title="Dana Terpakai: Rp <?= number_format($budgetReal, 0, ',', '.') ?> (Sisa: Rp <?= number_format($budgetSisa, 0, ',', '.') ?>)">
+                                <div class="fs-10 fw-bold text-uppercase" style="color: <?= $budgetBarColor ?>;">Realisasi (<?= number_format($budgetPct, 1, ',', '.') ?>%)</div>
+                                <div class="fs-15 fw-extrabold font-monospace" style="color: <?= $budgetBarColor ?>;"><?= htmlspecialchars($fmtRpShort($budgetReal)) ?></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="km-actions-row">
+                        <span class="km-app-btn"
+                              title="Sisa Anggaran: Rp <?= number_format($budgetSisa, 0, ',', '.') ?>"
+                              style="background: <?= $budgetAccent ?>14; color: <?= $budgetAccent ?>; border: 1px solid <?= $budgetAccent ?>35; cursor: default;">
+                            <span>Sisa: <?= htmlspecialchars($fmtRpShort($budgetSisa)) ?></span>
+                        </span>
+                        <a href="realisasi_anggaran.php?year=<?= (int)$selectedYear ?>" class="km-cta-btn text-decoration-none">
+                            <span class="text-truncate">Rincian Anggaran</span>
+                            <i class="fa-solid fa-arrow-right flex-shrink-0"></i>
+                        </a>
+                    </div>
+                </article>
             </div>
         <?php endif; ?>
     </div>

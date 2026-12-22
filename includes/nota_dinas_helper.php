@@ -480,7 +480,7 @@ if (!function_exists('renderLembarDisposisiKabalmonHtml')) {
             <!-- Kop Surat Resmi Balmon Samarinda -->
             <div class="d-flex align-items-center justify-content-between pb-2 mb-2" style="border-bottom: 2px double #003C8C;">
                 <div class="d-flex align-items-center">
-                    <img src="assets/images/logo-monreport.png" alt="Logo Kominfo" style="width: 44px; height: 44px; object-fit: contain; margin-right: 10px; flex-shrink: 0;">
+                    <img src="assets/images/logo_komdigi.png" alt="Logo Kominfo" style="width: 44px; height: 44px; object-fit: contain; margin-right: 10px; flex-shrink: 0;">
                     <div>
                         <h5 class="fw-bold text-uppercase mb-0" style="color: #003C8C; font-size: 12px; letter-spacing: 0.3px;">KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</h5>
                         <h6 class="fw-bold text-uppercase mb-0 text-dark" style="font-size: 11px;">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</h6>
@@ -693,7 +693,7 @@ if (!function_exists('renderOfficialReportBookHtml')) {
                 </div>
 
                 <div class="my-2.5">
-                    <img src="assets/images/logo-monreport.png" alt="Logo Ditjen Komdigi Balmon" style="width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0, 60, 140, 0.15));">
+                    <img src="assets/images/logo_komdigi.png" alt="Logo Ditjen Komdigi Balmon" style="width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0, 60, 140, 0.15));">
                 </div>
 
                 <div class="mt-2.5">
@@ -1073,12 +1073,14 @@ if (!function_exists('renderBeritaAcaraPemeriksaanHtml')) {
         $bapDate = !empty($bapData['bap_date']) ? $bapData['bap_date'] : formatIndonesianDate($report['date_monitored']);
 
         ob_start();
+        if (function_exists('sfrOfficialCommonCss')) echo sfrOfficialCommonCss();
         ?>
-        <div class="bap-container bg-white p-3 p-md-4 <?= $isPrint ? 'printable-doc' : '' ?>" style="max-width: 750px; width: 100%; margin: 0 auto; box-sizing: border-box; color: #111827; font-family: 'Times New Roman', Times, serif, 'Segoe UI'; font-size: 11.5px; line-height: 1.45; word-break: break-word; overflow-x: auto;">
+        <div class="<?= $isPrint ? '' : 'sfr-sheet-wrap' ?>">
+        <div class="bap-container sfr-sheet sfr-sheet-a4 <?= $isPrint ? 'printable-doc' : '' ?>" style="width: 210mm; min-height: 297mm; max-width: 100%; padding: 14mm 16mm; margin: 0 auto; box-sizing: border-box; color: #000000; font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 1.4; word-break: break-word;">
             <!-- Kop Surat Resmi -->
             <div class="text-center pb-2.5 mb-2.5" style="border-bottom: 2px solid #000;">
                 <div class="d-flex align-items-center justify-content-center mb-1">
-                    <img src="assets/images/logo-monreport.png" alt="Logo" style="width: 44px; height: 44px; object-fit: contain; margin-right: 12px; flex-shrink: 0;">
+                    <img src="assets/images/logo_komdigi.png" alt="Logo" style="width: 44px; height: 44px; object-fit: contain; margin-right: 12px; flex-shrink: 0;">
                     <div>
                         <div class="fw-bold text-uppercase" style="font-size: 12px;">Kementerian Komunikasi Dan Digital</div>
                         <div class="fw-bold text-uppercase" style="font-size: 11px;">Direktorat Jenderal Infrastruktur Digital</div>
@@ -1250,6 +1252,7 @@ if (!function_exists('renderBeritaAcaraPemeriksaanHtml')) {
                     </div>
                 </div>
             </div>
+        </div>
         </div>
         <?php
         return ob_get_clean();

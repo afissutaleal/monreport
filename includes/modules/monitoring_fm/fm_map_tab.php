@@ -1,4 +1,4 @@
-            <div class="tab-pane fade <?= empty($activeTab) || $activeTab === 'map' ? 'show active' : '' ?>" id="tabContentMap" role="tabpanel">
+            <div class="tab-pane fade <?= ($cwActTab ?? $activeTab ?? 'overview') === 'overview' ? 'show active' : '' ?>" id="cwTabOverview" role="tabpanel">
                 <div class="card border-0 shadow-sm" style="border-radius: 18px;" id="gisMapArea">
                     <!-- Map Header Banner -->
                     <div class="card-header bg-white border-bottom p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">

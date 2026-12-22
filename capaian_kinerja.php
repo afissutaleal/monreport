@@ -3,6 +3,7 @@
 // Hub Pilih Tahun Anggaran Perjanjian Kinerja (PK) Multi-Tahun — Balmon Kelas I Samarinda
 require_once __DIR__ . '/includes/auth.php';
 requireAuth();
+require_once __DIR__ . '/includes/modules/monitoring_budget_helper.php';
 
 $pdo = getDbConnection();
 $currentUser = currentUser();
@@ -47,6 +48,8 @@ foreach ($availableYears as $ym) {
 
     $avgScore = $cnt > 0 ? round($sumPct / $cnt, 1) : 0;
 
+    $bData = monBudgetEnsureAndLoad($pdo, $y);
+
     $yearCards[] = [
         'year' => $y,
         'title' => $ym['title'] ?: "Perjanjian Kinerja Tahun $y",
@@ -58,6 +61,13 @@ foreach ($availableYears as $ym) {
         'avg_score' => $avgScore,
         'first_code' => $firstCode,
         'items' => $items,
+        'budget' => [
+            'pagu' => (float)($bData['total_pagu'] ?? 0),
+            'realisasi' => (float)($bData['total_real'] ?? 0),
+            'sisa' => (float)($bData['total_sisa'] ?? 0),
+            'pct' => (float)($bData['pct'] ?? 0),
+            'ro_count' => count($bData['rows'] ?? []),
+        ],
     ];
 }
 
@@ -363,6 +373,25 @@ body[data-theme-version="dark"] .ck-dest-panel {
     border-color: rgba(148, 163, 184, 0.16);
 }
 
+.ck-split-left {
+    border-right: 1.5px solid rgba(20, 27, 56, 0.12);
+}
+
+body[data-theme-version="dark"] .ck-split-left {
+    border-right-color: rgba(148, 163, 184, 0.18);
+}
+
+@media (max-width: 991.98px) {
+    .ck-split-left {
+        border-right: none;
+        border-bottom: 1.5px solid rgba(20, 27, 56, 0.12);
+        padding-bottom: 1.25rem;
+    }
+    body[data-theme-version="dark"] .ck-split-left {
+        border-bottom-color: rgba(148, 163, 184, 0.18);
+    }
+}
+
 .ck-mini-pk-strip {
     display: flex;
     flex-wrap: wrap;
@@ -403,80 +432,6 @@ body[data-theme-version="dark"] .ck-dest-panel {
 <div class="content-body">
     <div class="container-fluid">
 
-        <!-- INTERACTIVE SHOWCASE HERO -->
-        <section class="ck-showcase-hero">
-            <div class="ck-blob-right"></div>
-            <div class="ck-blob-bottom-left"></div>
-            <div class="ck-sun-half"></div>
-
-            <!-- Line-Art Doodles -->
-            <svg class="ck-doodle-layer" viewBox="0 0 1100 360" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-                <g stroke="#141b38" stroke-width="1.6" stroke-linecap="round" opacity="0.6">
-                    <path d="M470 64h58a14 14 0 0 0 0-28 18 18 0 0 0-34-6 14 14 0 0 0-24 12 11 11 0 0 0 0 22z"/>
-                    <line x1="435" y1="48" x2="462" y2="48"/>
-                </g>
-                <path d="M715 44l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10z" fill="#141b38" opacity="0.72"/>
-                <path d="M995 190l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" fill="#141b38" opacity="0.72"/>
-            </svg>
-
-            <div class="row align-items-center ck-hero-content">
-                <div class="col-lg-6">
-                    <h1 class="ck-hero-heading">
-                        Capaian Kinerja<br>Tahun <span id="heroYearSpan"><?= $heroYear['year'] ?></span>
-                    </h1>
-                    <div class="ck-hero-highlight" id="heroHighlight">
-                        <?= $heroYear['status'] === 'active' ? 'Tahun Berjalan · Aktif' : ($heroYear['status'] === 'archived' ? 'Arsip · Tutup Buku' : 'Perencanaan · Proyeksi') ?>
-                        • <?= $heroYear['achieved'] ?> dari <?= $heroYear['count'] ?> Indikator Tercapai
-                    </div>
-                    <p class="ck-hero-desc" id="heroDesc">
-                        <strong><?= htmlspecialchars($heroYear['legal_basis']) ?>.</strong>
-                        <?= htmlspecialchars($heroYear['description'] ?: 'Terbangkan pesawat kertas pada jalur tahun di bawah untuk menjelajahi capaian PK tiap tahun.') ?>
-                    </p>
-
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <a href="pk_view.php?code=<?= urlencode($heroYear['first_code']) ?>&year=<?= $heroYear['year'] ?>" class="ck-pill-amber" id="heroOpenBtn">
-                            <span>Buka Rincian PK <span id="heroBtnYear"><?= $heroYear['year'] ?></span></span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </a>
-                        <button type="button" class="ck-pill-coral-outline" onclick="openCopyYearModal()">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>Salin Tahun Baru</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="ck-right-stage">
-                        <div class="ck-coral-stat-box">
-                            <div class="ck-coral-label">RATA-RATA PK <span id="coralYearLabel"><?= $heroYear['year'] ?></span></div>
-                            <div class="ck-coral-big" id="coralScoreVal"><?= $heroYear['avg_score'] ?>%</div>
-                            <div class="ck-coral-sub" id="coralSubVal"><?= $heroYear['achieved'] ?> / <?= $heroYear['count'] ?> Indikator Memenuhi</div>
-                        </div>
-
-                        <div class="ck-illus-card">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="fs-11 fw-bold text-uppercase text-muted">Top Indikator</span>
-                                <span class="badge bg-warning text-dark rounded-pill fs-10 fw-bold" id="illusCountBadge"><?= $heroYear['count'] ?> PK</span>
-                            </div>
-                            <div id="illusTopList" class="d-flex flex-column gap-2">
-                                <?php foreach (array_slice($heroYear['items'], 0, 3) as $topIt): ?>
-                                    <div class="p-2 rounded-3 bg-light-subtle border">
-                                        <div class="d-flex justify-content-between fs-11 fw-bold mb-1">
-                                            <span><?= htmlspecialchars($topIt['code']) ?></span>
-                                            <span style="color: #f95b3d;"><?= $topIt['pct'] ?>%</span>
-                                        </div>
-                                        <div class="progress" style="height: 5px;">
-                                            <div class="progress-bar" style="width: <?= min(100, $topIt['pct']) ?>%; background: #f5a60a;"></div>
-                                        </div>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- PAPER PLANE FLIGHT TIMELINE (Replaces 2026 & 2027 Cards) -->
         <section class="ck-flight-stage">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -492,6 +447,10 @@ body[data-theme-version="dark"] .ck-dest-panel {
                     <button type="button" class="ck-pill-amber py-2 px-3 fs-12" onclick="flyToNextYear()">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>Terbangkan Pesawat</span>
+                    </button>
+                    <button type="button" class="ck-pill-coral-outline py-2 px-3 fs-12" onclick="openCopyYearModal()">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Salin Tahun Baru</span>
                     </button>
                 </div>
             </div>
@@ -528,65 +487,128 @@ body[data-theme-version="dark"] .ck-dest-panel {
                           stroke-linecap="round"
                           opacity="0.7"/>
 
-                    <!-- Waypoint Nodes (Populated by JS along exact path positions) -->
+                    <!-- Waypoint Nodes (Populated by JS along exact abstract path positions) -->
                     <g id="flightWaypointsLayer"></g>
 
-                    <!-- Flying Paper Plane Sprite -->
-                    <g id="paperPlaneSprite" class="ck-plane-sprite" onclick="flyToNextYear()">
-                        <g transform="translate(-22, -20)">
-                            <path d="M4 18 L42 6 L28 36 L21 23 Z" fill="#ffffff" stroke="#141b38" stroke-width="2.2" stroke-linejoin="round"/>
-                            <path d="M42 6 L21 23 L24 31 Z" fill="#fdecc8" stroke="#141b38" stroke-width="1.8" stroke-linejoin="round"/>
-                            <path d="M4 18 L42 6" stroke="#f95b3d" stroke-width="2" stroke-linecap="round"/>
-                        </g>
-                    </g>
+                    <!-- Dynamic Paper Planes Fleet (1 plane per PK year) -->
+                    <g id="paperPlanesLayer"></g>
                 </svg>
             </div>
 
-            <!-- Destination Year Detail Panel (Updates as plane lands!) -->
+            <!-- Destination Year Detail Panel (Split: Kiri Capaian Kinerja, Kanan Realisasi Anggaran) -->
             <div class="ck-dest-panel" id="destPanel">
-                <div class="row align-items-center g-3">
-                    <div class="col-lg-5">
-                        <div class="d-flex align-items-center gap-2 mb-2">
-                            <span class="badge rounded-pill px-3 py-1 fs-11 fw-bold" id="destStatusBadge" style="background: rgba(249, 91, 61, 0.14); color: #e24629;">
-                                Tahun Berjalan · Aktif
-                            </span>
-                            <span class="fs-12 fw-bold text-muted" id="destLegalShort"><?= htmlspecialchars($heroYear['legal_basis']) ?></span>
+                <?php
+                $hb = $heroYear['budget'] ?? ['pagu' => 0, 'realisasi' => 0, 'sisa' => 0, 'pct' => 0, 'ro_count' => 0];
+                $hbPct = (float)$hb['pct'];
+                $hbFmt = static function (float $v): string {
+                    if ($v >= 1000000000) return 'Rp ' . number_format($v / 1000000000, 2, ',', '.') . ' M';
+                    if ($v >= 1000000) return 'Rp ' . number_format($v / 1000000, 1, ',', '.') . ' Jt';
+                    if ($v >= 1000) return 'Rp ' . number_format($v / 1000, 0, ',', '.') . ' Rb';
+                    return 'Rp ' . number_format($v, 0, ',', '.');
+                };
+                ?>
+                <div class="row align-items-stretch g-4">
+                    <!-- KIRI: CAPAIAN KINERJA -->
+                    <div class="col-lg-6 d-flex flex-column justify-content-between pe-lg-4 ck-split-left">
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <span class="badge rounded-pill px-3 py-1 fs-11 fw-bold" id="destStatusBadge" style="background: rgba(249, 91, 61, 0.14); color: #e24629;">
+                                    Tahun Berjalan · Aktif
+                                </span>
+                                <span class="fs-12 fw-bold text-muted" id="destLegalShort"><?= htmlspecialchars($heroYear['legal_basis']) ?></span>
+                            </div>
+                            <h3 class="fw-bold mb-1" id="destTitle"><?= htmlspecialchars($heroYear['title']) ?></h3>
+                            <p class="text-muted fs-13 mb-3" id="destDesc">
+                                <?= htmlspecialchars($heroYear['description'] ?: 'Klik salah satu indikator di bawah untuk langsung membuka rincian capaian PK.') ?>
+                            </p>
+                            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                                <div>
+                                    <div class="fs-11 text-uppercase fw-bold text-muted">Capaian Rata-Rata</div>
+                                    <div class="fs-22 fw-extrabold" style="color: #f95b3d;" id="destScore"><?= $heroYear['avg_score'] ?>%</div>
+                                </div>
+                                <div class="vr"></div>
+                                <div>
+                                    <div class="fs-11 text-uppercase fw-bold text-muted">Indikator Memenuhi</div>
+                                    <div class="fs-18 fw-bold" id="destAchieved"><?= $heroYear['achieved'] ?> / <?= $heroYear['count'] ?></div>
+                                </div>
+                                <a href="pk_view.php?code=<?= urlencode($heroYear['first_code']) ?>&year=<?= $heroYear['year'] ?>" class="ck-pill-amber ms-auto" id="destOpenBtn">
+                                    <span>Buka PK <?= $heroYear['year'] ?></span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            </div>
                         </div>
-                        <h3 class="fw-bold mb-1" id="destTitle"><?= htmlspecialchars($heroYear['title']) ?></h3>
-                        <p class="text-muted fs-13 mb-3" id="destDesc">
-                            <?= htmlspecialchars($heroYear['description'] ?: 'Klik salah satu indikator di samping untuk langsung membuka rincian capaian PK.') ?>
-                        </p>
-                        <div class="d-flex flex-wrap align-items-center gap-3">
-                            <div>
-                                <div class="fs-11 text-uppercase fw-bold text-muted">Capaian Rata-Rata</div>
-                                <div class="fs-22 fw-extrabold" style="color: #f95b3d;" id="destScore"><?= $heroYear['avg_score'] ?>%</div>
+
+                        <div class="pt-3 border-top" style="border-color: rgba(20, 27, 56, 0.08) !important;">
+                            <div class="fs-11 fw-bold text-uppercase text-muted mb-2">
+                                Klik Indikator untuk Buka Rincian (<span id="destPkCount"><?= $heroYear['count'] ?></span> PK):
                             </div>
-                            <div class="vr"></div>
-                            <div>
-                                <div class="fs-11 text-uppercase fw-bold text-muted">Indikator Memenuhi</div>
-                                <div class="fs-18 fw-bold" id="destAchieved"><?= $heroYear['achieved'] ?> / <?= $heroYear['count'] ?></div>
+                            <div class="ck-mini-pk-strip" id="destPkChips">
+                                <?php foreach ($heroYear['items'] as $item):
+                                    $chipBg = $item['is_met'] ? 'rgba(16, 185, 129, 0.14)' : ($item['pct'] >= 80 ? 'rgba(249, 91, 61, 0.12)' : 'rgba(148, 163, 184, 0.14)');
+                                    $chipClr = $item['is_met'] ? '#059669' : ($item['pct'] >= 80 ? '#e24629' : '#64748B');
+                                    $chipHref = "pk_view.php?code=" . urlencode($item['code']) . "&year=" . $heroYear['year'];
+                                ?>
+                                    <a href="<?= $chipHref ?>" class="ck-mini-pk-chip" style="background: <?= $chipBg ?>; color: <?= $chipClr ?>;" title="<?= htmlspecialchars($item['title']) ?> (<?= $item['pct'] ?>%)">
+                                        <?= htmlspecialchars($item['code']) ?> · <?= $item['pct'] ?>%
+                                    </a>
+                                <?php endforeach; ?>
                             </div>
-                            <a href="pk_view.php?code=<?= urlencode($heroYear['first_code']) ?>&year=<?= $heroYear['year'] ?>" class="ck-pill-amber ms-auto" id="destOpenBtn">
-                                <span>Buka PK <?= $heroYear['year'] ?></span>
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </a>
                         </div>
                     </div>
 
-                    <div class="col-lg-7">
-                        <div class="fs-11 fw-bold text-uppercase text-muted mb-2">
-                            Klik Indikator untuk Buka Rincian (<span id="destPkCount"><?= $heroYear['count'] ?></span> PK):
+                    <!-- KANAN: REALISASI ANGGARAN -->
+                    <div class="col-lg-6 d-flex flex-column justify-content-between ps-lg-4" id="destBudgetCard">
+                        <div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge rounded-pill px-3 py-1 fs-11 fw-bold" style="background: rgba(16, 185, 129, 0.16); color: #059669;">
+                                        <i class="fa-solid fa-wallet me-1"></i> Anggaran Monitoring
+                                    </span>
+                                    <span class="fs-12 fw-bold text-muted" id="destBudgetRoCount"><?= (int)$hb['ro_count'] ?> RO</span>
+                                </div>
+                                <span class="badge rounded-pill bg-success text-white px-3 py-1 fs-12 fw-bold font-monospace" id="destBudgetPct">
+                                    <?= number_format($hbPct, 1, ',', '.') ?>%
+                                </span>
+                            </div>
+
+                            <h3 class="fw-bold mb-1" style="color: var(--mr-ink, #141b38);">
+                                Realisasi Anggaran TA <span id="destBudgetYear"><?= (int)$heroYear['year'] ?></span>
+                            </h3>
+                            <p class="text-muted fs-13 mb-3">
+                                Serapan anggaran kegiatan pemantauan, pengukuran, penertiban &amp; sarpras pengawasan.
+                            </p>
+
+                            <div class="progress mb-3" style="height: 8px; background: rgba(16, 185, 129, 0.15); border-radius: 999px;">
+                                <div class="progress-bar" id="destBudgetBar" role="progressbar"
+                                     style="width: <?= min(100, $hbPct) ?>%; background: #10B981; border-radius: 999px;"></div>
+                            </div>
                         </div>
-                        <div class="ck-mini-pk-strip" id="destPkChips">
-                            <?php foreach ($heroYear['items'] as $item):
-                                $chipBg = $item['is_met'] ? 'rgba(16, 185, 129, 0.14)' : ($item['pct'] >= 80 ? 'rgba(249, 91, 61, 0.12)' : 'rgba(148, 163, 184, 0.14)');
-                                $chipClr = $item['is_met'] ? '#059669' : ($item['pct'] >= 80 ? '#e24629' : '#64748B');
-                                $chipHref = "pk_view.php?code=" . urlencode($item['code']) . "&year=" . $heroYear['year'];
-                            ?>
-                                <a href="<?= $chipHref ?>" class="ck-mini-pk-chip" style="background: <?= $chipBg ?>; color: <?= $chipClr ?>;" title="<?= htmlspecialchars($item['title']) ?> (<?= $item['pct'] ?>%)">
-                                    <?= htmlspecialchars($item['code']) ?> · <?= $item['pct'] ?>%
-                                </a>
-                            <?php endforeach; ?>
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2">
+                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                <div>
+                                    <div class="fs-11 text-uppercase fw-bold text-muted">Total Pagu</div>
+                                    <div class="fs-17 fw-extrabold font-monospace" id="destBudgetPagu"><?= htmlspecialchars($hbFmt((float)$hb['pagu'])) ?></div>
+                                </div>
+                                <div class="vr"></div>
+                                <div>
+                                    <div class="fs-11 text-uppercase fw-bold text-muted">Dana Terpakai</div>
+                                    <div class="fs-17 fw-extrabold font-monospace" style="color: #059669;" id="destBudgetReal"><?= htmlspecialchars($hbFmt((float)$hb['realisasi'])) ?></div>
+                                </div>
+                                <div class="vr"></div>
+                                <div>
+                                    <div class="fs-11 text-uppercase fw-bold text-muted">Sisa</div>
+                                    <div class="fs-15 fw-bold font-monospace text-muted" id="destBudgetSisa"><?= htmlspecialchars($hbFmt((float)$hb['sisa'])) ?></div>
+                                </div>
+                            </div>
+
+                            <a href="realisasi_anggaran.php?year=<?= (int)$heroYear['year'] ?>"
+                               id="destBudgetBtn"
+                               class="btn rounded-pill px-4 py-2 fw-bold text-white d-inline-flex align-items-center gap-2 ms-auto"
+                               style="background: #10B981;">
+                                <span>Buka Anggaran</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -641,6 +663,15 @@ body[data-theme-version="dark"] .ck-dest-panel {
                             </select>
                         </div>
                         <div class="col-12">
+                            <label class="form-label fw-bold">
+                                <i class="fa-solid fa-cloud-arrow-up text-warning me-1"></i>Upload Nota Dinas PK (Opsional)
+                            </label>
+                            <input type="file" class="form-control" id="copyNotaDinasFile" name="nota_dinas_file" accept=".pdf,.docx,.xlsx,.csv,.txt">
+                            <div class="form-text fs-11.5">
+                                Jika diunggah (PDF/DOCX/XLSX/CSV/TXT), sistem otomatis membaca Nomor Nota Dinas serta target/realisasi PK untuk tahun baru ini.
+                            </div>
+                        </div>
+                        <div class="col-12">
                             <div class="form-check p-2 bg-light rounded-3 border ps-4">
                                 <input class="form-check-input ms-0 me-2" type="checkbox" id="copyResetRealization" checked>
                                 <label class="form-check-label fw-bold text-dark fs-12.5" for="copyResetRealization">
@@ -668,16 +699,136 @@ const yearCardsData = <?= json_encode($yearCards, JSON_UNESCAPED_UNICODE) ?>;
 let currentIdx = <?= (int) $defaultHeroIndex ?>;
 let currentPathFrac = 0;
 let planeAnimFrame = null;
+let waypointFractions = [];
+
+const PLANE_ACCENTS = ['#f95b3d', '#0ea5e9', '#10b981', '#8b5cf6', '#f5a60a', '#ec4899'];
+
+function buildAbstractFlightRoute(total) {
+    const trackPath = document.getElementById('flightTrackPath');
+    const activePath = document.getElementById('flightActivePath');
+    if (!trackPath) return;
+
+    if (total <= 1) {
+        const d = 'M 140 120 C 330 35, 670 35, 860 120';
+        trackPath.setAttribute('d', d);
+        if (activePath) activePath.setAttribute('d', d);
+        waypointFractions = [0.5];
+        return;
+    }
+
+    // Generate abstract undulating waypoints across the sky (x: 110..890, y: 55..122)
+    const pts = [];
+    const xStart = 110;
+    const xEnd = 890;
+    for (let i = 0; i < total; i++) {
+        const t = i / (total - 1);
+        const x = xStart + (xEnd - xStart) * t;
+        // Abstract multi-wave altitude pattern
+        const wave = Math.sin(i * 1.85 + 0.5) * 28 + Math.cos(i * 0.95) * 10;
+        const y = Math.max(54, Math.min(122, Math.round(90 + wave)));
+        pts.push({ x: Math.round(x), y });
+    }
+
+    // Build smooth abstract cubic-bezier path with alternating swoops between nodes
+    let d = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const dx = p1.x - p0.x;
+        const swoop = (i % 2 === 0 ? -1 : 1) * Math.min(48, Math.max(24, dx * 0.22));
+        const cx1 = Math.round(p0.x + dx * 0.35);
+        const cy1 = Math.max(26, Math.min(148, Math.round(p0.y + swoop)));
+        const cx2 = Math.round(p0.x + dx * 0.65);
+        const cy2 = Math.max(26, Math.min(148, Math.round(p1.y - swoop * 0.85)));
+        d += ` C ${cx1} ${cy1}, ${cx2} ${cy2}, ${p1.x} ${p1.y}`;
+    }
+
+    trackPath.setAttribute('d', d);
+    if (activePath) activePath.setAttribute('d', d);
+
+    // Sample path to find exact arc-length fraction for each waypoint coordinate
+    const totalLen = trackPath.getTotalLength();
+    const samples = 240;
+    const sampled = [];
+    for (let s = 0; s <= samples; s++) {
+        const frac = s / samples;
+        const sp = trackPath.getPointAtLength(frac * totalLen);
+        sampled.push({ frac, x: sp.x, y: sp.y });
+    }
+
+    waypointFractions = pts.map(pt => {
+        let bestFrac = 0;
+        let bestDist = Infinity;
+        for (const sp of sampled) {
+            const dist = Math.hypot(sp.x - pt.x, sp.y - pt.y);
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestFrac = sp.frac;
+            }
+        }
+        return bestFrac;
+    });
+}
 
 function getPathFractionForIndex(idx, total) {
+    if (waypointFractions[idx] !== undefined) return waypointFractions[idx];
     if (total <= 1) return 0.5;
     return idx / (total - 1);
+}
+
+function createPlaneSvgElement(idx, isActive, accentColor) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('id', `paperPlaneSprite_${idx}`);
+    g.setAttribute('class', 'ck-plane-sprite');
+    g.setAttribute('onclick', isActive ? 'flyToNextYear()' : `flyToYearIndex(${idx})`);
+    g.setAttribute('opacity', isActive ? '1' : '0.82');
+
+    const scale = isActive ? 1 : 0.78;
+    const wingFill = isActive ? '#ffffff' : '#f8fafc';
+    const foldFill = isActive ? '#fdecc8' : '#e2e8f0';
+    g.innerHTML = `
+        <g transform="scale(${scale}) translate(-22, -20)">
+            <path d="M4 18 L42 6 L28 36 L21 23 Z" fill="${wingFill}" stroke="#141b38" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M42 6 L21 23 L24 31 Z" fill="${foldFill}" stroke="#141b38" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M4 18 L42 6" stroke="${accentColor}" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+    `;
+    return g;
+}
+
+function renderPlanesFleet() {
+    const layer = document.getElementById('paperPlanesLayer');
+    const path = document.getElementById('flightTrackPath');
+    if (!layer || !path) return;
+
+    layer.innerHTML = '';
+    const total = yearCardsData.length;
+    const totalLen = path.getTotalLength();
+
+    // Render inactive planes first, active plane on top
+    yearCardsData.forEach((yc, idx) => {
+        if (idx === currentIdx) return;
+        const frac = getPathFractionForIndex(idx, total);
+        const dist = Math.max(0, Math.min(totalLen, frac * totalLen));
+        const pt = path.getPointAtLength(dist);
+        const pt2 = path.getPointAtLength(Math.min(totalLen, dist + 2));
+        const angle = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * (180 / Math.PI) + 14;
+        const accent = PLANE_ACCENTS[idx % PLANE_ACCENTS.length];
+        const plane = createPlaneSvgElement(idx, false, accent);
+        plane.setAttribute('transform', `translate(${pt.x}, ${pt.y - 14}) rotate(${angle})`);
+        layer.appendChild(plane);
+    });
+
+    const activeAccent = PLANE_ACCENTS[currentIdx % PLANE_ACCENTS.length];
+    const activePlane = createPlaneSvgElement(currentIdx, true, activeAccent);
+    activePlane.setAttribute('data-active-plane', '1');
+    layer.appendChild(activePlane);
 }
 
 function positionPlaneAtFraction(frac, prevFrac) {
     const path = document.getElementById('flightTrackPath');
     const activePath = document.getElementById('flightActivePath');
-    const plane = document.getElementById('paperPlaneSprite');
+    const plane = document.querySelector('#paperPlanesLayer [data-active-plane="1"]');
     if (!path || !plane) return;
 
     const totalLen = path.getTotalLength();
@@ -688,7 +839,6 @@ function positionPlaneAtFraction(frac, prevFrac) {
     const delta = frac >= prevFrac ? 2 : -2;
     const pt2 = path.getPointAtLength(Math.max(0, Math.min(totalLen, dist + delta)));
     let angle = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * (180 / Math.PI);
-    // Adjust sprite orientation (base SVG nose points slightly up-right ~ -15 deg)
     const visualAngle = angle + 14;
 
     plane.setAttribute('transform', `translate(${pt.x}, ${pt.y}) rotate(${visualAngle})`);
@@ -735,33 +885,6 @@ function updateSelectedYearUI(yc) {
         ? 'Tahun Berjalan · Aktif'
         : (yc.status === 'archived' ? 'Arsip · Tutup Buku' : 'Perencanaan · Proyeksi');
 
-    // Update Hero Banner
-    document.getElementById('heroYearSpan').textContent = yc.year;
-    document.getElementById('heroHighlight').textContent = `${statusText} • ${yc.achieved} dari ${yc.count} Indikator Tercapai`;
-    document.getElementById('heroDesc').innerHTML = `<strong>${yc.legal_basis}.</strong> ${yc.description || 'Terbangkan pesawat kertas pada jalur tahun di bawah untuk menjelajahi capaian PK tiap tahun.'}`;
-
-    const openBtn = document.getElementById('heroOpenBtn');
-    openBtn.href = `pk_view.php?code=${encodeURIComponent(yc.first_code)}&year=${yc.year}`;
-    document.getElementById('heroBtnYear').textContent = yc.year;
-
-    document.getElementById('coralYearLabel').textContent = yc.year;
-    document.getElementById('coralScoreVal').textContent = yc.avg_score + '%';
-    document.getElementById('coralSubVal').textContent = `${yc.achieved} / ${yc.count} Indikator Memenuhi`;
-    document.getElementById('illusCountBadge').textContent = `${yc.count} PK`;
-
-    const topItems = (yc.items || []).slice(0, 3);
-    document.getElementById('illusTopList').innerHTML = topItems.map(it => `
-        <div class="p-2 rounded-3 bg-light-subtle border">
-            <div class="d-flex justify-content-between fs-11 fw-bold mb-1">
-                <span>${it.code}</span>
-                <span style="color: #f95b3d;">${it.pct}%</span>
-            </div>
-            <div class="progress" style="height: 5px;">
-                <div class="progress-bar" style="width: ${Math.min(100, it.pct)}%; background: #f5a60a;"></div>
-            </div>
-        </div>
-    `).join('');
-
     // Update Destination Panel
     document.getElementById('destStatusBadge').textContent = statusText;
     document.getElementById('destLegalShort').textContent = yc.legal_basis;
@@ -781,6 +904,24 @@ function updateSelectedYearUI(yc) {
         const href = `pk_view.php?code=${encodeURIComponent(it.code)}&year=${yc.year}`;
         return `<a href="${href}" class="ck-mini-pk-chip" style="background: ${bg}; color: ${clr};" title="${it.title} (${it.pct}%)">${it.code} · ${it.pct}%</a>`;
     }).join('');
+
+    const b = yc.budget || { pagu: 0, realisasi: 0, sisa: 0, pct: 0, ro_count: 0 };
+    const pctNum = Number(b.pct || 0);
+    const fmtRpShort = (val) => {
+        const v = Number(val || 0);
+        if (v >= 1e9) return 'Rp ' + (v / 1e9).toFixed(2).replace('.', ',') + ' M';
+        if (v >= 1e6) return 'Rp ' + (v / 1e6).toFixed(1).replace('.', ',') + ' Jt';
+        if (v >= 1e3) return 'Rp ' + Math.round(v / 1e3).toLocaleString('id-ID') + ' Rb';
+        return 'Rp ' + Math.round(v).toLocaleString('id-ID');
+    };
+    document.getElementById('destBudgetYear').textContent = yc.year;
+    document.getElementById('destBudgetRoCount').textContent = `${b.ro_count || 0} RO`;
+    document.getElementById('destBudgetPct').textContent = pctNum.toFixed(1).replace('.', ',') + '%';
+    document.getElementById('destBudgetBar').style.width = Math.min(100, pctNum) + '%';
+    document.getElementById('destBudgetPagu').textContent = fmtRpShort(b.pagu);
+    document.getElementById('destBudgetReal').textContent = fmtRpShort(b.realisasi);
+    document.getElementById('destBudgetSisa').textContent = fmtRpShort(b.sisa);
+    document.getElementById('destBudgetBtn').href = `realisasi_anggaran.php?year=${yc.year}`;
 }
 
 function flyToYearIndex(targetIdx) {
@@ -791,6 +932,7 @@ function flyToYearIndex(targetIdx) {
     const endFrac = getPathFractionForIndex(targetIdx, yearCardsData.length);
     currentIdx = targetIdx;
     renderWaypoints();
+    renderPlanesFleet();
 
     const duration = 750;
     const startTime = performance.now();
@@ -853,13 +995,38 @@ function submitCopyYear(e) {
     })
     .then(r => r.json())
     .then(data => {
-        if (data.success) {
-            window.location.href = 'pk_view.php?code=PK.1&year=' + (data.target_year || document.getElementById('copyTargetYear').value);
-        } else {
+        if (!data.success) {
             alert(data.message || 'Gagal membuat tahun baru.');
             btn.disabled = false;
             btn.innerHTML = '<i class="fa fa-copy me-1"></i> Buat Tahun Baru';
+            return;
         }
+        const targetYear = data.target_year || document.getElementById('copyTargetYear').value;
+        const ndInput = document.getElementById('copyNotaDinasFile');
+        const ndFile = ndInput && ndInput.files && ndInput.files[0] ? ndInput.files[0] : null;
+        if (!ndFile) {
+            window.location.href = 'pk_view.php?code=PK.1&year=' + targetYear;
+            return;
+        }
+        btn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Memproses Nota Dinas...';
+        const fd = new FormData();
+        fd.append('year', targetYear);
+        fd.append('nota_dinas_file', ndFile);
+        fetch('api/upload_pk_nota_dinas.php', {
+            method: 'POST',
+            body: fd
+        })
+        .then(r => r.json())
+        .then(ndRes => {
+            if (!ndRes.success) {
+                alert('Tahun baru dibuat, namun Nota Dinas gagal diproses: ' + (ndRes.message || 'Error'));
+            }
+            window.location.href = 'pk_view.php?code=PK.1&year=' + targetYear;
+        })
+        .catch(() => {
+            alert('Tahun baru dibuat, namun terjadi kesalahan koneksi saat mengunggah Nota Dinas.');
+            window.location.href = 'pk_view.php?code=PK.1&year=' + targetYear;
+        });
     })
     .catch(() => {
         alert('Terjadi kesalahan koneksi.');
@@ -869,8 +1036,10 @@ function submitCopyYear(e) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    buildAbstractFlightRoute(yearCardsData.length);
     currentPathFrac = getPathFractionForIndex(currentIdx, yearCardsData.length);
     renderWaypoints();
+    renderPlanesFleet();
     positionPlaneAtFraction(currentPathFrac, 0);
 });
 </script>

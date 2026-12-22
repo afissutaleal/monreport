@@ -44,7 +44,7 @@ $ndKatim    = !empty($report['nota_dinas_katim']) ? json_decode($report['nota_di
 $ndKabalmon = !empty($report['nota_dinas_kabalmon']) ? json_decode($report['nota_dinas_kabalmon'], true) : null;
 $ctx = sfrExtractOfficialContext($pdo, $report, $ndKatim, $ndKabalmon);
 
-$tplDir = __DIR__ . '/../templates/sfr_laporan';
+$tplDir = __DIR__ . '/../templates/laporan_kegiatan/01_spektrum_frekuensi';
 $safeLoc = preg_replace('/[^A-Za-z0-9_-]+/', '_', $ctx['location_upper']);
 $safeCode = preg_replace('/[^A-Za-z0-9_-]+/', '_', $report['report_code'] ?? ('SFR_' . $reportId));
 

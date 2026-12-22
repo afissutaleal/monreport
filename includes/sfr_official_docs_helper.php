@@ -721,7 +721,7 @@ if (!function_exists('renderSfrDisposisiKabalmonHtml')) {
 
         $logoPath = 'assets/images/templates_sfr/laporan_image1.png';
         if (!file_exists(__DIR__ . '/../' . $logoPath)) {
-            $logoPath = 'assets/images/logo-monreport.png';
+            $logoPath = 'assets/images/logo_komdigi.png';
         }
 
         ob_start();
@@ -1090,7 +1090,7 @@ if (!function_exists('renderSfrLaporan15PitaHtml')) {
     function renderSfrLaporan15PitaHtml(array $ctx, bool $isPrint = false): string {
         $coverLogo = 'assets/images/templates_sfr/laporan_image1.png';
         if (!file_exists(__DIR__ . '/../' . $coverLogo)) {
-            $coverLogo = 'assets/images/logo-monreport.png';
+            $coverLogo = 'assets/images/logo_komdigi.png';
         }
         $loc = $ctx['location'];
         $locUp = $ctx['location_upper'];

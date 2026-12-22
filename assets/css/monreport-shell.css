@@ -143,13 +143,13 @@ body[data-theme-version="dark"] #main-wrapper {
 .mr-rail-emblem {
     width: 42px;
     height: 42px;
-    border-radius: 13px;
-    background: linear-gradient(135deg, #0B1E38 0%, #0070E0 100%);
-    padding: 7px;
+    border-radius: 10px;
+    background: transparent;
+    padding: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 16px rgba(0, 112, 224, 0.28);
+    box-shadow: none;
     flex-shrink: 0;
 }
 .mr-rail-emblem img {

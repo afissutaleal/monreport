@@ -129,7 +129,7 @@ if (!function_exists('renderDigitalSignatureCard')) {
         <div class="card border border-2 rounded-3 p-3 shadow-sm mb-2 position-relative overflow-hidden" style="border-color: '.($isKabalmon ? '#0284c7' : '#10b981').' !important; background: linear-gradient(135deg, #ffffff 0%, '.($isKabalmon ? '#f0f9ff' : '#f0fdf4').' 100%);">
             <div class="d-flex align-items-start justify-content-between mb-2 pb-2 border-bottom">
                 <div class="d-flex align-items-center">
-                    <img src="assets/images/logo-monreport.png" alt="BSrE" style="height: 24px; width: 24px; object-fit: contain; margin-right: 8px;">
+                    <img src="assets/images/logo_komdigi.png" alt="BSrE" style="height: 24px; width: 24px; object-fit: contain; margin-right: 8px;">
                     <div>
                         <span class="fs-10 text-muted d-block fw-semibold" style="letter-spacing: 0.5px;">SERTIFIKASI ELEKTRONIK BALMON SAMARINDA</span>
                         <strong class="fs-11 text-dark d-block">'.htmlspecialchars($titleRole).'</strong>

@@ -101,7 +101,6 @@ $railCatLinks = [
             </span>
             <div class="mr-rail-brand-text">
                 <div class="mr-rail-brand-title">MONREPORT</div>
-                <div class="mr-rail-brand-sub">Balmon Samarinda &bull; TA <?= $activeAppYear ?></div>
             </div>
         </a>
         <button type="button" class="mr-pin-btn" id="mrPinRailBtn" onclick="mrToggleRailPin()" title="Sematkan / Lepas Sidebar">

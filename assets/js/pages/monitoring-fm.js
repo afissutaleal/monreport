@@ -1922,7 +1922,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    const tabBtnMap = document.getElementById('tabBtnMap');
+    const tabBtnMap = document.getElementById('tabBtnMap') || document.getElementById('tab-cw-overview-btn');
     if (tabBtnMap) {
         tabBtnMap.addEventListener('shown.bs.tab', function () {
             if (window.jQuery && jQuery.fn.selectpicker) {
@@ -1939,7 +1939,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Auto-init if map is active on load
-    const mapPane = document.getElementById('tabContentMap');
+    const mapPane = document.getElementById('tabContentMap') || document.getElementById('cwTabOverview');
     if (mapPane && mapPane.classList.contains('active')) {
         setTimeout(initRfmGisMap, 200);
     }

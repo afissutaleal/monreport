@@ -34,6 +34,10 @@ require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/sidebar.php';
 ?>
 
+<!-- Leaflet.js Assets for Interactive GIS Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
 <div class="content-body">
     <div class="container-fluid">
         <!-- Breadcrumb & Kategori Switcher (User-Friendly Dropdown & Pills) -->
@@ -84,24 +88,32 @@ require_once __DIR__ . '/includes/sidebar.php';
         require_once __DIR__ . '/includes/modules/category_workspaces/_bento_widgets.php';
         require_once __DIR__ . '/includes/modules/category_workspaces/_sfr_style_tabs.php';
         $accent = '#059669';
-        $realizedCount = count($reports);
-        $verifiedCount = count(array_filter($reports, static fn($r) => ($r['status'] ?? '') === 'verified'));
-        $submittedCount = count(array_filter($reports, static fn($r) => in_array($r['status'] ?? '', ['submitted', 'verified_katim'], true)));
+        $countStationsInReports = static function (array $list): int {
+            $sum = 0;
+            foreach ($list as $rep) {
+                $td = json_decode($rep['technical_data'] ?? '{}', true) ?: [];
+                $cnt = count($td['stations'] ?? (!empty($td['station']) ? [$td['station']] : []));
+                $sum += ($cnt > 0 ? $cnt : 1);
+            }
+            return $sum;
+        };
+        $realizedCount = $countStationsInReports($reports);
+        $verifiedCount = $countStationsInReports(array_filter($reports, static fn($r) => ($r['status'] ?? '') === 'verified'));
+        $submittedCount = $countStationsInReports(array_filter($reports, static fn($r) => in_array($r['status'] ?? '', ['submitted', 'verified_katim'], true)));
         $targetAnnual = (int)($category['target_annual'] ?? 0);
-        $pct = $targetAnnual > 0 ? round(($realizedCount / $targetAnnual) * 100, 1) : 0;
+        $pct = $targetAnnual > 0 ? min(100, round(($realizedCount / $targetAnnual) * 100, 1)) : 0;
         $cwPrep = cwSfrPrepareData($pdo, (int)$categoryId, (int)$selectedYear, $reports);
+        $draftStationCount = $countStationsInReports($cwPrep['draftReports']);
         $tabMap = ['map' => 'overview', 'list' => 'rekap', 'draft' => 'drafts', 'overview' => 'overview', 'form' => 'form', 'drafts' => 'drafts', 'rekap' => 'rekap'];
         $cwActTab = $tabMap[$activeTab ?? ''] ?? 'overview';
 
-        echo cwRenderSfrTopKpis((int)$categoryId, $accent, $category, $realizedCount, $verifiedCount, $submittedCount, count($cwPrep['draftReports']), $targetAnnual, $pct);
-        echo cwRenderSfrTabNav($cwActTab, $accent, count($cwPrep['draftReports']), count($reports), (int)$categoryId);
+        echo cwRenderSfrTopKpis((int)$categoryId, $accent, $category, $realizedCount, $verifiedCount, $submittedCount, $draftStationCount, $targetAnnual, $pct);
+        echo cwRenderSfrTabNav($cwActTab, $accent, count($cwPrep['draftReports']), $realizedCount, (int)$categoryId);
         ?>
 
         <div class="tab-content mws-root" id="cwTabContent" style="--mws-accent: <?= $accent ?>; --mws-accent-soft: <?= $accent ?>1f;">
-            <!-- TAB 1: PETA SEBARAN GIS & MATRIKS TARGET (MIRIP TV DIGITAL) -->
-            <div class="tab-pane fade <?= $cwActTab === 'overview' ? 'show active' : '' ?>" id="cwTabOverview" role="tabpanel">
-                <?= cwRenderSfrGisAndMatrix((int)$categoryId, $accent, $category, $reports, $cwPrep) ?>
-            </div>
+            <!-- TAB 1: PETA SEBARAN GIS RADIO FM & SIMS SDPPI -->
+            <?php require_once __DIR__ . '/includes/modules/monitoring_fm/fm_map_tab.php'; ?>
 
             <!-- TAB 2: FORMULIR PENGUKURAN RADIO FM (FORM TETAP ASLI RADIO FM) -->
             <?php require_once __DIR__ . '/includes/modules/monitoring_fm/fm_form_tab.php'; ?>
@@ -109,58 +121,8 @@ require_once __DIR__ . '/includes/sidebar.php';
             <!-- TAB 3: DRAFT & LAPORAN RESMI -->
             <?= cwRenderSfrDraftTab($cwActTab, $accent, $category, $cwPrep['draftReports'], $cwPrep['officialReports'], (int)$selectedYear) ?>
 
-            <!-- TAB 4: REKAPITULASI PENGUKURAN RADIO FM -->
-            <div class="tab-pane fade <?= $cwActTab === 'rekap' ? 'show active' : '' ?>" id="cwTabRekap" role="tabpanel">
-                <div class="card border-0 shadow-sm" style="border-radius: 18px;">
-                    <div class="card-header bg-white border-bottom p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <div>
-                            <h5 class="fw-bold mb-0 text-dark">Rekapitulasi Pengukuran Radio Siaran FM (TA <?= (int)$selectedYear ?>)</h5>
-                            <small class="text-muted">Seluruh data hasil pengukuran stasiun Radio FM yang tersimpan.</small>
-                        </div>
-                        <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill"><?= count($reports) ?> Laporan</span>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0 fs-12">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="ps-3">Kode / Tanggal</th>
-                                        <th>Stasiun / Target</th>
-                                        <th>Frekuensi</th>
-                                        <th>Lokasi</th>
-                                        <th>Petugas</th>
-                                        <th>Status</th>
-                                        <th class="text-center pe-3">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php if (empty($reports)): ?>
-                                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data pengukuran Radio FM untuk tahun <?= (int)$selectedYear ?>.</td></tr>
-                                    <?php else: foreach ($reports as $rep): ?>
-                                        <tr>
-                                            <td class="ps-3">
-                                                <strong class="text-primary font-monospace"><?= htmlspecialchars($rep['report_code'] ?? '-') ?></strong>
-                                                <div class="fs-11 text-muted"><?= !empty($rep['date_monitored']) ? date('d M Y', strtotime($rep['date_monitored'])) : '-' ?></div>
-                                            </td>
-                                            <td>
-                                                <div class="fw-bold text-dark"><?= htmlspecialchars($rep['target_name'] ?? '-') ?></div>
-                                                <div class="fs-11 text-muted"><?= htmlspecialchars($rep['title'] ?? '') ?></div>
-                                            </td>
-                                            <td><span class="badge bg-light text-dark border"><?= htmlspecialchars($rep['frequency'] ?: '-') ?></span></td>
-                                            <td><?= htmlspecialchars($rep['location'] ?: '-') ?></td>
-                                            <td><?= htmlspecialchars($rep['officer_name'] ?? '-') ?></td>
-                                            <td><span class="badge bg-secondary bg-opacity-10 text-dark"><?= htmlspecialchars($rep['status'] ?? 'draft') ?></span></td>
-                                            <td class="text-center pe-3">
-                                                <a href="report_detail.php?id=<?= (int)$rep['id'] ?>" class="btn btn-xs btn-outline-primary rounded-pill px-2.5">Detail</a>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; endif; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- TAB 4: REKAPITULASI 72 KOLOM FORMAT UPLOAD APSTARD -->
+            <?php require_once __DIR__ . '/includes/modules/monitoring_fm/fm_rekap_apstard_tab.php'; ?>
         </div>
         <script>
         if (typeof window.showTab !== 'function') {

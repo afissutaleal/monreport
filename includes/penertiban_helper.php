@@ -336,7 +336,7 @@ if (!function_exists('renderKopSuratPenertibanHtml')) {
         <?php else: ?>
             <div class="text-center pb-2 mb-3" style="border-bottom: 2.5px solid #000;">
                 <div class="d-flex align-items-center justify-content-center mb-1">
-                    <img src="assets/images/logo-monreport.png" alt="Logo" style="width: 48px; height: 48px; object-fit: contain; margin-right: 14px; flex-shrink: 0;">
+                    <img src="assets/images/logo_komdigi.png" alt="Logo" style="width: 48px; height: 48px; object-fit: contain; margin-right: 14px; flex-shrink: 0;">
                     <div>
                         <div class="fw-bold text-uppercase" style="font-size: 13px; letter-spacing: 0.5px;">Kementerian Komunikasi Dan Digital</div>
                         <div class="fw-bold text-uppercase" style="font-size: 11.5px; letter-spacing: 0.3px;">Direktorat Jenderal Infrastruktur Digital</div>
