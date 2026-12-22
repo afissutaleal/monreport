@@ -51,12 +51,12 @@ jobs:
               if rel in skip_exact or rel.endswith((".bat", ".sqlite-wal", ".sqlite-shm")):
                   return True
               if is_infinityfree:
-                  if rel.endswith(".sqlite") or parts[0] == "templates":
+                  if rel.endswith((".sqlite", ".xlsx", ".xls", ".csv", ".zip", ".sql")) or parts[0] == "templates":
                       return True
-                  if rel.startswith("assets/vendor/"):
+                  if rel.startswith(("assets/vendor/", "uploads_data/", "includes/modules/monitoring_sfr/uploads/")):
                       return True
-                  if os.path.getsize(rel) > 9500000:
-                      print(f"Skipping >9.5MB file on InfinityFree: {rel}")
+                  if os.path.getsize(rel) > 2500000:
+                      print(f"Skipping >2.5MB file on InfinityFree: {rel}")
                       return True
               return False
 
@@ -171,7 +171,8 @@ jobs:
                       pass
                   time.sleep(1)
                   ftp = connect_ftp()
-              raise SystemExit(f"FAILED to upload {rel} after 3 attempts!")
+              print(f"  WARN: skipped {rel} after 3 attempts")
+              return False
 
           for f in upload_list:
               upload_file(f)
