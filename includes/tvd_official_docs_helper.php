@@ -523,7 +523,10 @@ if (!function_exists('renderTvdLaporanHtml')) {
                             $progs = json_decode((string)($r['programs_json'] ?? '[]'), true) ?: [];
                             $progLines = [];
                             foreach ($progs as $pi => $pName) {
-                                $progLines[] = ($pi + 1) . '. ' . htmlspecialchars((string)$pName);
+                                $pLabel = is_array($pName) ? ($pName['name'] ?? ($pName['program'] ?? implode(' ', array_map('strval', $pName)))) : (string)$pName;
+                                if (trim($pLabel) !== '') {
+                                    $progLines[] = ($pi + 1) . '. ' . htmlspecialchars($pLabel);
+                                }
                             }
                         ?>
                             <tr>

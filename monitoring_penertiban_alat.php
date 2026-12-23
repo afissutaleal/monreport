@@ -535,13 +535,29 @@ require_once __DIR__ . '/includes/sidebar.php';
                         <i class="fa fa-clipboard-list me-1"></i> A. Informasi SPT &amp; Lokasi Operasi Pasar / Lapangan
                     </h6>
                     <div class="row g-2 mb-3">
+                        <?php
+                        $aptSpts = [];
+                        try {
+                            $aptSpts = $pdo->query("SELECT id, spt_number, spt_date, title, location, start_date FROM monitoring_schedules ORDER BY start_date DESC, id DESC")->fetchAll(PDO::FETCH_ASSOC);
+                        } catch (Throwable $e) { $aptSpts = []; }
+                        ?>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Nomor Surat Perintah Tugas (SPT) <span class="text-danger">*</span></label>
-                            <input type="text" name="spt_number" id="form_apt_spt_number" class="form-control" placeholder="ST.OPERASI-APT/BALMON-SMD/09/2026/012" required>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-semibold mb-0">Pilih dari Jadwal SPT <span class="text-danger">*</span></label>
+                                <a href="schedules.php?view=calendar" target="_blank" class="fs-11 text-primary text-decoration-none fw-semibold"><i class="fa-solid fa-plus-circle me-0.5"></i> Tambah SPT</a>
+                            </div>
+                            <select name="spt_number" id="form_apt_spt_number" class="form-select no-bootstrap-select" required onchange="var o=this.options[this.selectedIndex]; if(o && o.value){ if(o.dataset.sptdate) document.getElementById('form_apt_spt_date').value=o.dataset.sptdate; if(o.dataset.loc && !document.getElementById('form_apt_location').value) document.getElementById('form_apt_location').value=o.dataset.loc; if(o.dataset.date) document.getElementById('form_apt_date_monitored').value=o.dataset.date; }">
+                                <option value="">-- Pilih Jadwal SPT (Wajib) --</option>
+                                <?php foreach ($aptSpts as $ps): $sn = (string)($ps['spt_number'] ?? ''); if ($sn === '') continue; ?>
+                                    <option value="<?= htmlspecialchars($sn) ?>" data-sptdate="<?= htmlspecialchars((string)($ps['spt_date'] ?? $ps['start_date'] ?? '')) ?>" data-loc="<?= htmlspecialchars((string)($ps['location'] ?? '')) ?>" data-date="<?= htmlspecialchars(substr((string)($ps['start_date'] ?? ''), 0, 10)) ?>">
+                                        <?= htmlspecialchars($sn . ' — ' . ($ps['title'] ?? '')) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Tanggal SPT <span class="text-danger">*</span></label>
-                            <input type="date" name="spt_date" id="form_apt_spt_date" class="form-control" value="<?= date('Y-m-d') ?>" required>
+                            <input type="date" name="spt_date" id="form_apt_spt_date" class="form-control bg-light" value="<?= date('Y-m-d') ?>" readonly required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Lokasi / Toko / Alamat Objek <span class="text-danger">*</span></label>

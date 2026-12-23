@@ -17,7 +17,7 @@ $currentUser = currentUser();
 $selectedYear = monGetSelectedYear();
 $availableYears = monGetAvailableYears();
 $isPickYearMode = isset($_GET['pick_year']) && $_GET['pick_year'] === '1';
-$pageTitle = $isPickYearMode ? "Pilih Tahun — Kegiatan Monitoring" : "Kegiatan Monitoring";
+$pageTitle = $isPickYearMode ? "Pilih Tahun — Data Kegiatan Monitoring" : "Data Kegiatan Monitoring";
 
 $catPages = [
     1  => 'monitoring_spektrum.php',
@@ -567,7 +567,7 @@ body[data-theme-version="dark"] .km-year-card {
             <div class="d-flex flex-wrap align-items-center gap-2.5">
                 <div>
                     <h2 class="font-comfortaa fw-bold mb-0 fs-19">
-                        Kegiatan Monitoring
+                        Data Kegiatan Monitoring
                     </h2>
                 </div>
             </div>

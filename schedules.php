@@ -986,6 +986,16 @@ select.col-search-box {
             </div>
         <?php endif; ?>
 
+        <!-- Unified Module Switcher -->
+        <div class="d-inline-flex align-items-center gap-1 p-1 rounded-pill border bg-white shadow-xs mb-3 d-print-none">
+            <a href="kalender_pribadi.php" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold fs-12 text-muted">
+                <i class="fa-solid fa-calendar-check me-1"></i> Kalender Pribadi &amp; To-Do
+            </a>
+            <a href="schedules.php?view=calendar" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold fs-12">
+                <i class="fa-solid fa-calendar-days me-1"></i> Jadwal SPT Kantor
+            </a>
+        </div>
+
         <!-- Page Header & Action Controls -->
         <div class="row mb-3 align-items-center">
             <div class="col-lg-7 col-md-12 mb-2 mb-lg-0">

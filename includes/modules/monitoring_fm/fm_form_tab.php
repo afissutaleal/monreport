@@ -48,20 +48,26 @@
                                     <div class="collapse show p-4 border-bottom" id="collapseSeksiA">
                                         <div class="row g-3">
                                     <div class="col-md-5">
-                                        <label class="form-label fs-13 fw-bold text-dark mb-1">
-                                            Nomor SPT <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="text" name="spt_number" id="sptNumber" class="form-control" list="sptDatalist" placeholder="mis. 012/SPT/BALMON.64/01/2026" required oninput="syncSptToStations(this.value)" value="<?= htmlspecialchars($_GET['spt_number'] ?? '') ?>">
-                                        <datalist id="sptDatalist">
-                                            <?php foreach ($schedules as $sch): ?>
-                                                <option value="<?= htmlspecialchars($sch['spt_number']) ?>"><?= htmlspecialchars($sch['location']) ?> (<?= htmlspecialchars($sch['title']) ?>)</option>
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label class="form-label fs-13 fw-bold text-dark mb-0">
+                                                Pilih dari Jadwal SPT <span class="text-danger">*</span>
+                                            </label>
+                                            <a href="schedules.php?view=calendar" target="_blank" class="fs-11 text-primary text-decoration-none fw-semibold"><i class="fa-solid fa-plus-circle me-0.5"></i> Tambah SPT</a>
+                                        </div>
+                                        <?php $preSpt = (string)($_GET['spt_number'] ?? ''); ?>
+                                        <select name="spt_number" id="sptNumber" class="form-select no-bootstrap-select" required onchange="var o=this.options[this.selectedIndex]; if(o && o.dataset.sptdate){ document.getElementById('sptDate').value=o.dataset.sptdate; } syncSptToStations(this.value);">
+                                            <option value="">-- Pilih Jadwal SPT Radio FM (Wajib) --</option>
+                                            <?php foreach ($schedules as $sch): $sn = (string)($sch['spt_number'] ?? ''); ?>
+                                                <option value="<?= htmlspecialchars($sn) ?>" data-sptdate="<?= htmlspecialchars((string)($sch['spt_date'] ?? $sch['start_date'] ?? '')) ?>" <?= ($preSpt !== '' && $preSpt === $sn) ? 'selected' : '' ?>>
+                                                    <?= htmlspecialchars(($sn !== '' ? $sn . ' — ' : '') . ($sch['location'] ?? '') . ' (' . ($sch['title'] ?? '') . ')') ?>
+                                                </option>
                                             <?php endforeach; ?>
-                                        </datalist>
+                                        </select>
                                     </div>
 
                                     <div class="col-md-3">
                                         <label class="form-label fs-13 fw-bold text-dark mb-1">Tanggal SPT</label>
-                                        <input type="date" name="spt_date" id="sptDate" class="form-control" value="<?= htmlspecialchars($_GET['spt_date'] ?? date('Y-m-d')) ?>">
+                                        <input type="date" name="spt_date" id="sptDate" class="form-control bg-light" value="<?= htmlspecialchars($_GET['spt_date'] ?? date('Y-m-d')) ?>" readonly>
                                     </div>
 
                                     <div class="col-md-4">

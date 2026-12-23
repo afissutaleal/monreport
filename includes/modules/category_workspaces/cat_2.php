@@ -830,9 +830,12 @@ body[data-theme-version="dark"] .mwl-st-pending { color: #f87171; }
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold fs-12.5">Pilih dari Jadwal SPT (Auto-Fill)</label>
-                            <select id="mwlSchedPicker" class="form-select no-bootstrap-select" onchange="onMwlScheduleSelect(this)">
-                                <option value="">-- Pilih Jadwal SPT Microwavelink (Opsional) --</option>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-semibold fs-12.5 mb-0">Pilih dari Jadwal SPT <span class="text-danger">*</span></label>
+                                <a href="schedules.php?view=calendar" target="_blank" class="fs-11 text-primary text-decoration-none fw-semibold"><i class="fa-solid fa-plus-circle me-0.5"></i> Tambah SPT</a>
+                            </div>
+                            <select id="mwlSchedPicker" class="form-select no-bootstrap-select" required onchange="onMwlScheduleSelect(this)">
+                                <option value="">-- Pilih Jadwal SPT Microwavelink (Wajib) --</option>
                                 <?php foreach ($mwlSchedules as $sc): ?>
                                     <option
                                         value="<?= (int)$sc['id'] ?>"
@@ -850,12 +853,12 @@ body[data-theme-version="dark"] .mwl-st-pending { color: #f87171; }
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold fs-12.5">Nomor SPT</label>
-                            <input type="text" name="spt_number" id="mwlFrmSpt" class="form-control" placeholder="Contoh: 123/BALMON.64/...">
+                            <label class="form-label fw-semibold fs-12.5">Nomor SPT (Otomatis)</label>
+                            <input type="text" name="spt_number" id="mwlFrmSpt" class="form-control bg-light" placeholder="Terisi otomatis dari SPT" readonly required>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-semibold fs-12.5">Tanggal SPT</label>
-                            <input type="date" name="spt_date" id="mwlFrmSptDate" class="form-control">
+                            <input type="date" name="spt_date" id="mwlFrmSptDate" class="form-control bg-light" readonly>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold fs-12.5">Kategori Target APSTARD</label>

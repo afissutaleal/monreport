@@ -471,9 +471,12 @@ if (!function_exists('cwRenderSfrInputTab')) {
                         </div>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold fs-12.5">Pilih dari Jadwal SPT (Auto-Fill)</label>
-                                <select id="cwSchedPicker" class="form-select no-bootstrap-select" onchange="onCwScheduleSelect(this)">
-                                    <option value="">-- Pilih Jadwal SPT (Opsional) --</option>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label fw-semibold fs-12.5 mb-0">Pilih dari Jadwal SPT <span class="text-danger">*</span></label>
+                                    <a href="schedules.php?view=calendar" target="_blank" class="fs-11 text-primary text-decoration-none fw-semibold"><i class="fa-solid fa-plus-circle me-0.5"></i> Tambah SPT</a>
+                                </div>
+                                <select id="cwSchedPicker" class="form-select no-bootstrap-select" required onchange="onCwScheduleSelect(this)">
+                                    <option value="">-- Pilih Jadwal SPT (Wajib) --</option>
                                     <?php foreach ($schedules as $sc): ?>
                                         <option
                                             value="<?= (int)$sc['id'] ?>"
@@ -491,12 +494,12 @@ if (!function_exists('cwRenderSfrInputTab')) {
                                 </select>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label fw-semibold fs-12.5">Nomor SPT</label>
-                                <input type="text" name="spt_number" id="cwFrmSpt" class="form-control" placeholder="Contoh: 123/BALMON.64/...">
+                                <label class="form-label fw-semibold fs-12.5">Nomor SPT (Otomatis)</label>
+                                <input type="text" name="spt_number" id="cwFrmSpt" class="form-control bg-light" placeholder="Terisi otomatis dari SPT" readonly required>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label fw-semibold fs-12.5">Tanggal SPT</label>
-                                <input type="date" name="spt_date" id="cwFrmSptDate" class="form-control">
+                                <input type="date" name="spt_date" id="cwFrmSptDate" class="form-control bg-light" readonly>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold fs-12.5">Ketua Tim</label>

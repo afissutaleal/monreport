@@ -461,13 +461,27 @@ body.mr-rail-pinned #main-wrapper .content-body {
 body[data-theme-version="dark"] #main-wrapper .footer {
     margin-left: calc(var(--mr-rail-w) + 18px) !important;
     width: calc(100% - var(--mr-rail-w) - 18px) !important;
+    max-width: calc(100% - var(--mr-rail-w) - 18px) !important;
+    padding: 14px 24px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
     background: transparent !important;
     border-top: 1px solid var(--mr-border) !important;
     color: var(--mr-muted) !important;
 }
+#main-wrapper .footer .copyright,
+#main-wrapper .footer .copyright p {
+    width: 100% !important;
+    text-align: center !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+}
 body.mr-rail-pinned #main-wrapper .footer {
     margin-left: calc(var(--mr-rail-open-w) + 18px) !important;
     width: calc(100% - var(--mr-rail-open-w) - 18px) !important;
+    max-width: calc(100% - var(--mr-rail-open-w) - 18px) !important;
 }
 
 /* Mobile Responsive (< 992px) */

@@ -125,9 +125,9 @@ $railCatLinks = [
 
         <div class="d-flex flex-column">
             <div class="d-flex align-items-center">
-                <a href="kegiatan_monitoring.php?year=<?= $activeAppYear ?>" class="mr-rail-item flex-grow-1 <?= $isMonitoringActive ? 'is-active' : '' ?>" title="11 Kegiatan Monitoring Lapangan">
+                <a href="kegiatan_monitoring.php?year=<?= $activeAppYear ?>" class="mr-rail-item flex-grow-1 <?= $isMonitoringActive ? 'is-active' : '' ?>" title="Data Kegiatan Monitoring (11 Kategori)">
                     <span class="mr-rail-ico" style="color: #10B981;"><i class="fa-solid fa-tower-broadcast"></i></span>
-                    <span class="mr-rail-label">11 Monitoring</span>
+                    <span class="mr-rail-label">Data Kegiatan Monitoring</span>
                     <span class="mr-rail-badge">11</span>
                 </a>
                 <button type="button" class="btn btn-xs p-1 border-0 bg-transparent text-muted mr-rail-badge me-1" onclick="document.getElementById('mrRailCatSub').classList.toggle('is-open')" title="Buka daftar 11 kategori">
@@ -146,22 +146,17 @@ $railCatLinks = [
             </div>
         </div>
 
-        <a href="verification.php" class="mr-rail-item <?= $currentPage === 'verification.php' ? 'is-active' : '' ?>" title="Pelaporan & Verifikasi Digital">
+        <a href="verification.php" class="mr-rail-item <?= $currentPage === 'verification.php' ? 'is-active' : '' ?>" title="Pelaporan dan TTE">
             <span class="mr-rail-ico" style="color: #06B6D4;"><i class="fa-solid fa-file-shield"></i></span>
-            <span class="mr-rail-label">Pelaporan</span>
+            <span class="mr-rail-label">Pelaporan dan TTE</span>
             <?php if ($heroPendingReports > 0): ?>
                 <span class="mr-rail-badge text-warning"><?= $heroPendingReports ?></span>
             <?php endif; ?>
         </a>
 
-        <a href="schedules.php?view=calendar" class="mr-rail-item <?= in_array($currentPage, ['schedules.php', 'schedule_add.php']) ? 'is-active' : '' ?>" title="Kalender Kegiatan &amp; Jadwal SPT">
+        <a href="kalender_pribadi.php?year=<?= $activeAppYear ?>" class="mr-rail-item <?= in_array($currentPage, ['kalender_pribadi.php', 'schedules.php', 'schedule_add.php']) ? 'is-active' : '' ?>" title="Kalender &amp; Agenda (Jadwal SPT Kantor, Kalender Pribadi &amp; To-Do)">
             <span class="mr-rail-ico" style="color: #84CC16;"><i class="fa-solid fa-calendar-days"></i></span>
-            <span class="mr-rail-label">Kalender Kegiatan</span>
-        </a>
-
-        <a href="kalender_pribadi.php?year=<?= $activeAppYear ?>" class="mr-rail-item <?= $currentPage === 'kalender_pribadi.php' ? 'is-active' : '' ?>" title="Kalender Pribadi (1 Tahun) &amp; To-Do Harian">
-            <span class="mr-rail-ico" style="color: #F97316;"><i class="fa-solid fa-calendar-check"></i></span>
-            <span class="mr-rail-label">Kalender Pribadi</span>
+            <span class="mr-rail-label">Kalender &amp; Agenda</span>
         </a>
 
         <a href="pengetahuan_pfr.php?year=<?= $activeAppYear ?>" class="mr-rail-item <?= $currentPage === 'pengetahuan_pfr.php' ? 'is-active' : '' ?>" title="Pusat Pengetahuan &amp; Regulasi PFR">
@@ -214,7 +209,7 @@ $railCatLinks = [
     <a href="verification.php" class="<?= $currentPage === 'verification.php' ? 'is-active' : '' ?>">
         <i class="fa-solid fa-file-shield fs-15"></i><span>Lapor</span>
     </a>
-    <a href="schedules.php?view=calendar" class="<?= $currentPage === 'schedules.php' ? 'is-active' : '' ?>">
+    <a href="kalender_pribadi.php?year=<?= $activeAppYear ?>" class="<?= in_array($currentPage, ['kalender_pribadi.php', 'schedules.php', 'schedule_add.php']) ? 'is-active' : '' ?>">
         <i class="fa-solid fa-calendar-days fs-15"></i><span>Kalender</span>
     </a>
     <a href="diskusi_tim.php" class="<?= in_array($currentPage, ['diskusi_tim.php', 'chat.php']) ? 'is-active' : '' ?>">

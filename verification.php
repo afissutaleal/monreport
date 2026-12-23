@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/nota_dinas_helper.php';
 
 $pdo = getDbConnection();
 $currentUser = currentUser();
-$pageTitle = "Menu Pelaporan & Verifikasi Digital";
+$pageTitle = "Pelaporan dan TTE";
 
 $statusFilter = $_GET['status'] ?? '';
 $catFilter = isset($_GET['cat']) ? (int)$_GET['cat'] : 0;
@@ -1102,7 +1102,7 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
             <!-- TOP HEADER BAR -->
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-                    <h2 class="fw-bold rp-ink mb-1 fs-22" style="letter-spacing: -0.02em;">Pelaporan &amp; Verifikasi Digital</h2>
+                    <h2 class="fw-bold rp-ink mb-1 fs-22" style="letter-spacing: -0.02em;">Pelaporan dan TTE</h2>
                     <div class="fs-12.5 rp-muted"><?= htmlspecialchars($roleSubtitle) ?></div>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">
@@ -1215,14 +1215,14 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
                 </div>
             </div>
 
-            <!-- ROW 2: PUSTAKA LAPORAN + JADWAL SPT -->
+            <!-- ROW 2: LAPORAN KEGIATAN MONITORING + JADWAL SPT -->
             <div class="row g-3 mb-3">
-                <!-- Left: Pustaka Laporan (Report Library) -->
+                <!-- Left: Laporan Kegiatan Monitoring -->
                 <div class="col-xl-8">
                     <div class="rp-card">
                         <div>
                             <div class="rp-card-title mb-2">
-                                <span><i class="fa-solid fa-folder-open text-primary me-2"></i>Pustaka Laporan</span>
+                                <span><i class="fa-solid fa-folder-open text-primary me-2"></i>Laporan Kegiatan Monitoring</span>
                                 <span class="fs-11.5 rp-muted"><?= count($preparedReports) ?> berkas</span>
                             </div>
 
@@ -1262,7 +1262,7 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
                             <?php else: ?>
                                 <!-- MODE KARTU (Grid seperti Report Library) -->
                                 <div id="vpView_kartu">
-                                    <div class="rp-lib-grid" id="vpKartuGrid" style="max-height: 410px; overflow-y: auto; padding-right: 4px;">
+                                    <div class="rp-lib-grid" id="vpKartuGrid" style="max-height: 560px; overflow-y: auto; padding-right: 4px;">
                                         <?php foreach ($preparedReports as $it): ?>
                                             <div class="rp-lib-item vp-kartu-item" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
                                                 <div>
@@ -1364,96 +1364,6 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
                             <a href="schedule_add.php" class="btn btn-sm btn-outline-primary w-100 rounded-pill fw-bold">
                                 <i class="fa-solid fa-plus me-1"></i> Tambah Jadwal SPT
                             </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ROW 3: BOTTOM OPERATIONAL INSIGHTS -->
-            <div class="row g-3">
-                <!-- Bottom Left: Capaian per Kategori Monitoring (Realisasi vs Target) -->
-                <div class="col-xl-5">
-                    <div class="rp-card">
-                        <div class="rp-card-title">
-                            <span><i class="fa-solid fa-bullseye text-primary me-2"></i>Capaian per Kategori</span>
-                            <a href="kegiatan_monitoring.php" class="fs-11 text-decoration-none text-primary">11 Kegiatan</a>
-                        </div>
-                        <div class="d-flex flex-column gap-2.5">
-                            <?php foreach ($topCatProgress as $cp): ?>
-                                <a href="<?= htmlspecialchars(buildFilterUrl($cp['id'], $statusFilter, $catFilter, $statusFilter, null, $officerFilter)) ?>" class="text-decoration-none">
-                                    <div class="d-flex justify-content-between align-items-center fs-12 mb-1">
-                                        <span class="fw-semibold rp-ink text-truncate me-2"><?= htmlspecialchars($cp['name']) ?></span>
-                                        <span class="font-mono-code fs-11 rp-muted flex-shrink-0">
-                                            <strong class="rp-ink"><?= $cp['real'] ?></strong><?= $cp['target'] > 0 ? ' / ' . $cp['target'] : ' laporan' ?>
-                                            <?= $cp['target'] > 0 ? ' (' . $cp['pct'] . '%)' : '' ?>
-                                        </span>
-                                    </div>
-                                    <div class="progress" style="height: 6px; border-radius: 99px; background: var(--mr-surface-inset, #eef2f6);">
-                                        <div class="progress-bar rounded-pill" style="width: <?= $cp['pct'] ?>%; background: <?= $cp['color'] ?>;"></div>
-                                    </div>
-                                </a>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bottom Middle: Kontribusi Petugas Teraktif -->
-                <div class="col-xl-4 col-md-6">
-                    <div class="rp-card">
-                        <div class="rp-card-title">
-                            <span><i class="fa-solid fa-users text-success me-2"></i>Kontribusi Petugas</span>
-                            <span class="fs-11 rp-muted">Klik untuk filter</span>
-                        </div>
-                        <div class="d-flex flex-column gap-2">
-                            <?php if (empty($topActiveOfficers)): ?>
-                                <div class="fs-12 text-center py-4 rp-muted">Belum ada data kontribusi petugas.</div>
-                            <?php else: foreach ($topActiveOfficers as $idx => $ao): ?>
-                                <a href="<?= htmlspecialchars(buildFilterUrl(null, $statusFilter, $catFilter, $statusFilter, (int)$ao['id'], $officerFilter)) ?>"
-                                   class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 text-decoration-none rp-inset-row">
-                                    <div class="d-flex align-items-center gap-2.5 overflow-hidden">
-                                        <img src="<?= htmlspecialchars($ao['avatar'] ?: 'assets/images/avatar/1.jpg') ?>" class="rounded-circle border" width="30" height="30" style="object-fit:cover;" alt="">
-                                        <div class="overflow-hidden">
-                                            <div class="fs-12 fw-bold rp-ink text-truncate"><?= htmlspecialchars($ao['name']) ?></div>
-                                            <div class="fs-10.5 rp-muted text-truncate"><?= (int)$ao['tte_cnt'] ?> Sudah di TTE</div>
-                                        </div>
-                                    </div>
-                                    <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-2.5 py-1 fs-11 fw-bold flex-shrink-0">
-                                        <?= (int)$ao['total_cnt'] ?> Berkas
-                                    </span>
-                                </a>
-                            <?php endforeach; endif; ?>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bottom Right: Antrean Prioritas (Menunggu Terlama / Revisi) -->
-                <div class="col-xl-3 col-md-6">
-                    <div class="rp-card">
-                        <div class="rp-card-title">
-                            <span><i class="fa-solid fa-hourglass-half text-warning me-2"></i>Antrean Prioritas</span>
-                            <span class="fs-11 rp-muted">Terlama</span>
-                        </div>
-                        <div class="d-flex flex-column gap-2">
-                            <?php if (empty($priorityPendingReports)): ?>
-                                <div class="fs-12 text-center py-4 text-success fw-semibold">
-                                    <i class="fa-solid fa-circle-check d-block fs-24 mb-2"></i>
-                                    Tidak ada antrean tertunda!
-                                </div>
-                            <?php else: foreach ($priorityPendingReports as $pp):
-                                $wDays = max(0, (int)($pp['wait_days'] ?? 0));
-                                $stLbl = $pp['status'] === 'revision' ? 'Revisi' : ($pp['status'] === 'verified_katim' ? 'Tunggu Kabalmon' : 'Tunggu Katim');
-                                $stCol = $pp['status'] === 'revision' ? '#ef4444' : ($pp['status'] === 'verified_katim' ? '#0284c7' : '#d97706');
-                            ?>
-                                <a href="report_detail.php?id=<?= (int)$pp['id'] ?>" class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-3 text-decoration-none rp-inset-row">
-                                    <div class="overflow-hidden">
-                                        <div class="fs-11.5 fw-bold rp-ink text-truncate"><?= htmlspecialchars($pp['report_code']) ?> &bull; <?= htmlspecialchars($pp['short_title']) ?></div>
-                                        <div class="fs-10.5 fw-semibold" style="color: <?= $stCol ?>;"><?= $stLbl ?></div>
-                                    </div>
-                                    <span class="badge rounded-pill px-2 py-1 fs-10 fw-bold flex-shrink-0" style="background: <?= $stCol ?>18; color: <?= $stCol ?>;">
-                                        <?= $wDays > 0 ? $wDays . ' hr' : 'Baru' ?>
-                                    </span>
-                                </a>
-                            <?php endforeach; endif; ?>
                         </div>
                     </div>
                 </div>

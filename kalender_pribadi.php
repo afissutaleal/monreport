@@ -111,8 +111,9 @@ $activeAppYear = function_exists('getActiveAppYear') ? getActiveAppYear() : (int
 $selectedYear = (int)($_GET['year'] ?? $activeAppYear);
 if ($selectedYear < 2024 || $selectedYear > 2030) $selectedYear = 2026;
 
+$isOfficeScope = (isset($_GET['uid']) && $_GET['uid'] === 'office') || (isset($_GET['scope']) && $_GET['scope'] === 'office');
 $targetUid = $loggedUid;
-if ($canViewOthers && isset($_GET['uid']) && (int)$_GET['uid'] > 0) {
+if (!$isOfficeScope && $canViewOthers && isset($_GET['uid']) && (int)$_GET['uid'] > 0) {
     $targetUid = (int)$_GET['uid'];
 }
 $allEmployees = [];
@@ -120,14 +121,14 @@ if ($canViewOthers) {
     $allEmployees = $pdo->query("SELECT id, name, nip, jabatan, role FROM users ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
 }
 $targetUser = $loggedUser;
-if ($targetUid !== $loggedUid) {
+if (!$isOfficeScope && $targetUid !== $loggedUid) {
     $stU = $pdo->prepare("SELECT id, name, nip, jabatan, role, avatar FROM users WHERE id = ?");
     $stU->execute([$targetUid]);
     $foundU = $stU->fetch(PDO::FETCH_ASSOC);
     if ($foundU) $targetUser = $foundU;
     else $targetUid = $loggedUid;
 }
-$isOwnCalendar = ($targetUid === $loggedUid);
+$isOwnCalendar = (!$isOfficeScope && $targetUid === $loggedUid);
 
 $catHexColors = [
     1 => '#1554D1', 2 => '#D9531E', 3 => '#059669', 4 => '#6D28D9',
@@ -138,7 +139,7 @@ $catRows = $pdo->query("SELECT id, name, short_title FROM monitoring_categories 
 $catMap = [];
 foreach ($catRows as $cr) $catMap[(int)$cr['id']] = $cr;
 
-$personalSpts = getPersonalYearSpts($pdo, $targetUser, $selectedYear);
+$personalSpts = $isOfficeScope ? getOfficeYearSpts($pdo, $selectedYear) : getPersonalYearSpts($pdo, $targetUser, $selectedYear);
 $uniqueDutyDays = [];
 foreach ($personalSpts as &$ps) {
     $cids = json_decode((string)($ps['category_ids'] ?? '[]'), true);
@@ -182,6 +183,39 @@ $todayStr = date('Y-m-d');
 $defaultFocusDate = (substr($todayStr, 0, 4) === (string)$selectedYear) ? $todayStr : ($selectedYear . '-01-01');
 if (!empty($personalSpts) && substr($todayStr, 0, 4) !== (string)$selectedYear) {
     $defaultFocusDate = substr((string)$personalSpts[0]['start_date'], 0, 10);
+}
+
+$formattedSptsPayload = array_values(array_map(static function ($s) {
+    return [
+        'id' => (int)$s['id'],
+        'spt_number' => (string)($s['spt_number'] ?? ''),
+        'title' => (string)($s['title'] ?? ''),
+        'location' => (string)($s['location'] ?? ''),
+        'start_date' => substr((string)($s['start_date'] ?? ''), 0, 10),
+        'end_date' => substr((string)($s['end_date'] ?: $s['start_date'] ?? ''), 0, 10),
+        'role' => (string)($s['personal_role'] ?? 'Pelaksana'),
+        'color' => (string)($s['color'] ?? '#1554D1'),
+        'cats' => $s['cat_names'] ?? [],
+    ];
+}, $personalSpts));
+
+// Fast AJAX payload for instant employee switching without reloading page
+if (isset($_GET['ajax_uid']) && $_GET['ajax_uid'] === '1') {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'ok' => true,
+        'scope' => $isOfficeScope ? 'office' : 'personal',
+        'uid' => $isOfficeScope ? 'office' : (int)$targetUid,
+        'name' => $isOfficeScope ? 'Seluruh Tim Balmon Samarinda' : (string)$targetUser['name'],
+        'year' => (int)$selectedYear,
+        'spt_count' => count($personalSpts),
+        'duty_days' => count($uniqueDutyDays),
+        'is_own' => $isOwnCalendar,
+        'spts' => $formattedSptsPayload,
+        'events' => $personalEvents,
+        'todos' => $personalTodos,
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 $pageTitle = 'Kalender Pribadi & To-Do Harian';
@@ -365,6 +399,144 @@ require_once __DIR__ . '/includes/sidebar.php';
     cursor: pointer;
 }
 .ncal-week-col-hdr:hover { background: #f8fafc; }
+.ncal-todo-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+}
+.ncal-title-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(217, 119, 6, 0.12);
+    color: #d97706;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.ncal-emp-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px;
+    background: #ffffff;
+    border: 1px solid #dbe2ea;
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ncal-emp-select-wrap:focus-within {
+    border-color: #d97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
+}
+.ncal-emp-select-wrap > i {
+    color: #64748b;
+    font-size: 12.5px;
+    flex-shrink: 0;
+}
+.ncal-emp-select-wrap .ncal-emp-caret {
+    position: absolute;
+    right: 12px;
+    font-size: 10.5px;
+    color: #475569;
+    pointer-events: none;
+}
+.ncal-emp-select {
+    border: none !important;
+    background: transparent !important;
+    background-image: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    box-shadow: none !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #0f172a !important;
+    padding: 0 20px 0 0 !important;
+    height: 32px !important;
+    min-width: 215px;
+    cursor: pointer;
+    outline: none !important;
+}
+.ncal-todo-input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.ncal-todo-input-row .form-control {
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid #dbe2ea;
+    font-size: 12.5px;
+    padding: 0 10px;
+}
+.ncal-todo-add-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+.ncal-todo-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ncal-todo-meta-row input[type="date"],
+.ncal-todo-meta-row select {
+    height: 34px !important;
+    min-height: 34px !important;
+    border-radius: 9px !important;
+    border: 1px solid #dbe2ea !important;
+    font-size: 12px !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 10px !important;
+    box-shadow: none !important;
+}
+.ncal-todo-meta-row input[type="date"] {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.ncal-todo-meta-row select {
+    width: 102px !important;
+    flex-shrink: 0;
+}
+.ncal-todo-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+.todo-filter-btn {
+    border: none !important;
+    background: transparent !important;
+    color: #64748b !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 6px 4px !important;
+    border-radius: 8px !important;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: none !important;
+}
+.todo-filter-btn.is-active {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
+}
 .ncal-week-date-pill {
     display: inline-flex;
     align-items: center;
@@ -483,33 +655,55 @@ require_once __DIR__ . '/includes/sidebar.php';
 
 <div class="content-body">
     <div class="container-fluid">
+        <!-- Unified Module Switcher (Instant No-Reload Switching) -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="d-inline-flex align-items-center gap-1 p-1 rounded-pill border bg-white shadow-xs">
+                <button type="button" id="tabScopePersonal" onclick="switchCalendarScope('personal')" class="btn btn-sm <?= !$isOfficeScope ? 'btn-primary fw-bold' : 'btn-light fw-semibold text-muted' ?> rounded-pill px-3 fs-12">
+                    <i class="fa-solid fa-calendar-check me-1"></i> Kalender Pribadi &amp; To-Do
+                </button>
+                <button type="button" id="tabScopeOffice" onclick="switchCalendarScope('office')" class="btn btn-sm <?= $isOfficeScope ? 'btn-primary fw-bold' : 'btn-light fw-semibold text-muted' ?> rounded-pill px-3 fs-12">
+                    <i class="fa-solid fa-calendar-days me-1"></i> Jadwal SPT Kantor
+                </button>
+            </div>
+            <a href="schedules.php?view=calendar" id="btnManageOfficeSpt" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold fs-11.5" style="<?= $isOfficeScope ? '' : 'display: none;' ?>">
+                <i class="fa-solid fa-sliders me-1"></i> Kelola / Tambah SPT Kantor
+            </a>
+        </div>
+
         <!-- Top Bar: Pegawai & Tahun -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h4 class="fw-bold mb-0 text-dark">
-                    <i class="fa-solid fa-calendar-check text-primary me-2"></i>Kalender Pribadi &amp; To-Do Harian
-                </h4>
-                <div class="fs-12 text-muted">
-                    <?= htmlspecialchars($targetUser['name']) ?> &middot; <?= count($personalSpts) ?> SPT (<?= count($uniqueDutyDays) ?> Hari Tugas Tahun <?= $selectedYear ?>)
+            <div class="d-flex align-items-center gap-2.5">
+                <span class="ncal-title-ico">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </span>
+                <div>
+                    <h4 class="fw-bold mb-0 text-dark lh-sm">Kalender &amp; Agenda Terpadu</h4>
+                    <div class="fs-12 text-muted mt-0.5" id="calTargetSubtitle">
+                        <?= htmlspecialchars($targetUser['name']) ?> &middot; <?= count($personalSpts) ?> SPT (<?= count($uniqueDutyDays) ?> Hari Tugas Tahun <?= $selectedYear ?>)
+                    </div>
                 </div>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <?php if ($canViewOthers && !empty($allEmployees)): ?>
-                    <select class="form-select form-select-sm rounded-pill" style="min-width: 205px;" onchange="window.location.href='?year=<?= $selectedYear ?>&uid=' + this.value">
-                        <?php foreach ($allEmployees as $emp): ?>
-                            <option value="<?= (int)$emp['id'] ?>" <?= (int)$emp['id'] === $targetUid ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($emp['name']) ?><?= (int)$emp['id'] === $loggedUid ? ' (Saya)' : '' ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <div class="ncal-emp-select-wrap" id="empSelectWrap" title="Pilih Pegawai">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <select class="form-select form-select-sm no-bootstrap-select ncal-emp-select" id="empSelectDropdown" onchange="switchEmployeeCalendar(this.value)">
+                            <?php foreach ($allEmployees as $emp): ?>
+                                <option value="<?= (int)$emp['id'] ?>" <?= (int)$emp['id'] === $targetUid ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($emp['name']) ?><?= (int)$emp['id'] === $loggedUid ? ' (Saya)' : '' ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <i class="fa-solid fa-chevron-down ncal-emp-caret"></i>
+                    </div>
                 <?php endif; ?>
                 <div class="btn-group btn-group-sm">
                     <a href="?year=2026&uid=<?= $targetUid ?>" class="btn <?= $selectedYear === 2026 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">2026</a>
                     <a href="?year=2027&uid=<?= $targetUid ?>" class="btn <?= $selectedYear === 2027 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">2027</a>
                 </div>
-                <?php if ($isOwnCalendar): ?>
-                    <button type="button" class="btn btn-sm btn-success rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#modalAddPersonalEvent">
-                        <i class="fa-solid fa-plus me-1"></i> Agenda Pribadi
+                <?php if ($isOwnCalendar || $canViewOthers): ?>
+                    <button type="button" id="btnAddPersonalEvent" class="btn btn-sm btn-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px; padding: 0; <?= $isOwnCalendar ? '' : 'display: none !important;' ?>" data-bs-toggle="modal" data-bs-target="#modalAddPersonalEvent" title="Tambah Agenda Pribadi" aria-label="Tambah Agenda Pribadi">
+                        <i class="fa-solid fa-plus"></i>
                     </button>
                 <?php endif; ?>
             </div>
@@ -583,43 +777,46 @@ require_once __DIR__ . '/includes/sidebar.php';
                 </div>
 
                 <!-- Kegiatan Tanggal Terpilih -->
-                <div class="bg-white border rounded-3 p-2.5">
-                    <div class="d-flex justify-content-between align-items-center mb-1.5">
-                        <div class="fw-bold fs-12 text-dark" id="selectedDateHeading">-</div>
-                        <span class="badge bg-primary bg-opacity-10 text-primary fs-10" id="selectedDateCount">0</span>
+                <div class="ncal-todo-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="fw-bold fs-12.5 text-dark" id="selectedDateHeading">-</div>
+                        <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fs-10.5 fw-bold px-2" id="selectedDateCount">0</span>
                     </div>
                     <div id="selectedDateActivities" style="max-height: 165px; overflow-y: auto;"></div>
                 </div>
 
                 <!-- To-Do List Pekerjaan Harian -->
-                <div class="bg-white border rounded-3 p-2.5 flex-grow-1 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <div class="fw-bold fs-12 text-dark"><i class="fa-solid fa-square-check text-warning me-1.5"></i>To-Do Harian</div>
+                <div class="ncal-todo-card flex-grow-1 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2.5">
+                        <div class="fw-bold fs-12.5 text-dark d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-square-check text-warning"></i>
+                            <span>To-Do Harian</span>
+                        </div>
                         <?php if ($isOwnCalendar): ?>
-                            <span class="badge rounded-pill bg-warning bg-opacity-15 text-dark fs-10 fw-bold" id="todoPanelCount">0</span>
+                            <span class="badge rounded-pill bg-warning bg-opacity-15 text-dark fs-10.5 fw-bold px-2" id="todoPanelCount">0</span>
                         <?php endif; ?>
                     </div>
                     <?php if (!$isOwnCalendar): ?>
                         <div class="text-muted fs-11.5 py-2"><i class="fa-solid fa-lock me-1"></i>To-Do List bersifat pribadi masing-masing pegawai.</div>
                     <?php else: ?>
-                        <form id="quickTodoForm" onsubmit="return submitQuickTodo(event)" class="mb-2">
-                            <div class="input-group input-group-sm mb-1.5">
+                        <form id="quickTodoForm" onsubmit="return submitQuickTodo(event)" class="mb-2.5">
+                            <div class="ncal-todo-input-row">
                                 <input type="text" id="todoTitleInput" class="form-control" placeholder="Catatan pekerjaan harian..." required>
-                                <button type="submit" class="btn btn-primary fw-bold px-2.5"><i class="fa-solid fa-plus"></i></button>
+                                <button type="submit" class="btn btn-primary ncal-todo-add-btn" title="Tambah Catatan"><i class="fa-solid fa-plus"></i></button>
                             </div>
-                            <div class="d-flex gap-1.5">
+                            <div class="ncal-todo-meta-row">
                                 <input type="date" id="todoDateInput" class="form-control form-control-sm" value="<?= htmlspecialchars($defaultFocusDate) ?>">
-                                <select id="todoPriorityInput" class="form-select form-select-sm" style="max-width: 98px;">
+                                <select id="todoPriorityInput" class="form-select form-select-sm no-bootstrap-select">
                                     <option value="normal">Normal</option>
                                     <option value="high">Penting</option>
                                     <option value="low">Santai</option>
                                 </select>
                             </div>
                         </form>
-                        <div class="btn-group btn-group-sm w-100 mb-2">
-                            <button type="button" class="btn btn-primary fs-10.5 fw-semibold todo-filter-btn" onclick="setTodoFilter('date', this)">Tgl Ini</button>
-                            <button type="button" class="btn btn-outline-primary fs-10.5 fw-semibold todo-filter-btn" onclick="setTodoFilter('pending', this)">Belum</button>
-                            <button type="button" class="btn btn-outline-primary fs-10.5 fw-semibold todo-filter-btn" onclick="setTodoFilter('all', this)">Semua</button>
+                        <div class="ncal-todo-tabs">
+                            <button type="button" class="todo-filter-btn is-active" onclick="setTodoFilter('date', this)">Tgl Ini</button>
+                            <button type="button" class="todo-filter-btn" onclick="setTodoFilter('pending', this)">Belum</button>
+                            <button type="button" class="todo-filter-btn" onclick="setTodoFilter('all', this)">Semua</button>
                         </div>
                         <div id="todoListContainer" class="d-flex flex-column gap-1.5" style="max-height: 210px; overflow-y: auto;"></div>
                     <?php endif; ?>
@@ -739,20 +936,112 @@ require_once __DIR__ . '/includes/sidebar.php';
 <script>
 const PK_YEAR = <?= (int)$selectedYear ?>;
 const PK_TODAY = <?= json_encode($todayStr) ?>;
-const PK_IS_OWN = <?= $isOwnCalendar ? 'true' : 'false' ?>;
-const PK_SPTS = <?= json_encode(array_map(static function ($s) {
-    return [
-        'id' => (int)$s['id'],
-        'spt_number' => (string)($s['spt_number'] ?? ''),
-        'title' => (string)($s['title'] ?? ''),
-        'location' => (string)($s['location'] ?? ''),
-        'start_date' => substr((string)($s['start_date'] ?? ''), 0, 10),
-        'end_date' => substr((string)($s['end_date'] ?: $s['start_date'] ?? ''), 0, 10),
-        'role' => (string)($s['personal_role'] ?? 'Pelaksana'),
-        'color' => (string)($s['color'] ?? '#1554D1'),
-        'cats' => $s['cat_names'] ?? [],
-    ];
-}, $personalSpts), JSON_UNESCAPED_UNICODE) ?>;
+const PK_LOGGED_UID = <?= (int)$loggedUid ?>;
+let PK_IS_OWN = <?= $isOwnCalendar ? 'true' : 'false' ?>;
+let PK_SPTS = <?= json_encode($formattedSptsPayload, JSON_UNESCAPED_UNICODE) ?>;
+const empCalCache = new Map();
+empCalCache.set('<?= $isOfficeScope ? 'office' : (int)$targetUid ?>', {
+    scope: '<?= $isOfficeScope ? 'office' : 'personal' ?>',
+    uid: '<?= $isOfficeScope ? 'office' : (int)$targetUid ?>',
+    name: <?= json_encode($isOfficeScope ? 'Seluruh Tim Balmon Samarinda' : (string)$targetUser['name']) ?>,
+    year: <?= (int)$selectedYear ?>,
+    spt_count: <?= count($personalSpts) ?>,
+    duty_days: <?= count($uniqueDutyDays) ?>,
+    is_own: PK_IS_OWN,
+    spts: PK_SPTS,
+    events: <?= json_encode($personalEvents, JSON_UNESCAPED_UNICODE) ?>,
+    todos: <?= json_encode($personalTodos, JSON_UNESCAPED_UNICODE) ?>
+});
+
+function switchCalendarScope(scope) {
+    if (scope === 'office') {
+        switchEmployeeCalendar('office');
+    } else {
+        const sel = document.getElementById('empSelectDropdown');
+        const target = (sel && sel.value) ? sel.value : String(PK_LOGGED_UID);
+        switchEmployeeCalendar(target);
+    }
+}
+
+function applyEmployeeCalendarPayload(data) {
+    const isOffice = (data.scope === 'office' || String(data.uid) === 'office');
+    PK_IS_OWN = !!data.is_own;
+    PK_SPTS = Array.isArray(data.spts) ? data.spts : [];
+    PK_EVENTS = Array.isArray(data.events) ? data.events : [];
+    PK_TODOS = Array.isArray(data.todos) ? data.todos : [];
+
+    const tabP = document.getElementById('tabScopePersonal');
+    const tabO = document.getElementById('tabScopeOffice');
+    const btnM = document.getElementById('btnManageOfficeSpt');
+    const empWrap = document.getElementById('empSelectWrap');
+    if (tabP && tabO) {
+        tabP.className = !isOffice ? 'btn btn-sm btn-primary fw-bold rounded-pill px-3 fs-12' : 'btn btn-sm btn-light fw-semibold text-muted rounded-pill px-3 fs-12';
+        tabO.className = isOffice ? 'btn btn-sm btn-primary fw-bold rounded-pill px-3 fs-12' : 'btn btn-sm btn-light fw-semibold text-muted rounded-pill px-3 fs-12';
+    }
+    if (btnM) btnM.style.display = isOffice ? 'inline-flex' : 'none';
+    if (empWrap) empWrap.style.display = isOffice ? 'none' : 'inline-flex';
+
+    const sub = document.getElementById('calTargetSubtitle');
+    if (sub) {
+        sub.textContent = `${data.name} · ${data.spt_count} SPT (${data.duty_days} Hari Tugas Tahun ${data.year})`;
+    }
+    const addBtn = document.getElementById('btnAddPersonalEvent');
+    if (addBtn) {
+        addBtn.style.setProperty('display', PK_IS_OWN ? 'inline-flex' : 'none', 'important');
+    }
+    // Update SPT recap table body & title
+    const recapTitle = document.querySelector('#sptRecapBody')?.closest('.card')?.querySelector('.fw-bold.fs-13\\.5');
+    if (recapTitle) {
+        recapTitle.innerHTML = `<i class="fa-solid fa-list-check text-success me-2"></i>Rekap Penugasan SPT Tahun ${data.year} (${PK_SPTS.length} SPT)`;
+    }
+    const tbody = document.querySelector('#personalSptTable tbody');
+    if (tbody) {
+        if (!PK_SPTS.length) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data penugasan SPT untuk tahun ${data.year}.</td></tr>`;
+        } else {
+            tbody.innerHTML = PK_SPTS.map((s, idx) => {
+                const cats = (s.cats || []).map(cn => `<span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background:${escHtml(s.color)};">${escHtml(cn)}</span>`).join(' ');
+                const dtRange = (s.end_date && s.end_date !== s.start_date) ? `${escHtml(s.start_date)}<br><span class="text-muted">s.d. ${escHtml(s.end_date)}</span>` : escHtml(s.start_date);
+                return `<tr>
+                    <td class="text-center text-muted">${idx + 1}</td>
+                    <td class="font-monospace fw-bold text-primary text-nowrap">${escHtml(s.spt_number)}</td>
+                    <td class="font-monospace text-nowrap fs-11">${dtRange}</td>
+                    <td><div class="fw-semibold text-dark">${escHtml(s.title || '-')}</div><div class="d-flex flex-wrap gap-1 mt-1">${cats}</div></td>
+                    <td><span class="badge bg-primary bg-opacity-10 text-primary fw-semibold">${escHtml(s.role || 'Pelaksana')}</span></td>
+                    <td>${escHtml(s.location || '-')}</td>
+                </tr>`;
+            }).join('');
+        }
+    }
+    try { history.replaceState(null, '', `?year=${PK_YEAR}&uid=${encodeURIComponent(data.uid)}`); } catch (e) {}
+    if (typeof renderAll === 'function') renderAll();
+}
+
+function switchEmployeeCalendar(uid) {
+    const key = String(uid);
+    if (empCalCache.has(key)) {
+        applyEmployeeCalendarPayload(empCalCache.get(key));
+        return;
+    }
+    const wrap = document.getElementById('empSelectWrap');
+    if (wrap) wrap.style.opacity = '0.6';
+    fetch(`kalender_pribadi.php?year=${PK_YEAR}&uid=${encodeURIComponent(key)}&ajax_uid=1`)
+        .then(r => r.json())
+        .then(data => {
+            if (data && data.ok) {
+                empCalCache.set(key, data);
+                applyEmployeeCalendarPayload(data);
+            } else {
+                window.location.href = `?year=${PK_YEAR}&uid=${encodeURIComponent(key)}`;
+            }
+        })
+        .catch(() => {
+            window.location.href = `?year=${PK_YEAR}&uid=${encodeURIComponent(key)}`;
+        })
+        .finally(() => {
+            if (wrap) wrap.style.opacity = '1';
+        });
+}
 let PK_EVENTS = <?= json_encode($personalEvents, JSON_UNESCAPED_UNICODE) ?>;
 let PK_TODOS = <?= json_encode($personalTodos, JSON_UNESCAPED_UNICODE) ?>;
 let selectedCalDate = <?= json_encode($defaultFocusDate) ?>;
@@ -1013,7 +1302,7 @@ function renderSelectedDatePanel() {
 function setTodoFilter(f, btn) {
     activeTodoFilter = f;
     document.querySelectorAll('.todo-filter-btn').forEach(b => {
-        b.className = b === btn ? 'btn btn-primary fs-10.5 fw-semibold todo-filter-btn' : 'btn btn-outline-primary fs-10.5 fw-semibold todo-filter-btn';
+        b.classList.toggle('is-active', b === btn);
     });
     renderTodoList();
 }
