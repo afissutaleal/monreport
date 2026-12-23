@@ -21,14 +21,9 @@ try {
                         <i class="fa-solid fa-bars"></i>
                     </button>
 
-                    <a href="index.php" class="mr-icon-btn" title="Beranda / Dashboard" aria-label="Beranda">
+                    <a href="index.php" class="mr-icon-btn d-none d-lg-inline-flex" title="Beranda / Dashboard" aria-label="Beranda">
                         <i class="fa-solid fa-house fs-14"></i>
                     </a>
-
-                    <span class="d-inline-flex d-md-none align-items-center gap-1.5 fw-extrabold fs-14 text-truncate" style="color: var(--mr-ink); letter-spacing: -0.02em;">
-                        <span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block;"></span>
-                        MonReport
-                    </span>
                 </div>
 
                 <!-- Right: Spotlight Search + Live Telemetry + Quick Input + Utilities -->
