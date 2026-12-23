@@ -638,7 +638,7 @@ body[data-theme-version="dark"] .dt-more-btn {
                                             <div class="fw-bold fs-13 text-truncate" style="color: var(--mr-ink, #0f172a);">
                                                 <?= htmlspecialchars($off['name']) ?><?= $isMe ? ' <span class="text-primary fs-11">(Anda)</span>' : '' ?>
                                             </div>
-                                            <div class="fs-11 text-muted text-truncate">
+                                            <div class="text-muted text-truncate" style="font-size: 0.65rem; line-height: 1.25;">
                                                 <?= htmlspecialchars($off['jabatan'] ?: ($off['is_online'] ? 'Online' : 'Offline')) ?>
                                             </div>
                                         </div>
