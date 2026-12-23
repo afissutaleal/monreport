@@ -73,15 +73,22 @@ jobs:
 
           ftp = connect_ftp()
           is_infinityfree = False
+          remote_prefix = ""
           try:
               ftp.cwd("/htdocs")
               is_infinityfree = True
+              remote_prefix = "/htdocs"
               ftp.cwd("/")
           except Exception:
               is_infinityfree = False
+              try:
+                  ftp.cwd("/monreport.balmonsamarinda.com")
+                  remote_prefix = "/monreport.balmonsamarinda.com"
+                  ftp.cwd("/")
+              except Exception:
+                  remote_prefix = ""
 
-          remote_prefix = "/htdocs" if is_infinityfree else ""
-          print(f"Detected target: {'InfinityFree (/htdocs)' if is_infinityfree else 'cPanel (/)'}")
+          print(f"Detected target: {'InfinityFree (/htdocs)' if is_infinityfree else ('cPanel (' + (remote_prefix or '/') + ')')}")
 
           # Full sync on workflow_dispatch or when deploy.yml changes; diff-only on normal pushes
           full_sync = (event_name == "workflow_dispatch" or not before_sha or before_sha == "0" * 40)
