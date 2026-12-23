@@ -76,7 +76,7 @@ try {
                     </li>
 
                     <!-- Pembaruan Aplikasi (Changelog / Release Notes) -->
-                    <li class="nav-item d-flex align-items-center">
+                    <li class="nav-item d-none d-lg-flex align-items-center">
                         <button type="button" class="mr-icon-btn position-relative" id="btnAppUpdates" data-bs-toggle="modal" data-bs-target="#modalAppUpdates" title="Pembaruan Aplikasi" aria-label="Pembaruan Aplikasi">
                             <i class="fa-solid fa-rocket fs-14"></i>
                             <span class="mr-update-dot" id="mrAppUpdateDot"></span>
@@ -91,7 +91,7 @@ try {
                     </li>
 
                     <!-- Team Chat & Online Officers Offcanvas -->
-                    <li class="nav-item">
+                    <li class="nav-item d-none d-lg-flex align-items-center">
                         <a class="mr-icon-btn" href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#offcanvasChat" aria-controls="offcanvasChat" title="Diskusi Tim & Petugas Online">
                             <i class="fa-solid fa-comment-dots fs-14"></i>
                             <?php if ($unreadCount > 0): ?>
