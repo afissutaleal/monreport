@@ -498,7 +498,7 @@ body[data-theme-version="dark"] .dt-more-btn {
 
         <?php if ($tab === 'personil'): ?>
         <!-- TAB 2: PERSONIL BALMON SAMARINDA -->
-        <div class="row mb-3">
+        <div class="row mb-3 d-none d-lg-flex">
             <!-- 5 Quick Stat Cards -->
             <div class="col-xl-3 col-sm-6 mb-3">
                 <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
@@ -571,47 +571,87 @@ body[data-theme-version="dark"] .dt-more-btn {
         <div class="row">
             <div class="col-12">
                 <div class="card border-0 shadow-sm" style="border-radius: 18px;">
-                    <div class="card-header border-0 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                        <div>
+                    <div class="card-header border-0 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-none d-lg-block">
                             <h5 class="fw-bold mb-0 text-dark d-flex align-items-center">
                                 <i class="material-symbols-outlined text-primary fs-22 me-2">badge</i> Daftar Tim Monitoring Balmon Samarinda
                             </h5>
                             <small class="text-muted">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda - Ditjend Infrastruktur Digital</small>
                         </div>
 
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge badge-primary light fs-12 py-2 px-3" id="personnelCountBadge"><?= count($officers) ?> Personel Ditampilkan</span>
+                        <div class="d-flex align-items-center gap-2 flex-grow-1 flex-lg-grow-0">
+                            <span class="badge badge-primary light fs-12 py-2 px-3 d-none d-lg-inline-block" id="personnelCountBadge"><?= count($officers) ?> Personel Ditampilkan</span>
                             <!-- Search Input -->
-                            <div class="input-group input-group-sm" style="min-width: 250px;">
+                            <div class="input-group input-group-sm w-100" style="min-width: 220px;">
                                 <span class="input-group-text bg-light border-end-0"><i class="fa fa-search text-muted fs-11"></i></span>
-                                <input type="text" id="personnelSearchInput" class="form-control border-start-0" placeholder="Cari nama, NIP, atau jabatan..." onkeyup="filterPersonnelTable()">
+                                <input type="text" id="personnelSearchInput" class="form-control border-start-0" placeholder="Cari nama pegawai..." onkeyup="filterPersonnelTable()">
                             </div>
                         </div>
                     </div>
 
                     <div class="card-body pt-3">
                         <!-- Filter Tim Buttons -->
-                        <div class="d-flex flex-wrap gap-2 align-items-center mb-3 pb-3 border-bottom">
-                            <span class="fs-12 fw-bold text-muted me-1"><i class="fa-solid fa-filter me-1"></i> Filter Tim Kerja:</span>
-                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 personnel-filter-btn active" onclick="setPersonnelTeamFilter('all', this)">
-                                Semua Personil (<?= count($officers) ?>)
+                        <div class="d-flex flex-nowrap flex-lg-wrap gap-2 align-items-center mb-3 pb-2 border-bottom overflow-auto">
+                            <span class="fs-12 fw-bold text-muted me-1 d-none d-lg-inline"><i class="fa-solid fa-filter me-1"></i> Filter Tim Kerja:</span>
+                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 personnel-filter-btn active flex-shrink-0" onclick="setPersonnelTeamFilter('all', this)">
+                                Semua (<?= count($officers) ?>)
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 personnel-filter-btn" onclick="setPersonnelTeamFilter('montib', this)">
-                                <i class="material-symbols-outlined fs-14 align-middle me-1">radar</i> Tim Montib (<?= $montibCount ?>)
+                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 personnel-filter-btn flex-shrink-0" onclick="setPersonnelTeamFilter('montib', this)">
+                                <i class="material-symbols-outlined fs-14 align-middle me-1">radar</i> Montib (<?= $montibCount ?>)
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 personnel-filter-btn" onclick="setPersonnelTeamFilter('sarpras', this)">
-                                <i class="material-symbols-outlined fs-14 align-middle me-1">construction</i> Tim Sarpras (<?= $sarprasCount ?>)
+                            <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 personnel-filter-btn flex-shrink-0" onclick="setPersonnelTeamFilter('sarpras', this)">
+                                <i class="material-symbols-outlined fs-14 align-middle me-1">construction</i> Sarpras (<?= $sarprasCount ?>)
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-purple rounded-pill px-3 personnel-filter-btn" style="color: #a855f7; border-color: #a855f7;" onclick="setPersonnelTeamFilter('kualid', this)">
-                                <i class="material-symbols-outlined fs-14 align-middle me-1">verified</i> Tim Kualid (<?= $kualidCount ?>)
+                            <button type="button" class="btn btn-sm btn-outline-purple rounded-pill px-3 personnel-filter-btn flex-shrink-0" style="color: #a855f7; border-color: #a855f7;" onclick="setPersonnelTeamFilter('kualid', this)">
+                                <i class="material-symbols-outlined fs-14 align-middle me-1">verified</i> Kualid (<?= $kualidCount ?>)
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 personnel-filter-btn" onclick="setPersonnelTeamFilter('pimpinan', this)">
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 personnel-filter-btn flex-shrink-0" onclick="setPersonnelTeamFilter('pimpinan', this)">
                                 <i class="material-symbols-outlined fs-14 align-middle me-1">shield_person</i> Pimpinan (<?= $pimpinanCount ?>)
                             </button>
                         </div>
 
-                        <!-- Table -->
-                        <div class="table-responsive">
+                        <!-- Mobile Compact List (Langsung Nama Pegawai) -->
+                        <div class="d-lg-none d-flex flex-column gap-2 mb-2" id="personnelMobileList">
+                            <?php foreach ($officers as $off):
+                                $tkOff = $off['tim_kerja'] ?? '';
+                                $teamCat = 'montib';
+                                if (stripos($tkOff, 'Kepala Balai') !== false || ($off['role'] ?? '') === 'kepala_balai') {
+                                    $teamCat = 'pimpinan';
+                                } elseif (stripos($tkOff, 'Sarana') !== false || stripos($tkOff, 'Sarpras') !== false) {
+                                    $teamCat = 'sarpras';
+                                } elseif (stripos($tkOff, 'Kualitas') !== false || stripos($tkOff, 'Kualid') !== false) {
+                                    $teamCat = 'kualid';
+                                }
+                                $isMe = ($off['id'] == $currentUser['id']);
+                            ?>
+                                <a href="diskusi_tim.php?tab=chat&room=direct&user_id=<?= (int)$off['id'] ?>"
+                                   class="personnel-mobile-row d-flex align-items-center justify-content-between gap-2 p-2.5 rounded-3 border text-decoration-none"
+                                   style="background: var(--mr-surface-inset, #f8fafc); border-color: var(--mr-border, #e2e8f0) !important;"
+                                   data-team="<?= $teamCat ?>"
+                                   data-search="<?= strtolower(htmlspecialchars($off['name'] . ' ' . $off['nip'] . ' ' . $off['jabatan'] . ' ' . $off['tim_kerja'])) ?>">
+                                    <div class="d-flex align-items-center gap-2.5 min-w-0">
+                                        <div class="position-relative flex-shrink-0">
+                                            <img src="<?= htmlspecialchars($off['avatar'] ?: 'assets/images/avatar/1.jpg') ?>" class="rounded-circle border" width="38" height="38" style="object-fit: cover;" alt="">
+                                            <span class="position-absolute bottom-0 end-0 <?= $off['is_online'] ? 'online-dot-pulse' : 'offline-dot' ?>"></span>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="fw-bold fs-13 text-truncate" style="color: var(--mr-ink, #0f172a);">
+                                                <?= htmlspecialchars($off['name']) ?><?= $isMe ? ' <span class="text-primary fs-11">(Anda)</span>' : '' ?>
+                                            </div>
+                                            <div class="fs-11 text-muted text-truncate">
+                                                <?= htmlspecialchars($off['jabatan'] ?: ($off['is_online'] ? 'Online' : 'Offline')) ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="btn btn-xs btn-primary rounded-pill px-2.5 py-1 fs-11 fw-bold flex-shrink-0">
+                                        <i class="fa-solid fa-comment-dots me-1"></i>Chat
+                                    </span>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <!-- Table (Desktop) -->
+                        <div class="table-responsive d-none d-lg-block">
                             <table class="table table-hover align-middle mb-0" id="personnelTable">
                                 <thead class="bg-light fs-12 text-uppercase text-muted">
                                     <tr>
@@ -1308,6 +1348,14 @@ function filterPersonnelTable() {
         } else {
             row.style.display = 'none';
         }
+    });
+
+    document.querySelectorAll('.personnel-mobile-row').forEach(item => {
+        const rowTeam = (item.getAttribute('data-team') || '').toLowerCase();
+        const rowSearch = (item.getAttribute('data-search') || '').toLowerCase();
+        const matchTeam = (currentPersonnelTeam === 'all') || (rowTeam === currentPersonnelTeam);
+        const matchSearch = (!searchVal) || (rowSearch.indexOf(searchVal) !== -1);
+        item.style.setProperty('display', (matchTeam && matchSearch) ? 'flex' : 'none', 'important');
     });
 
     const noDataEl = document.getElementById('personnelNoData');
