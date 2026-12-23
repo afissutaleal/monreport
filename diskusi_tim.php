@@ -643,8 +643,8 @@ body[data-theme-version="dark"] .dt-more-btn {
                                             </div>
                                         </div>
                                     </div>
-                                    <span class="btn btn-xs btn-primary rounded-pill px-2.5 py-1 fs-11 fw-bold flex-shrink-0">
-                                        <i class="fa-solid fa-comment-dots me-1"></i>Chat
+                                    <span class="btn btn-xs btn-primary rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;" title="Chat" aria-label="Chat">
+                                        <i class="fa-solid fa-comment-dots fs-12"></i>
                                     </span>
                                 </a>
                             <?php endforeach; ?>
