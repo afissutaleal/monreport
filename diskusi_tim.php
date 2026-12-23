@@ -243,6 +243,63 @@ body[data-theme-version="dark"] .dt-sidebar {
     text-transform: uppercase;
     color: #64748b;
 }
+.dt-mob-switcher {
+    background: var(--mr-surface-inset, #f8fafc);
+    border-bottom: 1px solid var(--mr-border, #e2e8f0);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dt-mob-pill {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px;
+    background: var(--mr-surface, #ffffff);
+    border: 1px solid var(--mr-border-strong, #dbe2ea);
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dt-mob-pill:focus-within {
+    border-color: var(--mr-accent, #0070e0);
+    box-shadow: 0 0 0 3px rgba(0, 112, 224, 0.12);
+}
+.dt-mob-pill > i:first-child {
+    font-size: 12.5px;
+    flex-shrink: 0;
+}
+.dt-mob-pill .dt-mob-caret {
+    position: absolute;
+    right: 11px;
+    font-size: 10px;
+    color: var(--mr-muted, #64748b);
+    pointer-events: none;
+}
+.dt-mob-select {
+    width: 100%;
+    min-width: 0;
+    height: 34px !important;
+    border: none !important;
+    background: transparent !important;
+    background-image: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    box-shadow: none !important;
+    padding: 0 16px 0 0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: var(--mr-ink, #0f172a) !important;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    outline: none !important;
+}
 .dt-room-link {
     display: flex;
     align-items: center;
@@ -766,24 +823,32 @@ body[data-theme-version="dark"] .dt-more-btn {
                         <!-- Right Area: Chat Content, Messages, and Inputs -->
                         <div class="col-xl-9 col-lg-8 d-flex flex-column" style="min-height: 610px;">
                             <!-- Mobile Compact Switcher: Grup Tim & Pesan Langsung -->
-                            <div class="d-lg-none p-2 border-bottom bg-white d-flex align-items-center gap-2">
-                                <select class="form-select form-select-sm no-bootstrap-select flex-fill" style="font-size: 12px; font-weight: 600;" aria-label="Pilih Grup Tim" onchange="if(this.value) window.location.href='diskusi_tim.php?room=' + encodeURIComponent(this.value)">
-                                    <option value="all" <?= $room === 'all' ? 'selected' : '' ?>>Grup: Semua Tim</option>
-                                    <option value="sarpras" <?= $room === 'sarpras' ? 'selected' : '' ?>>Grup: Tim Sarpras</option>
-                                    <option value="montib" <?= $room === 'montib' ? 'selected' : '' ?>>Grup: Tim Montib</option>
-                                    <option value="kualid" <?= $room === 'kualid' ? 'selected' : '' ?>>Grup: Tim Kualid</option>
-                                    <?php if ($room === 'direct'): ?>
-                                        <option value="" selected disabled>Mode: Pesan Langsung</option>
-                                    <?php endif; ?>
-                                </select>
-                                <select class="form-select form-select-sm no-bootstrap-select flex-fill" style="font-size: 12px; font-weight: 600;" aria-label="Pilih Pesan Langsung" onchange="if(this.value) window.location.href='diskusi_tim.php?user_id=' + encodeURIComponent(this.value) + '&room=direct'">
-                                    <option value="">Pesan Langsung...</option>
-                                    <?php foreach ($officers as $off): ?>
-                                        <option value="<?= (int)$off['id'] ?>" <?= ($room === 'direct' && (int)$targetUserId === (int)$off['id']) ? 'selected' : '' ?>>
-                                            <?= htmlspecialchars($off['name']) ?><?= ($off['id'] == $currentUser['id']) ? ' (Anda)' : '' ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
+                            <div class="d-lg-none dt-mob-switcher">
+                                <div class="dt-mob-pill">
+                                    <i class="fa-solid fa-users text-primary"></i>
+                                    <select class="form-select form-select-sm no-bootstrap-select dt-mob-select" aria-label="Pilih Grup Tim" onchange="if(this.value) window.location.href='diskusi_tim.php?room=' + encodeURIComponent(this.value)">
+                                        <option value="all" <?= $room === 'all' ? 'selected' : '' ?>>Semua Tim</option>
+                                        <option value="sarpras" <?= $room === 'sarpras' ? 'selected' : '' ?>>Tim Sarpras</option>
+                                        <option value="montib" <?= $room === 'montib' ? 'selected' : '' ?>>Tim Montib</option>
+                                        <option value="kualid" <?= $room === 'kualid' ? 'selected' : '' ?>>Tim Kualid</option>
+                                        <?php if ($room === 'direct'): ?>
+                                            <option value="" selected disabled>Mode: DM</option>
+                                        <?php endif; ?>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down dt-mob-caret"></i>
+                                </div>
+                                <div class="dt-mob-pill">
+                                    <i class="fa-solid fa-comment-dots text-success"></i>
+                                    <select class="form-select form-select-sm no-bootstrap-select dt-mob-select" aria-label="Pilih Pesan Langsung" onchange="if(this.value) window.location.href='diskusi_tim.php?user_id=' + encodeURIComponent(this.value) + '&room=direct'">
+                                        <option value="">Pesan Langsung</option>
+                                        <?php foreach ($officers as $off): ?>
+                                            <option value="<?= (int)$off['id'] ?>" <?= ($room === 'direct' && (int)$targetUserId === (int)$off['id']) ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($off['name']) ?><?= ($off['id'] == $currentUser['id']) ? ' (Anda)' : '' ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down dt-mob-caret"></i>
+                                </div>
                             </div>
                             
                             <!-- Chat Active Header -->
