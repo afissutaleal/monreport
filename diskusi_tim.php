@@ -660,8 +660,8 @@ body[data-theme-version="dark"] .dt-more-btn {
                 <div class="card border shadow-sm" style="border-radius: 16px; overflow: hidden; min-height: 610px;">
                     <div class="row g-0 h-100">
 
-                        <!-- Left Panel: Simpel Grup Tim & Personil -->
-                        <div class="col-xl-3 col-lg-4 border-end d-flex flex-column dt-sidebar">
+                        <!-- Left Panel: Simpel Grup Tim & Personil (Desktop) -->
+                        <div class="col-xl-3 col-lg-4 border-end d-none d-lg-flex flex-column dt-sidebar">
                             <div class="p-3 border-bottom bg-white">
                                 <div class="dt-search-box">
                                     <i class="fa-solid fa-magnifying-glass"></i>
@@ -765,6 +765,26 @@ body[data-theme-version="dark"] .dt-more-btn {
 
                         <!-- Right Area: Chat Content, Messages, and Inputs -->
                         <div class="col-xl-9 col-lg-8 d-flex flex-column" style="min-height: 610px;">
+                            <!-- Mobile Compact Switcher: Grup Tim & Pesan Langsung -->
+                            <div class="d-lg-none p-2 border-bottom bg-white d-flex align-items-center gap-2">
+                                <select class="form-select form-select-sm no-bootstrap-select flex-fill" style="font-size: 12px; font-weight: 600;" aria-label="Pilih Grup Tim" onchange="if(this.value) window.location.href='diskusi_tim.php?room=' + encodeURIComponent(this.value)">
+                                    <option value="all" <?= $room === 'all' ? 'selected' : '' ?>>Grup: Semua Tim</option>
+                                    <option value="sarpras" <?= $room === 'sarpras' ? 'selected' : '' ?>>Grup: Tim Sarpras</option>
+                                    <option value="montib" <?= $room === 'montib' ? 'selected' : '' ?>>Grup: Tim Montib</option>
+                                    <option value="kualid" <?= $room === 'kualid' ? 'selected' : '' ?>>Grup: Tim Kualid</option>
+                                    <?php if ($room === 'direct'): ?>
+                                        <option value="" selected disabled>Mode: Pesan Langsung</option>
+                                    <?php endif; ?>
+                                </select>
+                                <select class="form-select form-select-sm no-bootstrap-select flex-fill" style="font-size: 12px; font-weight: 600;" aria-label="Pilih Pesan Langsung" onchange="if(this.value) window.location.href='diskusi_tim.php?user_id=' + encodeURIComponent(this.value) + '&room=direct'">
+                                    <option value="">Pesan Langsung...</option>
+                                    <?php foreach ($officers as $off): ?>
+                                        <option value="<?= (int)$off['id'] ?>" <?= ($room === 'direct' && (int)$targetUserId === (int)$off['id']) ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($off['name']) ?><?= ($off['id'] == $currentUser['id']) ? ' (Anda)' : '' ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
                             
                             <!-- Chat Active Header -->
                             <div class="p-3 border-bottom bg-light bg-opacity-50 d-flex align-items-center justify-content-between">
