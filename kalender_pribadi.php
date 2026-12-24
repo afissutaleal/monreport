@@ -1243,7 +1243,7 @@ function renderCenterCalendar() {
     if (titleEl) titleEl.textContent = pkCalMode === 'year' ? `Tahun ${yr}` : `${MONTHS_ID[mo]} ${yr}`;
 
     if (pkCalMode === 'day') {
-        const dayLabel = `${DAYS_SHORT[focus.getDay()]}, ${focus.getDate()} ${MONTHS_ID[mo]} ${yr}`;
+        const dayLabel = `${DAYS_SHORT[focus.getDay()]}, ${focus.getDate()} ${MONTHS_SHORT[mo]} ${yr}`;
         if (rangeEl) rangeEl.textContent = dayLabel;
         const info = getItemsForDate(selectedCalDate);
         let itemsHtml = '';
