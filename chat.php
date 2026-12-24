@@ -408,7 +408,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                             <h5 class="fw-bold mb-0 text-dark d-flex align-items-center">
                                 <i class="material-symbols-outlined text-primary fs-22 me-2">badge</i> Daftar Personel Resmi Balmon Samarinda
                             </h5>
-                            <small class="text-muted">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda - Ditjend Infrastruktur Digital</small>
+                            <small class="text-muted">Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda - Ditjend Infrastruktur Digital</small>
                         </div>
 
                         <div class="d-flex align-items-center gap-2">

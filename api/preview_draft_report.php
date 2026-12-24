@@ -52,7 +52,7 @@ try {
         'id' => 1,
         'name' => 'Warko',
         'nip' => '197605151998031001',
-        'jabatan' => 'Kepala Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda'
+        'jabatan' => 'Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda'
     ];
 
     // Nota Dinas Katim

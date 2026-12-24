@@ -275,7 +275,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                             Rincian Realisasi Capaian PK Tiap Indikator — TA <?= (int)$selectedYear ?>
                         </h3>
                         <p class="mb-0 fs-12.5" style="color: rgba(226, 232, 240, 0.88);">
-                            <?= htmlspecialchars((string)($currentYearMeta['description'] ?: "Perjanjian Kinerja UPT Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda Tahun Anggaran $selectedYear")) ?>
+                            <?= htmlspecialchars((string)($currentYearMeta['description'] ?: "Perjanjian Kinerja UPT Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda Tahun Anggaran $selectedYear")) ?>
                         </p>
                     </div>
 

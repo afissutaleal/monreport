@@ -575,7 +575,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
             <img src="assets/images/logo_balmon_square.jpg" class="kop-logo" onerror="this.src='assets/images/favicon.png'">
             <div class="kop-text-1">KEMENTERIAN KOMUNIKASI DAN DIGITAL REPUBLIK INDONESIA</div>
             <div class="kop-text-2">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
-            <div class="kop-text-3">BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</div>
+            <div class="kop-text-3">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
             <div class="kop-address">Jl. Sultan Alimuddin No. 01, Selili, Samarinda Ilir, Kota Samarinda, Kalimantan Timur 75114<br>Telp: (0541) 743454 | Email: balmon_samarinda@komdigi.go.id | Laman: balmonsamarinda.id</div>
         </div>
 
@@ -586,7 +586,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
             <tr>
                 <td style="width: 100px;">Yth.</td>
                 <td style="width: 15px;">:</td>
-                <td><strong>Kepala Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda</strong></td>
+                <td><strong>Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda</strong></td>
             </tr>
             <tr>
                 <td>Dari</td>
@@ -866,7 +866,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
                     <div class="cover-upt">
                         KEMENTERIAN KOMUNIKASI DAN DIGITAL REPUBLIK INDONESIA<br>
                         DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL<br>
-                        BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA<br>
+                        BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA<br>
                         TAHUN <?= date('Y', strtotime($genReport['end_date'])) ?>
                     </div>
                 </div>
@@ -879,7 +879,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
                 <img src="assets/images/logo_balmon_square.jpg" class="kop-logo" style="width: 60px;">
                 <div class="kop-text-1" style="font-size: 11pt;">KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</div>
                 <div class="kop-text-2" style="font-size: 10pt;">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
-                <div class="kop-text-3" style="font-size: 11.5pt;">BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</div>
+                <div class="kop-text-3" style="font-size: 11.5pt;">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
             </div>
 
             <div class="pengesahan-title">LEMBAR PENGESAHAN LAPORAN</div>
@@ -913,7 +913,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
             </table>
 
             <p style="margin-bottom: 35px;">
-                Laporan Hasil Pemantauan Spektrum Frekuensi Radio ini telah diperiksa, dievaluasi, dan disahkan sebagai dokumen pertanggungjawaban pelaksanaan tugas kedinasan operasional Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda.
+                Laporan Hasil Pemantauan Spektrum Frekuensi Radio ini telah diperiksa, dievaluasi, dan disahkan sebagai dokumen pertanggungjawaban pelaksanaan tugas kedinasan operasional Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda.
             </p>
 
             <table style="width: 100%; margin-top: 30px; font-size: 11pt;">
@@ -1236,7 +1236,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
                 <h5 class="fw-bold text-dark mb-1">SURAT PERINTAH TUGAS (SPT)</h5>
                 <div class="font-monospace fs-13 text-primary mb-3">Nomor: <?= htmlspecialchars($genReport['spt_number']) ?></div>
                 <p style="max-width: 550px; font-size: 10pt; color: #4b5563;" class="mb-4">
-                    Dokumen asli Surat Perintah Tugas ditandatangani secara elektronik (TTE) tersertifikasi BSrE oleh Kepala Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda, <strong>Edi Mulyono, S.Kom, M.M</strong> untuk melaksanakan kegiatan pemantauan di <?= htmlspecialchars($genReport['location']) ?> tanggal <?= formatIndonesianDate($genReport['start_date']) ?> s/d <?= formatIndonesianDate($genReport['end_date']) ?>.
+                    Dokumen asli Surat Perintah Tugas ditandatangani secara elektronik (TTE) tersertifikasi BSrE oleh Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda, <strong>Edi Mulyono, S.Kom, M.M</strong> untuk melaksanakan kegiatan pemantauan di <?= htmlspecialchars($genReport['location']) ?> tanggal <?= formatIndonesianDate($genReport['start_date']) ?> s/d <?= formatIndonesianDate($genReport['end_date']) ?>.
                 </p>
                 <div class="p-3 bg-white border rounded shadow-sm" style="display: inline-block;">
                     <?= renderQrCodeSvg("BSrE-TTE-VERIFIED|KOMDIGI|SPT|" . $genReport['spt_number'] . "|" . $genReport['start_date'], 110) ?>

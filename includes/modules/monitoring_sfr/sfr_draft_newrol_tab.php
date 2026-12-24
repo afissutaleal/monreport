@@ -208,7 +208,7 @@
                         <!-- 2. JUDUL REKAPITULASI EXCEL (SESUAI GAMBAR 1) -->
                         <div class="text-center py-2 mb-2">
                             <div class="fw-bold text-dark fs-14 text-uppercase">REKAPITULASI BULANAN CAPAIAN PK MONITORING PENGGUNAAN SFR</div>
-                            <div class="fw-bold text-dark fs-14 text-uppercase">BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</div>
+                            <div class="fw-bold text-dark fs-14 text-uppercase">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
                             <div class="fw-bold text-muted fs-13 text-uppercase">TAHUN <?= date('Y') ?></div>
                         </div>
 

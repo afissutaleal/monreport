@@ -413,7 +413,7 @@ $pk4SptDetails = [
 // ============================================================
 // DATA RESMI PK.6: TERJAGANYA OPERASIONAL & FUNGSI SMFR (SLA SMFR) 2026
 // Sumber: Laporan Capaian Kinerja Perangkat SMFR Periode Januari s.d. Mei 2026
-// Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda
+// Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda
 // Ditandatangani oleh Kepala Balai Monitor Warko & Plh. Widhy Baskoro
 // ============================================================
 $pk6OfficialTable = [
@@ -787,7 +787,7 @@ $pk3OfficialTable = [
 // ============================================================
 // DATA KHUSUS RESMI PK.7: PENANGANAN SANKSI DENDA ADMINISTRATIF TAHUN 2026
 // Sumber: Surat Tagihan Denda Administratif (Tagihan Bulan ke-1)
-// Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda
+// Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda
 // Berdasarkan PP No. 43/2023, PP No. 28/2025, dan Perdirjen SDPPI No. 3/2024
 // Total Ketetapan Denda: Rp 201.258.400 (4 Surat Tagihan Denda Resmi)
 // ============================================================

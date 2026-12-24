@@ -1002,7 +1002,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <div>
                                     <div class="text-uppercase fw-bold text-muted mb-0" style="font-size: 10.5px;">KEMENTERIAN KOMUNIKASI DAN DIGITAL REPUBLIK INDONESIA</div>
                                     <div class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
-                                    <div class="text-primary fw-bold mb-0" style="font-size: 11.5px;">BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</div>
+                                    <div class="text-primary fw-bold mb-0" style="font-size: 11.5px;">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
                                     <small class="text-muted" style="font-size: 9.5px;">Jl. Pemuda No. 01, Telp. (0541) 743123, Samarinda, Kalimantan Timur 75117</small>
                                 </div>
                             </div>

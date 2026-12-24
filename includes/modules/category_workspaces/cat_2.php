@@ -1248,7 +1248,7 @@ body[data-theme-version="dark"] .mwl-st-pending { color: #f87171; }
                     <h6 class="fw-bold mb-0 text-uppercase" style="font-size: 13.5px;">
                         Rekapitulasi Bulanan Capaian PK Pemeriksaan Stasiun Radio — Tahun <?= $mwlYear ?>
                     </h6>
-                    <small class="text-muted fs-11.5">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda (Siaran FM, TV Digital, Remote Site &amp; Open Shelter)</small>
+                    <small class="text-muted fs-11.5">Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda (Siaran FM, TV Digital, Remote Site &amp; Open Shelter)</small>
                 </div>
                 <a href="pk_view.php?code=PK.2" class="btn btn-light border btn-sm rounded-pill px-3 fw-semibold">
                     <i class="fa-solid fa-chart-pie text-warning me-1"></i> Detail PK.2

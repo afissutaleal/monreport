@@ -98,7 +98,7 @@ if (!function_exists('getKabalmonUser')) {
             'id' => 1,
             'name' => 'Edi Mulyono, S.Kom, M.M',
             'nip' => '19711129 199103 1 000',
-            'jabatan' => 'Kepala Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda',
+            'jabatan' => 'Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda',
             'tim_kerja' => 'Kepala Balai',
             'role' => 'kepala_balai',
             'type_code' => 'kabalmon',
@@ -272,7 +272,7 @@ if (!function_exists('generateNotaDinasKabalmonData')) {
             'sifat'              => 'PENTING',
             'diteruskan_kepada'  => [
                 'KETUA TIM KERJA MONITORING DAN PENERTIBAN SFR DAN / ATAU APT' => !$isKualid,
-                'KEPALA SUBBAGIAN UMUM BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA' => false,
+                'KEPALA SUBBAGIAN UMUM BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA' => false,
                 'KETUA TIM KERJA KUALITAS LAYANAN INFRASTRUKTUR DIGITAL' => $isKualid,
                 'KETUA TIM KERJA SARANA DAN PRASARANA MONITORING LAYANAN' => false,
                 'BENDAHARA PENGELUARAN' => false
@@ -298,7 +298,7 @@ if (!function_exists('generateNotaDinasKabalmonData')) {
             'disposisi_text'     => $disposisiContent,
             'signer_name'        => $kabalmonUser['name'] ?? 'Edi Mulyono, S.Kom, M.M',
             'signer_nip'         => $kabalmonUser['nip'] ?? '19711129 199103 1 000',
-            'signer_jabatan'     => $kabalmonUser['jabatan'] ?? 'Kepala Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda',
+            'signer_jabatan'     => $kabalmonUser['jabatan'] ?? 'Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda',
             'signature'          => $signature,
             'created_at'         => $now
         ];
@@ -484,7 +484,7 @@ if (!function_exists('renderLembarDisposisiKabalmonHtml')) {
                     <div>
                         <h5 class="fw-bold text-uppercase mb-0" style="color: #003C8C; font-size: 12px; letter-spacing: 0.3px;">KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</h5>
                         <h6 class="fw-bold text-uppercase mb-0 text-dark" style="font-size: 11px;">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</h6>
-                        <h6 class="fw-bold text-uppercase mb-0" style="color: #003C8C; font-size: 11.5px;">BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</h6>
+                        <h6 class="fw-bold text-uppercase mb-0" style="color: #003C8C; font-size: 11.5px;">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</h6>
                         <div class="fst-italic text-muted" style="font-size: 9px;">Indonesia Terkoneksi: Makin Digital, Makin Maju</div>
                         <small class="text-muted d-block" style="font-size: 8.5px;">Jl. Sultan Sulaiman No. 55, Kel. Sambutan, Kec. Sambutan, Samarinda, Kalimantan Timur 75115 &bull; T: (0541) 241644</small>
                     </div>
@@ -637,7 +637,7 @@ if (!function_exists('renderLembarDisposisiKabalmonHtml')) {
                 <div class="col-sm-6 col-12 text-center text-sm-end pe-sm-2">
                     <div class="d-inline-block text-center" style="min-width: 230px;">
                         <div class="mb-0.5" style="font-size: 11px;">Samarinda, <?= htmlspecialchars($ndData['tanggal_penerimaan'] ?? date('d F Y')) ?></div>
-                        <div class="mb-1 fw-semibold" style="font-size: 11.5px;">Kepala Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda</div>
+                        <div class="mb-1 fw-semibold" style="font-size: 11.5px;">Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda</div>
                         <div class="my-1.5 d-inline-block p-1 border rounded bg-white shadow-sm">
                             <?= renderQrCodeSvg($token, 66) ?>
                         </div>
@@ -699,7 +699,7 @@ if (!function_exists('renderOfficialReportBookHtml')) {
                 <div class="mt-2.5">
                     <h6 class="fw-bold text-uppercase mb-0.5" style="font-size: 12px; color: #003C8C;">KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</h6>
                     <div class="fw-bold text-uppercase mb-0.5 text-dark" style="font-size: 11px;">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
-                    <div class="fw-bold text-uppercase mb-0.5" style="font-size: 11.5px; color: #003C8C;">BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</div>
+                    <div class="fw-bold text-uppercase mb-0.5" style="font-size: 11.5px; color: #003C8C;">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
                     <div class="fw-bold fs-11 text-muted"><?= date('Y', strtotime($report['date_monitored'])) ?></div>
                 </div>
             </div>
@@ -787,7 +787,7 @@ if (!function_exists('renderOfficialReportBookHtml')) {
                     <li>Peraturan Menteri Komunikasi dan Informatika Nomor 01 Tahun 2022 tentang Organisasi dan Tata Kerja Unit Pelaksana Teknis Bidang Monitor Spektrum Frekuensi Radio;</li>
                     <li>Peraturan Menteri Komunikasi dan Informatika Nomor 5 Tahun 2023 Tentang Rencana Induk Dan Ketentuan Teknis Operasional Penggunaan Spektrum Frekuensi Radio Untuk Keperluan Jasa Penyiaran Radio Melalui Media Terestrial;</li>
                     <li>Keputusan Menteri Komunikasi dan Informatika Republik Indonesia Nomor 246 Tahun 2024 Tentang Penjatahan Kanal Frekuensi Radio (Channel Allotment) Untuk Keperluan Jasa Penyiaran Radio Melalui Media Terestrial Pada Pita Frekuensi Radio Very High Frequency Band II Dengan Menggunakan Standar Teknologi Analog Berbasis Frequency Modulation;</li>
-                    <li>Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda Nomor: <strong><?= htmlspecialchars($sptNumber) ?></strong> tanggal <?= htmlspecialchars($sptDate) ?>.</li>
+                    <li>Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda Nomor: <strong><?= htmlspecialchars($sptNumber) ?></strong> tanggal <?= htmlspecialchars($sptDate) ?>.</li>
                 </ol>
 
                 <h6 class="fw-bold mb-1.5" style="font-size: 12px;">1.2 Maksud dan Tujuan</h6>
@@ -984,7 +984,7 @@ if (!function_exists('renderOfficialReportBookHtml')) {
                     <ol type="a" class="ps-3 mb-3" style="text-align: justify; font-size: 11px; line-height: 1.55;">
                         <li>Pengukuran Parameter Teknis Stasiun Radio FM dapat dilaksanakan dengan berkoordinasi dengan pihak penyelenggara sebelum melaksanakan pengukuran agar pada saat pelaksanaan tidak terdapat kendala teknis khususnya pada pancaran sinyal maupun konten siaran yang akan diukur.</li>
                         <li>Penyelenggara Radio Siaran FM dihimbau untuk tidak merubah parameter teknis dari pemancar agar tidak melanggar ketentuan teknis dan apabila melakukan perubahan harap segera melaporkan atau melakukan penyesuaian pada izin stasiun radionya.</li>
-                        <li>Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda terus melakukan pengawasan terhadap seluruh penggunaan frekuensi yang saat ini telah diduduki ataupun yang masih kosong agar tidak terjadi pelanggaran atau interferensi terhadap pengguna lain.</li>
+                        <li>Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda terus melakukan pengawasan terhadap seluruh penggunaan frekuensi yang saat ini telah diduduki ataupun yang masih kosong agar tidak terjadi pelanggaran atau interferensi terhadap pengguna lain.</li>
                     </ol>
                 <?php endif; ?>
 
@@ -1033,7 +1033,7 @@ if (!function_exists('renderOfficialReportBookHtml')) {
             <div>
                 <h6 class="fw-bold text-center text-uppercase mb-2.5" style="font-size: 13px; text-decoration: underline;">LAMPIRAN</h6>
                 <ol class="ps-3 fs-11" style="line-height: 1.55;">
-                    <li>Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda Nomor: <strong><?= htmlspecialchars($sptNumber) ?></strong> tanggal <?= htmlspecialchars($sptDate) ?>;</li>
+                    <li>Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda Nomor: <strong><?= htmlspecialchars($sptNumber) ?></strong> tanggal <?= htmlspecialchars($sptDate) ?>;</li>
                     <li>Formulir Pengukuran Karakteristik dan Kualitas / Parameter Teknis Stasiun Pemancar;</li>
                     <li>Lampiran Gambar Pengukuran Parameter Teknis Radio Siaran FM (Grafik Spectrum Analyzer);</li>
                     <li>Berita Acara Pemeriksaan Stasiun Radio (BAP) dan Data Teknis Stasiun Radio.</li>
@@ -1084,7 +1084,7 @@ if (!function_exists('renderBeritaAcaraPemeriksaanHtml')) {
                     <div>
                         <div class="fw-bold text-uppercase" style="font-size: 12px;">Kementerian Komunikasi Dan Digital</div>
                         <div class="fw-bold text-uppercase" style="font-size: 11px;">Direktorat Jenderal Infrastruktur Digital</div>
-                        <div class="fw-bold text-uppercase" style="font-size: 11.5px;">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda</div>
+                        <div class="fw-bold text-uppercase" style="font-size: 11.5px;">Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda</div>
                     </div>
                 </div>
                 <div class="fs-10 text-muted">Jl. Sultan Sulaiman No. 55 Samarinda 75115 Telp. (0541)2416644 email : upt_samarinda@mail.kominfo.go.id</div>

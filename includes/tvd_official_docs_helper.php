@@ -236,7 +236,7 @@ if (!function_exists('renderTvdNotaDinasKabalmonHtml')) {
 
                 <!-- Isi Paragraf (Arial 12pt, line-height 1.5, first-line indent 17.5mm) -->
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 14pt 0 6pt 0; color: #000000; font-size: 12pt; line-height: 1.5;">
-                    Berdasarkan Program Kerja Tahun Anggaran <?= (int)$ctx['year'] ?> dan Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda Nomor <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?>, telah dilaksanakan Kegiatan Pengukuran Parameter Teknis TV Siaran Digital di <?= $loc ?> tanggal <?= htmlspecialchars($tglRange) ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
+                    Berdasarkan Program Kerja Tahun Anggaran <?= (int)$ctx['year'] ?> dan Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda Nomor <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?>, telah dilaksanakan Kegiatan Pengukuran Parameter Teknis TV Siaran Digital di <?= $loc ?> tanggal <?= htmlspecialchars($tglRange) ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
                 </p>
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 18pt 0; color: #000000; font-size: 12pt; line-height: 1.5;">
                     Demikian disampaikan, dan atas perhatiannya diucapkan terima kasih.
@@ -401,7 +401,7 @@ if (!function_exists('renderTvdLaporanHtml')) {
                 <div style="margin-bottom: 10mm; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; font-weight: 700; line-height: 1.5; color: #000000;">
                     <div>KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</div>
                     <div>DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
-                    <div>BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</div>
+                    <div>BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
                     <div><?= (int)$ctx['year'] ?></div>
                 </div>
             </div>
@@ -426,7 +426,7 @@ if (!function_exists('renderTvdLaporanHtml')) {
             <div class="sfr-sheet sfr-sheet-a4 tvd-laporan" style="padding: 2.79cm 2.43cm 1.5cm 2.93cm; height: auto !important; min-height: 297mm; max-height: none !important; overflow: visible !important; color: #000000; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.5;">
                 <h6 class="fw-bold text-uppercase mb-2" style="font-size: 12pt; color: #000000;">BAB I. PENDAHULUAN</h6>
                 <p class="sfr-laporan-p fw-bold">1.1 Umum</p>
-                <p class="sfr-laporan-p" style="text-indent: 12.7mm;">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda mempunyai tugas melaksanakan pengawasan dan pengendalian di bidang penggunaan spektrum frekuensi radio yang meliputi kegiatan pengamatan, deteksi sumber pancaran, monitoring, penertiban, evaluasi dan pengujian ilmiah, pengukuran, serta koordinasi monitoring frekuensi radio. Salah satu kegiatan yang dilaksanakan adalah Pengukuran Parameter Teknis Stasiun Siaran Televisi Digital.</p>
+                <p class="sfr-laporan-p" style="text-indent: 12.7mm;">Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda mempunyai tugas melaksanakan pengawasan dan pengendalian di bidang penggunaan spektrum frekuensi radio yang meliputi kegiatan pengamatan, deteksi sumber pancaran, monitoring, penertiban, evaluasi dan pengujian ilmiah, pengukuran, serta koordinasi monitoring frekuensi radio. Salah satu kegiatan yang dilaksanakan adalah Pengukuran Parameter Teknis Stasiun Siaran Televisi Digital.</p>
 
                 <p class="sfr-laporan-p fw-bold">1.2 Maksud dan Tujuan</p>
                 <ol class="sfr-laporan-ol">
@@ -694,7 +694,7 @@ if (!function_exists('renderTvdLampiranGambarHtml')) {
                 <?php foreach ($rows as $i => $r): ?>
                     <div style="border: 0.75pt solid #000000; padding: 8pt 10pt; margin-bottom: 10pt; page-break-inside: avoid;">
                         <table class="sfr-nodin-meta" style="font-size: 10pt; margin-bottom: 6pt; color: #000000;">
-                            <tr><td style="width: 42mm; font-weight: 700;">UPT</td><td>: Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda</td></tr>
+                            <tr><td style="width: 42mm; font-weight: 700;">UPT</td><td>: Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda</td></tr>
                             <tr><td style="font-weight: 700;">Lokasi Pengukuran</td><td>: <?= htmlspecialchars((string)($r['kab_kota'] ?? $ctx['location'])) ?></td></tr>
                             <tr><td style="font-weight: 700;">Jenis Stasiun Monitor</td><td>: Bergerak</td></tr>
                             <tr><td style="font-weight: 700;">Koordinat Stn Monitor</td><td>: <?= htmlspecialchars((string)($r['latitude'] ?? '-')) ?>, <?= htmlspecialchars((string)($r['longitude'] ?? '-')) ?></td></tr>
@@ -758,7 +758,7 @@ if (!function_exists('renderTvdBapHtml')) {
                     <div style="flex: 1; text-align: center; line-height: 1.25; color: #000000;">
                         <div style="font-size: 10pt; font-weight: 700;">Kementerian Komunikasi Dan Digital</div>
                         <div style="font-size: 9.5pt; font-weight: 700;">Direktorat Jenderal Infrastruktur Digital</div>
-                        <div style="font-size: 10.5pt; font-weight: 700;">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda</div>
+                        <div style="font-size: 10.5pt; font-weight: 700;">Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda</div>
                         <div style="font-size: 8pt;">Jl. Sultan Sulaiman No. 55 Samarinda 75115 Telp. (0541)2416644 email : upt_samarinda@mail.kominfo.go.id</div>
                     </div>
                 </div>

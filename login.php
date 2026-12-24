@@ -173,10 +173,10 @@ $todayDateLabel = date('d M Y');
             position: relative;
             z-index: 5;
             width: 100%;
-            max-width: 1040px;
-            min-height: 600px;
+            max-width: 880px;
+            min-height: 510px;
             background: var(--card-white);
-            border-radius: 20px;
+            border-radius: 18px;
             box-shadow:
                 0 24px 60px rgba(49, 46, 129, 0.14),
                 0 4px 16px rgba(49, 46, 129, 0.06);
@@ -187,7 +187,7 @@ $todayDateLabel = date('d M Y');
 
         /* LEFT PANEL: Clean White Login Form */
         .left-panel {
-            padding: 40px 52px 32px;
+            padding: 30px 38px 24px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -236,21 +236,21 @@ $todayDateLabel = date('d M Y');
 
         .form-section {
             margin: auto 0;
-            padding: 24px 0 18px;
+            padding: 18px 0 14px;
         }
 
         .welcome-title {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: 800;
             color: var(--ink-dark);
             letter-spacing: -0.025em;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
         .welcome-subtitle {
-            font-size: 13.5px;
+            font-size: 12.5px;
             color: var(--ink-muted);
-            margin-bottom: 26px;
+            margin-bottom: 20px;
         }
 
         .alert-error {
@@ -541,7 +541,7 @@ $todayDateLabel = date('d M Y');
         /* RIGHT PANEL: Colorful Cheerful Daily PFR Knowledge Panel */
         .right-panel {
             position: relative;
-            padding: 36px 42px 32px 52px;
+            padding: 28px 34px 24px 40px;
             background:
                 radial-gradient(circle at 85% 18%, rgba(56, 189, 248, 0.45) 0%, transparent 48%),
                 radial-gradient(circle at 18% 85%, rgba(251, 191, 36, 0.28) 0%, transparent 45%),
@@ -811,12 +811,12 @@ $todayDateLabel = date('d M Y');
         @media (max-width: 860px) {
             .split-card {
                 grid-template-columns: 1fr;
-                max-width: 500px;
+                max-width: 420px;
                 min-height: auto;
             }
 
             .left-panel {
-                padding: 32px 26px 26px;
+                padding: 24px 20px 20px;
             }
 
             .center-seam-btn {
@@ -824,11 +824,11 @@ $todayDateLabel = date('d M Y');
             }
 
             .right-panel {
-                padding: 28px 26px 26px;
+                padding: 22px 20px 20px;
             }
 
             .k-title {
-                font-size: 20px;
+                font-size: 18px;
             }
         }
     </style>
@@ -926,7 +926,7 @@ $todayDateLabel = date('d M Y');
                 </div>
 
                 <div class="left-footer" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <span>Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda &copy; <?= date('Y') ?>.</span>
+                    <span>Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda &copy; <?= date('Y') ?>.</span>
                     <a href="download_app.php" style="color: var(--teal-primary); font-weight:700; text-decoration:none;">
                         <i class="fa-solid fa-mobile-screen-button"></i> Download APK / PWA
                     </a>

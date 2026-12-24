@@ -1750,7 +1750,7 @@ select.col-search-box {
                     </div>
                     <div>
                         <h5 class="modal-title fw-bold text-dark mb-0" id="modalDetailSPTLabel">Detail Surat Perintah Tugas (SPT)</h5>
-                        <small class="text-muted fs-11">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda</small>
+                        <small class="text-muted fs-11">Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda</small>
                     </div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

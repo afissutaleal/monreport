@@ -1034,7 +1034,7 @@
                 <!-- ============================================================ -->
                 <!-- TABEL & RINCIAN KHUSUS PK.7: PENANGANAN SANKSI DENDA ADMINISTRATIF 2026 -->
                 <!-- Berdasarkan 4 Surat Tagihan Denda Administratif (Tagihan Bulan ke-1) -->
-                <!-- Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda -->
+                <!-- Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda -->
                 <!-- ============================================================ -->
                 
                 <!-- Nav Tab Pemisah -->

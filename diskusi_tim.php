@@ -576,7 +576,7 @@ body[data-theme-version="dark"] .dt-more-btn {
                             <h5 class="fw-bold mb-0 text-dark d-flex align-items-center">
                                 <i class="material-symbols-outlined text-primary fs-22 me-2">badge</i> Daftar Tim Monitoring Balmon Samarinda
                             </h5>
-                            <small class="text-muted">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda - Ditjend Infrastruktur Digital</small>
+                            <small class="text-muted">Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda - Ditjend Infrastruktur Digital</small>
                         </div>
 
                         <div class="d-flex align-items-center gap-2 flex-grow-1 flex-lg-grow-0">

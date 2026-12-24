@@ -361,7 +361,7 @@ if (!function_exists('renderMwlNotaDinasKabalmonHtml')) {
                 <div style="border-top: 1.5px solid #000000; margin-bottom: 12pt;"></div>
 
                 <p style="text-align: justify; margin: 0 0 10pt 0; line-height: 1.5;">
-                    Berdasarkan Program Kerja Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda Tahun Anggaran <?= (int)$ctx['year'] ?> dan Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio Samarinda Nomor: <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?>, telah dilaksanakan Kegiatan Inspeksi Validasi Data Izin Stasiun Radio Microwave Link (<?= htmlspecialchars($ctx['site_label']) ?>) tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini, kami sampaikan laporan hasil kegiatan tersebut.
+                    Berdasarkan Program Kerja Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda Tahun Anggaran <?= (int)$ctx['year'] ?> dan Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio Samarinda Nomor: <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?>, telah dilaksanakan Kegiatan Inspeksi Validasi Data Izin Stasiun Radio Microwave Link (<?= htmlspecialchars($ctx['site_label']) ?>) tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini, kami sampaikan laporan hasil kegiatan tersebut.
                 </p>
                 <p style="text-align: justify; margin: 0 0 22pt 0; line-height: 1.5;">
                     Demikian disampaikan dan atas perhatiannya diucapkan terima kasih.
@@ -510,7 +510,7 @@ if (!function_exists('renderMwlLaporanHtml')) {
                 <div style="margin-bottom: 10mm; font-size: 12pt; font-weight: 700; line-height: 1.5;">
                     <div>KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</div>
                     <div>DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
-                    <div>BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</div>
+                    <div>BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
                     <div><?= (int)$ctx['year'] ?></div>
                 </div>
             </div>
@@ -554,7 +554,7 @@ if (!function_exists('renderMwlLaporanHtml')) {
                     <li>Peraturan Menteri Komunikasi dan Informatika Nomor 7 Tahun 2021 tentang Penggunaan Spektrum Frekuensi Radio;</li>
                     <li>Peraturan Dirjen SDPPI Nomor 6 Tahun 2020 tentang Monitoring dan Penanganan Gangguan Spektrum Frekuensi Radio;</li>
                     <li>Peraturan Dirjen SDPPI Nomor 3 Tahun 2024 tentang Tata Cara Pembinaan, Pengawasan, dan Pengenaan Sanksi Terhadap Pelanggaran Penggunaan Spektrum Frekuensi Radio;</li>
-                    <li>Program Kerja Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda Tahun Anggaran <?= (int)$ctx['year'] ?>;</li>
+                    <li>Program Kerja Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda Tahun Anggaran <?= (int)$ctx['year'] ?>;</li>
                     <li>Surat Perintah Tugas Kepala Balai Monitor SFR Kelas I Samarinda Nomor: <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?>.</li>
                 </ol>
 

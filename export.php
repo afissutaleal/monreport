@@ -352,7 +352,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         <div class="text-center border-bottom pb-4 mb-4">
                             <h6 class="text-uppercase fw-bold text-muted mb-0 fs-12">KEMENTERIAN KOMUNIKASI DAN DIGITAL REPUBLIK INDONESIA</h6>
                             <h5 class="fw-bold mb-0">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</h5>
-                            <h4 class="text-primary fw-bold mb-1">BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</h4>
+                            <h4 class="text-primary fw-bold mb-1">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</h4>
                             <p class="fs-12 text-muted mb-0">REKAPITULASI CAPAIAN DAN HASIL MONITORING TAHUN 2026</p>
                             <small class="text-muted fs-11">Dicetak pada: <?= date('d F Y, H:i') ?> WITA oleh <?= htmlspecialchars($currentUser['name']) ?></small>
                         </div>

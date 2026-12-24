@@ -231,7 +231,7 @@ if (!function_exists('renderUnivLaporanHtml')) {
                 <div style="margin-bottom: 10mm; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; font-weight: 700; line-height: 1.45; color: #000000;">
                     <div>KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</div>
                     <div>DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
-                    <div>BALAI MONITOR SPEKTRUM FREKUENSI RADIO KELAS I SAMARINDA</div>
+                    <div>BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
                     <div><?= (int)$ctx['year'] ?></div>
                 </div>
             </div>
@@ -254,7 +254,7 @@ if (!function_exists('renderUnivLaporanHtml')) {
             <div class="sfr-sheet sfr-sheet-a4" style="padding: 25mm 24mm 22mm 28mm; height: auto !important; min-height: 297mm; max-height: none !important; overflow: visible !important; color: #000000; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.5;">
                 <h6 class="fw-bold text-uppercase mb-2" style="font-size: 12pt; color: #000000;">BAB I. PENDAHULUAN</h6>
                 <p class="sfr-laporan-p fw-bold" style="line-height: 1.5;">1.1 Umum</p>
-                <p class="sfr-laporan-p" style="text-indent: 12.7mm; line-height: 1.5;">Balai Monitor Spektrum Frekuensi Radio Kelas I Samarinda mempunyai tugas melaksanakan pengawasan dan pengendalian di bidang penggunaan spektrum frekuensi radio dan infrastruktur digital. Salah satu kegiatan yang dilaksanakan adalah <?= htmlspecialchars($ctx['category_name']) ?>.</p>
+                <p class="sfr-laporan-p" style="text-indent: 12.7mm; line-height: 1.5;">Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda mempunyai tugas melaksanakan pengawasan dan pengendalian di bidang penggunaan spektrum frekuensi radio dan infrastruktur digital. Salah satu kegiatan yang dilaksanakan adalah <?= htmlspecialchars($ctx['category_name']) ?>.</p>
                 <p class="sfr-laporan-p fw-bold" style="line-height: 1.5;">1.2 Maksud dan Tujuan</p>
                 <ol class="sfr-laporan-ol" style="line-height: 1.5;">
                     <li>Melaksanakan pengawasan dan pengendalian teknis sesuai ketentuan perundang-undangan yang berlaku;</li>
