@@ -49,139 +49,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Daily PFR Knowledge Bank (automatically rotates every day)
-$pfrKnowledgeList = [
-    [
-        'category' => 'Dasar Spektrum',
-        'icon' => 'fa-wave-square',
-        'badge' => '3 kHz – 3000 GHz',
-        'title' => 'Apa itu Spektrum Frekuensi Radio?',
-        'body' => 'Spektrum frekuensi radio adalah susunan pita frekuensi gelombang elektromagnetik di bawah 3000 GHz yang merambat di ruang bebas tanpa pemandu fisik. Karena sifatnya terbatas dan dapat digunakan lintas batas negara, spektrum dikategorikan sebagai sumber daya alam terbatas yang wajib dikelola negara.',
-        'relevance' => 'PFR bertugas mengawasi, mengukur, dan menertibkan pemanfaatan spektrum agar bebas dari gangguan dan tepat guna.'
-    ],
-    [
-        'category' => 'Regulasi Global',
-        'icon' => 'fa-globe',
-        'badge' => 'ITU-R • 3–4 Tahun Sekali',
-        'title' => 'Apa itu WRC (World Radiocommunication Conference)?',
-        'body' => 'WRC adalah konferensi tingkat dunia yang diselenggarakan oleh International Telecommunication Union (ITU) setiap 3 hingga 4 tahun sekali untuk meninjau dan merevisi Radio Regulations (RR)—perjanjian internasional yang mengatur penggunaan spektrum frekuensi radio dan orbit satelit secara global.',
-        'relevance' => 'Hasil WRC menjadi dasar pembaruan Tabel Alokasi Spektrum Frekuensi Radio (TASFR) nasional yang diawasi PFR.'
-    ],
-    [
-        'category' => 'Infrastruktur Seluler',
-        'icon' => 'fa-tower-cell',
-        'badge' => 'Akses Radio Seluler',
-        'title' => 'Apa itu BTS (Base Transceiver Station)?',
-        'body' => 'BTS adalah infrastruktur pemancar dan penerima sinyal radio yang menghubungkan perangkat seluler pengguna (HP/modem) dengan jaringan operator telekomunikasi. Setiap sektor antena BTS bekerja pada pita frekuensi tertentu (seperti 900, 1800, 2100, atau 2300 MHz) dan wajib memiliki Izin Stasiun Radio (ISR).',
-        'relevance' => 'PFR melakukan verifikasi teknis parameter BTS (frekuensi, daya pancar, azimuth) serta uji kualitas layanan (QoS).'
-    ],
-    [
-        'category' => 'Perizinan Spektrum',
-        'icon' => 'fa-file-shield',
-        'badge' => 'Legalitas Pancaran',
-        'title' => 'Mengenal ISR (Izin Stasiun Radio)',
-        'body' => 'ISR adalah izin penggunaan spektrum frekuensi radio dalam bentuk kanal frekuensi tertentu untuk setiap stasiun radio berdasarkan persyaratan teknis yang ditetapkan. Pemilik stasiun radio wajib membayar Biaya Hak Penggunaan (BHP) Frekuensi setiap tahun sebagai PNBP negara.',
-        'relevance' => 'Saat inspeksi dan penertiban, PFR mencocokkan data pancaran di lapangan dengan parameter teknis yang tertera di ISR.'
-    ],
-    [
-        'category' => 'Tata Kelola Nasional',
-        'icon' => 'fa-table-cells',
-        'badge' => 'Alokasi Pita',
-        'title' => 'Apa itu TASFR?',
-        'body' => 'Tabel Alokasi Spektrum Frekuensi Radio Indonesia (TASFR) adalah peta resmi pembagian pita frekuensi dari 8,3 kHz hingga 3000 GHz untuk berbagai dinas radiokomunikasi—seperti Dinas Tetap, Bergerak Darat, Penyiaran, Penerbangan, Maritim, hingga Satelit.',
-        'relevance' => 'TASFR menjadi rujukan utama PFR dalam menentukan apakah suatu pancaran berada di pita yang sesuai peruntukannya.'
-    ],
-    [
-        'category' => 'Penanganan Gangguan',
-        'icon' => 'fa-bolt',
-        'badge' => 'Interferensi Radio',
-        'title' => 'Jenis Gangguan (Interferensi) Frekuensi',
-        'body' => 'Interferensi terjadi ketika sinyal yang tidak diinginkan mengganggu penerimaan sinyal sah. Penyebab umumnya meliputi co-channel interference (frekuensi sama), adjacent-channel (kanal bersebelahan), spurious emission, hingga intermodulasi akibat perangkat tidak standar.',
-        'relevance' => 'PFR menangani laporan gangguan menggunakan spectrum analyzer dan teknik pelacakan arah (Direction Finding).'
-    ],
-    [
-        'category' => 'Teknik Pelacakan',
-        'icon' => 'fa-location-crosshairs',
-        'badge' => 'DF • AOA & TDOA',
-        'title' => 'Direction Finding (DF) di Lapangan',
-        'body' => 'Direction Finding adalah metode menentukan arah dan lokasi sumber pemancar radio menggunakan antena directional atau sistem sensor tetap/bergerak. Teknik modern menggabungkan Angle of Arrival (AOA) dan Time Difference of Arrival (TDOA) untuk memetakan titik koordinat pemancar secara presisi.',
-        'relevance' => 'Menjadi senjata utama tim Montib PFR saat memburu pemancar ilegal atau sumber gangguan penerbangan.'
-    ],
-    [
-        'category' => 'Transmisi Backbone',
-        'icon' => 'fa-satellite-dish',
-        'badge' => 'SHF • Point-to-Point',
-        'title' => 'Mengenal Microwave Link',
-        'body' => 'Microwave Link adalah sistem komunikasi radio titik-ke-titik (point-to-point) menggunakan gelombang mikro berfrekuensi tinggi (umumnya 6–38 GHz) untuk menghubungkan menara BTS atau antar-gedung dengan kapasitas data besar. Jalurnya wajib bebas hambatan (Line of Sight).',
-        'relevance' => 'PFR memeriksa kesesuaian frekuensi TX/RX, polarisasi, dan diameter antena parabola agar tidak saling mengganggu.'
-    ],
-    [
-        'category' => 'Keselamatan Jiwa',
-        'icon' => 'fa-plane-up',
-        'badge' => '108 – 137 MHz • Prioritas',
-        'title' => 'Proteksi Pita Penerbangan (Airband)',
-        'body' => 'Pita frekuensi 108–117,975 MHz digunakan untuk navigasi penerbangan (VOR/ILS) dan 118–137 MHz untuk komunikasi suara pilot dengan ATC. Karena menyangkut keselamatan nyawa manusia (safety of life), pita ini memiliki prioritas proteksi tertinggi terhadap segala bentuk gangguan.',
-        'relevance' => 'Harmonik atau pancaran berlebih dari radio FM (87,5–108 MHz) sering menjadi target penertiban prioritas PFR.'
-    ],
-    [
-        'category' => 'Penyiaran Radio',
-        'icon' => 'fa-radio',
-        'badge' => '87,5 – 108 MHz',
-        'title' => 'Parameter Teknis Radio Siaran FM',
-        'body' => 'Stasiun radio FM komersial maupun komunitas beroperasi pada pita VHF 87,5–108 MHz dengan lebar kanal standar 200 kHz dan deviasi frekuensi maksimum ±75 kHz. Pancaran yang melebihi batas deviasi atau menimbulkan spurious berisiko meluber ke kanal tetangga.',
-        'relevance' => 'PFR rutin memantau okupansi, deviasi, dan kesesuaian lokasi pemancar FM terhadap izin siaran.'
-    ],
-    [
-        'category' => 'Penyiaran Televisi',
-        'icon' => 'fa-tv',
-        'badge' => 'UHF • DVB-T2',
-        'title' => 'TV Digital & Digital Dividend 700 MHz',
-        'body' => 'Migrasi TV analog ke digital (Analog Switch Off) menggunakan standar DVB-T2 memungkinkan beberapa program TV disiarkan dalam satu kanal multipleks (MUX). Efisiensi ini membebaskan pita 700 MHz (Digital Dividend) untuk layanan broadband 4G/5G.',
-        'relevance' => 'PFR mengawasi kanal MUX TV Digital agar bebas dari sisa pancaran analog ilegal dan gangguan pita 700 MHz.'
-    ],
-    [
-        'category' => 'Propagasi Gelombang',
-        'icon' => 'fa-earth-asia',
-        'badge' => '3 – 30 MHz • Ionosfer',
-        'title' => 'Mengapa Pita HF Bisa Menjangkau Ribuan Km?',
-        'body' => 'Gelombang radio pada pita High Frequency (HF, 3–30 MHz) mampu memantul pada lapisan ionosfer di atmosfer bumi (sky wave). Mekanisme ini memungkinkan komunikasi jarak jauh lintas pulau dan samudra tanpa perlu satelit atau menara repeater.',
-        'relevance' => 'Di Kalimantan, pita HF masih krusial untuk komunikasi maritim, pelayaran sungai, dan daerah blankspot.'
-    ],
-    [
-        'category' => 'Standar Perangkat',
-        'icon' => 'fa-microchip',
-        'badge' => 'Sertifikasi Alat',
-        'title' => 'Pentingnya Sertifikasi Alat & Perangkat Telekomunikasi',
-        'body' => 'Setiap alat atau perangkat telekomunikasi yang dibuat, dirakit, atau dimasukkan ke Indonesia wajib memenuhi persyaratan teknis dan bersertifikat resmi. Perangkat ilegal tanpa sertifikasi kerap memancarkan sinyal liar di luar pita izin dan merusak kualitas jaringan sekitar.',
-        'relevance' => 'Dalam operasi penertiban alat, PFR memeriksa label sertifikasi dan menguji kelayakan spektrum perangkat di lapangan.'
-    ],
-    [
-        'category' => 'Identifikasi Sinyal',
-        'icon' => 'fa-wave-square',
-        'badge' => 'Kode Emisi ITU',
-        'title' => 'Membaca Kelas Emisi (Misal: 200KF8E)',
-        'body' => 'ITU mendefinisikan jenis pancaran radio dengan kode standar: 4 karakter pertama menunjukkan bandwidth (misal 200K = 200 kHz), diikuti jenis modulasi pembawa (F = FM, A = AM, G = Phase), sifat sinyal pemodulasi, dan tipe informasi yang dikirim (E = Telefoni/Suara).',
-        'relevance' => 'Pemahaman kelas emisi membantu PFR mengidentifikasi jenis sinyal saat menganalisis spektrum di receiver monitoring.'
-    ],
-    [
-        'category' => 'Pengukuran Kualitas',
-        'icon' => 'fa-signal',
-        'badge' => 'Drive Test & QoS',
-        'title' => 'Parameter Dasar Uji QoS Seluler',
-        'body' => 'Pengukuran Quality of Service (QoS) menilai kinerja nyata jaringan operator dari sisi pengguna. Indikator utamanya mencakup RSRP (kekuatan sinyal terima), SINR (rasio sinyal terhadap gangguan & derau), kecepatan unduh/unggah (throughput), serta latensi.',
-        'relevance' => 'Tim Layanan & Monitoring PFR melaksanakan drive test rutin untuk memastikan masyarakat mendapat layanan prima.'
-    ],
-    [
-        'category' => 'Badan Dunia',
-        'icon' => 'fa-landmark',
-        'badge' => 'ITU Region 3',
-        'title' => 'Mengenal ITU dan Pembagian Wilayah Dunia',
-        'body' => 'ITU membagi dunia ke dalam 3 wilayah alokasi frekuensi: Region 1 (Eropa, Afrika, Timur Tengah), Region 2 (Amerika), dan Region 3 (Asia-Pasifik termasuk Indonesia). Pembagian ini mempertimbangkan perbedaan kebutuhan layanan dan geografi antar-benua.',
-        'relevance' => 'Koordinasi lintas batas di Kalimantan (Indonesia–Malaysia) mengacu pada ketentuan ITU Region 3.'
-    ]
-];
+date_default_timezone_set('Asia/Makassar');
+require_once __DIR__ . '/includes/pfr_knowledge_data.php';
 
-// Deterministic daily index based on server date (Asia/Makassar / local date)
+// Daily PFR Knowledge Bank (automatically rotates 1 topic every day across 30 curated topics)
+$pfrKnowledgeList = getPfrKnowledgeItems();
 $daysSinceEpoch = (int) floor(strtotime(date('Y-m-d')) / 86400);
 $dailyIndex = $daysSinceEpoch % count($pfrKnowledgeList);
 $todayDateLabel = date('d M Y');
@@ -1061,12 +933,10 @@ $todayDateLabel = date('d M Y');
                 </div>
             </section>
 
-            <!-- CENTER YELLOW SEAM BUTTON -->
-            <button type="button" class="center-seam-btn" onclick="nextKnowledge()" title="Lihat wawasan PFR berikutnya" aria-label="Wawasan PFR berikutnya">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-left: 2px;">
-                    <path d="M8 5.14v14l11-7-11-7z"/>
-                </svg>
-            </button>
+            <!-- CENTER DECORATIVE SEAM BADGE -->
+            <div class="center-seam-btn" aria-hidden="true" style="pointer-events: none;">
+                <i class="fa-solid fa-tower-broadcast" style="font-size: 13px;"></i>
+            </div>
 
             <!-- RIGHT: Daily PFR Knowledge Panel -->
             <aside class="right-panel" aria-label="Wawasan Harian PFR">
@@ -1115,7 +985,7 @@ $todayDateLabel = date('d M Y');
                     </div>
 
                     <h2 class="k-title" id="kTitle"><?= htmlspecialchars($todayItem['title']) ?></h2>
-                    <p class="k-body" id="kBody"><?= htmlspecialchars($todayItem['body']) ?></p>
+                    <p class="k-body" id="kBody"><?= htmlspecialchars($todayItem['body'] ?? $todayItem['summary'] ?? '') ?></p>
 
                     <div class="k-relevance" id="kRelevance">
                         <strong>Peran PFR:</strong> <span id="kRelevanceText"><?= htmlspecialchars($todayItem['relevance']) ?></span>
@@ -1124,20 +994,8 @@ $todayDateLabel = date('d M Y');
 
                 <div class="knowledge-bottom">
                     <div class="k-counter">
-                        <span id="kCounterText"><?= ($dailyIndex + 1) ?> / <?= count($pfrKnowledgeList) ?></span>
-                        <span class="today-tag" id="todayTag">Edisi Hari Ini</span>
-                    </div>
-                    <div class="nav-arrows">
-                        <button type="button" class="nav-arrow-btn" onclick="prevKnowledge()" title="Wawasan sebelumnya" aria-label="Wawasan sebelumnya">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M19 12H5M12 19l-7-7 7-7"/>
-                            </svg>
-                        </button>
-                        <button type="button" class="nav-arrow-btn primary-arrow" onclick="nextKnowledge()" title="Wawasan berikutnya" aria-label="Wawasan berikutnya">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M5 12h14M12 5l7 7-7 7"/>
-                            </svg>
-                        </button>
+                        <span id="kCounterText">Edisi <?= ($dailyIndex + 1) ?> / <?= count($pfrKnowledgeList) ?></span>
+                        <span class="today-tag" id="todayTag">Berganti Setiap Hari</span>
                     </div>
                 </div>
             </aside>
@@ -1145,42 +1003,6 @@ $todayDateLabel = date('d M Y');
     </main>
 
     <script>
-    const pfrKnowledgeList = <?= json_encode($pfrKnowledgeList, JSON_UNESCAPED_UNICODE) ?>;
-    const dailyIndex = <?= (int) $dailyIndex ?>;
-    let currentIndex = dailyIndex;
-
-    function renderKnowledge(index) {
-        const card = document.getElementById('knowledgeCard');
-        const item = pfrKnowledgeList[index];
-        if (!card || !item) return;
-
-        card.classList.add('is-switching');
-        setTimeout(() => {
-            document.getElementById('kIcon').className = 'fa-solid ' + item.icon;
-            document.getElementById('kCategory').textContent = item.category;
-            document.getElementById('kBadge').textContent = item.badge;
-            document.getElementById('kTitle').textContent = item.title;
-            document.getElementById('kBody').textContent = item.body;
-            document.getElementById('kRelevanceText').textContent = item.relevance;
-            document.getElementById('kCounterText').textContent = (index + 1) + ' / ' + pfrKnowledgeList.length;
-
-            const todayTag = document.getElementById('todayTag');
-            if (todayTag) {
-                todayTag.classList.toggle('hidden', index !== dailyIndex);
-            }
-            card.classList.remove('is-switching');
-        }, 160);
-    }
-
-    function nextKnowledge() {
-        currentIndex = (currentIndex + 1) % pfrKnowledgeList.length;
-        renderKnowledge(currentIndex);
-    }
-
-    function prevKnowledge() {
-        currentIndex = (currentIndex - 1 + pfrKnowledgeList.length) % pfrKnowledgeList.length;
-        renderKnowledge(currentIndex);
-    }
 
     function fillLogin(nip, pass) {
         document.getElementById('loginIdentifier').value = nip;

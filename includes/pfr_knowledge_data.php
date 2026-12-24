@@ -519,6 +519,132 @@ function getPfrKnowledgeItems(): array {
                 'Prefiks JZ, PK–PO, YB, 7A–7I, dan 8A–8I adalah blok resmi milik Indonesia di ITU.',
                 'Untuk komunikasi maritim modern (AIS/DSC) dan penerbangan (ADS-B/SELCAL), identifikasi juga menggunakan kode MMSI (9 digit) atau ICAO 24-bit address.'
             ]
+        ],
+        [
+            'id' => 'fresnel-zone',
+            'cat' => 'spektrum',
+            'category' => 'Spektrum & Propagasi',
+            'icon' => 'fa-bullseye',
+            'badge' => 'Line of Sight • Zona Fresnel',
+            'title' => 'Zona Fresnel & Syarat Line of Sight (LoS)',
+            'summary' => 'Area elipsoid di sekitar garis lurus antara antena pemancar dan penerima yang minimal 60% bagiannya harus bebas hambatan agar sinyal tidak melemah.',
+            'relevance' => 'Saat survei atau verifikasi microwave link, PFR mengevaluasi ketinggian antena dan potensi halangan bangunan/pepohonan pada Zona Fresnel.',
+            'reference' => 'ITU-R P.530 (Propagation data for terrestrial line-of-sight systems)',
+            'details' => [
+                'Meskipun dua antena terlihat saling berhadapan secara visual (Line of Sight), gelombang radio tidak merambat dalam garis tipis melainkan membentuk volume elipsoid tiga dimensi yang disebut Zona Fresnel.',
+                'Jika bangunan, bukit, atau tajuk pohon masuk melebihi 40% dari radius Zona Fresnel pertama (F1), gelombang akan mengalami difraksi dan pantulan yang menyebabkan redaman sinyal (fading) cukup besar.',
+                'Radius Zona Fresnel bergantung pada jarak lintasan dan frekuensi kerja: semakin rendah frekuensi atau semakin panjang jarak, semakin lebar pula radius Zona Fresnel yang harus dibebaskan.'
+            ],
+            'key_points' => [
+                'Standar rekayasa link microwave mensyaratkan minimal 60% Zona Fresnel pertama bebas dari penghalang (obstacle).',
+                'Pantulan permukaan air atau tanah datar di sepanjang lintasan dapat memicu multipath fading.',
+                'Penggunaan diversity (space/frequency diversity) membantu menjaga keandalan tautan jarak jauh.'
+            ]
+        ],
+        [
+            'id' => 'komunikasi-maritim-gmdss',
+            'cat' => 'regulasi_nasional',
+            'category' => 'Regulasi Nasional',
+            'icon' => 'fa-ship',
+            'badge' => '156,8 MHz • Ch. 16 & GMDSS',
+            'title' => 'Dinas Bergerak Maritim, VHF Channel 16 & GMDSS',
+            'summary' => 'Frekuensi marabahaya dan keselamatan pelayaran internasional di pita VHF maritim (156,800 MHz / Channel 16) serta sistem GMDSS.',
+            'relevance' => 'Balmon Samarinda aktif mengawasi dan menertibkan gangguan pada pita maritim mengingat tingginya lalu lintas kapal di Sungai Mahakam dan Selat Makassar.',
+            'reference' => 'ITU RR Chapter VII (Distress and Safety) & Appendix 18; SOLAS Chapter IV',
+            'details' => [
+                'Global Maritime Distress and Safety System (GMDSS) adalah sistem keselamatan pelayaran internasional yang memadukan komunikasi satelit (Inmarsat/Iridium) dan terestrial (MF/HF serta VHF Maritim).',
+                'VHF Channel 16 (156,800 MHz) dan DSC Channel 70 (156,525 MHz) dikhususkan untuk panggilan marabahaya (distress), urgensi, dan keselamatan kapal.',
+                'Penggunaan perangkat radio maritim oleh pihak tidak berizin atau kebocoran sinyal di sekitar pelabuhan dan alur sungai berisiko membahayakan navigasi kapal.'
+            ],
+            'key_points' => [
+                'Channel 16 (156,8 MHz) wajib dijaga tetap bersih dari komunikasi non-darurat atau pancaran ilegal.',
+                'Setiap kapal wajib memiliki MMSI (Maritime Mobile Service Identity) yang terdaftar resmi.',
+                'Automatic Identification System (AIS) beroperasi pada 161,975 MHz dan 162,025 MHz untuk pelacakan posisi kapal.'
+            ]
+        ],
+        [
+            'id' => 'eirp-erp-dbm',
+            'cat' => 'lapangan',
+            'category' => 'Teknis Lapangan PFR',
+            'icon' => 'fa-gauge-high',
+            'badge' => 'dBm • dBi • ERP vs EIRP',
+            'title' => 'Memahami dBm, dBi, ERP, dan EIRP dalam Pengukuran',
+            'summary' => 'Satuan logaritmik daya pancar dan penguatan antena yang digunakan PFR untuk menilai apakah daya radiasi pemancar sesuai izin ISR.',
+            'relevance' => 'Dalam inspeksi pemancar FM, TV, dan microwave, PFR menghitung ERP/EIRP dari daya TX, rugi-rugi kabel (feeder loss), dan gain antena.',
+            'reference' => 'ITU-R V.574; Pedoman Pengukuran Parameter Teknis Stasiun Radio',
+            'details' => [
+                'dBm menyatakan daya absolut terhadap 1 miliwatt (0 dBm = 1 mW; 30 dBm = 1 Watt; 60 dBm = 1 kW), sehingga memudahkan perhitungan perkalian/pembagian daya menjadi penjumlahan/pengurangan.',
+                'EIRP (Effective Isotropic Radiated Power) dihitung sebagai: Daya TX (dBm) − Rugi Kabel/Konektor (dB) + Gain Antena (dBi).',
+                'ERP (Effective Radiated Power) menggunakan referensi antena dipol setengah gelombang (dBd), dengan selisih konversi EIRP (dBm) = ERP (dBm) + 2,15 dB.'
+            ],
+            'key_points' => [
+                'Setiap kenaikan +3 dB berarti daya berlipat 2 kali, sedangkan +10 dB berarti daya berlipat 10 kali.',
+                'EIRP lebih tinggi 2,15 dB dibandingkan ERP untuk pancaran yang sama.',
+                'Melebihi batas EIRP/ERP pada ISR dapat memperluas cakupan secara ilegal dan menimbulkan interferensi ke wilayah layanan lain.'
+            ]
+        ],
+        [
+            'id' => 'teknologi-5g-imt',
+            'cat' => 'teknologi',
+            'category' => 'Teknologi & Infrastruktur',
+            'icon' => 'fa-bolt-lightning',
+            'badge' => '5G NR • Low / Mid / High Band',
+            'title' => 'Teknologi 5G NR, Massive MIMO & Spektrum IMT',
+            'summary' => 'Arsitektur radio generasi kelima (5G New Radio) dengan lebar pita lebar, Massive MIMO, dan beamforming pada pita Low, Mid, serta mmWave.',
+            'relevance' => 'PFR memantau kesiapan pita IMT (seperti 2,3 GHz, 2,6 GHz, 3,5 GHz, dan 700 MHz) agar bebas gangguan menjelang dan selama penggelaran 5G.',
+            'reference' => 'ITU-R M.2083 (IMT-2020); 3GPP TS 38.101',
+            'details' => [
+                '5G New Radio (NR) dirancang untuk tiga skenario utama: eMBB (kecepatan data ultra-tinggi), URLLC (latensi sangat rendah untuk industri/otomasi), dan mMTC (konektivitas masif perangkat IoT).',
+                'Spektrum 5G dibagi menjadi tiga lapisan: Low-band (<1 GHz, cakupan luas), Mid-band (1–6 GHz seperti 2,3 GHz & 3,5 GHz, keseimbangan kapasitas dan jangkauan), serta High-band/mmWave (>24 GHz, kapasitas sangat besar).',
+                'Penggunaan antena aktif Massive MIMO memungkinkan beamforming—mengarahkan berkas sinyal langsung ke perangkat pengguna sehingga lebih efisien dan minim interferensi.'
+            ],
+            'key_points' => [
+                'TDD (Time Division Duplex) mendominasi pita Mid-band 5G sehingga sinkronisasi frame antar-operator sangat krusial.',
+                'Ketidaksinkronan TDD antarpemancar dapat memicu cross-slot interference.',
+                'Pengujian 5G di lapangan memerlukan analyzer yang mendukung demodulasi SSB/5G NR.'
+            ]
+        ],
+        [
+            'id' => 'izin-amatir-krapi',
+            'cat' => 'regulasi_nasional',
+            'category' => 'Regulasi Nasional',
+            'icon' => 'fa-walkie-talkie',
+            'badge' => 'IAR (ORARI) & IKRAP (RAPI)',
+            'title' => 'Izin Amatir Radio (IAR) & IKRAP dalam Pengawasan',
+            'summary' => 'Perbedaan peruntukan, pita frekuensi, dan aturan penggunaan antara kegiatan Amatir Radio (ORARI) dan Komunikasi Radio Antar Penduduk (RAPI).',
+            'relevance' => 'PFR membina dan menertibkan pengguna radio komunitas/amatir agar tidak keluar dari pita izin maupun menyalahgunakan perangkat untuk kepentingan komersial.',
+            'reference' => 'Permenkominfo No. 17 Tahun 2018 tentang Kegiatan Amatir Radio dan KRAP',
+            'details' => [
+                'Izin Amatir Radio (IAR) diberikan kepada perorangan (anggota ORARI) dengan tingkatan Siaga, Penggalang, dan Penegak untuk tujuan eksperimen teknik radio, komunikasi darurat/bencana, dan latih diri.',
+                'Izin Komunikasi Radio Antar Penduduk (IKRAP) diberikan kepada anggota RAPI untuk komunikasi sosial kemasyarakatan pada pita frekuensi khusus HF (26,965–27,405 MHz / 11 meter) dan VHF (142,000–143,600 MHz).',
+                'Baik IAR maupun IKRAP dilarang keras digunakan untuk menyiarkan berita komersial, hiburan musik/siaran, ataupun memancarkan sinyal di luar alokasi band-plan resminya.'
+            ],
+            'key_points' => [
+                'Pemegang IAR menggunakan call sign prefiks YB/YC/YD/YE/YF/YG/YH, sedangkan IKRAP menggunakan prefiks JZ.',
+                'Dalam kondisi bencana alam, komunitas amatir dan RAPI menjadi mitra strategis komunikasi darurat (CORE/Bankom).',
+                'Penggunaan power amplifier (booster) melebihi batas daya izin sering menjadi penyebab gangguan TV/radio sekitar.'
+            ]
+        ],
+        [
+            'id' => 'smfr-sensor-tetap',
+            'cat' => 'lapangan',
+            'category' => 'Teknis Lapangan PFR',
+            'icon' => 'fa-tower-broadcast',
+            'badge' => 'SMFR • Stasiun Tetap & Mobile',
+            'title' => 'Sistem Monitor Frekuensi Radio (SMFR) Tetap & Bergerak',
+            'summary' => 'Jaringan stasiun pemantauan spektrum otomatis (Fixed Monitoring Station) dan mobil monitoring (Mobile Station) untuk pengawasan 24/7.',
+            'relevance' => 'Operator dan PFR Balmon mengoperasikan stasiun tetap maupun mobil monitoring untuk memantau okupansi pita dan melokalisasi pemancar ilegal.',
+            'reference' => 'ITU-R Handbook on Spectrum Monitoring (Edisi Terbaru)',
+            'details' => [
+                'Stasiun Monitor Tetap (Fixed Station) ditempatkan secara strategis di lokasi tinggi atau dekat kawasan padat spektrum untuk merekam spektrum secara kontinu (24/7), mengukur parameter sinyal, serta menyediakan data arah (bearing) jarak jauh.',
+                'Stasiun Monitor Bergerak (Mobil Monitoring / Mobile Station) dilengkapi antena teleskopis, receiver sensitivitas tinggi, dan sistem DF bergerak untuk mendatangi langsung area sumber gangguan.',
+                'Integrasi beberapa stasiun tetap memungkinkan teknik geolokasi TDOA/AOA secara remote sebelum tim lapangan turun melakukan penertiban fisik.'
+            ],
+            'key_points' => [
+                'Kalibrasi antena dan receiver SMFR wajib dijaga agar hasil pengukuran memiliki kekuatan pembuktian teknis dan hukum.',
+                'Pemantauan jarak jauh mempercepat respons awal sebelum tim lapangan diberangkatkan.',
+                'Data rekaman spektrum historis membantu membedakan gangguan intermiten (muncul berkala) dan gangguan kontinu.'
+            ]
         ]
     ];
 }
