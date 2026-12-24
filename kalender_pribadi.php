@@ -186,13 +186,23 @@ if (!empty($personalSpts) && substr($todayStr, 0, 4) !== (string)$selectedYear) 
 }
 
 $formattedSptsPayload = array_values(array_map(static function ($s) {
+    $sDt = substr((string)($s['start_date'] ?? ''), 0, 10);
+    $eDt = substr((string)($s['end_date'] ?: $s['start_date'] ?? ''), 0, 10);
+    $pelaksana = trim((string)($s['leader_name'] ?? ''));
+    if (!empty($s['member_names'])) {
+        $pelaksana .= ($pelaksana !== '' ? '; ' : '') . trim((string)$s['member_names']);
+    }
     return [
         'id' => (int)$s['id'],
         'spt_number' => (string)($s['spt_number'] ?? ''),
+        'spt_date' => !empty($s['spt_date']) ? date('d/m/Y', strtotime((string)$s['spt_date'])) : '-',
         'title' => (string)($s['title'] ?? ''),
         'location' => (string)($s['location'] ?? ''),
-        'start_date' => substr((string)($s['start_date'] ?? ''), 0, 10),
-        'end_date' => substr((string)($s['end_date'] ?: $s['start_date'] ?? ''), 0, 10),
+        'start_date' => $sDt,
+        'end_date' => $eDt,
+        'start_dmy' => $sDt !== '' ? date('d/m/Y', strtotime($sDt)) : '-',
+        'end_dmy' => $eDt !== '' ? date('d/m/Y', strtotime($eDt)) : '-',
+        'pelaksana' => $pelaksana !== '' ? $pelaksana : '-',
         'role' => (string)($s['personal_role'] ?? 'Pelaksana'),
         'color' => (string)($s['color'] ?? '#1554D1'),
         'cats' => $s['cat_names'] ?? [],
@@ -854,37 +864,44 @@ require_once __DIR__ . '/includes/sidebar.php';
                             <tr>
                                 <th style="width: 40px;" class="text-center">No</th>
                                 <th style="min-width: 155px;">Nomor SPT</th>
-                                <th style="min-width: 115px;">Tanggal</th>
-                                <th style="min-width: 220px;">Kegiatan / Uraian</th>
-                                <th style="min-width: 140px;">Peran / Tim</th>
-                                <th style="min-width: 120px;">Lokasi</th>
+                                <th style="width: 90px;">Tgl SPT</th>
+                                <th style="min-width: 240px;">Dalam Rangka / Uraian</th>
+                                <th style="min-width: 150px;">Kategori Kalender</th>
+                                <th style="min-width: 130px;">Tujuan / Lokasi</th>
+                                <th style="width: 95px;">Tgl Berangkat</th>
+                                <th style="width: 95px;">Tgl Kembali</th>
+                                <th style="min-width: 190px;">Pelaksana / Tim</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($personalSpts)): ?>
-                                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada data penugasan SPT untuk tahun <?= $selectedYear ?>.</td></tr>
+                                <tr><td colspan="9" class="text-center text-muted py-4">Belum ada data penugasan SPT untuk tahun <?= $selectedYear ?>.</td></tr>
                             <?php else: foreach ($personalSpts as $i => $ps):
                                 $sDt = substr((string)$ps['start_date'], 0, 10);
                                 $eDt = substr((string)($ps['end_date'] ?: $sDt), 0, 10);
-                                $blob = strtolower(($ps['spt_number'] ?? '') . ' ' . ($ps['title'] ?? '') . ' ' . ($ps['location'] ?? '') . ' ' . ($ps['personal_role'] ?? ''));
+                                $sptDt = !empty($ps['spt_date']) ? date('d/m/Y', strtotime((string)$ps['spt_date'])) : '-';
+                                $pelaksana = trim((string)($ps['leader_name'] ?? ''));
+                                if (!empty($ps['member_names'])) {
+                                    $pelaksana .= ($pelaksana !== '' ? '; ' : '') . trim((string)$ps['member_names']);
+                                }
+                                $blob = strtolower(($ps['spt_number'] ?? '') . ' ' . ($ps['title'] ?? '') . ' ' . ($ps['location'] ?? '') . ' ' . $pelaksana);
                             ?>
                                 <tr class="personal-spt-row" data-search="<?= htmlspecialchars($blob) ?>" style="cursor: pointer;" onclick="selectCalendarDate('<?= htmlspecialchars($sDt) ?>')">
                                     <td class="text-center fw-bold"><?= $i + 1 ?></td>
                                     <td class="font-monospace fw-semibold text-primary text-nowrap"><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></td>
-                                    <td class="font-monospace text-nowrap fs-11">
-                                        <?= htmlspecialchars(date('d/m/Y', strtotime($sDt))) ?>
-                                        <?php if ($eDt && $eDt !== $sDt): ?><br><span class="text-muted">s.d. <?= htmlspecialchars(date('d/m/Y', strtotime($eDt))) ?></span><?php endif; ?>
-                                    </td>
+                                    <td class="font-monospace text-nowrap fs-11"><?= htmlspecialchars($sptDt) ?></td>
+                                    <td class="fw-semibold text-dark" style="line-height: 1.35;"><?= htmlspecialchars($ps['title'] ?: '-') ?></td>
                                     <td>
-                                        <div class="fw-semibold text-dark"><?= htmlspecialchars($ps['title'] ?: '-') ?></div>
-                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                        <div class="d-flex flex-wrap gap-1">
                                             <?php foreach ($ps['cat_names'] as $cn): ?>
                                                 <span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background: <?= htmlspecialchars($ps['color']) ?>;"><?= htmlspecialchars($cn) ?></span>
                                             <?php endforeach; ?>
                                         </div>
                                     </td>
-                                    <td><span class="badge bg-primary bg-opacity-10 text-primary fw-semibold"><?= htmlspecialchars($ps['personal_role'] ?? 'Pelaksana') ?></span></td>
                                     <td><?= htmlspecialchars($ps['location'] ?: '-') ?></td>
+                                    <td class="font-monospace text-nowrap fs-11"><?= $sDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($sDt))) : '-' ?></td>
+                                    <td class="font-monospace text-nowrap fs-11"><?= $eDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($eDt))) : '-' ?></td>
+                                    <td class="fs-11 text-dark" style="line-height: 1.35;"><?= htmlspecialchars($pelaksana !== '' ? $pelaksana : '-') ?></td>
                                 </tr>
                             <?php endforeach; endif; ?>
                         </tbody>
@@ -1047,18 +1064,21 @@ function applyEmployeeCalendarPayload(data) {
     const tbody = document.querySelector('#personalSptTable tbody');
     if (tbody) {
         if (!PK_SPTS.length) {
-            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data penugasan SPT untuk tahun ${data.year}.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-4">Belum ada data penugasan SPT untuk tahun ${data.year}.</td></tr>`;
         } else {
             tbody.innerHTML = PK_SPTS.map((s, idx) => {
                 const cats = (s.cats || []).map(cn => `<span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background:${escHtml(s.color)};">${escHtml(cn)}</span>`).join(' ');
-                const dtRange = (s.end_date && s.end_date !== s.start_date) ? `${escHtml(s.start_date)}<br><span class="text-muted">s.d. ${escHtml(s.end_date)}</span>` : escHtml(s.start_date);
-                return `<tr>
-                    <td class="text-center text-muted">${idx + 1}</td>
-                    <td class="font-monospace fw-bold text-primary text-nowrap">${escHtml(s.spt_number)}</td>
-                    <td class="font-monospace text-nowrap fs-11">${dtRange}</td>
-                    <td><div class="fw-semibold text-dark">${escHtml(s.title || '-')}</div><div class="d-flex flex-wrap gap-1 mt-1">${cats}</div></td>
-                    <td><span class="badge bg-primary bg-opacity-10 text-primary fw-semibold">${escHtml(s.role || 'Pelaksana')}</span></td>
+                const blob = `${s.spt_number || ''} ${s.title || ''} ${s.location || ''} ${s.pelaksana || ''}`.toLowerCase();
+                return `<tr class="personal-spt-row" data-search="${escHtml(blob)}" style="cursor: pointer;" onclick="selectCalendarDate('${escHtml(s.start_date)}')">
+                    <td class="text-center fw-bold">${idx + 1}</td>
+                    <td class="font-monospace fw-semibold text-primary text-nowrap">${escHtml(s.spt_number || '-')}</td>
+                    <td class="font-monospace text-nowrap fs-11">${escHtml(s.spt_date || '-')}</td>
+                    <td class="fw-semibold text-dark" style="line-height: 1.35;">${escHtml(s.title || '-')}</td>
+                    <td><div class="d-flex flex-wrap gap-1">${cats}</div></td>
                     <td>${escHtml(s.location || '-')}</td>
+                    <td class="font-monospace text-nowrap fs-11">${escHtml(s.start_dmy || s.start_date || '-')}</td>
+                    <td class="font-monospace text-nowrap fs-11">${escHtml(s.end_dmy || s.end_date || '-')}</td>
+                    <td class="fs-11 text-dark" style="line-height: 1.35;">${escHtml(s.pelaksana || '-')}</td>
                 </tr>`;
             }).join('');
         }
