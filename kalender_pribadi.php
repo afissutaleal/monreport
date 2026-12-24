@@ -216,9 +216,9 @@ function formatSptPelaksanaForRecap(array $s): string {
         $blocks = array_filter(array_map('trim', explode('|', $membersRaw)));
         $out = [];
         foreach ($blocks as $b) {
-            $timLabel = '';
-            if (preg_match('/^\[(Tim\s+\d+)[^\]]*\]\s*(.*)$/i', $b, $m)) {
-                $timLabel = $m[1];
+            $timHeader = '';
+            if (preg_match('/^\[([^\]]+)\]\s*(.*)$/i', $b, $m)) {
+                $timHeader = trim($m[1]);
                 $rest = $m[2];
             } else {
                 $rest = $b;
@@ -240,9 +240,9 @@ function formatSptPelaksanaForRecap(array $s): string {
                     if ($fn !== '') $names[] = $fn;
                 }
             }
-            $out[] = ($timLabel !== '' ? '[' . $timLabel . '] ' : '') . implode(', ', $names);
+            $out[] = ($timHeader !== '' ? $timHeader . ': ' : '') . implode(', ', $names);
         }
-        return !empty($out) ? implode(' | ', $out) : '-';
+        return !empty($out) ? implode("\n", $out) : '-';
     }
 
     $allPeople = [];
@@ -992,7 +992,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                     <td class="fs-11"><?= htmlspecialchars($ps['location'] ?: '-') ?></td>
                                     <td class="font-monospace fs-11"><?= $sDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($sDt))) : '-' ?></td>
                                     <td class="font-monospace fs-11"><?= $eDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($eDt))) : '-' ?></td>
-                                    <td class="fs-11 text-dark" style="line-height: 1.35;"><?= htmlspecialchars($pelaksana !== '' ? $pelaksana : '-') ?></td>
+                                    <td class="fs-11 text-dark" style="line-height: 1.4;"><?= nl2br(htmlspecialchars($pelaksana !== '' ? $pelaksana : '-')) ?></td>
                                 </tr>
                             <?php endforeach; endif; ?>
                         </tbody>
@@ -1169,7 +1169,7 @@ function applyEmployeeCalendarPayload(data) {
                     <td class="fs-11">${escHtml(s.location || '-')}</td>
                     <td class="font-monospace fs-11">${escHtml(s.start_dmy || s.start_date || '-')}</td>
                     <td class="font-monospace fs-11">${escHtml(s.end_dmy || s.end_date || '-')}</td>
-                    <td class="fs-11 text-dark" style="line-height: 1.35;">${escHtml(s.pelaksana || '-')}</td>
+                    <td class="fs-11 text-dark" style="line-height: 1.4;">${escHtml(s.pelaksana || '-').replace(/\n/g, '<br>')}</td>
                 </tr>`;
             }).join('');
         }
