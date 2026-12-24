@@ -354,6 +354,19 @@ require_once __DIR__ . '/includes/sidebar.php';
     font-size: 9px;
     flex-shrink: 0;
 }
+#personalSptTable {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 960px;
+}
+#personalSptTable th,
+#personalSptTable td {
+    white-space: normal !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+    padding: 0.45rem 0.5rem;
+}
 .ncal-center {
     display: flex;
     flex-direction: column;
@@ -862,15 +875,15 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <table class="table table-sm table-hover align-middle mb-0 fs-12" id="personalSptTable">
                         <thead class="table-light sticky-top">
                             <tr>
-                                <th style="width: 40px;" class="text-center">No</th>
-                                <th style="min-width: 155px;">Nomor SPT</th>
-                                <th style="width: 90px;">Tgl SPT</th>
-                                <th style="min-width: 240px;">Dalam Rangka / Uraian</th>
-                                <th style="min-width: 150px;">Kategori Kalender</th>
-                                <th style="min-width: 130px;">Tujuan / Lokasi</th>
-                                <th style="width: 95px;">Tgl Berangkat</th>
-                                <th style="width: 95px;">Tgl Kembali</th>
-                                <th style="min-width: 190px;">Pelaksana / Tim</th>
+                                <th style="width: 38px;" class="text-center">No</th>
+                                <th style="width: 135px;">Nomor SPT</th>
+                                <th style="width: 86px;">Tgl SPT</th>
+                                <th style="width: 24%;">Dalam Rangka / Uraian</th>
+                                <th style="width: 110px;">Kategori</th>
+                                <th style="width: 110px;">Tujuan / Lokasi</th>
+                                <th style="width: 86px;">Tgl Berangkat</th>
+                                <th style="width: 86px;">Tgl Kembali</th>
+                                <th style="width: 24%;">Pelaksana / Tim</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -888,8 +901,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                             ?>
                                 <tr class="personal-spt-row" data-search="<?= htmlspecialchars($blob) ?>" style="cursor: pointer;" onclick="selectCalendarDate('<?= htmlspecialchars($sDt) ?>')">
                                     <td class="text-center fw-bold"><?= $i + 1 ?></td>
-                                    <td class="font-monospace fw-semibold text-primary text-nowrap"><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></td>
-                                    <td class="font-monospace text-nowrap fs-11"><?= htmlspecialchars($sptDt) ?></td>
+                                    <td class="font-monospace fw-semibold text-primary fs-11"><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></td>
+                                    <td class="font-monospace fs-11"><?= htmlspecialchars($sptDt) ?></td>
                                     <td class="fw-semibold text-dark" style="line-height: 1.35;"><?= htmlspecialchars($ps['title'] ?: '-') ?></td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
@@ -898,9 +911,9 @@ require_once __DIR__ . '/includes/sidebar.php';
                                             <?php endforeach; ?>
                                         </div>
                                     </td>
-                                    <td><?= htmlspecialchars($ps['location'] ?: '-') ?></td>
-                                    <td class="font-monospace text-nowrap fs-11"><?= $sDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($sDt))) : '-' ?></td>
-                                    <td class="font-monospace text-nowrap fs-11"><?= $eDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($eDt))) : '-' ?></td>
+                                    <td class="fs-11"><?= htmlspecialchars($ps['location'] ?: '-') ?></td>
+                                    <td class="font-monospace fs-11"><?= $sDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($sDt))) : '-' ?></td>
+                                    <td class="font-monospace fs-11"><?= $eDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($eDt))) : '-' ?></td>
                                     <td class="fs-11 text-dark" style="line-height: 1.35;"><?= htmlspecialchars($pelaksana !== '' ? $pelaksana : '-') ?></td>
                                 </tr>
                             <?php endforeach; endif; ?>
@@ -1071,13 +1084,13 @@ function applyEmployeeCalendarPayload(data) {
                 const blob = `${s.spt_number || ''} ${s.title || ''} ${s.location || ''} ${s.pelaksana || ''}`.toLowerCase();
                 return `<tr class="personal-spt-row" data-search="${escHtml(blob)}" style="cursor: pointer;" onclick="selectCalendarDate('${escHtml(s.start_date)}')">
                     <td class="text-center fw-bold">${idx + 1}</td>
-                    <td class="font-monospace fw-semibold text-primary text-nowrap">${escHtml(s.spt_number || '-')}</td>
-                    <td class="font-monospace text-nowrap fs-11">${escHtml(s.spt_date || '-')}</td>
+                    <td class="font-monospace fw-semibold text-primary fs-11">${escHtml(s.spt_number || '-')}</td>
+                    <td class="font-monospace fs-11">${escHtml(s.spt_date || '-')}</td>
                     <td class="fw-semibold text-dark" style="line-height: 1.35;">${escHtml(s.title || '-')}</td>
                     <td><div class="d-flex flex-wrap gap-1">${cats}</div></td>
-                    <td>${escHtml(s.location || '-')}</td>
-                    <td class="font-monospace text-nowrap fs-11">${escHtml(s.start_dmy || s.start_date || '-')}</td>
-                    <td class="font-monospace text-nowrap fs-11">${escHtml(s.end_dmy || s.end_date || '-')}</td>
+                    <td class="fs-11">${escHtml(s.location || '-')}</td>
+                    <td class="font-monospace fs-11">${escHtml(s.start_dmy || s.start_date || '-')}</td>
+                    <td class="font-monospace fs-11">${escHtml(s.end_dmy || s.end_date || '-')}</td>
                     <td class="fs-11 text-dark" style="line-height: 1.35;">${escHtml(s.pelaksana || '-')}</td>
                 </tr>`;
             }).join('');
