@@ -755,11 +755,11 @@ require_once __DIR__ . '/includes/sidebar.php';
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-1.5">
                         <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="ncal-ctrl-btn" id="pkModeDay" onclick="goToday()">Hari Ini</button>
                             <button type="button" class="ncal-ctrl-btn is-active" id="pkModeWeek" onclick="setPkMode('week')">Minggu</button>
                             <button type="button" class="ncal-ctrl-btn" id="pkModeMonth" onclick="setPkMode('month')">Bulan</button>
                             <button type="button" class="ncal-ctrl-btn" id="pkModeYear" onclick="setPkMode('year')">1 Tahun</button>
                         </div>
-                        <button type="button" class="ncal-ctrl-btn" onclick="selectCalendarDate('<?= $defaultFocusDate ?>')">Hari Ini</button>
                         <button type="button" class="ncal-ctrl-btn px-2" onclick="shiftCalPeriod(-1)"><i class="fa fa-chevron-left fs-10"></i></button>
                         <button type="button" class="ncal-ctrl-btn px-2" onclick="shiftCalPeriod(1)"><i class="fa fa-chevron-right fs-10"></i></button>
                     </div>
@@ -1145,16 +1145,27 @@ function renderMiniCalendar() {
 
 function setPkMode(m) {
     pkCalMode = m;
-    ['week', 'month', 'year'].forEach(k => {
+    ['day', 'week', 'month', 'year'].forEach(k => {
         const b = document.getElementById('pkMode' + k.charAt(0).toUpperCase() + k.slice(1));
         if (b) b.classList.toggle('is-active', k === m);
     });
     renderCenterCalendar();
 }
 
+function goToday() {
+    const todayYmd = fmtYmd(new Date());
+    pkCalMode = 'day';
+    ['day', 'week', 'month', 'year'].forEach(k => {
+        const b = document.getElementById('pkMode' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (b) b.classList.toggle('is-active', k === 'day');
+    });
+    selectCalendarDate(todayYmd);
+}
+
 function shiftCalPeriod(delta) {
     const d = parseLocal(selectedCalDate);
-    if (pkCalMode === 'week') d.setDate(d.getDate() + (delta * 7));
+    if (pkCalMode === 'day') d.setDate(d.getDate() + delta);
+    else if (pkCalMode === 'week') d.setDate(d.getDate() + (delta * 7));
     else if (pkCalMode === 'month') d.setMonth(d.getMonth() + delta);
     else d.setFullYear(d.getFullYear() + delta);
     selectCalendarDate(fmtYmd(d));
@@ -1169,7 +1180,41 @@ function renderCenterCalendar() {
     const yr = focus.getFullYear(), mo = focus.getMonth();
     if (titleEl) titleEl.textContent = pkCalMode === 'year' ? `Tahun ${yr}` : `${MONTHS_ID[mo]} ${yr}`;
 
-    if (pkCalMode === 'week') {
+    if (pkCalMode === 'day') {
+        const dayLabel = `${DAYS_SHORT[focus.getDay()]}, ${focus.getDate()} ${MONTHS_ID[mo]} ${yr}`;
+        if (rangeEl) rangeEl.textContent = dayLabel;
+        const info = getItemsForDate(selectedCalDate);
+        let itemsHtml = '';
+        info.spts.forEach(s => {
+            itemsHtml += `<div class="ncal-ev-card p-2.5" style="--nc-c:${escHtml(s.color)}; --nc-bg:${escHtml(s.color)}14;">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div class="fw-bold fs-12.5 text-dark">${escHtml(s.cats[0] || 'SPT Dinas')}</div>
+                    <span class="badge rounded-pill text-white fs-10" style="background:${escHtml(s.color)};">${escHtml(s.spt_number)}</span>
+                </div>
+                <div class="fs-11.5 text-muted mt-1">${escHtml(s.title || '-')}</div>
+                <div class="fs-11 text-muted mt-1"><i class="fa-solid fa-location-dot me-1"></i>${escHtml(s.location || '-')}</div>
+            </div>`;
+        });
+        info.events.forEach(ev => {
+            itemsHtml += `<div class="ncal-ev-card p-2.5" style="--nc-c:#0ea5e9; --nc-bg:#0ea5e914;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="fw-bold fs-12.5 text-dark">${escHtml(ev.title)}</div>
+                    <span class="badge bg-info bg-opacity-15 text-info fs-10 text-uppercase">${escHtml(ev.category)}</span>
+                </div>
+                ${ev.notes ? `<div class="fs-11 text-muted mt-1">${escHtml(ev.notes)}</div>` : ''}
+            </div>`;
+        });
+        info.todos.forEach(td => {
+            const done = Number(td.is_done) === 1;
+            itemsHtml += `<div class="ncal-ev-card p-2.5" style="--nc-c:#f59e0b; --nc-bg:#f59e0b14; ${done ? 'opacity:.55;text-decoration:line-through;' : ''}">
+                <div class="fw-semibold fs-12 text-dark"><i class="fa-regular fa-square-check me-1 text-warning"></i>${escHtml(td.title)}</div>
+            </div>`;
+        });
+        if (!itemsHtml) {
+            itemsHtml = `<div class="text-center text-muted py-5 fs-12.5"><i class="fa-regular fa-calendar-check fs-24 d-block mb-2 opacity-50"></i>Tidak ada SPT atau agenda pada tanggal ${dayLabel}.</div>`;
+        }
+        canvas.innerHTML = `<div class="d-flex flex-column gap-2 p-1">${itemsHtml}</div>`;
+    } else if (pkCalMode === 'week') {
         const mon = getMonday(focus);
         const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
         if (rangeEl) rangeEl.textContent = `${mon.getDate()} ${MONTHS_SHORT[mon.getMonth()]} – ${sun.getDate()} ${MONTHS_SHORT[sun.getMonth()]}`;
