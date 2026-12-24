@@ -185,13 +185,94 @@ if (!empty($personalSpts) && substr($todayStr, 0, 4) !== (string)$selectedYear) 
     $defaultFocusDate = substr((string)$personalSpts[0]['start_date'], 0, 10);
 }
 
+function formatSptPelaksanaForRecap(array $s): string {
+    $leader = trim((string)($s['leader_name'] ?? ''));
+    $membersRaw = trim((string)($s['member_names'] ?? ''));
+    $title = (string)($s['title'] ?? '');
+    $notes = (string)($s['notes'] ?? '');
+    $isRutin = (stripos($notes, 'RUTIN') !== false)
+        || (stripos($title, 'monitoring rutin') !== false)
+        || (stripos($title, '15 Pita') !== false)
+        || (strpos($membersRaw, '[Tim ') !== false)
+        || (stripos($title, 'Kualitas Layanan') !== false && stripos($title, 'monitoring internal') !== false);
+
+    if (!$isRutin) {
+        $full = $leader;
+        if ($membersRaw !== '') {
+            $full .= ($full !== '' ? '; ' : '') . $membersRaw;
+        }
+        return $full !== '' ? $full : '-';
+    }
+
+    $firstName = static function (string $name): string {
+        $base = trim(explode(',', trim($name))[0]);
+        $base = preg_replace('/\s+/', ' ', $base);
+        if ($base === '') return '';
+        $parts = explode(' ', $base);
+        return $parts[0];
+    };
+
+    if (strpos($membersRaw, '[Tim ') !== false) {
+        $blocks = array_filter(array_map('trim', explode('|', $membersRaw)));
+        $out = [];
+        foreach ($blocks as $b) {
+            $timLabel = '';
+            if (preg_match('/^\[(Tim\s+\d+)[^\]]*\]\s*(.*)$/i', $b, $m)) {
+                $timLabel = $m[1];
+                $rest = $m[2];
+            } else {
+                $rest = $b;
+            }
+            $names = [];
+            if (preg_match('/Ketua:\s*([^;]+)/i', $rest, $km)) {
+                $fn = $firstName($km[1]);
+                if ($fn !== '') $names[] = $fn;
+            }
+            if (preg_match('/Anggota:\s*(.+)$/i', $rest, $am)) {
+                foreach (explode(',', $am[1]) as $p) {
+                    $fn = $firstName($p);
+                    if ($fn !== '') $names[] = $fn;
+                }
+            }
+            if (empty($names)) {
+                foreach (preg_split('/[,;]+/', $rest) as $p) {
+                    $fn = $firstName($p);
+                    if ($fn !== '') $names[] = $fn;
+                }
+            }
+            $out[] = ($timLabel !== '' ? '[' . $timLabel . '] ' : '') . implode(', ', $names);
+        }
+        return !empty($out) ? implode(' | ', $out) : '-';
+    }
+
+    $allPeople = [];
+    $seenFull = [];
+    $addPerson = static function (string $p) use (&$allPeople, &$seenFull): void {
+        $p = trim($p);
+        if ($p === '') return;
+        $key = strtolower(preg_replace('/\s+/', ' ', trim(explode(',', $p)[0])));
+        if ($key === '' || isset($seenFull[$key])) return;
+        $seenFull[$key] = true;
+        $allPeople[] = $p;
+    };
+    if ($leader !== '') $addPerson($leader);
+    if ($membersRaw !== '') {
+        foreach (preg_split('/[,;]+/', $membersRaw) as $p) {
+            $addPerson($p);
+        }
+    }
+    $shortNames = [];
+    foreach ($allPeople as $p) {
+        $fn = $firstName($p);
+        if ($fn !== '') $shortNames[] = $fn;
+    }
+    return !empty($shortNames) ? implode(', ', $shortNames) : '-';
+}
+
 $formattedSptsPayload = array_values(array_map(static function ($s) {
     $sDt = substr((string)($s['start_date'] ?? ''), 0, 10);
     $eDt = substr((string)($s['end_date'] ?: $s['start_date'] ?? ''), 0, 10);
-    $pelaksana = trim((string)($s['leader_name'] ?? ''));
-    if (!empty($s['member_names'])) {
-        $pelaksana .= ($pelaksana !== '' ? '; ' : '') . trim((string)$s['member_names']);
-    }
+    $pelaksana = formatSptPelaksanaForRecap($s);
     return [
         'id' => (int)$s['id'],
         'spt_number' => (string)($s['spt_number'] ?? ''),
@@ -893,10 +974,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 $sDt = substr((string)$ps['start_date'], 0, 10);
                                 $eDt = substr((string)($ps['end_date'] ?: $sDt), 0, 10);
                                 $sptDt = !empty($ps['spt_date']) ? date('d/m/Y', strtotime((string)$ps['spt_date'])) : '-';
-                                $pelaksana = trim((string)($ps['leader_name'] ?? ''));
-                                if (!empty($ps['member_names'])) {
-                                    $pelaksana .= ($pelaksana !== '' ? '; ' : '') . trim((string)$ps['member_names']);
-                                }
+                                $pelaksana = formatSptPelaksanaForRecap($ps);
                                 $blob = strtolower(($ps['spt_number'] ?? '') . ' ' . ($ps['title'] ?? '') . ' ' . ($ps['location'] ?? '') . ' ' . $pelaksana);
                             ?>
                                 <tr class="personal-spt-row" data-search="<?= htmlspecialchars($blob) ?>" style="cursor: pointer;" onclick="selectCalendarDate('<?= htmlspecialchars($sDt) ?>')">
