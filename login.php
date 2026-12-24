@@ -925,11 +925,8 @@ $todayDateLabel = date('d M Y');
                     </div>
                 </div>
 
-                <div class="left-footer" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div class="left-footer">
                     <span>Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda &copy; <?= date('Y') ?>.</span>
-                    <a href="download_app.php" style="color: var(--teal-primary); font-weight:700; text-decoration:none;">
-                        <i class="fa-solid fa-mobile-screen-button"></i> Download APK / PWA
-                    </a>
                 </div>
             </section>
 
