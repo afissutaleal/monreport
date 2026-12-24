@@ -665,14 +665,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <i class="fa-solid fa-calendar-days me-1"></i> Jadwal SPT Kantor
                 </button>
             </div>
-            <div id="officeActionBtns" class="d-inline-flex flex-wrap gap-2 align-items-center" style="<?= $isOfficeScope ? '' : 'display: none !important;' ?>">
-                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill shadow-xs px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalUpdateSptBulk">
-                    <i class="fa fa-rotate me-1"></i> Update Data SPT
-                </button>
-                <a href="schedule_add.php" class="btn btn-primary btn-sm rounded-pill shadow-sm px-3 fw-semibold">
-                    <i class="fa fa-plus-circle me-1"></i> Tambah SPT
-                </a>
-            </div>
         </div>
 
         <?php if (isset($_GET['bulk_updated'])): ?>
@@ -710,14 +702,22 @@ require_once __DIR__ . '/includes/sidebar.php';
                     </div>
                 <?php endif; ?>
                 <div class="btn-group btn-group-sm">
-                    <a href="?year=2026&uid=<?= $targetUid ?>" class="btn <?= $selectedYear === 2026 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">2026</a>
-                    <a href="?year=2027&uid=<?= $targetUid ?>" class="btn <?= $selectedYear === 2027 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">2027</a>
+                    <a href="?year=2026&uid=<?= $isOfficeScope ? 'office' : (int)$targetUid ?>" class="btn <?= $selectedYear === 2026 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">2026</a>
+                    <a href="?year=2027&uid=<?= $isOfficeScope ? 'office' : (int)$targetUid ?>" class="btn <?= $selectedYear === 2027 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">2027</a>
                 </div>
                 <?php if ($isOwnCalendar || $canViewOthers): ?>
                     <button type="button" id="btnAddPersonalEvent" class="btn btn-sm btn-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px; padding: 0; <?= $isOwnCalendar ? '' : 'display: none !important;' ?>" data-bs-toggle="modal" data-bs-target="#modalAddPersonalEvent" title="Tambah Agenda Pribadi" aria-label="Tambah Agenda Pribadi">
                         <i class="fa-solid fa-plus"></i>
                     </button>
                 <?php endif; ?>
+                <div id="officeActionBtns" class="d-inline-flex align-items-center gap-1.5" style="<?= $isOfficeScope ? '' : 'display: none !important;' ?>">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-circle d-inline-flex align-items-center justify-content-center shadow-xs" style="width: 34px; height: 34px; padding: 0;" data-bs-toggle="modal" data-bs-target="#modalUpdateSptBulk" title="Update Data SPT" aria-label="Update Data SPT">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                    <a href="schedule_add.php" class="btn btn-sm btn-primary rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 34px; height: 34px; padding: 0;" title="Tambah SPT" aria-label="Tambah SPT">
+                        <i class="fa-solid fa-plus"></i>
+                    </a>
+                </div>
             </div>
         </div>
 
