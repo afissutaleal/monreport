@@ -729,21 +729,19 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <div class="d-flex flex-column gap-1">
                         <label class="ncal-cat-item" onclick="toggleLayer('spt', event)">
                             <span class="ncal-cat-box" id="layerBoxSpt" style="background:#1554D1;"><i class="fa fa-check"></i></span>
-                            <span class="flex-grow-1">SPT Dinas Saya</span>
-                            <span class="fs-10 text-muted"><?= count($personalSpts) ?></span>
+                            <span class="flex-grow-1" id="layerLabelSpt"><?= $isOfficeScope ? 'SPT Kegiatan Kantor' : 'SPT Dinas Saya' ?></span>
+                            <span class="fs-10 text-muted" id="layerCountSpt"><?= count($personalSpts) ?></span>
                         </label>
-                        <?php if ($isOwnCalendar): ?>
-                            <label class="ncal-cat-item" onclick="toggleLayer('event', event)">
-                                <span class="ncal-cat-box" id="layerBoxEvent" style="background:#0ea5e9;"><i class="fa fa-check"></i></span>
-                                <span class="flex-grow-1">Agenda Pribadi</span>
-                                <span class="fs-10 text-muted" id="kpiEventCount"><?= count($personalEvents) ?></span>
-                            </label>
-                            <label class="ncal-cat-item" onclick="toggleLayer('todo', event)">
-                                <span class="ncal-cat-box" id="layerBoxTodo" style="background:#f59e0b;"><i class="fa fa-check"></i></span>
-                                <span class="flex-grow-1">To-Do Harian</span>
-                                <span class="fs-10 text-muted" id="kpiTodoRatio"><?= $doneTodos ?>/<?= $totalTodos ?></span>
-                            </label>
-                        <?php endif; ?>
+                        <label class="ncal-cat-item" id="layerItemEvent" onclick="toggleLayer('event', event)" style="<?= $isOwnCalendar ? '' : 'display: none !important;' ?>">
+                            <span class="ncal-cat-box" id="layerBoxEvent" style="background:#0ea5e9;"><i class="fa fa-check"></i></span>
+                            <span class="flex-grow-1">Agenda Pribadi</span>
+                            <span class="fs-10 text-muted" id="kpiEventCount"><?= count($personalEvents) ?></span>
+                        </label>
+                        <label class="ncal-cat-item" id="layerItemTodo" onclick="toggleLayer('todo', event)" style="<?= $isOwnCalendar ? '' : 'display: none !important;' ?>">
+                            <span class="ncal-cat-box" id="layerBoxTodo" style="background:#f59e0b;"><i class="fa fa-check"></i></span>
+                            <span class="flex-grow-1">To-Do Harian</span>
+                            <span class="fs-10 text-muted" id="kpiTodoRatio"><?= $doneTodos ?>/<?= $totalTodos ?></span>
+                        </label>
                     </div>
                 </div>
             </aside>
@@ -786,7 +784,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 </div>
 
                 <!-- To-Do List Pekerjaan Harian -->
-                <div class="ncal-todo-card flex-grow-1 d-flex flex-column">
+                <div class="ncal-todo-card flex-grow-1 d-flex flex-column" id="todoSideCard" style="<?= $isOfficeScope ? 'display: none !important;' : '' ?>">
                     <div class="d-flex justify-content-between align-items-center mb-2.5">
                         <div class="fw-bold fs-12.5 text-dark d-flex align-items-center gap-2">
                             <i class="fa-solid fa-square-check text-warning"></i>
@@ -989,6 +987,16 @@ function applyEmployeeCalendarPayload(data) {
     if (addBtn) {
         addBtn.style.setProperty('display', PK_IS_OWN ? 'inline-flex' : 'none', 'important');
     }
+    const layerLabelSpt = document.getElementById('layerLabelSpt');
+    const layerCountSpt = document.getElementById('layerCountSpt');
+    const layerItemEvent = document.getElementById('layerItemEvent');
+    const layerItemTodo = document.getElementById('layerItemTodo');
+    const todoSideCard = document.getElementById('todoSideCard');
+    if (layerLabelSpt) layerLabelSpt.textContent = isOffice ? 'SPT Kegiatan Kantor' : 'SPT Dinas Saya';
+    if (layerCountSpt) layerCountSpt.textContent = String(PK_SPTS.length);
+    if (layerItemEvent) layerItemEvent.style.setProperty('display', PK_IS_OWN ? 'flex' : 'none', 'important');
+    if (layerItemTodo) layerItemTodo.style.setProperty('display', PK_IS_OWN ? 'flex' : 'none', 'important');
+    if (todoSideCard) todoSideCard.style.setProperty('display', isOffice ? 'none' : 'flex', 'important');
     // Update SPT recap table body & title
     const recapTitle = document.querySelector('#sptRecapBody')?.closest('.card')?.querySelector('.fw-bold.fs-13\\.5');
     if (recapTitle) {
