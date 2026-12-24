@@ -665,10 +665,22 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <i class="fa-solid fa-calendar-days me-1"></i> Jadwal SPT Kantor
                 </button>
             </div>
-            <a href="schedules.php?view=calendar" id="btnManageOfficeSpt" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold fs-11.5" style="<?= $isOfficeScope ? '' : 'display: none;' ?>">
-                <i class="fa-solid fa-sliders me-1"></i> Kelola / Tambah SPT Kantor
-            </a>
+            <div id="officeActionBtns" class="d-inline-flex flex-wrap gap-2 align-items-center" style="<?= $isOfficeScope ? '' : 'display: none !important;' ?>">
+                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill shadow-xs px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalUpdateSptBulk">
+                    <i class="fa fa-rotate me-1"></i> Update Data SPT
+                </button>
+                <a href="schedule_add.php" class="btn btn-primary btn-sm rounded-pill shadow-sm px-3 fw-semibold">
+                    <i class="fa fa-plus-circle me-1"></i> Tambah SPT
+                </a>
+            </div>
         </div>
+
+        <?php if (isset($_GET['bulk_updated'])): ?>
+            <div class="alert alert-success alert-dismissible fade show border-0 shadow-xs py-2.5 px-3 mb-3 fs-12.5" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i>Berhasil memperbarui <strong><?= (int)$_GET['bulk_updated'] ?></strong> data Surat Perintah Tugas (SPT).
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
 
         <!-- Top Bar: Pegawai & Tahun -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -931,6 +943,36 @@ require_once __DIR__ . '/includes/sidebar.php';
 </div>
 <?php endif; ?>
 
+<!-- Modal Update Data SPT (Upload CSV/XLSX) -->
+<div class="modal fade" id="modalUpdateSptBulk" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="schedules.php" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+            <input type="hidden" name="action" value="bulk_import_spt">
+            <input type="hidden" name="return_to" value="kalender_pribadi.php?year=<?= (int)$selectedYear ?>&amp;uid=office">
+            <div class="modal-header border-bottom py-3 px-4">
+                <h6 class="modal-title fw-bold mb-0"><i class="fa fa-rotate text-primary me-2"></i>Update Data SPT (CSV / XLSX)</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Pilih File Data SPT (.csv atau .xlsx)</label>
+                    <input type="file" name="spt_file" class="form-control" accept=".csv,.xlsx" required>
+                    <div class="form-text mt-2">
+                        Baris dengan <strong>No. SPT</strong> yang sudah ada akan otomatis diperbarui, dan No. SPT baru akan ditambahkan ke Kalender Kegiatan.
+                    </div>
+                </div>
+                <div class="p-2.5 rounded-3 bg-light border small text-muted">
+                    <strong>Kolom yang didukung:</strong> No. SPT, Tgl Keluar SPT, Judul Kegiatan, Lokasi, Objek/Target, Tgl Mulai, Tgl Selesai, Status, Keterangan.
+                </div>
+            </div>
+            <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-sm btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4 fw-bold"><i class="fa fa-cloud-upload me-1"></i> Proses &amp; Update</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 const PK_YEAR = <?= (int)$selectedYear ?>;
 const PK_TODAY = <?= json_encode($todayStr) ?>;
@@ -970,13 +1012,13 @@ function applyEmployeeCalendarPayload(data) {
 
     const tabP = document.getElementById('tabScopePersonal');
     const tabO = document.getElementById('tabScopeOffice');
-    const btnM = document.getElementById('btnManageOfficeSpt');
+    const officeBtns = document.getElementById('officeActionBtns');
     const empWrap = document.getElementById('empSelectWrap');
     if (tabP && tabO) {
         tabP.className = !isOffice ? 'btn btn-sm btn-primary fw-bold rounded-pill px-3 fs-12' : 'btn btn-sm btn-light fw-semibold text-muted rounded-pill px-3 fs-12';
         tabO.className = isOffice ? 'btn btn-sm btn-primary fw-bold rounded-pill px-3 fs-12' : 'btn btn-sm btn-light fw-semibold text-muted rounded-pill px-3 fs-12';
     }
-    if (btnM) btnM.style.display = isOffice ? 'inline-flex' : 'none';
+    if (officeBtns) officeBtns.style.setProperty('display', isOffice ? 'inline-flex' : 'none', 'important');
     if (empWrap) empWrap.style.display = isOffice ? 'none' : 'inline-flex';
 
     const sub = document.getElementById('calTargetSubtitle');

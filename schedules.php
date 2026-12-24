@@ -7,6 +7,16 @@ $pdo = getDbConnection();
 $currentUser = currentUser();
 $pageTitle = "Rekapitulasi & Jadwal Monitoring";
 
+// Unify Jadwal SPT Kantor calendar into a single view (kalender_pribadi.php?uid=office)
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && isset($_GET['view']) && $_GET['view'] === 'calendar') {
+    $qs = 'uid=office';
+    if (isset($_GET['bulk_updated'])) {
+        $qs .= '&bulk_updated=' . (int)$_GET['bulk_updated'];
+    }
+    header("Location: kalender_pribadi.php?" . $qs);
+    exit;
+}
+
 $msgSuccess = '';
 $msgError = '';
 
@@ -23,6 +33,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
             try {
                 require_once __DIR__ . '/includes/modules/spt_import_helper.php';
                 $upserted = sptImportSpreadsheetFile($pdo, (string)$_FILES['spt_file']['tmp_name'], $ext, (int)$currentUser['id']);
+                $returnTo = trim((string)($_POST['return_to'] ?? ''));
+                if ($returnTo !== '' && strpos($returnTo, 'kalender_pribadi.php') === 0) {
+                    $sep = (strpos($returnTo, '?') !== false) ? '&' : '?';
+                    header("Location: " . $returnTo . $sep . "bulk_updated=" . $upserted);
+                    exit;
+                }
                 $retView = trim((string)($_POST['return_view'] ?? 'calendar'));
                 header("Location: schedules.php?view=" . urlencode($retView) . "&bulk_updated=" . $upserted);
                 exit;
