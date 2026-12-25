@@ -269,7 +269,76 @@ function formatSptPelaksanaForRecap(array $s): string {
     return !empty($shortNames) ? implode(', ', $shortNames) : '-';
 }
 
-$formattedSptsPayload = array_values(array_map(static function ($s) {
+function buildSptSubRowsForRecap(array $s, array $catHexColors): array {
+    $membersRaw = trim((string)($s['member_names'] ?? ''));
+    if (strpos($membersRaw, '[Tim ') === false) {
+        return [];
+    }
+    $firstName = static function (string $name): string {
+        $base = trim(explode(',', trim($name))[0]);
+        $base = preg_replace('/\s+/', ' ', $base);
+        if ($base === '') return '';
+        return explode(' ', $base)[0];
+    };
+    $blocks = array_filter(array_map('trim', explode('|', $membersRaw)));
+    $rows = [];
+    foreach ($blocks as $b) {
+        $timLabel = '';
+        $uraian = '';
+        $rest = $b;
+        if (preg_match('/^\[([^\]]+)\]\s*(.*)$/i', $b, $m)) {
+            $hdr = trim($m[1]);
+            $rest = $m[2];
+            if (preg_match('/^(Tim\s+\d+)\s*-\s*(.+)$/i', $hdr, $hm)) {
+                $timLabel = trim($hm[1]);
+                $uraian = trim($hm[2]);
+            } else {
+                $timLabel = $hdr;
+                $uraian = trim((string)($s['title'] ?? '-'));
+            }
+        }
+        $names = [];
+        if (preg_match('/Ketua:\s*([^;]+)/i', $rest, $km)) {
+            $fn = $firstName($km[1]);
+            if ($fn !== '') $names[] = $fn;
+        }
+        if (preg_match('/Anggota:\s*(.+)$/i', $rest, $am)) {
+            foreach (explode(',', $am[1]) as $p) {
+                $fn = $firstName($p);
+                if ($fn !== '') $names[] = $fn;
+            }
+        }
+        if (empty($names)) {
+            foreach (preg_split('/[,;]+/', $rest) as $p) {
+                $fn = $firstName($p);
+                if ($fn !== '') $names[] = $fn;
+            }
+        }
+        $uLow = strtolower($uraian);
+        if (strpos($uLow, 'hf') !== false) {
+            $catName = 'Monitoring HF';
+            $catColor = $catHexColors[5] ?? '#d97706';
+        } elseif (strpos($uLow, 'qos') !== false || strpos($uLow, 'kualitas layanan') !== false) {
+            $catName = 'Kualitas Layanan (QoS)';
+            $catColor = $catHexColors[11] ?? '#0284c7';
+        } elseif (strpos($uLow, 'apt') !== false) {
+            $catName = 'Monitoring APT';
+            $catColor = $catHexColors[6] ?? '#059669';
+        } else {
+            $catName = 'Monitoring SFR';
+            $catColor = $catHexColors[1] ?? '#1554D1';
+        }
+        $rows[] = [
+            'uraian' => $uraian !== '' ? $uraian : (string)($s['title'] ?? '-'),
+            'cat_name' => $catName,
+            'cat_color' => $catColor,
+            'pelaksana' => ($timLabel !== '' ? $timLabel . ' - ' : '') . implode(', ', $names),
+        ];
+    }
+    return $rows;
+}
+
+$formattedSptsPayload = array_values(array_map(static function ($s) use ($catHexColors) {
     $sDt = substr((string)($s['start_date'] ?? ''), 0, 10);
     $eDt = substr((string)($s['end_date'] ?: $s['start_date'] ?? ''), 0, 10);
     $pelaksana = formatSptPelaksanaForRecap($s);
@@ -284,6 +353,7 @@ $formattedSptsPayload = array_values(array_map(static function ($s) {
         'start_dmy' => $sDt !== '' ? date('d/m/Y', strtotime($sDt)) : '-',
         'end_dmy' => $eDt !== '' ? date('d/m/Y', strtotime($eDt)) : '-',
         'pelaksana' => $pelaksana !== '' ? $pelaksana : '-',
+        'sub_rows' => buildSptSubRowsForRecap($s, $catHexColors),
         'role' => (string)($s['personal_role'] ?? 'Pelaksana'),
         'color' => (string)($s['color'] ?? '#1554D1'),
         'cats' => $s['cat_names'] ?? [],
@@ -975,8 +1045,28 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 $eDt = substr((string)($ps['end_date'] ?: $sDt), 0, 10);
                                 $sptDt = !empty($ps['spt_date']) ? date('d/m/Y', strtotime((string)$ps['spt_date'])) : '-';
                                 $pelaksana = formatSptPelaksanaForRecap($ps);
+                                $subRows = buildSptSubRowsForRecap($ps, $catHexColors);
                                 $blob = strtolower(($ps['spt_number'] ?? '') . ' ' . ($ps['title'] ?? '') . ' ' . ($ps['location'] ?? '') . ' ' . $pelaksana);
+                                if (count($subRows) > 1):
+                                    $rc = count($subRows);
+                                    foreach ($subRows as $srIdx => $sr):
                             ?>
+                                <tr class="personal-spt-row" data-search="<?= htmlspecialchars($blob) ?>" style="cursor: pointer;" onclick="selectCalendarDate('<?= htmlspecialchars($sDt) ?>')">
+                                    <?php if ($srIdx === 0): ?>
+                                        <td rowspan="<?= $rc ?>" class="text-center fw-bold align-middle"><?= $i + 1 ?></td>
+                                        <td rowspan="<?= $rc ?>" class="font-monospace fw-semibold text-primary fs-11 align-middle"><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></td>
+                                        <td rowspan="<?= $rc ?>" class="font-monospace fs-11 align-middle"><?= htmlspecialchars($sptDt) ?></td>
+                                    <?php endif; ?>
+                                    <td class="fw-semibold text-dark" style="line-height: 1.35;"><?= htmlspecialchars($sr['uraian']) ?></td>
+                                    <td><span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background: <?= htmlspecialchars($sr['cat_color']) ?>;"><?= htmlspecialchars($sr['cat_name']) ?></span></td>
+                                    <?php if ($srIdx === 0): ?>
+                                        <td rowspan="<?= $rc ?>" class="fs-11 align-middle"><?= htmlspecialchars($ps['location'] ?: '-') ?></td>
+                                        <td rowspan="<?= $rc ?>" class="font-monospace fs-11 align-middle"><?= $sDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($sDt))) : '-' ?></td>
+                                        <td rowspan="<?= $rc ?>" class="font-monospace fs-11 align-middle"><?= $eDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($eDt))) : '-' ?></td>
+                                    <?php endif; ?>
+                                    <td class="fs-11 text-dark" style="line-height: 1.35;"><?= htmlspecialchars($sr['pelaksana']) ?></td>
+                                </tr>
+                            <?php   endforeach; else: ?>
                                 <tr class="personal-spt-row" data-search="<?= htmlspecialchars($blob) ?>" style="cursor: pointer;" onclick="selectCalendarDate('<?= htmlspecialchars($sDt) ?>')">
                                     <td class="text-center fw-bold"><?= $i + 1 ?></td>
                                     <td class="font-monospace fw-semibold text-primary fs-11"><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></td>
@@ -994,7 +1084,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                     <td class="font-monospace fs-11"><?= $eDt !== '' ? htmlspecialchars(date('d/m/Y', strtotime($eDt))) : '-' ?></td>
                                     <td class="fs-11 text-dark" style="line-height: 1.4;"><?= nl2br(htmlspecialchars($pelaksana !== '' ? $pelaksana : '-')) ?></td>
                                 </tr>
-                            <?php endforeach; endif; ?>
+                            <?php endif; endforeach; endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -1160,6 +1250,21 @@ function applyEmployeeCalendarPayload(data) {
             tbody.innerHTML = PK_SPTS.map((s, idx) => {
                 const cats = (s.cats || []).map(cn => `<span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background:${escHtml(s.color)};">${escHtml(cn)}</span>`).join(' ');
                 const blob = `${s.spt_number || ''} ${s.title || ''} ${s.location || ''} ${s.pelaksana || ''}`.toLowerCase();
+                const subRows = Array.isArray(s.sub_rows) ? s.sub_rows : [];
+                if (subRows.length > 1) {
+                    const rc = subRows.length;
+                    return subRows.map((sr, srIdx) => `<tr class="personal-spt-row" data-search="${escHtml(blob)}" style="cursor: pointer;" onclick="selectCalendarDate('${escHtml(s.start_date)}')">
+                        ${srIdx === 0 ? `<td rowspan="${rc}" class="text-center fw-bold align-middle">${idx + 1}</td>
+                        <td rowspan="${rc}" class="font-monospace fw-semibold text-primary fs-11 align-middle">${escHtml(s.spt_number || '-')}</td>
+                        <td rowspan="${rc}" class="font-monospace fs-11 align-middle">${escHtml(s.spt_date || '-')}</td>` : ''}
+                        <td class="fw-semibold text-dark" style="line-height: 1.35;">${escHtml(sr.uraian || '-')}</td>
+                        <td><span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background:${escHtml(sr.cat_color || s.color)};">${escHtml(sr.cat_name || '-')}</span></td>
+                        ${srIdx === 0 ? `<td rowspan="${rc}" class="fs-11 align-middle">${escHtml(s.location || '-')}</td>
+                        <td rowspan="${rc}" class="font-monospace fs-11 align-middle">${escHtml(s.start_dmy || s.start_date || '-')}</td>
+                        <td rowspan="${rc}" class="font-monospace fs-11 align-middle">${escHtml(s.end_dmy || s.end_date || '-')}</td>` : ''}
+                        <td class="fs-11 text-dark" style="line-height: 1.35;">${escHtml(sr.pelaksana || '-')}</td>
+                    </tr>`).join('');
+                }
                 return `<tr class="personal-spt-row" data-search="${escHtml(blob)}" style="cursor: pointer;" onclick="selectCalendarDate('${escHtml(s.start_date)}')">
                     <td class="text-center fw-bold">${idx + 1}</td>
                     <td class="font-monospace fw-semibold text-primary fs-11">${escHtml(s.spt_number || '-')}</td>
