@@ -578,33 +578,47 @@
             font-size: 15px !important;
         }
 
-        /* Monitoring Tabs (Peta GIS/AFIS, Input, Draft, Rekap Aplikasi): 2x2 Grid on Mobile */
+        /* Monitoring Tabs (Peta GIS, Input, Draft, Rekap): 4-in-1-Row Segmented Bar on Mobile */
         .mws-nav-pills,
         .mwl-nav-pills,
-        .fm-nav-pills {
+        .fm-nav-pills,
+        .sfr-nav-tabs {
             display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 6px !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 4px !important;
             width: 100% !important;
-            padding: 6px !important;
+            padding: 4px !important;
             overflow: visible !important;
         }
         .mws-nav-pills .nav-item,
         .mwl-nav-pills .nav-item,
-        .fm-nav-pills .nav-item {
+        .fm-nav-pills .nav-item,
+        .sfr-nav-tabs .nav-item {
             width: 100% !important;
         }
         .mws-nav-pills .nav-link,
         .mwl-nav-pills .nav-link,
-        .fm-nav-pills .nav-link {
+        .fm-nav-pills .nav-link,
+        .sfr-nav-tabs .nav-link {
             width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
             justify-content: center !important;
             text-align: center !important;
-            padding: 8px 6px !important;
-            font-size: 11px !important;
-            white-space: normal !important;
-            line-height: 1.25 !important;
+            padding: 7px 3px !important;
+            font-size: 10.5px !important;
+            white-space: nowrap !important;
+            line-height: 1.2 !important;
+            gap: 3px !important;
             border-radius: 10px !important;
+        }
+        .mws-nav-pills .nav-link i,
+        .mwl-nav-pills .nav-link i,
+        .fm-nav-pills .nav-link i,
+        .sfr-nav-tabs .nav-link i {
+            margin: 0 !important;
+            font-size: 13px !important;
         }
 
         /* Compact Map & Filter Bar for mwl-* / fm-* / sfr-* on Mobile */

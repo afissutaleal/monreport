@@ -210,17 +210,17 @@ if (!function_exists('cwRenderSfrTabNav')) {
             <ul class="nav mws-nav-pills" id="cwSfrNavTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link <?= $act === 'overview' ? 'active' : '' ?>" id="tab-cw-overview-btn" data-bs-toggle="tab" data-bs-target="#cwTabOverview" type="button" role="tab">
-                        <i class="fa-solid fa-map-location-dot"></i> Peta GIS &amp; Matriks Target
+                        <i class="fa-solid fa-map-location-dot"></i> Peta GIS
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link <?= $act === 'form' ? 'active' : '' ?>" id="tab-cw-form-btn" data-bs-toggle="tab" data-bs-target="#cwTabForm" type="button" role="tab">
-                        <i class="fa-solid fa-pen-to-square"></i> Input Laporan
+                        <i class="fa-solid fa-pen-to-square"></i> Input
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link <?= $act === 'drafts' ? 'active' : '' ?>" id="tab-cw-drafts-btn" data-bs-toggle="tab" data-bs-target="#cwTabDrafts" type="button" role="tab">
-                        <i class="fa-solid fa-file-invoice"></i> Draft Laporan
+                        <i class="fa-solid fa-file-invoice"></i> Draft
                         <?php if ($draftCount > 0): ?>
                             <span class="badge bg-danger rounded-pill ms-1"><?= $draftCount ?></span>
                         <?php endif; ?>
@@ -228,7 +228,7 @@ if (!function_exists('cwRenderSfrTabNav')) {
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link <?= $act === 'rekap' ? 'active' : '' ?>" id="tab-cw-rekap-btn" data-bs-toggle="tab" data-bs-target="#cwTabRekap" type="button" role="tab">
-                        <i class="fa-solid fa-chart-line text-success"></i> <?= htmlspecialchars($rekapLabel) ?> (<?= $totalReports ?>)
+                        <i class="fa-solid fa-chart-line text-success"></i> Rekap (<?= $totalReports ?>)
                     </button>
                 </li>
             </ul>
