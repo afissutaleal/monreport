@@ -459,10 +459,9 @@ function renderBudgetChart(rows) {
         xaxis: {
             categories: categories,
             max: isMobile ? 118 : 125,
-            labels: {
-                formatter: v => v <= 100 ? v + '%' : '',
-                style: { fontSize: '10.5px' }
-            }
+            labels: { show: false },
+            axisBorder: { show: false },
+            axisTicks: { show: false }
         },
         yaxis: {
             labels: {
