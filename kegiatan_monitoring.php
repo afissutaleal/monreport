@@ -629,8 +629,8 @@ body[data-theme-version="dark"] .km-year-card {
                     $lbl = $kmMobileNames[$catId] ?? ($cat['short_title'] ?: $cat['name']);
                 ?>
                     <a href="<?= $pageLink ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
-                        <span class="mr-app-squircle">
-                            <?= renderCustomCategoryIcon($catId, 52) ?>
+                        <span class="mr-app-squircle" style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10)); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-accent, #0070E0);">
+                            <i class="material-symbols-outlined" style="font-size: 26px;"><?= htmlspecialchars($cat['material_icon'] ?? 'sensors') ?></i>
                         </span>
                         <span class="mr-app-label"><?= htmlspecialchars($lbl) ?></span>
                     </a>
@@ -695,8 +695,8 @@ body[data-theme-version="dark"] .km-year-card {
                         </div>
 
                         <div class="km-card-head">
-                            <div class="km-icon-box" style="background: transparent !important; box-shadow: none !important; width: 42px; height: 42px;">
-                                <?= renderCustomCategoryIcon($catId, 40) ?>
+                            <div class="km-icon-box" style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10)); color: var(--mr-accent, #0070E0); border: 1px solid var(--mr-border, #e2e8f0); box-shadow: none; width: 42px; height: 42px; border-radius: 12px;">
+                                <i class="material-symbols-outlined" style="font-size: 22px;"><?= htmlspecialchars($cat['material_icon'] ?? 'sensors') ?></i>
                             </div>
                             <div class="overflow-hidden flex-grow-1">
                                 <h3 class="km-card-title" title="<?= htmlspecialchars($cat['name']) ?>">
