@@ -936,13 +936,14 @@ body[data-theme-version="dark"] .vp-table td {
 body[data-theme-version="dark"] .vp-table tbody tr:hover td { background: rgba(56, 189, 248, 0.06); }
 
 @media (max-width: 991.98px) {
-    .rp-top-header { gap: 10px !important; margin-bottom: 14px !important; }
-    .rp-top-header h2 { font-size: 19px !important; margin-bottom: 2px !important; }
-    .rp-top-actions { width: 100%; gap: 8px !important; }
-    .rp-top-actions .rp-topbar-search { flex: 1 1 100% !important; width: 100% !important; max-width: 100% !important; }
-    .rp-top-actions .rp-topbar-search input { width: 100% !important; }
+    .rp-top-header { gap: 8px !important; margin-bottom: 12px !important; }
+    .rp-top-header h2 { font-size: 18px !important; margin-bottom: 0 !important; }
+    .rp-top-actions { width: 100%; flex-wrap: nowrap !important; gap: 6px !important; }
+    .rp-top-actions .rp-topbar-search { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; }
+    .rp-top-actions .rp-topbar-search input { width: 100% !important; min-width: 0 !important; font-size: 12px !important; }
     .rp-top-actions .vp-mode-switch { flex: 0 0 auto; }
-    .rp-top-actions .rp-btn-new { flex: 1 1 auto; justify-content: center; text-align: center; }
+    .rp-top-actions .vp-mode-btn { padding: 5px 8px !important; font-size: 11px !important; }
+    .rp-top-actions .rp-btn-new { flex: 0 0 auto; }
 }
 @media (max-width: 767.98px) {
     .vp-status-grid {
@@ -1168,13 +1169,12 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
             <!-- TOP HEADER BAR -->
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 rp-top-header">
                 <div>
-                    <h2 class="fw-bold rp-ink mb-1 fs-22" style="letter-spacing: -0.02em;">Pelaporan dan TTE</h2>
-                    <div class="fs-12.5 rp-muted"><?= htmlspecialchars($roleSubtitle) ?></div>
+                    <h2 class="fw-bold rp-ink mb-0 fs-22" style="letter-spacing: -0.02em;">Pelaporan dan TTE</h2>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 rp-top-actions">
                     <div class="rp-topbar-search">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="verLiveSearch" placeholder="Cari kode, kegiatan, petugas..." oninput="filterVerItems(this.value)">
+                        <input type="text" id="verLiveSearch" placeholder="Cari..." oninput="filterVerItems(this.value)">
                     </div>
                     <div class="vp-mode-switch" role="group" aria-label="Mode Tampilan">
                         <button type="button" class="vp-mode-btn active" id="vpBtnMode_kartu" onclick="setVpViewMode('kartu')">
@@ -1184,8 +1184,8 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
                             <i class="fa-solid fa-table-list"></i> Tabel
                         </button>
                     </div>
-                    <a href="kegiatan_monitoring.php" class="rp-btn-new">
-                        <i class="fa-solid fa-plus"></i> Laporan Baru
+                    <a href="kegiatan_monitoring.php" class="rp-btn-new rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; padding: 0;" title="Laporan Baru" aria-label="Laporan Baru">
+                        <i class="fa-solid fa-plus"></i>
                     </a>
                 </div>
             </div>
