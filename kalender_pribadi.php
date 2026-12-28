@@ -622,6 +622,7 @@ require_once __DIR__ . '/includes/sidebar.php';
     color: #475569;
     pointer-events: none;
 }
+body:not([data-theme-version="dark"]) .ncal-emp-select,
 .ncal-emp-select {
     border: none !important;
     background: transparent !important;
@@ -1617,6 +1618,19 @@ function selectCalendarDate(dateStr) {
     renderAll();
 }
 
+function formatSptTitleHtml(raw) {
+    const txt = String(raw || '').trim();
+    if (!txt) return '-';
+    const lines = txt
+        .replace(/\s*\+\s*/g, '\n')
+        .replace(/\r/g, '')
+        .replace(/([^\n])\s+(?=\d+\.\s)/g, '$1\n')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+    return lines.map(l => escHtml(l)).join('<br>');
+}
+
 function renderSelectedDatePanel() {
     const head = document.getElementById('selectedDateHeading');
     const cnt = document.getElementById('selectedDateCount');
@@ -1635,9 +1649,9 @@ function renderSelectedDatePanel() {
             html += `<div class="p-2 rounded-2 border mb-1.5" style="border-left: 3px solid ${escHtml(s.color)} !important; background:#f8fafc;">
                 <div class="font-monospace fw-bold fs-10.5 text-primary text-break">${escHtml(s.spt_number)}</div>
                 <div class="mt-1">
-                    <span class="badge bg-primary bg-opacity-10 text-primary fs-9.5 text-wrap text-start" style="white-space: normal;">${escHtml(s.role)}</span>
+                    <span class="badge bg-primary bg-opacity-10 text-primary fs-9.5 text-wrap text-start" style="display: inline-block; max-width: 100%; white-space: normal !important; word-break: break-word; line-height: 1.35;">${escHtml(s.role)}</span>
                 </div>
-                <div class="fw-semibold fs-11.5 text-dark mt-1">${escHtml(s.title)}</div>
+                <div class="fw-semibold fs-11.5 text-dark mt-1" style="line-height: 1.4;">${formatSptTitleHtml(s.title)}</div>
                 <div class="fs-10.5 text-muted"><i class="fa-solid fa-location-dot me-1"></i>${escHtml(s.location || '-')}</div>
             </div>`;
         });
