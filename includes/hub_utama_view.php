@@ -394,39 +394,39 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     $cnt = (int)$cat['realized'];
                 ?>
                     <a href="<?= $url ?>" class="mr-app-tile" title="<?= htmlspecialchars($cat['name']) ?>">
-                        <span class="mr-app-squircle">
-                            <?= renderCustomCategoryIcon($cid, 44) ?>
+                        <span class="mr-app-squircle" style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10)); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-accent, #0070E0);">
+                            <i class="material-symbols-outlined" style="font-size: 24px;"><?= htmlspecialchars($cat['material_icon'] ?? 'sensors') ?></i>
                         </span>
                         <span class="mr-app-label"><?= htmlspecialchars($lbl) ?></span>
                     </a>
                 <?php endforeach; ?>
                 <a href="<?= $pkHrefAll ?>" class="mr-app-tile">
-                    <span class="mr-app-squircle">
-                        <?= renderCustomCategoryIcon('pk', 44) ?>
+                    <span class="mr-app-squircle" style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10)); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-accent, #0070E0);">
+                        <i class="material-symbols-outlined" style="font-size: 24px;">track_changes</i>
                     </span>
                     <span class="mr-app-label">Capaian PK</span>
                 </a>
                 <a href="realisasi_anggaran.php?year=<?= (int)$selectedYear ?>" class="mr-app-tile">
-                    <span class="mr-app-squircle">
-                        <?= renderCustomCategoryIcon('anggaran', 44) ?>
+                    <span class="mr-app-squircle" style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10)); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-accent, #0070E0);">
+                        <i class="material-symbols-outlined" style="font-size: 24px;">account_balance_wallet</i>
                     </span>
                     <span class="mr-app-label">Anggaran</span>
                 </a>
                 <a href="schedules.php?view=calendar" class="mr-app-tile">
-                    <span class="mr-app-squircle">
-                        <?= renderCustomCategoryIcon('kalender', 44) ?>
+                    <span class="mr-app-squircle" style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10)); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-accent, #0070E0);">
+                        <i class="material-symbols-outlined" style="font-size: 24px;">calendar_month</i>
                     </span>
                     <span class="mr-app-label">Kalender SPT</span>
                 </a>
                 <a href="verification.php" class="mr-app-tile">
-                    <span class="mr-app-squircle">
-                        <?= renderCustomCategoryIcon('pelaporan', 44) ?>
+                    <span class="mr-app-squircle" style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10)); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-accent, #0070E0);">
+                        <i class="material-symbols-outlined" style="font-size: 24px;">task_alt</i>
                     </span>
                     <span class="mr-app-label">Pelaporan</span>
                 </a>
                 <a href="diskusi_tim.php" class="mr-app-tile">
-                    <span class="mr-app-squircle">
-                        <?= renderCustomCategoryIcon('tim', 44) ?>
+                    <span class="mr-app-squircle" style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10)); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-accent, #0070E0);">
+                        <i class="material-symbols-outlined" style="font-size: 24px;">forum</i>
                     </span>
                     <span class="mr-app-label">Diskusi Tim</span>
                 </a>
