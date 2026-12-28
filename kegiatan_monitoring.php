@@ -624,7 +624,7 @@ body[data-theme-version="dark"] .km-year-card {
                 <?php foreach ($categories as $cat):
                     $catId = (int)$cat['id'];
                     $pageLink = monAppendYearParam($catPages[$catId] ?? 'verification.php', $selectedYear);
-                    $accentColor = $catColorById[$catId] ?? '#0070E0';
+                    $accentColor = 'var(--mr-accent, #0070E0)';
                     $realized = (int)$cat['realized'];
                     $lbl = $kmMobileNames[$catId] ?? ($cat['short_title'] ?: $cat['name']);
                 ?>
@@ -681,7 +681,7 @@ body[data-theme-version="dark"] .km-year-card {
             <?php foreach ($categories as $idx => $cat):
                 $catId = (int)$cat['id'];
                 $pageLink = monAppendYearParam($catPages[$catId] ?? 'verification.php', $selectedYear);
-                $accentColor = $catColorById[$catId] ?? '#0070E0';
+                $accentColor = 'var(--mr-accent, #0070E0)';
                 $realized = (int)$cat['realized'];
                 $verified = (int)$cat['verified'];
                 $pending  = (int)$cat['pending'];
@@ -729,7 +729,7 @@ body[data-theme-version="dark"] .km-year-card {
                                     onclick="window.open('<?= htmlspecialchars($cardApp['url']) ?>', '_blank');"
                                     class="km-app-btn"
                                     title="<?= htmlspecialchars($cardApp['badge']) ?>"
-                                    style="background: <?= $accentColor ?>14; color: <?= $accentColor ?>; border: 1px solid <?= $accentColor ?>35;">
+                                    style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.08)); color: var(--mr-accent, #0070E0); border: 1px solid var(--mr-border-strong, #cbd5e1);">
                                 <span><?= htmlspecialchars($shortAppLabel) ?></span>
                                 <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
                             </button>
@@ -772,7 +772,7 @@ body[data-theme-version="dark"] .km-year-card {
             <?php foreach ($categories as $idx => $cat):
                 $catId = (int)$cat['id'];
                 $pageLink = monAppendYearParam($catPages[$catId] ?? 'verification.php', $selectedYear);
-                $accentColor = $catColorById[$catId] ?? '#0070E0';
+                $accentColor = 'var(--mr-accent, #0070E0)';
                 $realized = (int)$cat['realized'];
                 $verified = (int)$cat['verified'];
                 $pending  = (int)$cat['pending'];

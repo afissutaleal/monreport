@@ -139,7 +139,7 @@ $railCatLinks = [
                     $isSubActive = ($currentPage === $rc['url']);
                 ?>
                     <a href="<?= $rc['url'] ?>?year=<?= $activeAppYear ?>" class="mr-rail-subitem <?= $isSubActive ? 'is-active' : '' ?>">
-                        <span class="mr-rail-subdot" style="background: <?= $rc['color'] ?>;"></span>
+                        <span class="mr-rail-subdot" style="background: var(--mr-accent, #0070E0);"></span>
                         <span class="text-truncate"><?= htmlspecialchars($rc['label']) ?></span>
                     </a>
                 <?php endforeach; ?>
