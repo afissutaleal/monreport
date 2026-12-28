@@ -197,7 +197,7 @@ $railCatLinks = [
     <a href="index.php?year=<?= $activeAppYear ?>" class="<?= $currentPage === 'index.php' ? 'is-active' : '' ?>">
         <i class="fa-solid fa-house-chimney fs-15"></i><span>Hub</span>
     </a>
-    <a href="capaian_kinerja.php" class="<?= in_array($currentPage, ['pk_view.php', 'capaian_kinerja.php']) ? 'is-active' : '' ?>">
+    <a href="capaian_kinerja.php" class="<?= in_array($currentPage, ['pk_view.php', 'capaian_kinerja.php', 'realisasi_anggaran.php']) ? 'is-active' : '' ?>">
         <i class="fa-solid fa-bullseye fs-15"></i><span>PK</span>
     </a>
     <a href="kegiatan_monitoring.php?year=<?= $activeAppYear ?>" class="<?= $isMonitoringActive ? 'is-active' : '' ?>">
