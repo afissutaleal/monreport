@@ -106,16 +106,16 @@ require_once __DIR__ . '/includes/sidebar.php';
             </div>
 
             <!-- FILTER PILLS -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
-                <div class="d-flex flex-wrap align-items-center gap-1.5">
-                    <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold mws-btn-accent ro-filter-btn" data-group="all" onclick="filterRoCards('all', this)">
+            <div class="pt-2 border-top">
+                <div class="d-flex flex-nowrap flex-md-wrap align-items-center gap-1.5 overflow-auto pb-1 pb-md-0">
+                    <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold mws-btn-accent ro-filter-btn text-nowrap" data-group="all" onclick="filterRoCards('all', this)">
                         Semua RO (<?= count($roRows) ?>)
                     </button>
-                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold ro-filter-btn" data-group="monitoring" onclick="filterRoCards('monitoring', this)">
-                        RO U13–U19 · Monitoring &amp; Penertiban (<?= $cntMon ?>)
+                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold ro-filter-btn text-nowrap" data-group="monitoring" onclick="filterRoCards('monitoring', this)">
+                        RO U13–U19 (<?= $cntMon ?>)
                     </button>
-                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold ro-filter-btn" data-group="sarpras" onclick="filterRoCards('sarpras', this)">
-                        GL 078 Poin 103 · Sarpras Pengawasan (<?= $cntSar ?>)
+                    <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold ro-filter-btn text-nowrap" data-group="sarpras" onclick="filterRoCards('sarpras', this)">
+                        GL 078 · 103 (<?= $cntSar ?>)
                     </button>
                 </div>
             </div>
@@ -128,47 +128,57 @@ require_once __DIR__ . '/includes/sidebar.php';
                     Belum ada data RO Realisasi Anggaran untuk TA <?= (int)$selectedYear ?>.
                 </div>
             <?php else: ?>
-                <!-- 4 KPI RINGKAS -->
-                <div class="row g-3 mb-3">
-                    <div class="col-lg-3 col-sm-6">
-                        <div class="mws-card p-3 h-100">
-                            <div class="fs-11 text-uppercase fw-bold text-muted mb-1">Total Pagu</div>
-                            <div class="fs-18 fw-extrabold font-monospace text-primary">Rp <?= number_format($totalPagu, 0, ',', '.') ?></div>
-                            <div class="fs-11 text-muted mt-1"><?= count($roRows) ?> RO Terdaftar</div>
+                <!-- 4 KPI RINGKAS (2x2 di HP, 4 kolom di Desktop) -->
+                <div class="row g-2 g-md-3 mb-2 mb-md-3">
+                    <div class="col-lg-3 col-6">
+                        <div class="mws-card p-2.5 p-md-3 h-100">
+                            <div class="fs-10.5 text-uppercase fw-bold text-muted mb-1">Total Pagu</div>
+                            <div class="fs-18 fw-extrabold font-monospace text-primary mr-kpi-val">Rp <?= number_format($totalPagu, 0, ',', '.') ?></div>
+                            <div class="fs-10.5 text-muted mt-1"><?= count($roRows) ?> RO Terdaftar</div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-sm-6">
-                        <div class="mws-card p-3 h-100">
-                            <div class="fs-11 text-uppercase fw-bold text-muted mb-1">Dana Terpakai</div>
-                            <div class="fs-18 fw-extrabold font-monospace text-success">Rp <?= number_format($totalReal, 0, ',', '.') ?></div>
-                            <div class="fs-11 text-success mt-1 fw-semibold">Realisasi TA <?= (int)$selectedYear ?></div>
+                    <div class="col-lg-3 col-6">
+                        <div class="mws-card p-2.5 p-md-3 h-100">
+                            <div class="fs-10.5 text-uppercase fw-bold text-muted mb-1">Dana Terpakai</div>
+                            <div class="fs-18 fw-extrabold font-monospace text-success mr-kpi-val">Rp <?= number_format($totalReal, 0, ',', '.') ?></div>
+                            <div class="fs-10.5 text-success mt-1 fw-semibold">Realisasi TA <?= (int)$selectedYear ?></div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-sm-6">
-                        <div class="mws-card p-3 h-100">
-                            <div class="fs-11 text-uppercase fw-bold text-muted mb-1">Sisa Anggaran</div>
-                            <div class="fs-18 fw-extrabold font-monospace text-warning">Rp <?= number_format($totalSisa, 0, ',', '.') ?></div>
-                            <div class="fs-11 text-muted mt-1">Belum terserap</div>
+                    <div class="col-lg-3 col-6">
+                        <div class="mws-card p-2.5 p-md-3 h-100">
+                            <div class="fs-10.5 text-uppercase fw-bold text-muted mb-1">Sisa Anggaran</div>
+                            <div class="fs-18 fw-extrabold font-monospace text-warning mr-kpi-val">Rp <?= number_format($totalSisa, 0, ',', '.') ?></div>
+                            <div class="fs-10.5 text-muted mt-1">Belum terserap</div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-sm-6">
-                        <div class="mws-card p-3 h-100 d-flex flex-column justify-content-between">
+                    <div class="col-lg-3 col-6">
+                        <div class="mws-card p-2.5 p-md-3 h-100 d-flex flex-column justify-content-between">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fs-11 text-uppercase fw-bold text-muted">Serapan Total</span>
-                                    <span class="badge rounded-pill bg-success-subtle text-success font-monospace fw-bold"><?= number_format($totalPct, 2, ',', '.') ?>%</span>
+                                    <span class="fs-10.5 text-uppercase fw-bold text-muted">Serapan</span>
+                                    <span class="badge rounded-pill bg-success-subtle text-success font-monospace fw-bold fs-10"><?= number_format($totalPct, 2, ',', '.') ?>%</span>
                                 </div>
-                                <div class="fs-18 fw-extrabold font-monospace" style="color: var(--mr-ink, #0f172a);"><?= number_format($totalPct, 1, ',', '.') ?>%</div>
+                                <div class="fs-18 fw-extrabold font-monospace mr-kpi-val" style="color: var(--mr-ink, #0f172a);"><?= number_format($totalPct, 1, ',', '.') ?>%</div>
                             </div>
-                            <div class="mws-prog-track mt-2" style="height: 7px;">
+                            <div class="mws-prog-track mt-2" style="height: 6px;">
                                 <div class="mws-prog-fill" style="width: <?= min(100, $totalPct) ?>%; background: #10B981;"></div>
                             </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- MOBILE ONLY TAB SWITCHER (agar tidak scroll panjang ke bawah di HP) -->
+                <div class="d-flex d-md-none gap-2 mb-2">
+                    <button type="button" id="btnMobTabChart" class="btn btn-sm flex-fill rounded-pill fw-bold mws-btn-accent" onclick="setMobileBudgetTab('chart')">
+                        <i class="fa-solid fa-chart-bar me-1"></i> Grafik
+                    </button>
+                    <button type="button" id="btnMobTabTable" class="btn btn-sm flex-fill rounded-pill fw-semibold btn-light border" onclick="setMobileBudgetTab('table')">
+                        <i class="fa-solid fa-table me-1"></i> Tabel Bulanan
+                    </button>
+                </div>
+
                 <!-- GRAFIK SPLIT 3:1: BATANG HORIZONTAL (9 KOLOM) + DIAGRAM PIE (3 KOLOM) -->
-                <div class="row g-3 mb-3 align-items-stretch">
+                <div id="budgetChartsSection" class="row g-2 g-md-3 mb-2 mb-md-3 align-items-stretch">
                     <div class="col-xl-9">
                         <div class="mws-card p-3 h-100">
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
@@ -215,12 +225,15 @@ require_once __DIR__ . '/includes/sidebar.php';
                     .mr-freeze-table tbody tr:hover td.mr-freeze-col-2,
                     .mr-freeze-table tbody tr:hover td.mr-freeze-col-3 { background: var(--mr-surface-inset, #f1f5f9) !important; }
                     @media (max-width: 767.98px) {
-                        .mr-freeze-col-1, .mr-freeze-col-2, .mr-freeze-col-3, .mr-freeze-col-12 {
+                        .mr-freeze-col-2, .mr-freeze-col-3, .mr-freeze-col-12 {
                             position: static; width: auto; max-width: none; box-shadow: none;
                         }
+                        .mr-freeze-col-2 { min-width: 210px !important; }
+                        .mr-kpi-val { font-size: 13.5px !important; }
+                        .mr-mobile-hidden { display: none !important; }
                     }
                 </style>
-                <div id="budgetTableView">
+                <div id="budgetTableView" class="mr-mobile-hidden">
                     <div class="mws-card overflow-hidden">
                         <div class="mws-card-head d-flex justify-content-between align-items-center">
                             <div>
@@ -577,6 +590,29 @@ function openRoDetailModal(row) {
     const mEl = document.getElementById('modalDetailRo');
     if (mEl && typeof bootstrap !== 'undefined') {
         bootstrap.Modal.getOrCreateInstance(mEl).show();
+    }
+}
+
+function setMobileBudgetTab(tab) {
+    const charts = document.getElementById('budgetChartsSection');
+    const tbl = document.getElementById('budgetTableView');
+    const bC = document.getElementById('btnMobTabChart');
+    const bT = document.getElementById('btnMobTabTable');
+    if (tab === 'table') {
+        charts?.classList.add('mr-mobile-hidden');
+        tbl?.classList.remove('mr-mobile-hidden');
+        bC?.classList.remove('mws-btn-accent', 'fw-bold');
+        bC?.classList.add('btn-light', 'border', 'fw-semibold');
+        bT?.classList.remove('btn-light', 'border', 'fw-semibold');
+        bT?.classList.add('mws-btn-accent', 'fw-bold');
+    } else {
+        tbl?.classList.add('mr-mobile-hidden');
+        charts?.classList.remove('mr-mobile-hidden');
+        bT?.classList.remove('mws-btn-accent', 'fw-bold');
+        bT?.classList.add('btn-light', 'border', 'fw-semibold');
+        bC?.classList.remove('btn-light', 'border', 'fw-semibold');
+        bC?.classList.add('mws-btn-accent', 'fw-bold');
+        setTimeout(() => renderBudgetChart(currentFilteredRo), 50);
     }
 }
 
