@@ -756,15 +756,7 @@ body[data-theme-version="dark"] .km-year-card {
                         <small class="fs-11 d-block" style="color: rgba(226, 232, 240, 0.85);">ROL, APSTARD, SMART, MOSFET, Lapor Gangguan, Smart Monitor (Terenkripsi AES-256)</small>
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-3 flex-shrink-0 ms-2">
-                    <div class="text-center">
-                        <div class="fs-10 fw-bold" style="color: rgba(226, 232, 240, 0.8);">APLIKASI</div>
-                        <div class="fw-extrabold fs-16 text-white" id="kmVaultListTotalCnt"><?= (int)($vaultSummary['total'] ?? 6) ?></div>
-                    </div>
-                    <div class="text-center">
-                        <div class="fs-10 fw-bold" style="color: #5EEAD4;">TERISI</div>
-                        <div class="fw-extrabold fs-16" style="color: #5EEAD4;" id="kmVaultListConfiguredCnt"><?= (int)($vaultSummary['configured'] ?? 0) ?></div>
-                    </div>
+                <div class="d-flex align-items-center flex-shrink-0 ms-2">
                     <i class="fa-solid fa-chevron-right fs-12" style="color: #FCD34D;"></i>
                 </div>
             </a>
