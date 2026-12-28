@@ -694,6 +694,35 @@
         document.addEventListener('mouseover', doPrefetch, { passive: true });
         document.addEventListener('touchstart', doPrefetch, { passive: true });
     })();
+    // Mobile UX: lipat otomatis Matriks Kab/Kota & Progress Bar di tab Peta/Overview agar tidak scroll panjang
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.innerWidth > 767) return;
+        var selectors = '.mws-pivot-table, .mwl-pivot-table, .mws-prog-item, .mwl-prog-item';
+        document.querySelectorAll('.tab-pane .mws-card, .tab-pane .card').forEach(function(card) {
+            if (card.querySelector('.mws-map-wrap, .mwl-map-wrap, #sfrGisMap, #fmGisMap')) return;
+            if (!card.querySelector(selectors)) return;
+            var head = card.querySelector('.mws-card-head, .card-header');
+            if (!head || head.querySelector('.mr-mob-collapse-toggle')) return;
+            var body = card.querySelector('.table-responsive, .card-body, .p-3');
+            if (!body) return;
+            body.classList.add('mr-mob-collapsed-body');
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mr-mob-collapse-toggle';
+            btn.innerHTML = '<span>Lihat</span><i class="fa-solid fa-chevron-down"></i>';
+            btn.addEventListener('click', function() {
+                var isHidden = body.classList.toggle('mr-mob-collapsed-body');
+                btn.innerHTML = isHidden
+                    ? '<span>Lihat</span><i class="fa-solid fa-chevron-down"></i>'
+                    : '<span>Tutup</span><i class="fa-solid fa-chevron-up"></i>';
+            });
+            head.style.display = 'flex';
+            head.style.alignItems = 'center';
+            head.style.justifyContent = 'space-between';
+            head.style.gap = '8px';
+            head.appendChild(btn);
+        });
+    });
     </script>
 </body>
 </html>
