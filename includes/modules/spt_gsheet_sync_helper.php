@@ -14,7 +14,8 @@ function ensureSptSyncSettingsTable(PDO $pdo): void {
     $isMysql = function_exists('dbIsMysql') ? dbIsMysql() : ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql');
     if ($isMysql) {
         $pdo->exec("CREATE TABLE IF NOT EXISTS spt_sync_settings (
-            id INT PRIMARY KEY,
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            year INT NOT NULL DEFAULT 2026,
             sheet_url TEXT NULL,
             auto_sync_enabled TINYINT(1) NOT NULL DEFAULT 1,
             sync_interval_minutes INT NOT NULL DEFAULT 15,
@@ -22,11 +23,21 @@ function ensureSptSyncSettingsTable(PDO $pdo): void {
             last_sync_status VARCHAR(20) NOT NULL DEFAULT 'idle',
             last_sync_count INT NOT NULL DEFAULT 0,
             last_sync_error TEXT NULL,
-            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_spt_sync_year (year)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        try {
+            $cols = $pdo->query("SHOW COLUMNS FROM spt_sync_settings LIKE 'year'")->fetchAll();
+            if (empty($cols)) {
+                $pdo->exec("ALTER TABLE spt_sync_settings ADD COLUMN year INT NOT NULL DEFAULT 2026 AFTER id");
+                $pdo->exec("UPDATE spt_sync_settings SET year = 2026 WHERE id = 1");
+                $pdo->exec("ALTER TABLE spt_sync_settings ADD UNIQUE KEY uniq_spt_sync_year (year)");
+            }
+        } catch (Throwable $e) {}
     } else {
         $pdo->exec("CREATE TABLE IF NOT EXISTS spt_sync_settings (
-            id INTEGER PRIMARY KEY,
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            year INTEGER NOT NULL DEFAULT 2026,
             sheet_url TEXT,
             auto_sync_enabled INTEGER NOT NULL DEFAULT 1,
             sync_interval_minutes INTEGER NOT NULL DEFAULT 15,
@@ -36,21 +47,45 @@ function ensureSptSyncSettingsTable(PDO $pdo): void {
             last_sync_error TEXT,
             updated_at TEXT DEFAULT CURRENT_TIMESTAMP
         )");
+        $cols = $pdo->query("PRAGMA table_info(spt_sync_settings)")->fetchAll(PDO::FETCH_ASSOC);
+        $hasYear = false;
+        foreach ($cols as $c) {
+            if (($c['name'] ?? '') === 'year') { $hasYear = true; break; }
+        }
+        if (!$hasYear) {
+            $pdo->exec("ALTER TABLE spt_sync_settings ADD COLUMN year INTEGER NOT NULL DEFAULT 2026");
+            $pdo->exec("UPDATE spt_sync_settings SET year = 2026 WHERE id = 1");
+        }
+        $pdo->exec("CREATE UNIQUE INDEX IF NOT EXISTS uniq_spt_sync_year ON spt_sync_settings(year)");
     }
 
-    $exists = (int)$pdo->query("SELECT COUNT(*) FROM spt_sync_settings WHERE id = 1")->fetchColumn();
-    if ($exists === 0) {
-        $ins = $pdo->prepare("INSERT INTO spt_sync_settings (id, sheet_url, auto_sync_enabled, sync_interval_minutes, last_sync_status, last_sync_count) VALUES (1, ?, 1, 15, 'idle', 0)");
+    $chk2026 = (int)$pdo->query("SELECT COUNT(*) FROM spt_sync_settings WHERE year = 2026")->fetchColumn();
+    if ($chk2026 === 0) {
+        $ins = $pdo->prepare("INSERT INTO spt_sync_settings (year, sheet_url, auto_sync_enabled, sync_interval_minutes, last_sync_status, last_sync_count) VALUES (2026, ?, 1, 15, 'idle', 0)");
         $ins->execute([DEFAULT_SPT_GSHEET_URL]);
+    }
+    $chk2027 = (int)$pdo->query("SELECT COUNT(*) FROM spt_sync_settings WHERE year = 2027")->fetchColumn();
+    if ($chk2027 === 0) {
+        $ins27 = $pdo->prepare("INSERT INTO spt_sync_settings (year, sheet_url, auto_sync_enabled, sync_interval_minutes, last_sync_status, last_sync_count) VALUES (2027, '', 1, 15, 'idle', 0)");
+        $ins27->execute();
     }
 }
 
-function getSptSyncSettings(PDO $pdo): array {
+function getSptSyncSettings(PDO $pdo, int $year = 2026): array {
     ensureSptSyncSettingsTable($pdo);
-    $row = $pdo->query("SELECT * FROM spt_sync_settings WHERE id = 1")->fetch(PDO::FETCH_ASSOC);
+    $st = $pdo->prepare("SELECT * FROM spt_sync_settings WHERE year = ? LIMIT 1");
+    $st->execute([$year]);
+    $row = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$row) {
+        $defUrl = ($year === 2026) ? DEFAULT_SPT_GSHEET_URL : '';
+        $ins = $pdo->prepare("INSERT INTO spt_sync_settings (year, sheet_url, auto_sync_enabled, sync_interval_minutes, last_sync_status, last_sync_count) VALUES (?, ?, 1, 15, 'idle', 0)");
+        $ins->execute([$year, $defUrl]);
+        $st->execute([$year]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+    }
     return $row ?: [
-        'id' => 1,
-        'sheet_url' => DEFAULT_SPT_GSHEET_URL,
+        'year' => $year,
+        'sheet_url' => ($year === 2026) ? DEFAULT_SPT_GSHEET_URL : '',
         'auto_sync_enabled' => 1,
         'sync_interval_minutes' => 15,
         'last_sync_at' => null,
@@ -122,8 +157,8 @@ function sptDownloadRemoteSheet(string $url): string {
     return $body;
 }
 
-function sptRunGoogleSheetSync(PDO $pdo, int $fallbackLeaderId, bool $force = false): array {
-    $settings = getSptSyncSettings($pdo);
+function sptRunGoogleSheetSync(PDO $pdo, int $fallbackLeaderId, bool $force = false, int $year = 2026): array {
+    $settings = getSptSyncSettings($pdo, $year);
     $sheetUrl = trim((string)($settings['sheet_url'] ?? ''));
     $enabled = ((int)($settings['auto_sync_enabled'] ?? 1)) === 1;
     $intervalMin = max(1, (int)($settings['sync_interval_minutes'] ?? 15));
@@ -153,28 +188,30 @@ function sptRunGoogleSheetSync(PDO $pdo, int $fallbackLeaderId, bool $force = fa
             @unlink($tmpFile);
         }
 
-        $upd = $pdo->prepare("UPDATE spt_sync_settings SET last_sync_at = ?, last_sync_status = 'ok', last_sync_count = ?, last_sync_error = '', updated_at = ? WHERE id = 1");
-        $upd->execute([$nowStr, $upserted, $nowStr]);
+        $upd = $pdo->prepare("UPDATE spt_sync_settings SET last_sync_at = ?, last_sync_status = 'ok', last_sync_count = ?, last_sync_error = '', updated_at = ? WHERE year = ?");
+        $upd->execute([$nowStr, $upserted, $nowStr, $year]);
 
         return [
             'ok' => true,
             'synced' => true,
             'skipped' => false,
+            'year' => $year,
             'upserted' => $upserted,
             'last_sync_at' => $nowStr,
-            'settings' => getSptSyncSettings($pdo),
+            'settings' => getSptSyncSettings($pdo, $year),
         ];
     } catch (Throwable $e) {
-        $upd = $pdo->prepare("UPDATE spt_sync_settings SET last_sync_at = ?, last_sync_status = 'error', last_sync_error = ?, updated_at = ? WHERE id = 1");
-        $upd->execute([$nowStr, $e->getMessage(), $nowStr]);
+        $upd = $pdo->prepare("UPDATE spt_sync_settings SET last_sync_at = ?, last_sync_status = 'error', last_sync_error = ?, updated_at = ? WHERE year = ?");
+        $upd->execute([$nowStr, $e->getMessage(), $nowStr, $year]);
 
         return [
             'ok' => false,
             'synced' => false,
             'skipped' => false,
+            'year' => $year,
             'error' => $e->getMessage(),
             'last_sync_at' => $nowStr,
-            'settings' => getSptSyncSettings($pdo),
+            'settings' => getSptSyncSettings($pdo, $year),
         ];
     }
 }

@@ -7,7 +7,9 @@ require_once __DIR__ . '/includes/modules/spt_gsheet_sync_helper.php';
 
 $pdo = getDbConnection();
 ensurePersonalCalendarTables($pdo);
-$sptSyncSettings = getSptSyncSettings($pdo);
+$selectedYear = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
+if ($selectedYear < 2025 || $selectedYear > 2028) $selectedYear = (int)date('Y');
+$sptSyncSettings = getSptSyncSettings($pdo, $selectedYear);
 
 $loggedUser = currentUser();
 $loggedUid = (int)$loggedUser['id'];
@@ -1157,7 +1159,7 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
                 <div class="p-3 rounded-3 border bg-light mb-3">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <div class="fw-bold fs-13 text-dark">
-                            <i class="fa-solid fa-table text-success me-1.5"></i>Sinkronisasi Otomatis Google Sheets
+                            <i class="fa-solid fa-table text-success me-1.5"></i>Sinkronisasi Otomatis Google Sheets (Tahun <?= (int)$selectedYear ?>)
                         </div>
                         <span class="badge rounded-pill <?= ($sptSyncSettings['last_sync_status'] ?? '') === 'error' ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success' ?> fs-10.5 fw-semibold px-2.5 py-1" id="gsSyncStatusBadge">
                             <?php if (!empty($sptSyncSettings['last_sync_at'])): ?>
@@ -1864,6 +1866,7 @@ function syncSptGoogleSheetNow() {
     }
     const body = new URLSearchParams({
         action: 'sync_now',
+        year: String(PK_YEAR),
         sheet_url: url,
         auto_sync_enabled: enabled,
         sync_interval_minutes: interval
@@ -1898,7 +1901,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAll();
     // Auto-sync berkala di latar belakang (non-blocking)
     setTimeout(() => {
-        fetch('api/sync_spt_sheet.php?action=auto')
+        fetch(`api/sync_spt_sheet.php?action=auto&year=${PK_YEAR}`)
             .then(r => r.json())
             .then(res => {
                 if (res && res.ok && res.synced && Number(res.upserted || 0) > 0) {
