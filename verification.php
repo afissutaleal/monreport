@@ -414,9 +414,9 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
     </div>
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 rp-border-bottom">
         <div class="d-flex flex-wrap gap-3">
-            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'queue', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $isQueueActive ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Antrean Proses (<?= $totalQueue ?>)</a>
-            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'verified' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Sudah di TTE (<?= $totalVerified ?>)</a>
             <a href="<?= htmlspecialchars(buildFilterUrl(null, 'draft', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'draft' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Draft (<?= $myDraftCount ?>)</a>
+            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'queue', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $isQueueActive ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Proses (<?= $totalQueue ?>)</a>
+            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'verified' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Selesai (<?= $totalVerified ?>)</a>
         </div>
         <div class="d-flex flex-wrap gap-1.5">
             <select class="form-select form-select-sm no-bootstrap-select vp-control" id="filterCatSelect" onchange="applyReportFilter()" style="width:auto; max-width:170px;">
