@@ -872,15 +872,34 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
 
 <div class="content-body">
     <div class="container-fluid">
-        <!-- Unified Module Switcher (Instant No-Reload Switching) -->
+        <!-- Unified Module Switcher + Year & Quick Actions -->
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2.5">
             <div class="d-inline-flex align-items-center gap-1 p-1 rounded-pill border bg-white shadow-xs">
-                <button type="button" id="tabScopePersonal" onclick="switchCalendarScope('personal')" class="btn btn-sm <?= !$isOfficeScope ? 'btn-primary fw-bold' : 'btn-light fw-semibold text-muted' ?> rounded-pill px-3 fs-12">
+                <button type="button" id="tabScopePersonal" onclick="switchCalendarScope('personal')" class="btn btn-sm <?= !$isOfficeScope ? 'btn-primary fw-bold' : 'btn-light fw-semibold text-muted' ?> rounded-pill px-2.5 px-lg-3 fs-12">
                     <i class="fa-solid fa-calendar-check me-1"></i><span class="d-none d-lg-inline">Kalender </span>Pribadi<span class="d-none d-lg-inline"> &amp; To-Do</span>
                 </button>
-                <button type="button" id="tabScopeOffice" onclick="switchCalendarScope('office')" class="btn btn-sm <?= $isOfficeScope ? 'btn-primary fw-bold' : 'btn-light fw-semibold text-muted' ?> rounded-pill px-3 fs-12">
+                <button type="button" id="tabScopeOffice" onclick="switchCalendarScope('office')" class="btn btn-sm <?= $isOfficeScope ? 'btn-primary fw-bold' : 'btn-light fw-semibold text-muted' ?> rounded-pill px-2.5 px-lg-3 fs-12">
                     <i class="fa-solid fa-calendar-days me-1"></i><span class="d-none d-lg-inline">Jadwal SPT </span>Kantor
                 </button>
+            </div>
+            <div class="d-inline-flex align-items-center gap-1.5">
+                <div class="btn-group btn-group-sm">
+                    <a href="?year=2026&uid=<?= $isOfficeScope ? 'office' : (int)$targetUid ?>" class="btn <?= $selectedYear === 2026 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-2.5 px-lg-3">2026</a>
+                    <a href="?year=2027&uid=<?= $isOfficeScope ? 'office' : (int)$targetUid ?>" class="btn <?= $selectedYear === 2027 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-2.5 px-lg-3">2027</a>
+                </div>
+                <?php if ($isOwnCalendar || $canViewOthers): ?>
+                    <button type="button" id="btnAddPersonalEvent" class="btn btn-sm btn-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0; <?= $isOwnCalendar ? '' : 'display: none !important;' ?>" data-bs-toggle="modal" data-bs-target="#modalAddPersonalEvent" title="Tambah Agenda Pribadi" aria-label="Tambah Agenda Pribadi">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                <?php endif; ?>
+                <div id="officeActionBtns" class="d-inline-flex align-items-center gap-1.5" style="<?= $isOfficeScope ? '' : 'display: none !important;' ?>">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-circle d-inline-flex align-items-center justify-content-center shadow-xs" style="width: 32px; height: 32px; padding: 0;" data-bs-toggle="modal" data-bs-target="#modalUpdateSptBulk" title="Update Data SPT" aria-label="Update Data SPT">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                    <a href="schedule_add.php" class="btn btn-sm btn-primary rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 32px; height: 32px; padding: 0;" title="Tambah SPT" aria-label="Tambah SPT">
+                        <i class="fa-solid fa-plus"></i>
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -891,7 +910,7 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
             </div>
         <?php endif; ?>
 
-        <!-- Top Bar: Pegawai & Tahun -->
+        <!-- Top Bar: Judul (Desktop) & Pemilih Pegawai -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2.5">
             <div class="d-none d-lg-flex align-items-center gap-2.5">
                 <span class="ncal-title-ico">
@@ -904,38 +923,19 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
                     </div>
                 </div>
             </div>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <?php if ($canViewOthers && !empty($allEmployees)): ?>
-                    <div class="ncal-emp-select-wrap" id="empSelectWrap" title="Pilih Pegawai">
-                        <i class="fa-solid fa-user-tie"></i>
-                        <select class="form-select form-select-sm no-bootstrap-select ncal-emp-select" id="empSelectDropdown" onchange="switchEmployeeCalendar(this.value)">
-                            <?php foreach ($allEmployees as $emp): ?>
-                                <option value="<?= (int)$emp['id'] ?>" <?= (int)$emp['id'] === $targetUid ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($emp['name']) ?><?= (int)$emp['id'] === $loggedUid ? ' (Saya)' : '' ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <i class="fa-solid fa-chevron-down ncal-emp-caret"></i>
-                    </div>
-                <?php endif; ?>
-                <div class="btn-group btn-group-sm">
-                    <a href="?year=2026&uid=<?= $isOfficeScope ? 'office' : (int)$targetUid ?>" class="btn <?= $selectedYear === 2026 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">2026</a>
-                    <a href="?year=2027&uid=<?= $isOfficeScope ? 'office' : (int)$targetUid ?>" class="btn <?= $selectedYear === 2027 ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold px-3">2027</a>
+            <?php if ($canViewOthers && !empty($allEmployees)): ?>
+                <div class="ncal-emp-select-wrap" id="empSelectWrap" title="Pilih Pegawai" style="<?= $isOfficeScope ? 'display:none;' : '' ?>">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <select class="form-select form-select-sm no-bootstrap-select ncal-emp-select" id="empSelectDropdown" onchange="switchEmployeeCalendar(this.value)">
+                        <?php foreach ($allEmployees as $emp): ?>
+                            <option value="<?= (int)$emp['id'] ?>" <?= (int)$emp['id'] === $targetUid ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($emp['name']) ?><?= (int)$emp['id'] === $loggedUid ? ' (Saya)' : '' ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <i class="fa-solid fa-chevron-down ncal-emp-caret"></i>
                 </div>
-                <?php if ($isOwnCalendar || $canViewOthers): ?>
-                    <button type="button" id="btnAddPersonalEvent" class="btn btn-sm btn-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px; padding: 0; <?= $isOwnCalendar ? '' : 'display: none !important;' ?>" data-bs-toggle="modal" data-bs-target="#modalAddPersonalEvent" title="Tambah Agenda Pribadi" aria-label="Tambah Agenda Pribadi">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-                <?php endif; ?>
-                <div id="officeActionBtns" class="d-inline-flex align-items-center gap-1.5" style="<?= $isOfficeScope ? '' : 'display: none !important;' ?>">
-                    <button type="button" class="btn btn-sm btn-outline-primary rounded-circle d-inline-flex align-items-center justify-content-center shadow-xs" style="width: 34px; height: 34px; padding: 0;" data-bs-toggle="modal" data-bs-target="#modalUpdateSptBulk" title="Update Data SPT" aria-label="Update Data SPT">
-                        <i class="fa-solid fa-rotate"></i>
-                    </button>
-                    <a href="schedule_add.php" class="btn btn-sm btn-primary rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 34px; height: 34px; padding: 0;" title="Tambah SPT" aria-label="Tambah SPT">
-                        <i class="fa-solid fa-plus"></i>
-                    </a>
-                </div>
-            </div>
+            <?php endif; ?>
         </div>
 
         <!-- Mobile Quick Underline Tabs (Only on < 992px) -->
