@@ -935,6 +935,15 @@ body[data-theme-version="dark"] .vp-table td {
 }
 body[data-theme-version="dark"] .vp-table tbody tr:hover td { background: rgba(56, 189, 248, 0.06); }
 
+@media (max-width: 991.98px) {
+    .rp-top-header { gap: 10px !important; margin-bottom: 14px !important; }
+    .rp-top-header h2 { font-size: 19px !important; margin-bottom: 2px !important; }
+    .rp-top-actions { width: 100%; gap: 8px !important; }
+    .rp-top-actions .rp-topbar-search { flex: 1 1 100% !important; width: 100% !important; max-width: 100% !important; }
+    .rp-top-actions .rp-topbar-search input { width: 100% !important; }
+    .rp-top-actions .vp-mode-switch { flex: 0 0 auto; }
+    .rp-top-actions .rp-btn-new { flex: 1 1 auto; justify-content: center; text-align: center; }
+}
 @media (max-width: 767.98px) {
     .vp-status-grid {
         display: flex !important;
@@ -1157,12 +1166,12 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
         <div class="rp-bento-root">
 
             <!-- TOP HEADER BAR -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 rp-top-header">
                 <div>
                     <h2 class="fw-bold rp-ink mb-1 fs-22" style="letter-spacing: -0.02em;">Pelaporan dan TTE</h2>
                     <div class="fs-12.5 rp-muted"><?= htmlspecialchars($roleSubtitle) ?></div>
                 </div>
-                <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 rp-top-actions">
                     <div class="rp-topbar-search">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <input type="text" id="verLiveSearch" placeholder="Cari kode, kegiatan, petugas..." oninput="filterVerItems(this.value)">
