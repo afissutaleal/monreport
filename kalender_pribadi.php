@@ -1602,25 +1602,28 @@ function renderCenterCalendar() {
     } else if (pkCalMode === 'month') {
         if (rangeEl) rangeEl.textContent = `${MONTHS_ID[mo]} ${yr}`;
         const first = new Date(yr, mo, 1);
-        const start = new Date(yr, mo, 1 - ((first.getDay() + 6) % 7));
+        const lastDay = new Date(yr, mo + 1, 0);
+        const leadPad = (first.getDay() + 6) % 7;
+        const totalCells = Math.ceil((leadPad + lastDay.getDate()) / 7) * 7;
+        const start = new Date(yr, mo, 1 - leadPad);
         let html = `<div class="ncal-week-grid" style="border-bottom:1px solid #e2e8f0;">` +
             ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(w => `<div class="text-center py-1.5 fs-11 fw-bold text-muted">${w}</div>`).join('') +
-            `</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1;">`;
-        for (let i = 0; i < 42; i++) {
+            `</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:74px;align-content:start;">`;
+        for (let i = 0; i < totalCells; i++) {
             const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
             const ymd = fmtYmd(d);
             const info = getItemsForDate(ymd);
             const total = info.spts.length + info.events.length + info.todos.length;
             let chips = '';
             info.spts.slice(0, 2).forEach(s => {
-                chips += `<div class="ncal-ev-card py-0.5 px-1 fs-10 text-truncate" style="--nc-c:${escHtml(s.color)};--nc-bg:${escHtml(s.color)}18;cursor:pointer;" onclick="event.stopPropagation(); selectCalendarDate('${ymd}', ${Number(s.id)})">${escHtml(s.cats[0] || s.spt_number)}</div>`;
+                chips += `<div class="ncal-ev-card text-truncate" style="--nc-c:${escHtml(s.color)};--nc-bg:${escHtml(s.color)}18;padding:1px 4px;font-size:9.5px;line-height:1.25;white-space:nowrap;cursor:pointer;" onclick="event.stopPropagation(); selectCalendarDate('${ymd}', ${Number(s.id)})">${escHtml(s.cats[0] || s.spt_number)}</div>`;
             });
-            if (total > 2) chips += `<div class="fs-9.5 text-muted fw-bold">+${total - 2} lagi</div>`;
-            html += `<div class="p-1 border-end border-bottom ${d.getMonth() !== mo ? 'bg-light opacity-50' : ''} ${ymd === selectedCalDate ? 'bg-primary bg-opacity-10' : ''}" style="min-height:74px;cursor:pointer;" onclick="selectCalendarDate('${ymd}')">
-                <div class="d-flex justify-content-between align-items-center mb-1">
+            if (total > 2) chips += `<div class="text-muted fw-bold" style="font-size:9px;line-height:1.1;">+${total - 2} lagi</div>`;
+            html += `<div class="p-1 border-end border-bottom ${d.getMonth() !== mo ? 'bg-light opacity-50' : ''} ${ymd === selectedCalDate ? 'bg-primary bg-opacity-10' : ''}" style="height:74px;overflow:hidden;cursor:pointer;" onclick="selectCalendarDate('${ymd}')">
+                <div class="d-flex justify-content-between align-items-center mb-0.5">
                     <span class="fs-11 fw-bold ${ymd === selectedCalDate ? 'badge bg-danger rounded-pill' : ''}">${d.getDate()}</span>
                 </div>
-                <div class="d-flex flex-column gap-1">${chips}</div>
+                <div class="d-flex flex-column" style="gap:2px;">${chips}</div>
             </div>`;
         }
         html += `</div>`;
