@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/auth.php';
 requireAuth();
 require_once __DIR__ . '/includes/signature_helper.php';
 require_once __DIR__ . '/includes/nota_dinas_helper.php';
+require_once __DIR__ . '/includes/modules/spt_link_helper.php';
 
 $pdo = getDbConnection();
 $currentUser = currentUser();
@@ -316,6 +317,7 @@ foreach ($reports as $rep) {
     $canSignKatim = ($rep['status'] === 'submitted' && (int)($currentUser['id'] ?? 0) === (int)$desKatim['id']);
     $canSignKabalmon = ($rep['status'] === 'verified_katim' && $isUserKabalmon);
     $canSubmitDraft = (in_array($rep['status'], ['draft', 'revision'], true) && isUserInSptOfficers($currentUser, $rep));
+    $sptLinks = monResolveReportSptLinks($pdo, $rep, $tech);
 
     $item = [
         'raw'              => $rep,
@@ -330,6 +332,7 @@ foreach ($reports as $rep) {
         'date_txt'         => $dateTxt,
         'officer_name'     => (string)($rep['officer_name'] ?: '-'),
         'spt_no'           => (string)$sptNo,
+        'spt_file_url'     => (string)($sptLinks[0]['raw_url'] ?? ''),
         'status'           => (string)$rep['status'],
         'can_sign_katim'   => $canSignKatim,
         'can_sign_kabalmon'=> $canSignKabalmon,
@@ -388,14 +391,20 @@ if (!function_exists('vpRenderStatusHtml')) {
 if (!function_exists('vpRenderActionBtnsHtml')) {
     function vpRenderActionBtnsHtml(array $it): string {
         $id = (int)$it['id'];
+        $sptBtn = '';
+        if (!empty($it['spt_file_url'])) {
+            $uArg = htmlspecialchars(json_encode($it['spt_file_url']), ENT_QUOTES);
+            $nArg = htmlspecialchars(json_encode($it['spt_no'] ?: 'SPT'), ENT_QUOTES);
+            $sptBtn = '<button type="button" class="btn btn-outline-danger btn-xs rounded-pill px-2" title="Preview Lampiran SPT (Spreadsheet Kalender)" aria-label="Preview Lampiran SPT" onclick="event.stopPropagation(); openSptFilePreview(' . $uArg . ', ' . $nArg . ')"><i class="fa-solid fa-file-pdf"></i></button>';
+        }
         if ($it['status'] === 'draft') {
             $lbl = !empty($it['can_submit_draft']) ? 'Cek &amp; Submit' : 'Cek Berkas';
-            return '<a href="report_detail.php?id=' . $id . '" class="btn btn-success btn-xs rounded-pill px-2.5 fw-bold"><i class="fa fa-clipboard-check me-1"></i>' . $lbl . '</a>';
+            return $sptBtn . '<a href="report_detail.php?id=' . $id . '" class="btn btn-success btn-xs rounded-pill px-2.5 fw-bold"><i class="fa fa-clipboard-check me-1"></i>' . $lbl . '</a>';
         }
         if ($it['status'] === 'revision' && !empty($it['can_submit_draft'])) {
-            return '<a href="report_detail.php?id=' . $id . '" class="btn btn-danger btn-xs rounded-pill px-2.5 fw-bold"><i class="fa fa-rotate-left me-1"></i>Submit Ulang</a>';
+            return $sptBtn . '<a href="report_detail.php?id=' . $id . '" class="btn btn-danger btn-xs rounded-pill px-2.5 fw-bold"><i class="fa fa-rotate-left me-1"></i>Submit Ulang</a>';
         }
-        $out = '<a href="report_detail.php?id=' . $id . '" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 fw-semibold">Buka</a>';
+        $out = $sptBtn . '<a href="report_detail.php?id=' . $id . '" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 fw-semibold">Buka</a>';
         if (!empty($it['can_sign_katim'])) {
             $out .= '<button type="button" class="btn btn-success btn-xs rounded-pill px-2.5 fw-bold" onclick="openVerifyModal(' . htmlspecialchars(json_encode($it['raw'])) . ')">TTE</button>';
         } elseif (!empty($it['can_sign_kabalmon'])) {
@@ -1957,4 +1966,58 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 350);
     }
 });
+</script>
+
+<!-- Modal Preview & Download File SPT (Spreadsheet Kalender) -->
+<div class="modal fade" id="modalPreviewSptPdf" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 960px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header py-2.5 px-3 border-bottom d-flex align-items-center justify-content-between">
+                <h6 class="modal-title fw-bold mb-0"><i class="fa-solid fa-file-pdf text-danger me-2"></i>Lampiran SPT: <span id="previewSptNumLabel" class="font-monospace text-primary">-</span></h6>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="#" id="previewSptDownloadBtn" target="_blank" rel="noopener" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
+                        <i class="fa-solid fa-download me-1"></i> Unduh
+                    </a>
+                    <a href="#" id="previewSptOpenTabBtn" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
+                        <i class="fa-solid fa-up-right-from-square me-1"></i> Buka Drive
+                    </a>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+            </div>
+            <div class="modal-body p-0" style="height: 75vh; background: #0f172a;">
+                <iframe id="previewSptIframe" src="about:blank" style="width:100%; height:100%; border:0;" allow="autoplay"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function getGDriveUrls(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    const m = u.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || u.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m && m[1]) {
+        return {
+            previewUrl: `https://drive.google.com/file/d/${m[1]}/preview`,
+            downloadUrl: `https://drive.google.com/uc?export=download&id=${m[1]}`,
+            rawUrl: u
+        };
+    }
+    return { previewUrl: u, downloadUrl: u, rawUrl: u };
+}
+function openSptFilePreview(rawUrl, sptNumber) {
+    const urls = getGDriveUrls(rawUrl);
+    const lbl = document.getElementById('previewSptNumLabel');
+    const dl = document.getElementById('previewSptDownloadBtn');
+    const tab = document.getElementById('previewSptOpenTabBtn');
+    const ifr = document.getElementById('previewSptIframe');
+    if (lbl) lbl.textContent = sptNumber || '-';
+    if (dl) dl.href = urls.downloadUrl;
+    if (tab) tab.href = urls.rawUrl;
+    if (ifr) ifr.src = urls.previewUrl;
+    const modalEl = document.getElementById('modalPreviewSptPdf');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    } else if (urls.rawUrl) {
+        window.open(urls.rawUrl, '_blank', 'noopener');
+    }
+}
 </script>

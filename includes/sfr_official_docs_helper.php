@@ -8,6 +8,7 @@
 // 4. Lampiran Rekap 15 Pita & ROL     (4. ANALISA OKUPANSI.xlsx & 5. LAMPIRAN ROL FIX.xlsx)
 
 require_once __DIR__ . '/signature_helper.php';
+require_once __DIR__ . '/modules/spt_link_helper.php';
 
 if (!function_exists('sfrOfficial15BandsSpec')) {
     function sfrOfficial15BandsSpec(): array {
@@ -484,6 +485,7 @@ if (!function_exists('sfrExtractOfficialContext')) {
             'doc_photos'          => $docPhotos,
             'spt_scan'            => $sptScan,
             'spt_scans'           => $sptScans,
+            'spt_drive_links'     => monResolveReportSptLinks($pdo, $report, $tech),
             'spt_numbers'         => $sptList,
             'city_norm'        => $cityNorm,
             'year'             => $year,
@@ -1935,6 +1937,9 @@ if (!function_exists('renderSfrLampiranSptHtml')) {
                     'spt_number' => trim((string)($sc['spt_number'] ?? '')),
                 ];
             }
+        }
+        if (empty($validScans) && !empty($ctx['spt_drive_links']) && function_exists('monRenderScheduleSptPreviewHtml')) {
+            return monRenderScheduleSptPreviewHtml($ctx['spt_drive_links'], (string)($ctx['spt_number'] ?? ''), $isPrint);
         }
         $loc = $ctx['location'] ?? '';
         $sptNums = $ctx['spt_numbers'] ?? [$ctx['spt_number']];

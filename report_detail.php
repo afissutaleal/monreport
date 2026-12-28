@@ -50,6 +50,8 @@ $isSfr = ((int)$report['category_id'] === 1);
 $isTvd = ((int)$report['category_id'] === 4);
 $isMwl = ((int)$report['category_id'] === 2);
 $isUnivMon = (!$isSfr && !$isTvd && !$isMwl && !$isPenertiban);
+$reportSptDriveLinks = monResolveReportSptLinks($pdo, $report, $techData);
+$reportSptNumbers = monExtractReportSptNumbers($report, $techData);
 
 // Tentukan Katim berwenang berdasarkan kategori & Pejabat Kabalmon
 $designatedKatim = getDesignatedKatimForReport($report, $pdo);
@@ -630,6 +632,9 @@ require_once __DIR__ . '/includes/sidebar.php';
                                     <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bap" onclick="switchDocView('bap')" style="font-size: 10.5px;">
                                         <i class="fa fa-clipboard-check text-danger me-1"></i> 7. BAP
                                     </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_spt" onclick="switchDocView('spt')" style="font-size: 10.5px;">
+                                        <i class="fa fa-file-shield text-danger me-1"></i> 8. SPT
+                                    </button>
                                     <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bundled" onclick="switchDocView('bundled')" style="font-size: 10.5px;">
                                         <i class="fa fa-layer-group me-1"></i> Semua Berkas
                                     </button>
@@ -651,6 +656,9 @@ require_once __DIR__ . '/includes/sidebar.php';
                                     </button>
                                     <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bap" onclick="switchDocView('bap')" style="font-size: 10.5px;">
                                         <i class="fa fa-clipboard-check text-warning me-1"></i> 5. BAP
+                                    </button>
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_spt" onclick="switchDocView('spt')" style="font-size: 10.5px;">
+                                        <i class="fa fa-file-shield text-danger me-1"></i> 6. SPT
                                     </button>
                                     <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_bundled" onclick="switchDocView('bundled')" style="font-size: 10.5px;">
                                         <i class="fa fa-layer-group me-1"></i> Semua Berkas
@@ -872,22 +880,26 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <div class="page-break d-none d-print-block" id="pbLampiranGambarTvd"></div>
                 <?php endif; ?>
 
-                <?php if ($isSfr): ?>
-                <!-- 5. DOKUMEN: SURAT PERINTAH TUGAS (SPT — PERSIS SESUAI FILE YANG DIUNGGAH) -->
+                <?php if (!$isPenertiban): ?>
+                <!-- DOKUMEN: SURAT PERINTAH TUGAS (SPT — TERHUBUNG DENGAN SPREADSHEET KALENDER / UNGGAHAN) -->
                 <div id="docViewSptSfr" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #fecaca;">
                         <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end gap-2 d-print-none sfr-single-doc-hdr">
-                            <?php if ($isInSpt || (int)$report['user_id'] === (int)($currentUser['id'] ?? 0) || ($currentUser['role'] ?? '') === 'admin'): ?>
+                            <?php if ($isSfr && ($isInSpt || (int)$report['user_id'] === (int)($currentUser['id'] ?? 0) || ($currentUser['role'] ?? '') === 'admin')): ?>
                                 <input type="file" id="quickSptUploadInput" class="d-none" accept=".pdf,.jpg,.jpeg,.png" onchange="uploadSfrSptQuick(this, <?= (int)$report['id'] ?>)">
                                 <button type="button" id="btnQuickSptUpload" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 py-0.5 fw-semibold" style="font-size: 10.5px;" onclick="document.getElementById('quickSptUploadInput').click()">
                                     <i class="fa fa-upload me-1"></i> <?= !empty($sfrOfficialCtx['spt_scan']) ? 'Ganti File SPT' : 'Unggah File SPT' ?>
                                 </button>
                             <?php endif; ?>
-                            <?php if (!empty($sfrOfficialCtx['spt_scan']) && strtolower(pathinfo($sfrOfficialCtx['spt_scan'], PATHINFO_EXTENSION)) === 'pdf'): ?>
+                            <?php if ($isSfr && !empty($sfrOfficialCtx['spt_scan']) && strtolower(pathinfo($sfrOfficialCtx['spt_scan'], PATHINFO_EXTENSION)) === 'pdf'): ?>
                                 <a href="<?= htmlspecialchars($sfrOfficialCtx['spt_scan']) ?>" target="_blank" class="btn btn-outline-danger btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
                                     <i class="fa fa-print me-1"></i> Cetak / Buka PDF SPT
                                 </a>
-                            <?php else: ?>
+                            <?php elseif (!empty($reportSptDriveLinks[0]['raw_url'])): ?>
+                                <a href="<?= htmlspecialchars($reportSptDriveLinks[0]['download_url']) ?>" target="_blank" rel="noopener" class="btn btn-outline-danger btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
+                                    <i class="fa fa-download me-1"></i> Unduh PDF SPT
+                                </a>
+                            <?php elseif ($isSfr): ?>
                                 <a href="print_sfr_bundle.php?id=<?= $report['id'] ?>&doc=spt" target="_blank" class="btn btn-outline-danger btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
                                     <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                                 </a>
@@ -895,7 +907,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         </div>
                         <div class="collapse show" id="collapseSptSfr">
                             <div class="card-body p-0">
-                                <?= renderSfrLampiranSptHtml($sfrOfficialCtx) ?>
+                                <?= $isSfr ? renderSfrLampiranSptHtml($sfrOfficialCtx) : monRenderScheduleSptPreviewHtml($reportSptDriveLinks, (string)($reportSptNumbers[0] ?? '')) ?>
                             </div>
                         </div>
                     </div>
