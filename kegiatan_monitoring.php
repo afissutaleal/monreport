@@ -424,6 +424,28 @@ body[data-theme-version="dark"] .km-year-card {
     .km-vault-list {
         grid-template-columns: 1fr;
     }
+    .km-header-bar {
+        padding: 14px;
+        gap: 10px;
+    }
+    .km-header-bar h2 {
+        font-size: 16px !important;
+    }
+    .km-card-sub {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+        min-height: 0;
+    }
+    .km-list-row {
+        flex-wrap: wrap;
+        padding: 12px 13px;
+        gap: 10px;
+    }
+    .km-vault-val {
+        white-space: normal;
+        word-break: break-word;
+    }
 }
 .km-vault-item {
     background: var(--mr-surface-inset, #F8FAFC);
