@@ -571,8 +571,8 @@ if (isset($pdo) && $pdo instanceof PDO) {
         @media (max-width: 767.98px) {
             .sfr-gis-mode-bar { display: flex; flex-wrap: nowrap; overflow-x: auto; }
             .sfr-gis-mode-btn { flex: 0 0 auto; }
-            .sfr-gis-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .sfr-gis-kpi-strip.is-3col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .sfr-gis-kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+            .sfr-gis-kpi-strip.is-3col { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
         }
     </style>
 

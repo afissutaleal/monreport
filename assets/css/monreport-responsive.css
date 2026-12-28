@@ -495,13 +495,13 @@
 
         .sfr-gis-kpi-strip {
             display: grid !important;
-            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-            gap: 5px !important;
-        }
-
-        .sfr-gis-kpi-strip.is-4col {
             grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
             gap: 4px !important;
+        }
+
+        .sfr-gis-kpi-strip.is-3col {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 5px !important;
         }
 
         .sfr-gis-kpi-strip > * {
