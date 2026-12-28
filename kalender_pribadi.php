@@ -944,8 +944,8 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-1.5">
                         <div class="btn-group btn-group-sm" role="group">
-                            <button type="button" class="ncal-ctrl-btn" id="pkModeDay" onclick="goToday()">Hari Ini</button>
-                            <button type="button" class="ncal-ctrl-btn is-active" id="pkModeWeek" onclick="setPkMode('week')">Minggu</button>
+                            <button type="button" class="ncal-ctrl-btn is-active" id="pkModeDay" onclick="goToday()">Hari Ini</button>
+                            <button type="button" class="ncal-ctrl-btn" id="pkModeWeek" onclick="setPkMode('week')">Minggu</button>
                             <button type="button" class="ncal-ctrl-btn" id="pkModeMonth" onclick="setPkMode('month')">Bulan</button>
                             <button type="button" class="ncal-ctrl-btn" id="pkModeYear" onclick="setPkMode('year')">1 Tahun</button>
                         </div>
@@ -1356,7 +1356,7 @@ function switchEmployeeCalendar(uid) {
 let PK_EVENTS = <?= json_encode($personalEvents, JSON_UNESCAPED_UNICODE) ?>;
 let PK_TODOS = <?= json_encode($personalTodos, JSON_UNESCAPED_UNICODE) ?>;
 let selectedCalDate = <?= json_encode($defaultFocusDate) ?>;
-let pkCalMode = 'week'; // 'week' | 'month' | 'year'
+let pkCalMode = 'day'; // 'day' | 'week' | 'month' | 'year'
 let activeTodoFilter = 'date';
 const activeLayers = { spt: true, event: true, todo: true };
 
