@@ -1618,17 +1618,38 @@ function selectCalendarDate(dateStr) {
     renderAll();
 }
 
-function formatSptTitleHtml(raw) {
-    const txt = String(raw || '').trim();
-    if (!txt) return '-';
-    const lines = txt
-        .replace(/\s*\+\s*/g, '\n')
+function formatSptNumberedLinesHtml(raw) {
+    return String(raw || '')
         .replace(/\r/g, '')
         .replace(/([^\n])\s+(?=\d+\.\s)/g, '$1\n')
         .split('\n')
         .map(l => l.trim())
-        .filter(Boolean);
-    return lines.map(l => escHtml(l)).join('<br>');
+        .filter(Boolean)
+        .map(l => escHtml(l))
+        .join('<br>');
+}
+
+function formatSptTitleHtml(raw, subRows) {
+    if (Array.isArray(subRows) && subRows.length > 1) {
+        return subRows.map((sr, idx) => {
+            const sep = idx > 0 ? 'border-top: 1px dashed #cbd5e1; padding-top: 6px; margin-top: 6px;' : '';
+            const timTitle = (sr.pelaksana || '').split(' - ')[0] || `Tim ${idx + 1}`;
+            return `<div style="${sep}">
+                <div class="fw-bold fs-10 text-primary mb-0.5">${escHtml(timTitle)}</div>
+                <div>${formatSptNumberedLinesHtml(sr.uraian || '-')}</div>
+            </div>`;
+        }).join('');
+    }
+    const txt = String(raw || '').trim();
+    if (!txt) return '-';
+    const blocks = txt.split(/\s*\+\s*/).map(b => b.trim()).filter(Boolean);
+    if (blocks.length > 1) {
+        return blocks.map((blk, idx) => {
+            const sep = idx > 0 ? 'border-top: 1px dashed #cbd5e1; padding-top: 6px; margin-top: 6px;' : '';
+            return `<div style="${sep}">${formatSptNumberedLinesHtml(blk)}</div>`;
+        }).join('');
+    }
+    return formatSptNumberedLinesHtml(txt);
 }
 
 function renderSelectedDatePanel() {
@@ -1651,7 +1672,7 @@ function renderSelectedDatePanel() {
                 <div class="mt-1">
                     <span class="badge bg-primary bg-opacity-10 text-primary fs-9.5 text-wrap text-start" style="display: inline-block; max-width: 100%; white-space: normal !important; word-break: break-word; line-height: 1.35;">${escHtml(s.role)}</span>
                 </div>
-                <div class="fw-semibold fs-11.5 text-dark mt-1" style="line-height: 1.4;">${formatSptTitleHtml(s.title)}</div>
+                <div class="fw-semibold fs-11.5 text-dark mt-1" style="line-height: 1.4;">${formatSptTitleHtml(s.title, s.sub_rows)}</div>
                 <div class="fs-10.5 text-muted"><i class="fa-solid fa-location-dot me-1"></i>${escHtml(s.location || '-')}</div>
             </div>`;
         });
