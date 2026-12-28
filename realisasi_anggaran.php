@@ -190,11 +190,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <i class="fa-solid fa-chart-bar text-success me-1.5"></i> Persentase Serapan per RO
                                     </h6>
                                 </div>
-                                <div class="d-flex flex-wrap align-items-center gap-3 fs-11">
-                                    <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:8px;height:8px;background:#10B981;"></span> Optimal (&ge;95%)</span>
-                                    <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:8px;height:8px;background:#0EA5E9;"></span> Berjalan (75–94%)</span>
-                                    <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:8px;height:8px;background:#F59E0B;"></span> Perlu Serapan (&lt;75%)</span>
-                                </div>
                             </div>
                             <div id="budgetRoChart" style="min-height: 220px;"></div>
                         </div>
