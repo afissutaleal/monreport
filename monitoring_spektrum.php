@@ -146,7 +146,24 @@ require_once __DIR__ . '/includes/sidebar.php';
             .sfr-akum-row5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 575.98px) {
-            .sfr-akum-row5 { grid-template-columns: 1fr; }
+            .sfr-akum-row5 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                margin-bottom: 0.9rem;
+            }
+            .sfr-akum-row5 .sfr-cmd-card {
+                padding: 10px;
+                border-radius: 14px;
+            }
+            .sfr-akum-row5 .sfr-cmd-card:last-child {
+                grid-column: 1 / -1;
+            }
+            .sfr-akum-row5 .sfr-cmd-kpi {
+                font-size: 17px;
+            }
+            .sfr-akum-row5 .sfr-cmd-label {
+                font-size: 10px;
+            }
         }
         body[data-theme-version="dark"] .sfr-akum-city-list {
             color: #94A3B8;
