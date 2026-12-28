@@ -1632,12 +1632,8 @@ function formatSptNumberedLinesHtml(raw) {
 function formatSptTitleHtml(raw, subRows) {
     if (Array.isArray(subRows) && subRows.length > 1) {
         return subRows.map((sr, idx) => {
-            const sep = idx > 0 ? 'border-top: 1px dashed #cbd5e1; padding-top: 6px; margin-top: 6px;' : '';
-            const timTitle = (sr.pelaksana || '').split(' - ')[0] || `Tim ${idx + 1}`;
-            return `<div style="${sep}">
-                <div class="fw-bold fs-10 text-primary mb-0.5">${escHtml(timTitle)}</div>
-                <div>${formatSptNumberedLinesHtml(sr.uraian || '-')}</div>
-            </div>`;
+            const sep = idx > 0 ? 'border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 6px;' : '';
+            return `<div style="${sep}">${formatSptNumberedLinesHtml(sr.uraian || '-')}</div>`;
         }).join('');
     }
     const txt = String(raw || '').trim();
@@ -1645,7 +1641,7 @@ function formatSptTitleHtml(raw, subRows) {
     const blocks = txt.split(/\s*\+\s*/).map(b => b.trim()).filter(Boolean);
     if (blocks.length > 1) {
         return blocks.map((blk, idx) => {
-            const sep = idx > 0 ? 'border-top: 1px dashed #cbd5e1; padding-top: 6px; margin-top: 6px;' : '';
+            const sep = idx > 0 ? 'border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 6px;' : '';
             return `<div style="${sep}">${formatSptNumberedLinesHtml(blk)}</div>`;
         }).join('');
     }
