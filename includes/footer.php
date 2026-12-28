@@ -475,8 +475,7 @@
             });
         }
 
-        // Load initial quick team chat
-        loadQuickTeamChat();
+        // Quick team chat lazy-loads when #offcanvasChat is opened (avoids extra request on every page load)
     });
 
     // Global functions to open offcanvas with specific tab
@@ -674,6 +673,27 @@
             navigator.serviceWorker.register('sw.js').catch(function() {});
         });
     }
+    // Instant hover/touch prefetching for faster menu navigation
+    (function() {
+        var prefetched = new Set();
+        var doPrefetch = function(e) {
+            var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (!a) return;
+            var href = a.getAttribute('href') || '';
+            if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.includes('logout') || a.target === '_blank') return;
+            try {
+                var url = new URL(href, window.location.href);
+                if (url.origin !== window.location.origin || prefetched.has(url.href) || url.href === window.location.href) return;
+                prefetched.add(url.href);
+                var link = document.createElement('link');
+                link.rel = 'prefetch';
+                link.href = url.href;
+                document.head.appendChild(link);
+            } catch (err) {}
+        };
+        document.addEventListener('mouseover', doPrefetch, { passive: true });
+        document.addEventListener('touchstart', doPrefetch, { passive: true });
+    })();
     </script>
 </body>
 </html>

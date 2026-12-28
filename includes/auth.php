@@ -12,15 +12,20 @@ function getActiveOfficersOnlineThreshold() {
     return date('Y-m-d H:i:s', strtotime('-10 minutes'));
 }
 
-function updateOfficerHeartbeat($userId = null) {
+function updateOfficerHeartbeat($userId = null, $force = false) {
     if (!$userId && isset($_SESSION['user_id'])) {
         $userId = $_SESSION['user_id'];
     }
     if ($userId) {
+        $now = time();
+        if (!$force && isset($_SESSION['last_hb_ts']) && ($now - (int)$_SESSION['last_hb_ts']) < 60) {
+            return;
+        }
         try {
             $pdo = getDbConnection();
             $stmt = $pdo->prepare("UPDATE users SET last_active = ?, status_active = 1 WHERE id = ?");
-            $stmt->execute([date('Y-m-d H:i:s'), $userId]);
+            $stmt->execute([date('Y-m-d H:i:s', $now), $userId]);
+            $_SESSION['last_hb_ts'] = $now;
         } catch (Exception $e) {
             // Silently ignore
         }

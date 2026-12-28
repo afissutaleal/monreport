@@ -36,12 +36,17 @@ if (!in_array($themePreset, $validThemePresets, true)) {
     <!-- FAVICONS ICON -->
     <link rel="shortcut icon" type="image/png" href="assets/images/favicon.png">
     
+    <!-- Preconnect external CDNs for faster font & icon loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
     <!-- CSS Plugins from Akademi Template -->
-    <link href="assets/vendor/wow-master/css/libs/animate.css" rel="stylesheet" type="text/css"/>
+    <link href="assets/vendor/wow-master/css/libs/animate.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'"/>
     <link href="assets/vendor/datatables/css/jquery.dataTables.min.css" rel="stylesheet" type="text/css"/>
     <link href="assets/vendor/datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" type="text/css"/>
     <link href="assets/vendor/bootstrap-select/dist/css/bootstrap-select.min.css" rel="stylesheet" type="text/css"/>
-    <link href="assets/vendor/swiper/css/swiper-bundle.min.css" rel="stylesheet" type="text/css" onerror="this.remove()"/>
+    <link href="assets/vendor/swiper/css/swiper-bundle.min.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" onerror="this.remove()"/>
     
     <!-- Font Awesome & Google Fonts (Comfortaa, Plus Jakarta Sans, Poppins & JetBrains Mono) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
@@ -106,22 +111,14 @@ if (!in_array($themePreset, $validThemePresets, true)) {
         var hidePreloader = function() {
             if (!p || p.classList.contains('loaded')) return;
             p.classList.add('loaded');
-            setTimeout(function(){
-                if (p && p.parentNode) {
-                    p.style.display = 'none';
-                }
-            }, 180);
+            p.style.display = 'none';
         };
-        // Cepat & mulus: tampil sangat singkat (~150ms) setelah DOM siap agar transisi terasa rapi tanpa jeda lama
         if (document.readyState === 'complete' || document.readyState === 'interactive') {
-            setTimeout(hidePreloader, 150);
+            hidePreloader();
         } else {
-            document.addEventListener('DOMContentLoaded', function(){
-                setTimeout(hidePreloader, 150);
-            });
+            document.addEventListener('DOMContentLoaded', hidePreloader);
         }
-        // Failsafe maksimal 320ms agar perpindahan halaman tetap sangat cepat
-        setTimeout(hidePreloader, 320);
+        setTimeout(hidePreloader, 120);
     })();
     </script>
     <!-- Preloader End -->

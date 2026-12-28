@@ -63,6 +63,7 @@ function getDbConnection() {
             $pdo->exec('PRAGMA busy_timeout = 5000;');
             $pdo->exec('PRAGMA temp_store = MEMORY;');
             $pdo->exec('PRAGMA cache_size = -16000;');
+            $pdo->exec('PRAGMA mmap_size = 67108864;');
         } else {
             $dsn = "mysql:host=" . MYSQL_HOST . ";port=" . MYSQL_PORT . ";dbname=" . MYSQL_NAME . ";charset=utf8mb4";
             $pdo = new PDO($dsn, MYSQL_USER, MYSQL_PASS);
