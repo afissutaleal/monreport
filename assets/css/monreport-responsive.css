@@ -496,17 +496,29 @@
         .sfr-gis-kpi-strip {
             display: grid !important;
             grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-            gap: 6px !important;
+            gap: 5px !important;
+        }
+
+        .sfr-gis-kpi-strip.is-4col {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 4px !important;
         }
 
         .sfr-gis-kpi-strip > * {
-            padding: 8px 6px !important;
+            padding: 7px 5px !important;
+            min-width: 0 !important;
         }
 
+        .sfr-gis-kpi-strip .sfr-gis-kpi-lbl {
+            font-size: 8.5px !important;
+            line-height: 1.2 !important;
+        }
+
+        .sfr-gis-kpi-strip .sfr-gis-kpi-num,
         .sfr-gis-kpi-strip .fs-18,
         .sfr-gis-kpi-strip .fs-20,
         .sfr-gis-kpi-strip .fw-extrabold {
-            font-size: 14px !important;
+            font-size: 12.5px !important;
         }
 
         #tab-drafts .table td,
