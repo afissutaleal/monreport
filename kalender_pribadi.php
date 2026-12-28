@@ -1604,11 +1604,12 @@ function renderCenterCalendar() {
         const first = new Date(yr, mo, 1);
         const lastDay = new Date(yr, mo + 1, 0);
         const leadPad = (first.getDay() + 6) % 7;
-        const totalCells = Math.ceil((leadPad + lastDay.getDate()) / 7) * 7;
+        const totalWeeks = Math.ceil((leadPad + lastDay.getDate()) / 7);
+        const totalCells = totalWeeks * 7;
         const start = new Date(yr, mo, 1 - leadPad);
         let html = `<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #e2e8f0;flex:0 0 auto;">` +
             ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(w => `<div class="text-center py-1.5 fs-11 fw-bold text-muted">${w}</div>`).join('') +
-            `</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:68px;align-content:start;">`;
+            `</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(${totalWeeks},minmax(68px,1fr));flex:1;">`;
         for (let i = 0; i < totalCells; i++) {
             const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
             const ymd = fmtYmd(d);
@@ -1620,7 +1621,7 @@ function renderCenterCalendar() {
                 chips += `<div class="ncal-ev-card text-truncate" style="--nc-c:${escHtml(s.color)};--nc-bg:${escHtml(s.color)}18;margin-bottom:0;padding:1px 4px;font-size:9.5px;line-height:1.25;white-space:nowrap;cursor:pointer;" onclick="event.stopPropagation(); selectCalendarDate('${ymd}', ${Number(s.id)})">${escHtml(s.cats[0] || s.spt_number)}</div>`;
             });
             if (total > maxShow) chips += `<div class="text-muted fw-bold" style="font-size:9px;line-height:1.15;">+${total - maxShow} lagi</div>`;
-            html += `<div class="border-end border-bottom ${d.getMonth() !== mo ? 'bg-light opacity-50' : ''} ${ymd === selectedCalDate ? 'bg-primary bg-opacity-10' : ''}" style="height:68px;padding:3px 4px;overflow:hidden;cursor:pointer;" onclick="selectCalendarDate('${ymd}')">
+            html += `<div class="border-end border-bottom ${d.getMonth() !== mo ? 'bg-light opacity-50' : ''} ${ymd === selectedCalDate ? 'bg-primary bg-opacity-10' : ''}" style="min-height:68px;padding:4px 5px;overflow:hidden;cursor:pointer;" onclick="selectCalendarDate('${ymd}')">
                 <div class="d-flex justify-content-between align-items-center" style="margin-bottom:2px;">
                     <span class="fs-11 fw-bold ${ymd === selectedCalDate ? 'badge bg-danger rounded-pill' : ''}">${d.getDate()}</span>
                 </div>
