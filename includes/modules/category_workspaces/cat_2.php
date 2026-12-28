@@ -617,17 +617,17 @@ body[data-theme-version="dark"] .mwl-st-pending { color: #f87171; }
     <ul class="nav mwl-nav-pills" id="mwlNavTabs" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link <?= $mwlActiveTab === 'gis' ? 'active' : '' ?>" id="tab-mwl-gis-btn" data-bs-toggle="tab" data-bs-target="#mwlTabGis" type="button" role="tab">
-                <i class="fa-solid fa-map-location-dot"></i> Peta GIS
+                <i class="fa-solid fa-map-location-dot"></i> <span class="d-none d-md-inline">Peta GIS &amp; Matriks Target</span><span class="d-md-none">GIS</span>
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link <?= $mwlActiveTab === 'form' ? 'active' : '' ?>" id="tab-mwl-form-btn" data-bs-toggle="tab" data-bs-target="#mwlTabForm" type="button" role="tab">
-                <i class="fa-solid fa-pen-to-square"></i> Input
+                <i class="fa-solid fa-pen-to-square"></i> <span class="d-none d-md-inline">Input Laporan</span><span class="d-md-none">Input</span>
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link <?= $mwlActiveTab === 'drafts' ? 'active' : '' ?>" id="tab-mwl-drafts-btn" data-bs-toggle="tab" data-bs-target="#mwlTabDrafts" type="button" role="tab">
-                <i class="fa-solid fa-file-invoice"></i> Draft
+                <i class="fa-solid fa-file-invoice"></i> <span class="d-none d-md-inline">Draft Laporan</span><span class="d-md-none">Draft</span>
                 <?php if (count($mwlDraftReports) > 0): ?>
                     <span class="badge bg-danger rounded-pill ms-1"><?= count($mwlDraftReports) ?></span>
                 <?php endif; ?>
@@ -635,7 +635,7 @@ body[data-theme-version="dark"] .mwl-st-pending { color: #f87171; }
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link <?= $mwlActiveTab === 'apstard' ? 'active' : '' ?>" id="tab-mwl-apstard-btn" data-bs-toggle="tab" data-bs-target="#mwlTabApstard" type="button" role="tab">
-                <i class="fa-solid fa-chart-line text-success"></i> Rekap
+                <i class="fa-solid fa-chart-line text-success"></i> <span class="d-none d-md-inline">Rekap Aplikasi Apstard</span><span class="d-md-none">Apstard</span>
             </button>
         </li>
     </ul>

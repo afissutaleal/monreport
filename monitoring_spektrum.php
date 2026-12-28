@@ -568,25 +568,25 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <ul class="nav sfr-nav-tabs nav-pills" id="sfrTabs" role="tablist">
                     <li class="nav-item">
                         <button class="nav-link <?= ($activeTab === 'map' || $activeTab === 'target-isr') ? 'active' : '' ?>" id="tab-map-btn" data-bs-toggle="pill" data-bs-target="#tab-map" type="button" role="tab">
-                            <i class="fa-solid fa-map-location-dot me-1"></i> Peta GIS
+                            <i class="fa-solid fa-map-location-dot me-md-2"></i><span class="d-none d-md-inline">Peta GIS &amp; Matriks Target</span><span class="d-md-none">GIS</span>
                         </button>
                     </li>
                     <li class="nav-item">
                         <button class="nav-link <?= ($activeTab === 'form') ? 'active' : '' ?>" id="tab-form-btn" data-bs-toggle="pill" data-bs-target="#tab-form" type="button" role="tab">
-                            <i class="fa-solid fa-pen-to-square me-1"></i> Input
+                            <i class="fa-solid fa-pen-to-square me-md-2"></i><span class="d-none d-md-inline">Input Laporan</span><span class="d-md-none">Input</span>
                         </button>
                     </li>
                     <li class="nav-item">
                         <button class="nav-link <?= ($activeTab === 'drafts') ? 'active' : '' ?> position-relative" id="tab-drafts-btn" data-bs-toggle="pill" data-bs-target="#tab-drafts" type="button" role="tab">
-                            <i class="fa-solid fa-file-invoice me-1"></i> Draft
+                            <i class="fa-solid fa-file-invoice me-md-2"></i><span class="d-none d-md-inline">Draft Laporan</span><span class="d-md-none">Draft</span>
                             <?php if ($draftCount > 0): ?>
-                                <span class="badge bg-danger rounded-pill ms-1"><?= $draftCount ?></span>
+                                <span class="badge bg-danger rounded-pill ms-1 ms-md-2"><?= $draftCount ?></span>
                             <?php endif; ?>
                         </button>
                     </li>
                     <li class="nav-item">
                         <button class="nav-link <?= ($activeTab === 'newrol') ? 'active' : '' ?>" id="tab-newrol-btn" data-bs-toggle="pill" data-bs-target="#tab-newrol" type="button" role="tab">
-                            <i class="fa-solid fa-file-excel me-1 text-success"></i> Rekap
+                            <i class="fa-solid fa-file-excel me-md-2 text-success"></i><span class="d-none d-md-inline">Rekap Rol</span><span class="d-md-none">ROL</span>
                         </button>
                     </li>
                 </ul>
