@@ -131,7 +131,55 @@
                         <?php if (empty($reports)): ?>
                             <div class="text-center text-muted py-4 fs-12">Belum ada laporan Monitoring SFR untuk TA <?= (int)$selectedYear ?>.</div>
                         <?php else: ?>
-                            <div class="table-responsive">
+                            <!-- MOBILE CARD LIST (< 768px) -->
+                            <div class="d-md-none d-flex flex-column gap-2">
+                                <?php foreach ($reports as $rp):
+                                    $stMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
+                                    $stInfo = $stMap[$rp['status']] ?? ['bg-light text-dark', $rp['status']];
+                                ?>
+                                    <div class="p-2.5 rounded-3 border bg-light bg-opacity-50">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                            <div class="d-flex align-items-center gap-1.5">
+                                                <span class="badge bg-primary-subtle text-primary font-monospace fw-bold fs-10.5"><?= htmlspecialchars($rp['report_code']) ?></span>
+                                                <span class="fs-10.5 text-muted"><?= date('d M Y', strtotime($rp['date_monitored'])) ?></span>
+                                            </div>
+                                            <span class="badge <?= $stInfo[0] ?> rounded-pill fs-10"><?= $stInfo[1] ?></span>
+                                        </div>
+                                        <div class="fw-bold text-dark fs-12.5 lh-sm mb-0.5"><?= htmlspecialchars($rp['target_name']) ?></div>
+                                        <div class="fs-11 text-muted lh-sm mb-1"><?= htmlspecialchars($rp['title']) ?></div>
+                                        <?php if (!empty($rp['location'])): ?>
+                                            <div class="fs-10.5 text-primary fw-semibold mb-2"><i class="fa-solid fa-location-dot me-1"></i><?= htmlspecialchars($rp['location']) ?></div>
+                                        <?php endif; ?>
+                                        <div class="d-flex flex-wrap align-items-center gap-1.5">
+                                            <button type="button" onclick="sfrFboOpenModalForReport(<?= (int)$rp['id'] ?>)" class="btn btn-xs btn-outline-success rounded-pill px-2 py-1 fw-bold">
+                                                <i class="fa-solid fa-calculator"></i> FBO
+                                            </button>
+                                            <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="btn btn-xs btn-primary rounded-pill px-2.5 py-1 fw-bold">
+                                                <i class="fa-solid fa-folder-open me-1"></i> 5 Berkas
+                                            </a>
+                                            <a href="print_sfr_bundle.php?id=<?= (int)$rp['id'] ?>&doc=all" target="_blank" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-1">
+                                                <i class="fa-solid fa-print"></i> PDF
+                                            </a>
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 dropdown-toggle fw-semibold" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="fa-solid fa-download me-1"></i> Unduh
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-1.5 fs-11.5" style="min-width:230px;">
+                                                    <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=nota_kabalmon"><i class="fa-solid fa-file-word text-primary me-1.5"></i>1. ND Kabalmon (.docx)</a></li>
+                                                    <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=nota_katim"><i class="fa-solid fa-file-word text-primary me-1.5"></i>2. ND Katim (.docx)</a></li>
+                                                    <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=laporan"><i class="fa-solid fa-file-word text-primary me-1.5"></i>3. Laporan 15 Pita (.docx)</a></li>
+                                                    <li><hr class="dropdown-divider my-1"></li>
+                                                    <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=analisa_okupansi"><i class="fa-solid fa-file-excel text-success me-1.5"></i>4. Analisa Okupansi (.xlsx)</a></li>
+                                                    <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=lampiran_rol"><i class="fa-solid fa-file-excel text-success me-1.5"></i>5. Lampiran ROL 15 Pita (.xlsx)</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <!-- DESKTOP TABLE (>= 768px) -->
+                            <div class="table-responsive d-none d-md-block">
                                 <table class="table table-hover align-middle mb-0 fs-12">
                                     <thead class="fs-11 text-uppercase text-muted" style="background: #F8FAFC;">
                                         <tr>
