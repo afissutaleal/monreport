@@ -1396,6 +1396,7 @@ function switchEmployeeCalendar(uid) {
 let PK_EVENTS = <?= json_encode($personalEvents, JSON_UNESCAPED_UNICODE) ?>;
 let PK_TODOS = <?= json_encode($personalTodos, JSON_UNESCAPED_UNICODE) ?>;
 let selectedCalDate = <?= json_encode($defaultFocusDate) ?>;
+let selectedSptId = null;
 let pkCalMode = 'day'; // 'day' | 'week' | 'month' | 'year'
 let activeTodoFilter = 'date';
 const activeLayers = { spt: true, event: true, todo: true };
@@ -1571,7 +1572,8 @@ function renderCenterCalendar() {
             const info = getItemsForDate(ymd);
             let cards = '';
             info.spts.forEach(s => {
-                cards += `<div class="ncal-ev-card" style="--nc-c:${escHtml(s.color)}; --nc-bg:${escHtml(s.color)}18;">
+                const isSel = (selectedSptId && Number(selectedSptId) === Number(s.id) && ymd === selectedCalDate);
+                cards += `<div class="ncal-ev-card" style="--nc-c:${escHtml(s.color)}; --nc-bg:${escHtml(s.color)}18; cursor:pointer; ${isSel ? 'box-shadow:0 0 0 2px ' + escHtml(s.color) + ';' : ''}" onclick="event.stopPropagation(); selectCalendarDate('${ymd}', ${Number(s.id)})">
                     <div class="fw-bold text-truncate">${escHtml(s.cats[0] || 'SPT Dinas')}</div>
                     <div class="fs-10 text-muted text-truncate">${escHtml(s.location || s.spt_number)}</div>
                 </div>`;
@@ -1611,7 +1613,7 @@ function renderCenterCalendar() {
             const total = info.spts.length + info.events.length + info.todos.length;
             let chips = '';
             info.spts.slice(0, 2).forEach(s => {
-                chips += `<div class="ncal-ev-card py-0.5 px-1 fs-10 text-truncate" style="--nc-c:${escHtml(s.color)};--nc-bg:${escHtml(s.color)}18;">${escHtml(s.cats[0] || s.spt_number)}</div>`;
+                chips += `<div class="ncal-ev-card py-0.5 px-1 fs-10 text-truncate" style="--nc-c:${escHtml(s.color)};--nc-bg:${escHtml(s.color)}18;cursor:pointer;" onclick="event.stopPropagation(); selectCalendarDate('${ymd}', ${Number(s.id)})">${escHtml(s.cats[0] || s.spt_number)}</div>`;
             });
             if (total > 2) chips += `<div class="fs-9.5 text-muted fw-bold">+${total - 2} lagi</div>`;
             html += `<div class="p-1 border-end border-bottom ${d.getMonth() !== mo ? 'bg-light opacity-50' : ''} ${ymd === selectedCalDate ? 'bg-primary bg-opacity-10' : ''}" style="min-height:74px;cursor:pointer;" onclick="selectCalendarDate('${ymd}')">
@@ -1650,8 +1652,9 @@ function renderCenterCalendar() {
     }
 }
 
-function selectCalendarDate(dateStr) {
+function selectCalendarDate(dateStr, sptId = null) {
     selectedCalDate = dateStr;
+    selectedSptId = sptId ? Number(sptId) : null;
     const tdInput = document.getElementById('todoDateInput');
     if (tdInput) tdInput.value = dateStr;
     const evStart = document.getElementById('evStartInput');
@@ -1759,13 +1762,29 @@ function renderSelectedDatePanel() {
     const dtObj = parseLocal(selectedCalDate);
     head.textContent = `${DAYS_SHORT[dtObj.getDay()]}, ${dtObj.getDate()} ${MONTHS_SHORT[dtObj.getMonth()]} ${dtObj.getFullYear()}`;
     const info = getItemsForDate(selectedCalDate);
-    if (cnt) cnt.textContent = info.spts.length + info.events.length;
+    let displaySpts = info.spts;
+    let isFilteredSingleSpt = false;
+    if (selectedSptId) {
+        const matched = info.spts.filter(s => Number(s.id) === Number(selectedSptId));
+        if (matched.length > 0) {
+            displaySpts = matched;
+            isFilteredSingleSpt = true;
+        }
+    }
+    const displayEvents = isFilteredSingleSpt ? [] : info.events;
+    if (cnt) cnt.textContent = displaySpts.length + displayEvents.length;
 
     let html = '';
-    if (info.spts.length === 0 && info.events.length === 0) {
+    if (displaySpts.length === 0 && displayEvents.length === 0) {
         html = `<div class="text-muted fs-11.5 text-center py-2">Tidak ada SPT / agenda pada tanggal ini.</div>`;
     } else {
-        info.spts.forEach(s => {
+        if (isFilteredSingleSpt && info.spts.length > 1) {
+            html += `<div class="d-flex justify-content-between align-items-center mb-1.5 px-1">
+                <span class="fs-10.5 text-muted">Menampilkan 1 kegiatan terpilih</span>
+                <button type="button" class="btn btn-link btn-sm p-0 fs-10.5 fw-semibold text-decoration-none" onclick="selectCalendarDate('${escHtml(selectedCalDate)}')">Lihat semua (${info.spts.length})</button>
+            </div>`;
+        }
+        displaySpts.forEach(s => {
             html += `<div class="p-2 rounded-2 border mb-1.5" style="border-left: 3px solid ${escHtml(s.color)} !important; background:#f8fafc;">
                 <div class="font-monospace fw-bold fs-10.5 text-primary text-break">${escHtml(s.spt_number)}</div>
                 <div class="mt-1">
@@ -1778,7 +1797,7 @@ function renderSelectedDatePanel() {
                 </div>
             </div>`;
         });
-        info.events.forEach(ev => {
+        displayEvents.forEach(ev => {
             html += `<div class="p-2 rounded-2 border mb-1.5" style="border-left: 3px solid #0ea5e9 !important; background:#f0f9ff;">
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="badge bg-info text-white fs-9.5 text-uppercase">${escHtml(ev.category)}</span>
