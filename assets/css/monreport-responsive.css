@@ -415,26 +415,42 @@
             padding: 14px !important;
         }
 
-        /* Monitoring SFR: GIS Map & Filter Bar */
+        /* Monitoring SFR: Card Headers, GIS Map, Mode Bar, KPI Strip & Draft Tables */
+        .card-header,
+        .card-header h5,
+        .card-header h6,
+        .card-header .d-flex > div {
+            white-space: normal !important;
+            min-width: 0 !important;
+        }
+        .card-header h5,
+        .card-header h6 {
+            font-size: 13.5px !important;
+            line-height: 1.35 !important;
+        }
+
         #sfrGisMap,
         #rolGisMap {
-            height: 330px !important;
+            height: 250px !important;
         }
 
         .sfr-gis-mode-bar {
-            flex-wrap: nowrap !important;
-            overflow-x: auto !important;
-            scrollbar-width: none;
-            padding-bottom: 2px;
-        }
-
-        .sfr-gis-mode-bar::-webkit-scrollbar {
-            display: none;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+            overflow: visible !important;
+            padding-bottom: 0 !important;
         }
 
         .sfr-gis-mode-bar > * {
-            flex: 0 0 auto;
-            white-space: nowrap;
+            flex: 1 1 auto !important;
+            width: 100% !important;
+            white-space: normal !important;
+            text-align: center !important;
+            justify-content: center !important;
+            font-size: 11px !important;
+            padding: 7px 6px !important;
+            line-height: 1.25 !important;
         }
 
         .sfr-gis-filter-bar {
@@ -442,9 +458,41 @@
         }
 
         .sfr-gis-filter-bar > * {
-            flex: 1 1 100% !important;
+            flex: 1 1 47% !important;
             min-width: 0 !important;
             max-width: 100% !important;
+            font-size: 11.5px !important;
+        }
+
+        .sfr-gis-filter-bar > input,
+        .sfr-gis-filter-bar > .form-control {
+            flex: 1 1 100% !important;
+        }
+
+        .sfr-gis-kpi-strip {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+        }
+
+        .sfr-gis-kpi-strip > * {
+            padding: 8px 6px !important;
+        }
+
+        .sfr-gis-kpi-strip .fs-18,
+        .sfr-gis-kpi-strip .fs-20,
+        .sfr-gis-kpi-strip .fw-extrabold {
+            font-size: 14px !important;
+        }
+
+        #tab-drafts .table td,
+        #tab-drafts .table th,
+        #cwTabDrafts .table td,
+        #cwTabDrafts .table th,
+        #mwlTabDrafts .table td,
+        #mwlTabDrafts .table th {
+            white-space: normal !important;
+            word-break: break-word !important;
         }
 
         .sfr-gis-legend {
@@ -726,10 +774,6 @@
         }
 
         .vp-status-grid {
-            grid-template-columns: 1fr !important;
-        }
-
-        .sfr-gis-kpi-strip {
             grid-template-columns: 1fr !important;
         }
     }
