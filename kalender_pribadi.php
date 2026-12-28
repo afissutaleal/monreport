@@ -406,8 +406,27 @@ require_once __DIR__ . '/includes/sidebar.php';
 }
 @media (max-width: 991px) {
     .ncal-shell { grid-template-columns: 1fr; min-height: auto; }
-    .ncal-left { border-right: 0 !important; border-bottom: 1px solid #e2e8f0; }
-    .ncal-right { border-left: 0 !important; border-top: 1px solid #e2e8f0; }
+    .ncal-left { border-right: 0 !important; border-bottom: 1px solid #e2e8f0; padding: 8px 10px; gap: 0; }
+    .ncal-left > div:first-child { display: none; }
+    .ncal-left .ncal-cat-sec-title { display: none; }
+    .ncal-left .ncal-cat-list { flex-direction: row !important; flex-wrap: nowrap; overflow-x: auto; gap: 6px !important; padding-bottom: 2px; }
+    .ncal-left .ncal-cat-item { white-space: nowrap; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 10px; font-size: 11px; }
+    .ncal-topbar { padding: 10px 12px; gap: 8px; }
+    #pkCalCanvas { overflow-x: auto; }
+    .ncal-week-grid { min-width: 560px; }
+    .ncal-right { border-left: 0 !important; border-top: 1px solid #e2e8f0; padding: 10px 12px; }
+    /* Mobile pane switching: avoid long vertical stack */
+    body.mr-mob-pane-cal #sptRecapCard { display: none !important; }
+    body.mr-mob-pane-cal #todoSideCard { display: none !important; }
+    body.mr-mob-pane-cal .ncal-center[data-mode="day"] #pkCalCanvas { display: none !important; }
+    body.mr-mob-pane-todo .ncal-left,
+    body.mr-mob-pane-todo .ncal-center,
+    body.mr-mob-pane-todo .ncal-search-box,
+    body.mr-mob-pane-todo #selectedDateCard,
+    body.mr-mob-pane-todo #sptRecapCard { display: none !important; }
+    body.mr-mob-pane-todo .ncal-right { border-top: 0 !important; }
+    body.mr-mob-pane-recap .ncal-shell { display: none !important; }
+    body.mr-mob-pane-recap #sptRecapCard { display: block !important; }
 }
 .ncal-left {
     background: #f8fafc;
@@ -901,6 +920,19 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
             </div>
         </div>
 
+        <!-- Mobile Quick Pane Switcher (Only on < 992px to eliminate excessive scroll) -->
+        <div class="d-flex d-lg-none gap-1.5 mb-2.5 overflow-auto pb-0.5" id="mobileCalPaneTabs">
+            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0" id="mobTabCal" onclick="setMobileCalPane('cal')">
+                <i class="fa-regular fa-calendar me-1"></i> Jadwal
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary bg-white rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0" id="mobTabTodo" onclick="setMobileCalPane('todo')" style="<?= $isOfficeScope ? 'display:none!important;' : '' ?>">
+                <i class="fa-solid fa-square-check me-1 text-warning"></i> To-Do Harian
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary bg-white rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0" id="mobTabRecap" onclick="setMobileCalPane('recap')">
+                <i class="fa-solid fa-table me-1 text-success"></i> Rekap SPT (<?= count($personalSpts) ?>)
+            </button>
+        </div>
+
         <!-- 3-PANE NOTION CALENDAR WORKSPACE -->
         <div class="ncal-shell mb-3">
             <!-- LEFT PANE: Mini Calendar + Filter Jenis Kegiatan + Ringkasan -->
@@ -918,7 +950,7 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
 
                 <div>
                     <div class="ncal-cat-sec-title">Kalender Saya</div>
-                    <div class="d-flex flex-column gap-1">
+                    <div class="d-flex flex-column gap-1 ncal-cat-list">
                         <label class="ncal-cat-item" onclick="toggleLayer('spt', event)">
                             <span class="ncal-cat-box" id="layerBoxSpt" style="background:#1554D1;"><i class="fa fa-check"></i></span>
                             <span class="flex-grow-1" id="layerLabelSpt"><?= $isOfficeScope ? 'SPT Kegiatan Kantor' : 'SPT Dinas Saya' ?></span>
@@ -939,7 +971,7 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
             </aside>
 
             <!-- CENTER PANE: Week / Month / 1 Tahun -->
-            <main class="ncal-center">
+            <main class="ncal-center" id="ncalCenterPane" data-mode="day">
                 <div class="ncal-topbar">
                     <div class="d-flex align-items-center gap-2">
                         <span class="ncal-month-title" id="calMonthTitle">-</span>
@@ -967,7 +999,7 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
                 </div>
 
                 <!-- Kegiatan Tanggal Terpilih -->
-                <div class="ncal-todo-card">
+                <div class="ncal-todo-card" id="selectedDateCard">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <div class="fw-bold fs-12.5 text-dark" id="selectedDateHeading">-</div>
                         <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fs-10.5 fw-bold px-2" id="selectedDateCount">0</span>
@@ -1015,7 +1047,7 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
         </div>
 
         <!-- Rekap Penugasan SPT 1 Tahun (Collapsible, tertutup default) -->
-        <div class="card border-0 shadow-sm mb-4" style="border-radius: 14px; overflow: hidden;">
+        <div class="card border-0 shadow-sm mb-4" id="sptRecapCard" style="border-radius: 14px; overflow: hidden;">
             <div class="card-header bg-white border-bottom py-2.5 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div class="fw-bold fs-13.5 text-dark">
                     <i class="fa-solid fa-list-check text-success me-2"></i>Rekap Penugasan SPT Tahun <?= $selectedYear ?> (<?= count($personalSpts) ?> SPT)
@@ -1322,6 +1354,13 @@ function applyEmployeeCalendarPayload(data) {
     if (layerItemEvent) layerItemEvent.style.setProperty('display', PK_IS_OWN ? 'flex' : 'none', 'important');
     if (layerItemTodo) layerItemTodo.style.setProperty('display', PK_IS_OWN ? 'flex' : 'none', 'important');
     if (todoSideCard) todoSideCard.style.setProperty('display', isOffice ? 'none' : 'flex', 'important');
+    const mobTabTodo = document.getElementById('mobTabTodo');
+    const mobTabRecap = document.getElementById('mobTabRecap');
+    if (mobTabTodo) mobTabTodo.style.setProperty('display', isOffice ? 'none' : 'inline-flex', 'important');
+    if (mobTabRecap) mobTabRecap.innerHTML = `<i class="fa-solid fa-table me-1 text-success"></i> Rekap SPT (${PK_SPTS.length})`;
+    if (isOffice && document.body.classList.contains('mr-mob-pane-todo')) {
+        setMobileCalPane('cal');
+    }
     // Update SPT recap table body & title
     const recapTitle = document.querySelector('#sptRecapBody')?.closest('.card')?.querySelector('.fw-bold.fs-13\\.5');
     if (recapTitle) {
@@ -1489,6 +1528,8 @@ function renderMiniCalendar() {
 
 function setPkMode(m) {
     pkCalMode = m;
+    const cp = document.getElementById('ncalCenterPane');
+    if (cp) cp.setAttribute('data-mode', m);
     ['day', 'week', 'month', 'year'].forEach(k => {
         const b = document.getElementById('pkMode' + k.charAt(0).toUpperCase() + k.slice(1));
         if (b) b.classList.toggle('is-active', k === m);
@@ -1499,6 +1540,8 @@ function setPkMode(m) {
 function goToday() {
     const todayYmd = fmtYmd(new Date());
     pkCalMode = 'day';
+    const cp = document.getElementById('ncalCenterPane');
+    if (cp) cp.setAttribute('data-mode', 'day');
     ['day', 'week', 'month', 'year'].forEach(k => {
         const b = document.getElementById('pkMode' + k.charAt(0).toUpperCase() + k.slice(1));
         if (b) b.classList.toggle('is-active', k === 'day');
@@ -2022,7 +2065,27 @@ function syncSptGoogleSheetNow() {
         });
 }
 
+function setMobileCalPane(pane) {
+    document.body.classList.remove('mr-mob-pane-cal', 'mr-mob-pane-todo', 'mr-mob-pane-recap');
+    document.body.classList.add('mr-mob-pane-' + pane);
+    const map = { cal: 'mobTabCal', todo: 'mobTabTodo', recap: 'mobTabRecap' };
+    Object.keys(map).forEach(k => {
+        const btn = document.getElementById(map[k]);
+        if (!btn) return;
+        btn.className = (k === pane)
+            ? 'btn btn-sm btn-primary rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0'
+            : 'btn btn-sm btn-outline-secondary bg-white rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0';
+    });
+    if (pane === 'recap') {
+        const rb = document.getElementById('sptRecapBody');
+        if (rb && rb.style.display === 'none' && typeof toggleSptRecap === 'function') {
+            toggleSptRecap();
+        }
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    document.body.classList.add('mr-mob-pane-cal');
     renderAll();
     // Auto-sync berkala di latar belakang (non-blocking)
     setTimeout(() => {
