@@ -1360,11 +1360,6 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
                                 <?php endforeach; endif; ?>
                             </div>
                         </div>
-                        <div class="pt-3 mt-3 rp-border-top">
-                            <a href="schedule_add.php" class="btn btn-sm btn-outline-primary w-100 rounded-pill fw-bold">
-                                <i class="fa-solid fa-plus me-1"></i> Tambah Jadwal SPT
-                            </a>
-                        </div>
                     </div>
                 </div>
             </div>
