@@ -10,7 +10,8 @@ $pdo = getDbConnection();
 $currentUser = currentUser();
 $pageTitle = "Pelaporan dan TTE";
 
-$statusFilter = $_GET['status'] ?? '';
+$statusFilter = $_GET['status'] ?? 'queue';
+if ($statusFilter === '') $statusFilter = 'queue';
 $catFilter = isset($_GET['cat']) ? (int)$_GET['cat'] : 0;
 $officerFilter = isset($_GET['officer']) ? (int)$_GET['officer'] : 0;
 
@@ -64,7 +65,9 @@ if ($statusFilter === 'draft') {
 } else {
     $sql = $baseSelect . " WHERE r.status != 'draft'" . $commonWhere;
     $params = $commonParams;
-    if (!empty($statusFilter)) {
+    if ($statusFilter === 'queue') {
+        $sql .= " AND r.status IN ('submitted', 'verified_katim', 'revision')";
+    } elseif ($statusFilter !== 'all' && !empty($statusFilter)) {
         $sql .= " AND r.status = ?";
         $params[] = $statusFilter;
     }
@@ -401,7 +404,8 @@ if (!function_exists('vpRenderActionBtnsHtml')) {
         return $out;
     }
 }
-function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFilter, $officerFilter, $totalPendingKatim, $totalPendingKabalmon, $totalVerified, $myDraftCount, $categories, $officersList): string {
+function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFilter, $officerFilter, $totalQueue, $totalVerified, $myDraftCount, $categories, $officersList): string {
+    $isQueueActive = in_array($statusFilter, ['queue', 'submitted', 'verified_katim', 'revision'], true);
     ob_start();
     ?>
     <div class="rp-card-title">
@@ -410,9 +414,7 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
     </div>
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 rp-border-bottom">
         <div class="d-flex flex-wrap gap-3">
-            <a href="<?= htmlspecialchars(buildFilterUrl(null, '', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= empty($statusFilter) ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Semua</a>
-            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'submitted', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'submitted' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Katim (<?= $totalPendingKatim ?>)</a>
-            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified_katim', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'verified_katim' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Kabalmon (<?= $totalPendingKabalmon ?>)</a>
+            <a href="<?= htmlspecialchars(buildFilterUrl(null, 'queue', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $isQueueActive ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Antrean Proses (<?= $totalQueue ?>)</a>
             <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'verified' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Sudah di TTE (<?= $totalVerified ?>)</a>
             <a href="<?= htmlspecialchars(buildFilterUrl(null, 'draft', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'draft' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Draft (<?= $myDraftCount ?>)</a>
         </div>
@@ -505,9 +507,11 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
     return ob_get_clean();
 }
 
+$totalQueue = $totalPendingKatim + $totalPendingKabalmon + $totalRevision;
+
 if (isset($_GET['ajax_list']) && $_GET['ajax_list'] === '1') {
     header('Content-Type: text/html; charset=utf-8');
-    echo vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFilter, $officerFilter, $totalPendingKatim, $totalPendingKabalmon, $totalVerified, $myDraftCount, $categories, $officersList);
+    echo vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFilter, $officerFilter, $totalQueue, $totalVerified, $myDraftCount, $categories, $officersList);
     exit;
 }
 
@@ -1283,7 +1287,7 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
                                 </button>
                             </div>
                         </div>
-                        <div id="reportsLibraryBody"><?= vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFilter, $officerFilter, $totalPendingKatim, $totalPendingKabalmon, $totalVerified, $myDraftCount, $categories, $officersList) ?></div>
+                        <div id="reportsLibraryBody"><?= vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFilter, $officerFilter, $totalQueue, $totalVerified, $myDraftCount, $categories, $officersList) ?></div>
                     </div>
                 </div>
 
