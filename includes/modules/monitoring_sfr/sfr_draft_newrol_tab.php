@@ -22,7 +22,46 @@
                                 </button>
                             </div>
                         <?php else: ?>
-                            <div class="table-responsive">
+                            <!-- MOBILE CARD LIST (< 768px) -->
+                            <div class="d-md-none d-flex flex-column gap-2">
+                                <?php foreach ($draftReports as $drp):
+                                    $drpTech = json_decode($drp['technical_data'], true) ?? [];
+                                ?>
+                                    <div class="p-2.5 rounded-3 border bg-light bg-opacity-50">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1.5">
+                                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 font-monospace fs-10.5 px-2 py-1">
+                                                <?= htmlspecialchars($drp['report_code']) ?>
+                                            </span>
+                                            <span class="text-muted fs-10.5"><?= date('d M Y', strtotime($drp['created_at'])) ?></span>
+                                        </div>
+                                        <div class="fw-bold text-dark fs-12.5 lh-sm mb-1"><?= htmlspecialchars($drp['target_name']) ?></div>
+                                        <div class="d-flex flex-wrap align-items-center gap-2 fs-11 text-muted mb-2">
+                                            <?php if (!empty($drp['frequency'])): ?>
+                                                <span class="font-monospace text-primary fw-semibold"><?= htmlspecialchars($drp['frequency']) ?></span>
+                                            <?php endif; ?>
+                                            <?php if (!empty($drp['location'])): ?>
+                                                <span>&bull; <?= htmlspecialchars($drp['location']) ?></span>
+                                            <?php endif; ?>
+                                            <span class="badge bg-white text-dark border fs-10"><?= htmlspecialchars($drpTech['compliance_status'] ?? 'Sesuai ISR') ?></span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="btn btn-success btn-xs rounded-pill px-3 py-1 fw-bold flex-grow-1 text-center">
+                                                <i class="fa fa-clipboard-check me-1"></i> Cek Berkas &amp; Submit
+                                            </a>
+                                            <form action="" method="POST" class="d-inline" onsubmit="return confirm('Hapus draft ini secara permanen?');">
+                                                <input type="hidden" name="action" value="delete_draft_sfr">
+                                                <input type="hidden" name="report_id" value="<?= $drp['id'] ?>">
+                                                <button type="submit" class="btn btn-outline-danger btn-xs rounded-pill px-2.5 py-1" title="Hapus Draft">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <!-- DESKTOP TABLE (>= 768px) -->
+                            <div class="table-responsive d-none d-md-block">
                                 <table class="table table-hover align-middle mb-0">
                                     <thead class="fs-11 text-uppercase text-muted" style="background: #F8FAFC;">
                                         <tr>
