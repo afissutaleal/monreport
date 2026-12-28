@@ -3,9 +3,11 @@
 require_once __DIR__ . '/includes/auth.php';
 requireAuth();
 require_once __DIR__ . '/includes/modules/personal_calendar_helper.php';
+require_once __DIR__ . '/includes/modules/spt_gsheet_sync_helper.php';
 
 $pdo = getDbConnection();
 ensurePersonalCalendarTables($pdo);
+$sptSyncSettings = getSptSyncSettings($pdo);
 
 $loggedUser = currentUser();
 $loggedUid = (int)$loggedUser['id'];
@@ -1141,33 +1143,75 @@ require_once __DIR__ . '/includes/sidebar.php';
 </div>
 <?php endif; ?>
 
-<!-- Modal Update Data SPT (Upload CSV/XLSX) -->
+<!-- Modal Update Data SPT (Auto-Sync Google Sheets & Upload CSV/XLSX) -->
 <div class="modal fade" id="modalUpdateSptBulk" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <form action="schedules.php" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow-lg" style="border-radius:16px;">
-            <input type="hidden" name="action" value="bulk_import_spt">
-            <input type="hidden" name="return_to" value="kalender_pribadi.php?year=<?= (int)$selectedYear ?>&amp;uid=office">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
             <div class="modal-header border-bottom py-3 px-4">
-                <h6 class="modal-title fw-bold mb-0"><i class="fa fa-rotate text-primary me-2"></i>Update Data SPT (CSV / XLSX)</h6>
+                <h6 class="modal-title fw-bold mb-0"><i class="fa fa-rotate text-primary me-2"></i>Update Data SPT (Google Sheets Auto-Sync / File)</h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <div class="mb-3">
-                    <label class="form-label small fw-bold">Pilih File Data SPT (.csv atau .xlsx)</label>
-                    <input type="file" name="spt_file" class="form-control" accept=".csv,.xlsx" required>
-                    <div class="form-text mt-2">
-                        Baris dengan <strong>No. SPT</strong> yang sudah ada akan otomatis diperbarui, dan No. SPT baru akan ditambahkan ke Kalender Kegiatan.
+                <!-- 1. Google Sheets Auto-Sync -->
+                <div class="p-3 rounded-3 border bg-light mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="fw-bold fs-13 text-dark">
+                            <i class="fa-solid fa-table text-success me-1.5"></i>Sinkronisasi Otomatis Google Sheets
+                        </div>
+                        <span class="badge rounded-pill <?= ($sptSyncSettings['last_sync_status'] ?? '') === 'error' ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success' ?> fs-10.5 fw-semibold px-2.5 py-1" id="gsSyncStatusBadge">
+                            <?php if (!empty($sptSyncSettings['last_sync_at'])): ?>
+                                Terakhir sync: <?= htmlspecialchars(date('d/m/Y H:i', strtotime((string)$sptSyncSettings['last_sync_at']))) ?> (<?= (int)($sptSyncSettings['last_sync_count'] ?? 0) ?> SPT)
+                            <?php else: ?>
+                                Siap disinkronkan
+                            <?php endif; ?>
+                        </span>
                     </div>
+                    <div class="mb-2.5">
+                        <label class="form-label fs-12 fw-bold mb-1">Link Google Sheets SPT</label>
+                        <input type="url" id="gsSheetUrlInput" class="form-control form-control-sm" value="<?= htmlspecialchars((string)($sptSyncSettings['sheet_url'] ?? '')) ?>" placeholder="https://docs.google.com/spreadsheets/d/...">
+                        <div class="form-text fs-11">Pastikan akses Google Sheets disetel ke <strong>Siapa saja yang memiliki link dapat melihat</strong>.</div>
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-sm-5">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="gsAutoSyncCheck" <?= ((int)($sptSyncSettings['auto_sync_enabled'] ?? 1)) === 1 ? 'checked' : '' ?>>
+                                <label class="form-check-label fs-12 fw-semibold" for="gsAutoSyncCheck">Auto-Sync Berkala</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <?php $curInt = (int)($sptSyncSettings['sync_interval_minutes'] ?? 15); ?>
+                            <select id="gsIntervalSelect" class="form-select form-select-sm no-bootstrap-select">
+                                <option value="5" <?= $curInt === 5 ? 'selected' : '' ?>>Tiap 5 Menit</option>
+                                <option value="10" <?= $curInt === 10 ? 'selected' : '' ?>>Tiap 10 Menit</option>
+                                <option value="15" <?= $curInt === 15 ? 'selected' : '' ?>>Tiap 15 Menit</option>
+                                <option value="30" <?= $curInt === 30 ? 'selected' : '' ?>>Tiap 30 Menit</option>
+                                <option value="60" <?= $curInt === 60 ? 'selected' : '' ?>>Tiap 1 Jam</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 text-sm-end">
+                            <button type="button" id="btnGsSyncNow" class="btn btn-sm btn-success rounded-pill px-3 fw-bold w-100" onclick="syncSptGoogleSheetNow()">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i> Sinkronkan Sekarang
+                            </button>
+                        </div>
+                    </div>
+                    <div id="gsSyncFeedback" class="mt-2 fs-11.5 d-none"></div>
                 </div>
-                <div class="p-2.5 rounded-3 bg-light border small text-muted">
-                    <strong>Kolom yang didukung:</strong> No. SPT, Tgl Keluar SPT, Judul Kegiatan, Lokasi, Objek/Target, Tgl Mulai, Tgl Selesai, Status, Keterangan.
-                </div>
+
+                <!-- 2. Manual File Upload Fallback -->
+                <form action="schedules.php" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="bulk_import_spt">
+                    <input type="hidden" name="return_to" value="kalender_pribadi.php?year=<?= (int)$selectedYear ?>&amp;uid=office">
+                    <div class="fw-bold fs-12.5 text-muted mb-2"><i class="fa-solid fa-file-arrow-up me-1"></i>Atau Upload Manual File (.csv / .xlsx)</div>
+                    <div class="input-group input-group-sm">
+                        <input type="file" name="spt_file" class="form-control" accept=".csv,.xlsx" required>
+                        <button type="submit" class="btn btn-outline-primary fw-bold px-3"><i class="fa fa-cloud-upload me-1"></i> Upload</button>
+                    </div>
+                </form>
             </div>
-            <div class="modal-footer border-top py-2 px-4 d-flex justify-content-end gap-2">
-                <button type="button" class="btn btn-sm btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4 fw-bold"><i class="fa fa-cloud-upload me-1"></i> Proses &amp; Update</button>
+            <div class="modal-footer border-top py-2 px-4">
+                <button type="button" class="btn btn-sm btn-light rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 
@@ -1766,7 +1810,74 @@ function filterPersonalSpts() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', renderAll);
+function syncSptGoogleSheetNow() {
+    const btn = document.getElementById('btnGsSyncNow');
+    const fb = document.getElementById('gsSyncFeedback');
+    const url = (document.getElementById('gsSheetUrlInput')?.value || '').trim();
+    const enabled = document.getElementById('gsAutoSyncCheck')?.checked ? '1' : '0';
+    const interval = document.getElementById('gsIntervalSelect')?.value || '15';
+    if (!url) {
+        if (fb) {
+            fb.className = 'mt-2 fs-11.5 text-danger fw-semibold';
+            fb.textContent = 'Isi link Google Sheets terlebih dahulu.';
+        }
+        return;
+    }
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Menyinkronkan...';
+    }
+    if (fb) {
+        fb.className = 'mt-2 fs-11.5 text-muted';
+        fb.textContent = 'Mengunduh & memproses data terbaru dari Google Sheets...';
+    }
+    const body = new URLSearchParams({
+        action: 'sync_now',
+        sheet_url: url,
+        auto_sync_enabled: enabled,
+        sync_interval_minutes: interval
+    });
+    fetch('api/sync_spt_sheet.php', { method: 'POST', body })
+        .then(r => r.json())
+        .then(res => {
+            if (res && res.ok) {
+                window.location.href = `kalender_pribadi.php?year=${PK_YEAR}&uid=office&bulk_updated=${Number(res.upserted || 0)}`;
+            } else {
+                if (fb) {
+                    fb.className = 'mt-2 fs-11.5 text-danger fw-semibold';
+                    fb.textContent = (res && res.error) ? res.error : 'Gagal menyinkronkan Google Sheets.';
+                }
+            }
+        })
+        .catch(() => {
+            if (fb) {
+                fb.className = 'mt-2 fs-11.5 text-danger fw-semibold';
+                fb.textContent = 'Koneksi gagal saat menghubungi server sinkronisasi.';
+            }
+        })
+        .finally(() => {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-arrows-rotate me-1"></i> Sinkronkan Sekarang';
+            }
+        });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderAll();
+    // Auto-sync berkala di latar belakang (non-blocking)
+    setTimeout(() => {
+        fetch('api/sync_spt_sheet.php?action=auto')
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.ok && res.synced && Number(res.upserted || 0) > 0) {
+                    const badge = document.getElementById('gsSyncStatusBadge');
+                    if (badge) badge.textContent = `Baru disinkronkan (${res.upserted} SPT)`;
+                }
+            })
+            .catch(() => {});
+    }, 1200);
+});
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
