@@ -631,7 +631,10 @@ if (!function_exists('renderMwlLampiranHtml')) {
         ?>
         <div class="<?= $isPrint ? '' : 'sfr-sheet-wrap' ?>">
             <?php foreach ($chunks as $pIdx => $pageRows): ?>
-            <div class="sfr-sheet sfr-sheet-landscape mwl-laporan" style="padding: 2.54cm 2.01cm 2.01cm 1.8cm; color: #000000;">
+            <div class="sfr-sheet sfr-sheet-landscape sfr-sheet-rekap mwl-laporan" style="padding: 7mm 8mm; color: #000000;">
+                <div class="d-flex justify-content-between align-items-center mb-2 d-print-none">
+                    <span class="sfr-landscape-pill"><i class="fa-solid fa-panorama"></i> Format A4 Landscape</span>
+                </div>
                 <div style="text-align: center; font-weight: 700; font-size: 11pt; margin-bottom: 8pt;">
                     LAMPIRAN DATA STASIUN RADIO MICROWAVE LINK (<?= htmlspecialchars(strtoupper($ctx['site_label'])) ?>) — <?= htmlspecialchars(strtoupper($ctx['location'])) ?>
                     <?php if (count($chunks) > 1): ?>
@@ -641,17 +644,17 @@ if (!function_exists('renderMwlLampiranHtml')) {
                 <table class="mwl-station-tbl">
                     <thead>
                         <tr>
-                            <th style="width: 24px;">No</th>
-                            <th style="width: 110px;">No ISR</th>
-                            <th style="width: 120px;">Nama Pengguna</th>
-                            <th style="width: 90px;">Stasiun</th>
-                            <th style="width: 90px;">Stasiun Lawan</th>
-                            <th style="width: 68px;">Koordinat</th>
-                            <th style="width: 55px;">Freq (MHz)</th>
-                            <th style="width: 55px;">Pair (MHz)</th>
-                            <th style="width: 45px;">BW (kHz)</th>
-                            <th style="width: 95px;">Perangkat</th>
-                            <th style="width: 72px;">Status</th>
+                            <th style="width: 3%;">No</th>
+                            <th style="width: 13%;">No ISR</th>
+                            <th style="width: 14%;">Nama Pengguna</th>
+                            <th style="width: 11%;">Stasiun</th>
+                            <th style="width: 11%;">Stasiun Lawan</th>
+                            <th style="width: 10%;">Koordinat</th>
+                            <th style="width: 7%;">Freq (MHz)</th>
+                            <th style="width: 7%;">Pair (MHz)</th>
+                            <th style="width: 6%;">BW (kHz)</th>
+                            <th style="width: 10%;">Perangkat</th>
+                            <th style="width: 8%;">Status</th>
                         </tr>
                     </thead>
                     <tbody>
