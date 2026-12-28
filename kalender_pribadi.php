@@ -1606,7 +1606,7 @@ function renderCenterCalendar() {
         const leadPad = (first.getDay() + 6) % 7;
         const totalCells = Math.ceil((leadPad + lastDay.getDate()) / 7) * 7;
         const start = new Date(yr, mo, 1 - leadPad);
-        let html = `<div class="ncal-week-grid" style="border-bottom:1px solid #e2e8f0;">` +
+        let html = `<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #e2e8f0;flex:0 0 auto;">` +
             ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(w => `<div class="text-center py-1.5 fs-11 fw-bold text-muted">${w}</div>`).join('') +
             `</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:68px;align-content:start;">`;
         for (let i = 0; i < totalCells; i++) {
