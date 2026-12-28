@@ -724,7 +724,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                             <span class="badge bg-secondary text-white px-1.5 py-0.5" style="font-size: 8.5px;">Menunggu Pengesahan</span>
                                         <?php endif; ?>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Lembar arahan &amp; instruksi pimpinan resmi</span>
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
@@ -789,7 +788,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                             <span class="badge bg-warning text-dark px-1.5 py-0.5" style="font-size: 8.5px;">Menunggu Approval Katim</span>
                                         <?php endif; ?>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Penyampaian hasil pengukuran SFR kepada pimpinan</span>
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
@@ -850,7 +848,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 3: Buku Laporan Hasil Pelaksanaan (BAB I - III)</h6>
                                         <span class="badge bg-primary bg-opacity-15 text-primary px-1.5 py-0.5" style="font-size: 8.5px;">Buku Laporan Resmi</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Cover resmi, Daftar Isi, Pendahuluan, Pelaksanaan &amp; Penutup</span>
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5 flex-wrap">
@@ -980,7 +977,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 4: Formulir Teknis Pemancar &amp; Lampiran Spektrum</h6>
                                         <span class="badge bg-info bg-opacity-15 text-info px-1.5 py-0.5" style="font-size: 8.5px;">Data Input Lapangan</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Parameter teknis, spesifikasi &amp; verifikasi TTE 3 pihak</span>
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
@@ -1558,7 +1554,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 5: Berita Acara Pemeriksaan Stasiun Radio (BAP)</h6>
                                         <span class="badge bg-warning text-dark px-1.5 py-0.5" style="font-size: 8.5px;">BAP Resmi Stasiun</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Identitas stasiun, temuan &amp; tanda tangan para pihak</span>
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
@@ -1598,7 +1593,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 1: Berita Acara Pemeriksaan APT</h6>
                                         <span class="badge bg-primary text-white px-1.5 py-0.5" style="font-size: 8.5px;">Format Resmi Ditjen SDPPI</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Pemeriksaan alat &amp; perangkat telekomunikasi (Bersertifikat vs Non-Sertifikat)</span>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_periksa_apt')" style="font-size: 10.5px;">
@@ -1628,7 +1622,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 1: Surat Undangan Klarifikasi</h6>
                                         <span class="badge bg-info text-white px-1.5 py-0.5" style="font-size: 8.5px;">Resmi Panggilan</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Surat pemanggilan resmi klarifikasi PPNS Balmon</span>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-info btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('undangan')" style="font-size: 10.5px;">
@@ -1657,7 +1650,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 2: Surat Teguran Resmi (ttd Kabalmon)</h6>
                                         <span class="badge bg-danger text-white px-1.5 py-0.5" style="font-size: 8.5px;">TTE Kabalmon Sah</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Sanksi administratif resmi Ditjen SDPPI / Komdigi</span>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-danger btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('teguran')" style="font-size: 10.5px;">
@@ -1686,7 +1678,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 3: Berita Acara Penghentian</h6>
                                         <span class="badge bg-warning text-dark px-1.5 py-0.5" style="font-size: 8.5px;">Penghentian Operasional</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Penghentian pancaran / penggunaan perangkat oleh pelanggar</span>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-warning btn-xs rounded-pill px-2 py-0.5 text-dark" onclick="event.stopPropagation(); printSingleDoc('ba_henti')" style="font-size: 10.5px;">
@@ -1715,7 +1706,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 4: Berita Acara Penyegelan Perangkat</h6>
                                         <span class="badge bg-dark text-white px-1.5 py-0.5" style="font-size: 8.5px;">Tindakan Pengamanan</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Penyegelan barang bukti dan perangkat pemancar</span>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-dark btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_segel')" style="font-size: 10.5px;">
@@ -1744,7 +1734,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 5: BA Klarifikasi Kesanggupan Pemenuhan UU</h6>
                                         <span class="badge bg-primary text-white px-1.5 py-0.5" style="font-size: 8.5px;">Pakta Kesanggupan</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Pernyataan tidak mengulangi dan komitmen perizinan</span>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_sanggup')" style="font-size: 10.5px;">
@@ -1773,7 +1762,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 6: Berita Acara Serah Terima</h6>
                                         <span class="badge bg-success text-white px-1.5 py-0.5" style="font-size: 8.5px;">Penyerahan Perangkat</span>
                                     </div>
-                                    <span class="text-muted" style="font-size: 9.5px;">Serah terima titipan perangkat &amp; kuasa pemusnahan 30 hari</span>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-success btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_serah')" style="font-size: 10.5px;">
