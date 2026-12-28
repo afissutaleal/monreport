@@ -1632,15 +1632,30 @@ function formatSptNumberedLinesHtml(raw) {
 }
 
 function formatSptTitleHtml(raw, subRows) {
+    const dedupBlocks = (arr) => {
+        const seen = new Set();
+        const out = [];
+        arr.forEach(item => {
+            const t = String(item || '').trim();
+            if (!t) return;
+            const key = t.toLowerCase().replace(/\s+/g, ' ');
+            if (!seen.has(key)) {
+                seen.add(key);
+                out.push(t);
+            }
+        });
+        return out;
+    };
     if (Array.isArray(subRows) && subRows.length > 1) {
-        return subRows.map((sr, idx) => {
+        const uniq = dedupBlocks(subRows.map(sr => sr.uraian || '-'));
+        return uniq.map((u, idx) => {
             const sep = idx > 0 ? 'border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 6px;' : '';
-            return `<div style="${sep}">${formatSptNumberedLinesHtml(sr.uraian || '-')}</div>`;
+            return `<div style="${sep}">${formatSptNumberedLinesHtml(u)}</div>`;
         }).join('');
     }
     const txt = String(raw || '').trim();
     if (!txt) return '-';
-    const blocks = txt.split(/\s*\+\s*/).map(b => b.trim()).filter(Boolean);
+    const blocks = dedupBlocks(txt.split(/\s*\+\s*/));
     if (blocks.length > 1) {
         return blocks.map((blk, idx) => {
             const sep = idx > 0 ? 'border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 6px;' : '';
