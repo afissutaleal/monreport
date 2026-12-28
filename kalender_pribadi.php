@@ -1633,11 +1633,11 @@ function renderSelectedDatePanel() {
     } else {
         info.spts.forEach(s => {
             html += `<div class="p-2 rounded-2 border mb-1.5" style="border-left: 3px solid ${escHtml(s.color)} !important; background:#f8fafc;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <span class="font-monospace fw-bold fs-10.5 text-primary">${escHtml(s.spt_number)}</span>
-                    <span class="badge bg-primary bg-opacity-10 text-primary fs-9.5">${escHtml(s.role)}</span>
+                <div class="font-monospace fw-bold fs-10.5 text-primary text-break">${escHtml(s.spt_number)}</div>
+                <div class="mt-1">
+                    <span class="badge bg-primary bg-opacity-10 text-primary fs-9.5 text-wrap text-start" style="white-space: normal;">${escHtml(s.role)}</span>
                 </div>
-                <div class="fw-semibold fs-11.5 text-dark mt-0.5">${escHtml(s.title)}</div>
+                <div class="fw-semibold fs-11.5 text-dark mt-1">${escHtml(s.title)}</div>
                 <div class="fs-10.5 text-muted"><i class="fa-solid fa-location-dot me-1"></i>${escHtml(s.location || '-')}</div>
             </div>`;
         });
