@@ -528,40 +528,15 @@ if (isset($pdo) && $pdo instanceof PDO) {
     </div>
 </div>
 
-<!-- FLOATING QUICK MENU (KHUSUS HP <= 767px: Logo MonReport -> Pembaruan Aplikasi & Pilih Tema) -->
+<!-- FLOATING QUICK CHAT BUTTON (KHUSUS HP <= 767px) -->
 <div class="mr-mobile-fab-wrap" id="mrMobileHubFab">
-    <div class="mr-mobile-fab-menu" id="mrMobileFabMenu" aria-hidden="true">
-        <div class="mr-fab-section-label">Menu Cepat</div>
-        <button type="button" class="mr-fab-item" data-bs-toggle="modal" data-bs-target="#modalAppUpdates" onclick="mrToggleHubFab(false)">
-            <i class="fa-solid fa-rocket text-primary"></i>
-            <span>Pembaruan Aplikasi</span>
-        </button>
-        <div class="mr-fab-divider"></div>
-        <button type="button" class="mr-fab-item" data-bs-toggle="modal" data-bs-target="#modalThemePicker" onclick="mrToggleHubFab(false)">
-            <i class="fa-solid fa-palette text-info"></i>
-            <span>Pilih Tema</span>
-        </button>
-    </div>
-    <button type="button" class="mr-mobile-fab-btn" onclick="mrToggleHubFab()" aria-label="Menu MonReport" title="Pembaruan Aplikasi & Pilih Tema">
-        <img src="assets/images/logo-monreport-icon.png" alt="MonReport">
+    <button type="button" class="mr-mobile-fab-btn position-relative" data-bs-toggle="offcanvas" data-bs-target="#offcanvasChat" aria-controls="offcanvasChat" aria-label="Chat Tim" title="Chat Tim">
+        <i class="fa-solid fa-comment-dots text-white" style="font-size: 20px;"></i>
+        <?php if (!empty($unreadCount) && (int)$unreadCount > 0): ?>
+            <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle" style="font-size: 9px; padding: 2px 5px;"><?= (int)$unreadCount ?></span>
+        <?php endif; ?>
     </button>
 </div>
-<script>
-function mrToggleHubFab(forceState) {
-    var wrap = document.getElementById('mrMobileHubFab');
-    var menu = document.getElementById('mrMobileFabMenu');
-    if (!wrap || !menu) return;
-    var isOpen = (typeof forceState === 'boolean') ? forceState : !wrap.classList.contains('is-open');
-    wrap.classList.toggle('is-open', isOpen);
-    menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-}
-document.addEventListener('click', function(e) {
-    var wrap = document.getElementById('mrMobileHubFab');
-    if (wrap && wrap.classList.contains('is-open') && !wrap.contains(e.target)) {
-        mrToggleHubFab(false);
-    }
-});
-</script>
 
 <!-- MODAL EDIT REALISASI ANGGARAN -->
 <div class="modal fade" id="modalEditAnggaran" tabindex="-1" aria-hidden="true">

@@ -1027,10 +1027,11 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid var(--mr-border, rgba(15, 23, 42, 0.12));
+            border: none;
             border-radius: 50%;
-            background: var(--mr-surface, #ffffff);
-            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+            background: var(--mr-accent, #0070E0);
+            color: #ffffff;
+            box-shadow: 0 8px 22px rgba(0, 112, 224, 0.35);
             cursor: pointer;
             transition: transform 0.16s ease, box-shadow 0.16s ease;
         }

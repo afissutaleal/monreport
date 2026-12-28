@@ -70,16 +70,8 @@ try {
                         </a>
                     </li>
 
-                    <!-- Pembaruan Aplikasi (Changelog / Release Notes) -->
+                    <!-- Pilih Tema Tampilan (Popup Multi-Tema - Desktop) -->
                     <li class="nav-item d-none d-lg-flex align-items-center">
-                        <button type="button" class="mr-icon-btn position-relative" id="btnAppUpdates" data-bs-toggle="modal" data-bs-target="#modalAppUpdates" title="Pembaruan Aplikasi" aria-label="Pembaruan Aplikasi">
-                            <i class="fa-solid fa-rocket fs-14"></i>
-                            <span class="mr-update-dot" id="mrAppUpdateDot"></span>
-                        </button>
-                    </li>
-
-                    <!-- Pilih Tema Tampilan (Popup Multi-Tema) -->
-                    <li class="nav-item d-flex align-items-center">
                         <button type="button" class="mr-icon-btn dz-theme-mode <?= ($currentThemeMode === 'dark') ? 'active' : '' ?>" id="themeToggleBtn" data-bs-toggle="modal" data-bs-target="#modalThemePicker" title="Pilih Tema Tampilan" aria-label="Pilih Tema Tampilan">
                             <i class="fa-solid fa-palette fs-14"></i>
                         </button>
@@ -117,6 +109,7 @@ try {
                             <div class="p-2">
                                 <a href="profile.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-user me-2 text-primary"></i> Profil Saya</a>
                                 <a href="kalender_pribadi.php" class="dropdown-item rounded-3 py-2 fs-12"><i class="fa-solid fa-calendar-check me-2 text-warning"></i> Kalender Pribadi &amp; To-Do</a>
+                                <button type="button" class="dropdown-item rounded-3 py-2 fs-12 d-lg-none" data-bs-toggle="modal" data-bs-target="#modalThemePicker"><i class="fa-solid fa-palette me-2 text-info"></i> Pilih Tema</button>
                                 <hr class="dropdown-divider my-1">
                                 <a href="logout.php" class="dropdown-item rounded-3 py-2 fs-12 text-danger fw-bold"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a>
                             </div>

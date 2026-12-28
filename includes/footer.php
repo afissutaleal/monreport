@@ -12,63 +12,6 @@
     <!-- Main wrapper end -->
 
     <!-- ============================================================ -->
-    <!-- POPUP MODAL: PEMBARUAN APLIKASI (CHANGELOG / WHAT'S NEW)     -->
-    <!-- ============================================================ -->
-    <div class="modal fade mr-theme-modal" id="modalAppUpdates" tabindex="-1" aria-labelledby="modalAppUpdatesTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header border-bottom px-4 py-3">
-                    <div class="d-flex align-items-center gap-2.5">
-                        <div class="mr-changelog-ico bg-primary-subtle text-primary">
-                            <i class="fa-solid fa-rocket"></i>
-                        </div>
-                        <div>
-                            <h5 class="modal-title fw-bold mb-0 fs-15" id="modalAppUpdatesTitle">Pembaruan Aplikasi</h5>
-                            <div class="fs-11 text-muted">MonReport Balmon Kelas I Samarinda &bull; <span class="badge bg-primary-subtle text-primary rounded-pill fs-10 fw-bold">v2.6 · Des 2026</span></div>
-                        </div>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body p-4 d-flex flex-column gap-2.5">
-                    <div class="mr-changelog-item">
-                        <div class="mr-changelog-ico bg-info-subtle text-info">
-                            <i class="fa-solid fa-calendar-check"></i>
-                        </div>
-                        <div>
-                            <div class="fw-bold fs-12.5">Filter Pilih Bulan &amp; Auto-Rekap PK SFR</div>
-                            <div class="fs-11.5 text-muted">5 kartu capaian PK Monitoring SFR kini tersinkron langsung dengan rekap bulanan (Jan&ndash;Nov 2026), perpindahan bulan instan tanpa reload halaman, serta rekap otomatis setiap awal bulan saat unggah berkas ROL.</div>
-                        </div>
-                    </div>
-                    <div class="mr-changelog-item">
-                        <div class="mr-changelog-ico bg-success-subtle text-success">
-                            <i class="fa-solid fa-map-location-dot"></i>
-                        </div>
-                        <div>
-                            <div class="fw-bold fs-12.5">Peta GIS SIMS &amp; Switcher Satelit Gaya Google Maps</div>
-                            <div class="fs-11.5 text-muted">Tampilan toolbar Peta Sebaran Monitoring SFR UPT lebih ringkas, kontrol Satelit/Peta kini berupa thumbnail di pojok kiri bawah peta, serta peta GIS difokuskan ke Database SIMS dan Monitoring 15 Pita.</div>
-                        </div>
-                    </div>
-                    <div class="mr-changelog-item">
-                        <div class="mr-changelog-ico bg-warning-subtle text-warning">
-                            <i class="fa-solid fa-palette"></i>
-                        </div>
-                        <div>
-                            <div class="fw-bold fs-12.5">Multi-Tema Tampilan Aplikasi (8 Pilihan Tema)</div>
-                            <div class="fs-11.5 text-muted">Kini tersedia 4 tema terang (Nordic Blue, Emerald Fresh, Warm Paper, Royal Violet) dan 4 tema gelap (Obsidian Dark, Midnight Ocean, Forest Night, Rose Graphite) melalui popup pemilih tema.</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer border-top px-4 py-2.5 d-flex justify-content-between align-items-center">
-                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="window.location.reload(true)">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i> Muat Ulang Aplikasi
-                    </button>
-                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Tutup</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================================ -->
     <!-- POPUP MODAL: PILIH TEMA TAMPILAN (8 PRESET TERANG & GELAP)   -->
     <!-- ============================================================ -->
     <div class="modal fade mr-theme-modal" id="modalThemePicker" tabindex="-1" aria-labelledby="modalThemePickerTitle" aria-hidden="true">
@@ -411,21 +354,6 @@
     document.addEventListener('DOMContentLoaded', function() {
         const curPreset = document.body.getAttribute('data-theme-preset') || 'nordic-light';
         window.syncThemePickerUi(curPreset);
-
-        // App Updates dot indicator (cleared once user views v2.6 changelog)
-        const updDot = document.getElementById('mrAppUpdateDot');
-        const updModal = document.getElementById('modalAppUpdates');
-        try {
-            if (updDot && localStorage.getItem('monreport_seen_ver') === 'v2.6') {
-                updDot.classList.add('d-none');
-            }
-        } catch (e) {}
-        if (updModal) {
-            updModal.addEventListener('shown.bs.modal', function() {
-                try { localStorage.setItem('monreport_seen_ver', 'v2.6'); } catch (e) {}
-                if (updDot) updDot.classList.add('d-none');
-            });
-        }
     });
 
     document.addEventListener('DOMContentLoaded', function() {
