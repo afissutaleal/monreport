@@ -460,8 +460,21 @@ require_once __DIR__ . '/includes/sidebar.php';
                         Belum ada rekap bulan <strong><?= htmlspecialchars($akumMonthName) ?></strong>. Unggah data ROL untuk rekap otomatis.
                     <?php elseif (empty($akumCities)): ?>
                         Belum ada Kab/Kota memenuhi target PK pada <strong><?= htmlspecialchars($akumMonthName) ?> <?= (int)$selectedYear ?></strong>.
-                    <?php else: ?>
-                        <?= htmlspecialchars(implode(', ', $akumCities)) ?>.
+                    <?php else:
+                        $mobCities = array_map(static function ($c) {
+                            $s = trim(str_ireplace(['Kabupaten ', 'Kab. ', 'Kota '], '', (string)$c));
+                            $abbr = [
+                                'Kutai Kartanegara' => 'Kukar',
+                                'Kutai Barat' => 'Kubar',
+                                'Kutai Timur' => 'Kutim',
+                                'Penajam Paser Utara' => 'PPU',
+                                'Mahakam Ulu' => 'Mahulu',
+                            ];
+                            return $abbr[$s] ?? $s;
+                        }, $akumCities);
+                    ?>
+                        <span class="d-none d-md-inline"><?= htmlspecialchars(implode(', ', $akumCities)) ?>.</span>
+                        <span class="d-md-none"><?= htmlspecialchars(implode(', ', $mobCities)) ?>.</span>
                     <?php endif; ?>
                 </div>
             </div>
