@@ -715,16 +715,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-stamp" style="font-size: 11px;"></i>
                                 </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 1: Lembar Disposisi Kepala Balai (Kabalmon)</h6>
-                                        <?php if ($ndKabalmonData): ?>
-                                            <span class="badge bg-success text-white px-1.5 py-0.5" style="font-size: 8.5px;"><i class="fa fa-check me-0.5"></i> Disahkan</span>
-                                        <?php else: ?>
-                                            <span class="badge bg-secondary text-white px-1.5 py-0.5" style="font-size: 8.5px;">Menunggu Pengesahan</span>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
                                 <button type="button" class="btn btn-outline-danger btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('disposisi')" style="font-size: 10.5px;">
@@ -779,16 +769,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-file-contract" style="font-size: 11px;"></i>
                                 </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 2: Nota Dinas Ketua Tim Kerja (Katim)</h6>
-                                        <?php if ($ndKatimData): ?>
-                                            <span class="badge bg-success text-white px-1.5 py-0.5" style="font-size: 8.5px;"><i class="fa fa-check me-0.5"></i> TTE Sah</span>
-                                        <?php else: ?>
-                                            <span class="badge bg-warning text-dark px-1.5 py-0.5" style="font-size: 8.5px;">Menunggu Approval Katim</span>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
                                 <?php if ($isTvd || $isMwl || $isUnivMon): ?>
@@ -842,12 +822,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 </span>
                                 <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-book" style="font-size: 11px;"></i>
-                                </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 3: Buku Laporan Hasil Pelaksanaan (BAB I - III)</h6>
-                                        <span class="badge bg-primary bg-opacity-15 text-primary px-1.5 py-0.5" style="font-size: 8.5px;">Buku Laporan Resmi</span>
-                                    </div>
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5 flex-wrap">
@@ -971,12 +945,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 </span>
                                 <div class="rounded-circle bg-info bg-opacity-10 text-info d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-table-list" style="font-size: 11px;"></i>
-                                </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 4: Formulir Teknis Pemancar &amp; Lampiran Spektrum</h6>
-                                        <span class="badge bg-info bg-opacity-15 text-info px-1.5 py-0.5" style="font-size: 8.5px;">Data Input Lapangan</span>
-                                    </div>
                                 </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
@@ -1549,12 +1517,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <div class="rounded-circle bg-warning bg-opacity-15 text-dark d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-clipboard-check" style="font-size: 11px;"></i>
                                 </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 5: Berita Acara Pemeriksaan Stasiun Radio (BAP)</h6>
-                                        <span class="badge bg-warning text-dark px-1.5 py-0.5" style="font-size: 8.5px;">BAP Resmi Stasiun</span>
-                                    </div>
-                                </div>
                             </div>
                             <div class="d-flex align-items-center gap-1.5">
                                 <?php if ($isTvd || $isMwl): ?>
@@ -1588,12 +1550,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <div class="rounded-circle bg-primary bg-opacity-15 text-primary d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-clipboard-check" style="font-size: 11px;"></i>
                                 </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 1: Berita Acara Pemeriksaan APT</h6>
-                                        <span class="badge bg-primary text-white px-1.5 py-0.5" style="font-size: 8.5px;">Format Resmi Ditjen SDPPI</span>
-                                    </div>
-                                </div>
                             </div>
                             <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_periksa_apt')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
@@ -1617,12 +1573,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <div class="rounded-circle bg-info bg-opacity-15 text-info d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-envelope" style="font-size: 11px;"></i>
                                 </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 1: Surat Undangan Klarifikasi</h6>
-                                        <span class="badge bg-info text-white px-1.5 py-0.5" style="font-size: 8.5px;">Resmi Panggilan</span>
-                                    </div>
-                                </div>
                             </div>
                             <button type="button" class="btn btn-outline-info btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('undangan')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
@@ -1644,12 +1594,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
                                 <div class="rounded-circle bg-danger bg-opacity-15 text-danger d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-file-contract" style="font-size: 11px;"></i>
-                                </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 2: Surat Teguran Resmi (ttd Kabalmon)</h6>
-                                        <span class="badge bg-danger text-white px-1.5 py-0.5" style="font-size: 8.5px;">TTE Kabalmon Sah</span>
-                                    </div>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-danger btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('teguran')" style="font-size: 10.5px;">
@@ -1673,12 +1617,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <div class="rounded-circle bg-warning bg-opacity-15 text-dark d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-ban" style="font-size: 11px;"></i>
                                 </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 3: Berita Acara Penghentian</h6>
-                                        <span class="badge bg-warning text-dark px-1.5 py-0.5" style="font-size: 8.5px;">Penghentian Operasional</span>
-                                    </div>
-                                </div>
                             </div>
                             <button type="button" class="btn btn-outline-warning btn-xs rounded-pill px-2 py-0.5 text-dark" onclick="event.stopPropagation(); printSingleDoc('ba_henti')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
@@ -1700,12 +1638,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
                                 <div class="rounded-circle bg-dark bg-opacity-10 text-dark d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-lock" style="font-size: 11px;"></i>
-                                </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 4: Berita Acara Penyegelan Perangkat</h6>
-                                        <span class="badge bg-dark text-white px-1.5 py-0.5" style="font-size: 8.5px;">Tindakan Pengamanan</span>
-                                    </div>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-dark btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_segel')" style="font-size: 10.5px;">
@@ -1729,12 +1661,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-file-signature" style="font-size: 11px;"></i>
                                 </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 5: BA Klarifikasi Kesanggupan Pemenuhan UU</h6>
-                                        <span class="badge bg-primary text-white px-1.5 py-0.5" style="font-size: 8.5px;">Pakta Kesanggupan</span>
-                                    </div>
-                                </div>
                             </div>
                             <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_sanggup')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
@@ -1756,12 +1682,6 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
                                 <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
                                     <i class="fa fa-handshake" style="font-size: 11px;"></i>
-                                </div>
-                                <div>
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <h6 class="fw-bold mb-0 text-dark" style="font-size: 11.5px;">Dokumen 6: Berita Acara Serah Terima</h6>
-                                        <span class="badge bg-success text-white px-1.5 py-0.5" style="font-size: 8.5px;">Penyerahan Perangkat</span>
-                                    </div>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-success btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_serah')" style="font-size: 10.5px;">
