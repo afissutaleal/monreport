@@ -516,10 +516,13 @@ body[data-theme-version="dark"] .mws-map-legend {
 }
 .mws-pg-btn:disabled { opacity: .45; cursor: not-allowed; }
 
-.mws-btn-accent {
-    background: var(--mws-accent);
+.mws-btn-accent,
+.mws-btn-accent:focus,
+.mws-btn-accent:active {
+    background: var(--mws-accent, #10B981) !important;
+    background-color: var(--mws-accent, #10B981) !important;
     color: #fff !important;
-    border: none;
+    border: none !important;
     box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
 }
 .mws-btn-accent:hover { filter: brightness(1.07); color: #fff !important; }
