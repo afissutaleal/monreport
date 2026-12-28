@@ -219,8 +219,18 @@ function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $
             $curIdx = count($entries) - 1;
         } elseif ($sptNo === '' && $curIdx >= 0 && isset($colMap['leader'])) {
             $extraPerson = trim((string)($r[$colMap['leader']] ?? ''));
+            $rowStart = isset($colMap['start_date']) ? $normDate((string)($r[$colMap['start_date']] ?? '')) : null;
+            $rowEnd = isset($colMap['end_date']) ? $normDate((string)($r[$colMap['end_date']] ?? '')) : null;
+            if ($rowStart !== null && ($entries[$curIdx]['start_date'] === null || $rowStart < $entries[$curIdx]['start_date'])) {
+                $entries[$curIdx]['start_date'] = $rowStart;
+            }
+            if ($rowEnd !== null && ($entries[$curIdx]['end_date'] === null || $rowEnd > $entries[$curIdx]['end_date'])) {
+                $entries[$curIdx]['end_date'] = $rowEnd;
+            } elseif ($rowStart !== null && ($entries[$curIdx]['end_date'] === null || $rowStart > $entries[$curIdx]['end_date'])) {
+                $entries[$curIdx]['end_date'] = $rowStart;
+            }
             if ($ttl !== '') {
-                // Sub-tim baru di dalam SPT yang sama (misal Monitoring Rutin: Transportable / HF / Bergerak)
+                // Sub-tim baru di dalam SPT yang sama (misal Monitoring Rutin: Transportable / HF / Bergerak / Posko)
                 if (sptIsAllowedMonitoringActivity($ttl)) {
                     $entries[$curIdx]['teams'][] = [
                         'task'    => $ttl,
