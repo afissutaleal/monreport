@@ -580,20 +580,21 @@ if (isset($pdo) && $pdo instanceof PDO) {
     <!-- BAGIAN 1: PETA GIS INTERAKTIF (FULL WIDTH)                   -->
     <!-- ============================================================ -->
     <div class="card border-0 shadow-sm rounded-3 mb-4">
-        <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div>
+        <div class="card-header border-0 pb-2 d-flex justify-content-between align-items-center flex-nowrap flex-md-wrap gap-2">
+            <div class="min-w-0">
                 <h5 class="fw-bold mb-0 fs-15 text-dark" id="sfrMapCardTitle">
-                    <i class="fa-solid fa-satellite text-primary me-2"></i>
-                    <span id="sfrMapTitleText">Peta Database SIMS — Sebaran Stasiun ISR Kalimantan Timur</span>
+                    <i class="fa-solid fa-satellite text-primary me-1 me-md-2"></i>
+                    <span id="sfrMapTitleText" class="d-none d-md-inline">Peta Database SIMS — Sebaran Stasiun ISR Kalimantan Timur</span>
+                    <span class="d-md-none">Peta Sebaran ISR Kalimantan Timur</span>
                 </h5>
             </div>
-            <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="d-flex flex-shrink-0 align-items-center gap-2">
                 <span class="text-muted fs-11 d-none d-md-inline" title="<?= htmlspecialchars($simsFilename) ?>">
                     <i class="fa-solid fa-server text-primary me-1"></i>
                     SIMS: <strong class="font-monospace"><?= htmlspecialchars($simsTglQuery ?: $simsImported) ?></strong>
                 </span>
-                <button type="button" class="btn btn-xs btn-primary rounded-pill px-3 py-1 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalUploadSims">
-                    <i class="fa-solid fa-cloud-arrow-up me-1"></i> Update Database SIMS
+                <button type="button" class="btn btn-xs btn-primary rounded-pill px-2.5 px-md-3 py-1 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalUploadSims" title="Update Database SIMS" aria-label="Update Database SIMS">
+                    <i class="fa-solid fa-cloud-arrow-up me-md-1"></i><span class="d-none d-md-inline">Update Database SIMS</span>
                 </button>
             </div>
         </div>
@@ -618,13 +619,13 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 <!-- Filter khusus Mode 1: Database SIMS -->
                 <div id="sfrFilterGroupSims" class="sfr-gis-fgroup d-flex">
                     <select id="sfrSimsStatusSel" class="form-select form-select-sm no-bootstrap-select sfr-select" style="width: 165px;" onchange="loadSfrGisMap(false)">
-                        <option value="all">Semua Status SIMS</option>
+                        <option value="all">Status</option>
                         <option value="granted">Granted (Aktif)</option>
                         <option value="mod">Under Modification</option>
                         <option value="canceled">Prelim. Canceled</option>
                     </select>
                     <select id="sfrSimsServiceSel" class="form-select form-select-sm no-bootstrap-select sfr-select" style="width: 205px;" onchange="loadSfrGisMap(false)">
-                        <option value="">Semua Dinas (Service)</option>
+                        <option value="">Dinas</option>
                         <?php foreach ($simsServices as $srv): ?>
                             <option value="<?= htmlspecialchars($srv['service']) ?>">
                                 <?= htmlspecialchars($srv['service']) ?> (<?= number_format((int)$srv['cnt']) ?>)
@@ -656,7 +657,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
 
                 <!-- Filter Bersama: Kab/Kota & Cari Cepat -->
                 <select id="sfrMapCitySel" class="form-select form-select-sm no-bootstrap-select sfr-select" style="width: 185px;" onchange="loadSfrGisMap(true)">
-                    <option value="">Semua 10 Kab/Kota</option>
+                    <option value="">Kab/Kota</option>
                     <?php foreach ($all10Cities as $ct): ?>
                         <option value="<?= htmlspecialchars($ct) ?>"><?= htmlspecialchars($ct) ?></option>
                     <?php endforeach; ?>
@@ -664,7 +665,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
 
                 <div class="input-group input-group-sm sfr-search-group" style="flex: 1 1 180px; min-width: 160px;">
                     <span class="input-group-text"><i class="fa-solid fa-magnifying-glass fs-11"></i></span>
-                    <input type="text" id="sfrMapSearchInput" class="form-control" placeholder="Cari klien / stasiun / freq..." oninput="onSfrMapSearchInput()">
+                    <input type="text" id="sfrMapSearchInput" class="form-control" placeholder="Cari..." oninput="onSfrMapSearchInput()">
                 </div>
             </div>
 
