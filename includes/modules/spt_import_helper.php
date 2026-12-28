@@ -13,8 +13,34 @@ function sptIsAllowedMonitoringActivity(string $title): bool {
     return (bool)preg_match('/(bergerak|transportable|monitoring\s+hf|\bhf\b|15\s*pita|pemantauan\s+spektrum|inspeksi|penertiban|tibnas|gangguan|radio\s+fm|fm\s+siaran|tv\s+digital|dvb|pengukuran\s+tv|kualitas\s+layanan|\bqos\b|monitoring\s+apt|pendataan\s+apt|mon\s+apt|penertiban\s+apt|\bapt\b|microwavelink|validasi\s+data\s+isr)/i', $t);
 }
 
+function ensureSptFileUrlColumn(PDO $pdo): void {
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try {
+        $isMysql = function_exists('dbIsMysql') ? dbIsMysql() : ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql');
+        if ($isMysql) {
+            $cols = $pdo->query("SHOW COLUMNS FROM monitoring_schedules LIKE 'spt_file_url'")->fetchAll();
+            if (empty($cols)) {
+                $pdo->exec("ALTER TABLE monitoring_schedules ADD COLUMN spt_file_url TEXT NULL");
+            }
+        } else {
+            $cols = $pdo->query("PRAGMA table_info(monitoring_schedules)")->fetchAll(PDO::FETCH_ASSOC);
+            $has = false;
+            foreach ($cols as $c) {
+                if (($c['name'] ?? '') === 'spt_file_url') { $has = true; break; }
+            }
+            if (!$has) {
+                $pdo->exec("ALTER TABLE monitoring_schedules ADD COLUMN spt_file_url TEXT");
+            }
+        }
+    } catch (Throwable $e) {}
+}
+
 function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $fallbackLeaderId): int {
+    ensureSptFileUrlColumn($pdo);
     $rawRows = [];
+    $rawLinks = [];
     if ($ext === 'xlsx') {
         if (!class_exists('ZipArchive')) {
             throw new RuntimeException('Ekstensi PHP ZipArchive tidak tersedia.');
@@ -42,33 +68,71 @@ function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $
         }
         natsort($sheetNames);
         $allSheetsRows = [];
+        $allSheetsLinks = [];
         foreach ($sheetNames as $sn) {
             $sheetXml = $zip->getFromName($sn);
             if ($sheetXml === false || !($xml = @simplexml_load_string($sheetXml))) continue;
+
+            // Parse cell hyperlinks from worksheet & rels
+            $cellRefLinks = [];
+            $relsName = str_replace('worksheets/', 'worksheets/_rels/', $sn) . '.rels';
+            $relsXml = $zip->getFromName($relsName);
+            $relMap = [];
+            if ($relsXml !== false && ($rx = @simplexml_load_string($relsXml))) {
+                foreach ($rx->Relationship as $rel) {
+                    $relMap[(string)$rel['Id']] = (string)$rel['Target'];
+                }
+            }
+            $ns = $xml->getNamespaces(true);
+            $rNs = $ns['r'] ?? 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+            if (isset($xml->hyperlinks->hyperlink)) {
+                foreach ($xml->hyperlinks->hyperlink as $hl) {
+                    $rid = (string)$hl->attributes($rNs)['id'];
+                    $ref = (string)$hl['ref'];
+                    if ($rid !== '' && isset($relMap[$rid]) && preg_match('/^https?:\/\//i', $relMap[$rid])) {
+                        $cellRefLinks[$ref] = $relMap[$rid];
+                    }
+                }
+            }
+
             $sRows = [];
+            $sLinks = [];
             foreach ($xml->sheetData->row as $row) {
                 $arr = [];
+                $rowLinkMap = [];
                 foreach ($row->c as $c) {
-                    $colLetters = preg_replace('/\d+/', '', (string)$c['r']);
+                    $ref = (string)$c['r'];
+                    $colLetters = preg_replace('/\d+/', '', $ref);
                     $idx = 0;
                     for ($i = 0; $i < strlen($colLetters); $i++) $idx = $idx * 26 + (ord($colLetters[$i]) - 64);
                     $idx--;
                     while (count($arr) < $idx) $arr[] = '';
                     $t = (string)$c['t'];
                     $arr[$idx] = trim($t === 's' ? ($ss[(int)$c->v] ?? '') : ($t === 'inlineStr' ? (string)$c->is->t : (string)($c->v ?? '')));
+                    if ($ref !== '' && isset($cellRefLinks[$ref])) {
+                        $rowLinkMap[$idx] = $cellRefLinks[$ref];
+                    }
                 }
-                if (implode('', $arr) !== '') $sRows[] = $arr;
+                if (implode('', $arr) !== '') {
+                    $sRows[] = $arr;
+                    $sLinks[] = $rowLinkMap;
+                }
             }
-            if (!empty($sRows)) $allSheetsRows[] = $sRows;
+            if (!empty($sRows)) {
+                $allSheetsRows[] = $sRows;
+                $allSheetsLinks[] = $sLinks;
+            }
         }
         $zip->close();
 
         $rawRows = $allSheetsRows[0] ?? [];
-        foreach ($allSheetsRows as $sRows) {
+        $rawLinks = $allSheetsLinks[0] ?? [];
+        foreach ($allSheetsRows as $sIdx => $sRows) {
             foreach (array_slice($sRows, 0, 20) as $sr) {
                 $j = strtolower(implode(' ', $sr));
                 if (strpos($j, 'spt') !== false && (strpos($j, 'dalam rangka') !== false || strpos($j, 'judul') !== false || strpos($j, 'kegiatan') !== false || strpos($j, 'uraian') !== false || strpos($j, 'perihal') !== false || strpos($j, 'tugas') !== false)) {
                     $rawRows = $sRows;
+                    $rawLinks = $allSheetsLinks[$sIdx] ?? [];
                     break 2;
                 }
             }
@@ -195,8 +259,14 @@ function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $
             }
             $leaderName = isset($colMap['leader']) ? trim((string)($r[$colMap['leader']] ?? '')) : '';
             $membersInit = isset($colMap['member_names']) ? trim((string)($r[$colMap['member_names']] ?? '')) : '';
+            $rowLinks = $rawLinks[$ri] ?? [];
+            $sptFileUrl = trim((string)($rowLinks[$colMap['spt_number']] ?? ''));
+            if ($sptFileUrl === '' && !empty($rowLinks)) {
+                $sptFileUrl = trim((string)reset($rowLinks));
+            }
             $entries[] = [
                 'spt_number'    => $sptNo,
+                'spt_file_url'  => $sptFileUrl,
                 'spt_date'      => isset($colMap['spt_date']) ? $normDate((string)($r[$colMap['spt_date']] ?? '')) : null,
                 'title'         => $ttl,
                 'location'      => isset($colMap['location']) ? trim((string)($r[$colMap['location']] ?? '')) : '',
@@ -264,13 +334,14 @@ function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $
             end_date = COALESCE(?, end_date),
             leader_id = ?,
             status = ?,
-            notes = COALESCE(NULLIF(?, ''), notes)
+            notes = COALESCE(NULLIF(?, ''), notes),
+            spt_file_url = COALESCE(NULLIF(?, ''), spt_file_url)
         WHERE id = ?
     ");
     $insStmt = $pdo->prepare("
         INSERT INTO monitoring_schedules
-        (spt_number, spt_date, title, category_id, category_ids, location, target_object, member_names, start_date, end_date, leader_id, status, notes)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (spt_number, spt_date, title, category_id, category_ids, location, target_object, member_names, start_date, end_date, leader_id, status, notes, spt_file_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ");
 
     $pdo->beginTransaction();
@@ -330,10 +401,11 @@ function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $
 
             $selChk->execute([$e['spt_number']]);
             $existId = $selChk->fetchColumn();
+            $sptFileUrl = trim((string)($e['spt_file_url'] ?? ''));
             if ($existId) {
-                $updStmt->execute([$e['spt_date'], $e['title'], $catId, $catIdsJson, $loc, $tgt, $membersStr, $sd, $ed, $leaderId, $st, $notes, (int)$existId]);
+                $updStmt->execute([$e['spt_date'], $e['title'], $catId, $catIdsJson, $loc, $tgt, $membersStr, $sd, $ed, $leaderId, $st, $notes, $sptFileUrl, (int)$existId]);
             } else {
-                $insStmt->execute([$e['spt_number'], $e['spt_date'], $e['title'], $catId, $catIdsJson, $loc, $tgt, $membersStr, $sd, $ed, $leaderId, $st, $notes]);
+                $insStmt->execute([$e['spt_number'], $e['spt_date'], $e['title'], $catId, $catIdsJson, $loc, $tgt, $membersStr, $sd, $ed, $leaderId, $st, $notes, $sptFileUrl]);
             }
             $upserted++;
         }

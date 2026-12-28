@@ -102,12 +102,8 @@ function sptBuildGoogleSheetExportUrl(string $rawUrl): array {
     }
     if (preg_match('#https?://docs\.google\.com/spreadsheets/d/([a-zA-Z0-9-_]+)#i', $u, $m)) {
         $docId = $m[1];
-        $gid = '';
-        if (preg_match('/[?&#]gid=(\d+)/i', $u, $gm)) {
-            $gid = $gm[1];
-        }
-        $exportUrl = 'https://docs.google.com/spreadsheets/d/' . $docId . '/export?format=csv' . ($gid !== '' ? '&gid=' . $gid : '');
-        return ['url' => $exportUrl, 'ext' => 'csv'];
+        $exportUrl = 'https://docs.google.com/spreadsheets/d/' . $docId . '/export?format=xlsx';
+        return ['url' => $exportUrl, 'ext' => 'xlsx'];
     }
     if (preg_match('/\.(xlsx)(\?.*)?$/i', $u)) {
         return ['url' => $u, 'ext' => 'xlsx'];
@@ -122,7 +118,7 @@ function sptDownloadRemoteSheet(string $url): string {
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS => 5,
-            CURLOPT_TIMEOUT => 25,
+            CURLOPT_TIMEOUT => 35,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_USERAGENT => 'MonReport-SPT-Sync/1.0',
             CURLOPT_SSL_VERIFYPEER => $verifySsl,

@@ -349,6 +349,7 @@ $formattedSptsPayload = array_values(array_map(static function ($s) use ($catHex
     return [
         'id' => (int)$s['id'],
         'spt_number' => (string)($s['spt_number'] ?? ''),
+        'spt_file_url' => (string)($s['spt_file_url'] ?? ''),
         'spt_date' => !empty($s['spt_date']) ? date('d/m/Y', strtotime((string)$s['spt_date'])) : '-',
         'title' => (string)($s['title'] ?? ''),
         'location' => (string)($s['location'] ?? ''),
@@ -1059,7 +1060,14 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
                                 <tr class="personal-spt-row" data-search="<?= htmlspecialchars($blob) ?>" style="cursor: pointer;" onclick="selectCalendarDate('<?= htmlspecialchars($sDt) ?>')">
                                     <?php if ($srIdx === 0): ?>
                                         <td rowspan="<?= $rc ?>" class="text-center fw-bold align-middle"><?= $i + 1 ?></td>
-                                        <td rowspan="<?= $rc ?>" class="font-monospace fw-semibold text-primary fs-11 align-middle"><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></td>
+                                        <td rowspan="<?= $rc ?>" class="font-monospace fw-semibold text-primary fs-11 align-middle">
+                                        <div><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></div>
+                                        <?php if (!empty($ps['spt_file_url'])): ?>
+                                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-9.5" onclick="event.stopPropagation(); openSptFilePreview(<?= htmlspecialchars(json_encode($ps['spt_file_url']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($ps['spt_number']), ENT_QUOTES) ?>)"><i class="fa-regular fa-eye me-1"></i>Preview</button>
+                                            </div>
+                                        <?php endif; ?>
+                                    </td>
                                         <td rowspan="<?= $rc ?>" class="font-monospace fs-11 align-middle"><?= htmlspecialchars($sptDt) ?></td>
                                     <?php endif; ?>
                                     <td class="fw-semibold text-dark" style="line-height: 1.35;"><?= nl2br(htmlspecialchars($sr['uraian'])) ?></td>
@@ -1074,7 +1082,14 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
                             <?php   endforeach; else: ?>
                                 <tr class="personal-spt-row" data-search="<?= htmlspecialchars($blob) ?>" style="cursor: pointer;" onclick="selectCalendarDate('<?= htmlspecialchars($sDt) ?>')">
                                     <td class="text-center fw-bold"><?= $i + 1 ?></td>
-                                    <td class="font-monospace fw-semibold text-primary fs-11"><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></td>
+                                    <td class="font-monospace fw-semibold text-primary fs-11">
+                                        <div><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></div>
+                                        <?php if (!empty($ps['spt_file_url'])): ?>
+                                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-9.5" onclick="event.stopPropagation(); openSptFilePreview(<?= htmlspecialchars(json_encode($ps['spt_file_url']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($ps['spt_number']), ENT_QUOTES) ?>)"><i class="fa-regular fa-eye me-1"></i>Preview</button>
+                                            </div>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="font-monospace fs-11"><?= htmlspecialchars($sptDt) ?></td>
                                     <td class="fw-semibold text-dark" style="line-height: 1.35;"><?= htmlspecialchars($ps['title'] ?: '-') ?></td>
                                     <td>
@@ -1218,6 +1233,29 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
     </div>
 </div>
 
+<!-- Modal Preview & Download File SPT (Google Drive) -->
+<div class="modal fade" id="modalPreviewSptPdf" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px; overflow:hidden;">
+            <div class="modal-header border-bottom py-2.5 px-4">
+                <h6 class="modal-title fw-bold mb-0"><i class="fa-solid fa-file-pdf text-danger me-2"></i>Berkas SPT: <span id="previewSptNumLabel" class="font-monospace text-primary">-</span></h6>
+                <div class="d-flex align-items-center gap-2 ms-auto">
+                    <a href="#" id="previewSptDownloadBtn" target="_blank" rel="noopener" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
+                        <i class="fa-solid fa-download me-1"></i> Download
+                    </a>
+                    <a href="#" id="previewSptOpenTabBtn" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
+                        <i class="fa-solid fa-up-right-from-square me-1"></i> Buka Tab Baru
+                    </a>
+                    <button type="button" class="btn-close ms-1" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            </div>
+            <div class="modal-body p-0 bg-light" style="height: 75vh;">
+                <iframe id="previewSptIframe" src="about:blank" style="width:100%; height:100%; border:0;" allow="autoplay"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 const PK_YEAR = <?= (int)$selectedYear ?>;
 const PK_TODAY = <?= json_encode($todayStr) ?>;
@@ -1302,7 +1340,7 @@ function applyEmployeeCalendarPayload(data) {
                     const rc = subRows.length;
                     return subRows.map((sr, srIdx) => `<tr class="personal-spt-row" data-search="${escHtml(blob)}" style="cursor: pointer;" onclick="selectCalendarDate('${escHtml(s.start_date)}')">
                         ${srIdx === 0 ? `<td rowspan="${rc}" class="text-center fw-bold align-middle">${idx + 1}</td>
-                        <td rowspan="${rc}" class="font-monospace fw-semibold text-primary fs-11 align-middle">${escHtml(s.spt_number || '-')}</td>
+                        <td rowspan="${rc}" class="font-monospace fw-semibold text-primary fs-11 align-middle"><div>${escHtml(s.spt_number || '-')}</div>${s.spt_file_url ? `<div class="mt-1">${renderSptFileBtns(s.spt_file_url, s.spt_number, true)}</div>` : ''}</td>
                         <td rowspan="${rc}" class="font-monospace fs-11 align-middle">${escHtml(s.spt_date || '-')}</td>` : ''}
                         <td class="fw-semibold text-dark" style="line-height: 1.35;">${escHtml(sr.uraian || '-').replace(/\n/g, '<br>')}</td>
                         <td><span class="badge rounded-1 px-1.5 py-0.5 fs-9.5 text-white" style="background:${escHtml(sr.cat_color || s.color)};">${escHtml(sr.cat_name || '-')}</span></td>
@@ -1314,7 +1352,7 @@ function applyEmployeeCalendarPayload(data) {
                 }
                 return `<tr class="personal-spt-row" data-search="${escHtml(blob)}" style="cursor: pointer;" onclick="selectCalendarDate('${escHtml(s.start_date)}')">
                     <td class="text-center fw-bold">${idx + 1}</td>
-                    <td class="font-monospace fw-semibold text-primary fs-11">${escHtml(s.spt_number || '-')}</td>
+                    <td class="font-monospace fw-semibold text-primary fs-11"><div>${escHtml(s.spt_number || '-')}</div>${s.spt_file_url ? `<div class="mt-1">${renderSptFileBtns(s.spt_file_url, s.spt_number, true)}</div>` : ''}</td>
                     <td class="font-monospace fs-11">${escHtml(s.spt_date || '-')}</td>
                     <td class="fw-semibold text-dark" style="line-height: 1.35;">${escHtml(s.title || '-')}</td>
                     <td><div class="d-flex flex-wrap gap-1">${cats}</div></td>
@@ -1497,7 +1535,10 @@ function renderCenterCalendar() {
                     <span class="badge rounded-pill text-white fs-10" style="background:${escHtml(s.color)};">${escHtml(s.spt_number)}</span>
                 </div>
                 <div class="fs-11.5 text-muted mt-1">${escHtml(s.title || '-')}</div>
-                <div class="fs-11 text-muted mt-1"><i class="fa-solid fa-location-dot me-1"></i>${escHtml(s.location || '-')}</div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-1.5">
+                    <div class="fs-11 text-muted"><i class="fa-solid fa-location-dot me-1"></i>${escHtml(s.location || '-')}</div>
+                    ${s.spt_file_url ? renderSptFileBtns(s.spt_file_url, s.spt_number, false) : ''}
+                </div>
             </div>`;
         });
         info.events.forEach(ev => {
@@ -1665,6 +1706,51 @@ function formatSptTitleHtml(raw, subRows) {
     return formatSptNumberedLinesHtml(txt);
 }
 
+function getGDriveUrls(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    const m = u.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || u.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m && m[1]) {
+        return {
+            previewUrl: `https://drive.google.com/file/d/${m[1]}/preview`,
+            downloadUrl: `https://drive.google.com/uc?export=download&id=${m[1]}`,
+            rawUrl: u
+        };
+    }
+    return { previewUrl: u, downloadUrl: u, rawUrl: u };
+}
+
+function openSptFilePreview(rawUrl, sptNumber) {
+    const urls = getGDriveUrls(rawUrl);
+    const lbl = document.getElementById('previewSptNumLabel');
+    const dl = document.getElementById('previewSptDownloadBtn');
+    const tab = document.getElementById('previewSptOpenTabBtn');
+    const ifr = document.getElementById('previewSptIframe');
+    if (lbl) lbl.textContent = sptNumber || '-';
+    if (dl) dl.href = urls.downloadUrl;
+    if (tab) tab.href = urls.rawUrl;
+    if (ifr) ifr.src = urls.previewUrl;
+    const modalEl = document.getElementById('modalPreviewSptPdf');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    } else if (urls.rawUrl) {
+        window.open(urls.rawUrl, '_blank', 'noopener');
+    }
+}
+
+function renderSptFileBtns(rawUrl, sptNumber, tableOnly = false) {
+    if (!rawUrl) return '';
+    const urls = getGDriveUrls(rawUrl);
+    const uArg = escHtml(JSON.stringify(rawUrl));
+    const nArg = escHtml(JSON.stringify(sptNumber || ''));
+    if (tableOnly) {
+        return `<button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-9.5" onclick="event.stopPropagation(); openSptFilePreview(${uArg}, ${nArg})"><i class="fa-regular fa-eye me-1"></i>Preview</button>`;
+    }
+    return `<div class="d-inline-flex align-items-center gap-1 flex-shrink-0">
+        <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-10 fw-semibold" onclick="event.stopPropagation(); openSptFilePreview(${uArg}, ${nArg})" title="Preview Dokumen SPT"><i class="fa-regular fa-eye me-1"></i>Preview</button>
+        <a href="${escHtml(urls.downloadUrl)}" target="_blank" rel="noopener" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0 fs-10 fw-semibold" onclick="event.stopPropagation()" title="Download SPT"><i class="fa-solid fa-download"></i></a>
+    </div>`;
+}
+
 function renderSelectedDatePanel() {
     const head = document.getElementById('selectedDateHeading');
     const cnt = document.getElementById('selectedDateCount');
@@ -1686,7 +1772,10 @@ function renderSelectedDatePanel() {
                     <span class="badge bg-primary bg-opacity-10 text-primary fs-9.5 text-wrap text-start" style="display: inline-block; max-width: 100%; white-space: normal !important; word-break: break-word; line-height: 1.35;">${escHtml(s.role)}</span>
                 </div>
                 <div class="fw-semibold fs-11.5 text-dark mt-1" style="line-height: 1.4;">${formatSptTitleHtml(s.title, s.sub_rows)}</div>
-                <div class="fs-10.5 text-muted"><i class="fa-solid fa-location-dot me-1"></i>${escHtml(s.location || '-')}</div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mt-1">
+                    <div class="fs-10.5 text-muted"><i class="fa-solid fa-location-dot me-1"></i>${escHtml(s.location || '-')}</div>
+                    ${s.spt_file_url ? renderSptFileBtns(s.spt_file_url, s.spt_number, false) : ''}
+                </div>
             </div>`;
         });
         info.events.forEach(ev => {
