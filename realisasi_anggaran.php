@@ -4,6 +4,7 @@ require_once __DIR__ . '/includes/auth.php';
 requireAuth();
 require_once __DIR__ . '/includes/modules/monitoring_year_helper.php';
 require_once __DIR__ . '/includes/modules/monitoring_budget_helper.php';
+require_once __DIR__ . '/includes/modules/budget_gsheet_sync_helper.php';
 
 $pdo = getDbConnection();
 $currentUser = currentUser();
@@ -14,6 +15,16 @@ $pageStyles = ['pages/monitoring.css', 'pages/category-workspaces.css', 'pages/m
 
 $successMsg = '';
 $errorMsg = '';
+
+// Handle refresh data dari Google Sheets
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'refresh_gsheet_budget') {
+    $syncRes = budgetSyncRoFromGoogleSheet($pdo, $selectedYear, DEFAULT_BUDGET_GSHEET_URL);
+    if (!empty($syncRes['ok'])) {
+        $successMsg = "Data realisasi anggaran berhasil diperbarui dari Google Sheets (" . (int)$syncRes['count'] . " RO disinkronkan).";
+    } else {
+        $errorMsg = "Gagal menyinkronkan data dari Google Sheets: " . ($syncRes['error'] ?? 'Kesalahan tidak diketahui.');
+    }
+}
 
 // Handle update RO budget
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'update_ro_budget') {
@@ -69,30 +80,32 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <?php endif; ?>
+        <?php if ($errorMsg): ?>
+            <div class="alert alert-danger alert-dismissible fade show fs-13 py-2.5 mb-3">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> <?= htmlspecialchars($errorMsg) ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <?php endif; ?>
 
         <!-- HEADER BAR ALA DASHBOARD ANGGARAN -->
         <div class="mws-card p-3 mb-3">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                 <div>
-                    <h4 class="fw-bold mb-1 fs-17" style="color: var(--mr-ink, #0f172a);">
+                    <h4 class="fw-bold mb-0 fs-17" style="color: var(--mr-ink, #0f172a);">
                         Realisasi Anggaran Kegiatan Monitoring TA <?= (int)$selectedYear ?>
                     </h4>
-                    <div class="d-flex flex-wrap align-items-center gap-2 fs-11.5">
-                        <span class="badge rounded-pill bg-success-subtle text-success px-2.5 py-1 fw-bold">RO U13 – U19 &bull; GL 078 Poin 103</span>
-                        <span class="text-muted">Khusus kegiatan pemantauan, pengukuran, penertiban &amp; sarpras pengawasan</span>
-                    </div>
                 </div>
-                <div class="mws-seg-group" role="group">
-                    <button type="button" class="mws-seg-btn is-active" id="btnViewCards" onclick="setBudgetView('cards')">
-                        <i class="fa-solid fa-grip me-1"></i> Mode Kartu
-                    </button>
-                    <button type="button" class="mws-seg-btn" id="btnViewTable" onclick="setBudgetView('table')">
-                        <i class="fa-solid fa-table me-1"></i> Tabel Bulanan (Jan–Des)
-                    </button>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <form method="POST" action="" class="d-inline" onsubmit="var b=document.getElementById('btnRefreshGsheet');if(b){b.disabled=true;b.innerHTML='<i class=\'fa-solid fa-arrows-rotate fa-spin\'></i>';}">
+                        <input type="hidden" name="action" value="refresh_gsheet_budget">
+                        <button type="submit" id="btnRefreshGsheet" class="btn btn-success btn-sm rounded-pill px-2.5 fw-bold shadow-xs" title="Refresh Data dari Google Sheets" aria-label="Refresh Data">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
 
-            <!-- FILTER PILLS + SUMMARY BADGES -->
+            <!-- FILTER PILLS -->
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
                 <div class="d-flex flex-wrap align-items-center gap-1.5">
                     <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold mws-btn-accent ro-filter-btn" data-group="all" onclick="filterRoCards('all', this)">
@@ -105,174 +118,212 @@ require_once __DIR__ . '/includes/sidebar.php';
                         GL 078 Poin 103 · Sarpras Pengawasan (<?= $cntSar ?>)
                     </button>
                 </div>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="badge rounded-pill bg-success-subtle text-success px-3 py-1.5 fs-11.5 font-monospace fw-bold">
-                        Dana Terpakai: Rp <?= number_format($totalReal, 0, ',', '.') ?> (<?= number_format($totalPct, 1, ',', '.') ?>%)
-                    </span>
-                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-1.5 fs-11.5 font-monospace fw-bold">
-                        Total Pagu: Rp <?= number_format($totalPagu, 0, ',', '.') ?>
-                    </span>
-                    <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-1.5 fs-11.5 font-monospace fw-bold">
-                        Sisa: Rp <?= number_format($totalSisa, 0, ',', '.') ?>
-                    </span>
-                </div>
             </div>
         </div>
 
-        <!-- MODE KARTU (3 KOLOM) -->
+        <!-- MODE GRAFIK + 4 KPI RINGKAS -->
         <div id="budgetCardsView">
             <?php if (empty($roRows)): ?>
                 <div class="mws-card p-5 text-center text-muted">
                     Belum ada data RO Realisasi Anggaran untuk TA <?= (int)$selectedYear ?>.
                 </div>
             <?php else: ?>
-                <div class="row g-3">
-                    <?php foreach ($roRows as $ro):
-                        $pctVal = (float)$ro['pct'];
-                        $barColor = $pctVal >= 95 ? '#10B981' : ($pctVal >= 75 ? '#0EA5E9' : '#F59E0B');
-                        $statusLbl = $pctVal >= 95 ? 'Optimal ✓' : ($pctVal >= 75 ? 'Berjalan' : 'Perlu Serapan');
-                        $statusCls = $pctVal >= 95 ? 'bg-success-subtle text-success' : ($pctVal >= 75 ? 'bg-info-subtle text-info' : 'bg-warning-subtle text-warning');
-                    ?>
-                        <div class="col-lg-4 col-md-6 ro-card-col" data-group="<?= htmlspecialchars($ro['ro_group']) ?>">
-                            <div class="mws-kpi-card d-flex flex-column justify-content-between">
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                                        <span class="badge rounded-pill bg-primary-subtle text-primary font-monospace fw-bold px-2.5 py-1">
-                                            <?= htmlspecialchars($ro['ro_code']) ?>
-                                        </span>
-                                        <div class="d-flex align-items-center gap-1.5">
-                                            <span class="badge rounded-pill <?= $statusCls ?> fs-10.5 fw-bold px-2.5 py-1">
-                                                <?= $statusLbl ?>
-                                            </span>
-                                            <button type="button"
-                                                    class="btn btn-xs p-1 border-0 bg-transparent text-muted"
-                                                    title="Edit Pagu / Realisasi <?= htmlspecialchars($ro['ro_code']) ?>"
-                                                    onclick='openEditRoModal(<?= (int)$ro["id"] ?>, <?= json_encode($ro["ro_code"]) ?>, <?= (float)$ro["pagu"] ?>, <?= (float)$ro["realisasi"] ?>)'>
-                                                <i class="fa-solid fa-pen-to-square fs-11"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <h6 class="fw-bold mb-3 fs-13.5 lh-sm" style="min-height: 38px; color: var(--mr-ink, #0f172a);">
-                                        <?= htmlspecialchars($ro['uraian']) ?>
-                                    </h6>
-
-                                    <!-- DANA TERPAKAI BOX -->
-                                    <div class="p-2.5 rounded-3 border mb-2.5" style="background: var(--mr-surface-inset, #f8fafc);">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <span class="fs-11 fw-bold text-primary">
-                                                <i class="fa-solid fa-wallet me-1"></i> Dana Terpakai
-                                            </span>
-                                            <span class="font-monospace fw-bold fs-12" style="color: <?= $barColor ?>;">
-                                                <?= number_format($pctVal, 2, ',', '.') ?>%
-                                            </span>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-baseline gap-2 mb-1.5">
-                                            <span class="font-monospace fw-bold fs-14 text-success">
-                                                Rp <?= number_format((float)$ro['realisasi'], 0, ',', '.') ?>
-                                            </span>
-                                            <span class="font-monospace fs-11 text-muted">
-                                                dari Rp <?= number_format((float)$ro['pagu'], 0, ',', '.') ?>
-                                            </span>
-                                        </div>
-                                        <div class="mws-prog-track" style="height: 6px;">
-                                            <div class="mws-prog-fill" style="width: <?= min(100, $pctVal) ?>%; background: <?= $barColor ?>;"></div>
-                                        </div>
-                                    </div>
+                <!-- 4 KPI RINGKAS -->
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="mws-card p-3 h-100">
+                            <div class="fs-11 text-uppercase fw-bold text-muted mb-1">Total Pagu</div>
+                            <div class="fs-18 fw-extrabold font-monospace text-primary">Rp <?= number_format($totalPagu, 0, ',', '.') ?></div>
+                            <div class="fs-11 text-muted mt-1"><?= count($roRows) ?> RO Terdaftar</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="mws-card p-3 h-100">
+                            <div class="fs-11 text-uppercase fw-bold text-muted mb-1">Dana Terpakai</div>
+                            <div class="fs-18 fw-extrabold font-monospace text-success">Rp <?= number_format($totalReal, 0, ',', '.') ?></div>
+                            <div class="fs-11 text-success mt-1 fw-semibold">Realisasi TA <?= (int)$selectedYear ?></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="mws-card p-3 h-100">
+                            <div class="fs-11 text-uppercase fw-bold text-muted mb-1">Sisa Anggaran</div>
+                            <div class="fs-18 fw-extrabold font-monospace text-warning">Rp <?= number_format($totalSisa, 0, ',', '.') ?></div>
+                            <div class="fs-11 text-muted mt-1">Belum terserap</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="mws-card p-3 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fs-11 text-uppercase fw-bold text-muted">Serapan Total</span>
+                                    <span class="badge rounded-pill bg-success-subtle text-success font-monospace fw-bold"><?= number_format($totalPct, 2, ',', '.') ?>%</span>
                                 </div>
-
-                                <!-- FOOTER RINCIAN & SISA -->
-                                <div>
-                                    <div class="d-flex justify-content-between align-items-center fs-11.5 mb-2">
-                                        <span class="text-muted">Sisa Anggaran</span>
-                                        <strong class="font-monospace text-warning">Rp <?= number_format((float)$ro['sisa'], 0, ',', '.') ?></strong>
-                                    </div>
-
-                                    <?php if (!empty($ro['subs'])): ?>
-                                        <details class="border-top pt-2">
-                                            <summary class="fs-11.5 fw-bold text-primary" style="cursor: pointer;">
-                                                Lihat <?= count($ro['subs']) ?> Sub-Komponen Belanja
-                                            </summary>
-                                            <div class="mt-2 d-flex flex-column gap-1.5" style="max-height: 185px; overflow-y: auto;">
-                                                <?php foreach ($ro['subs'] as $sub):
-                                                    $sp = (float)($sub['pagu'] ?? 0);
-                                                    $sr = (float)($sub['realisasi'] ?? 0);
-                                                    $sPct = $sp > 0 ? round(($sr / $sp) * 100, 1) : 0;
-                                                ?>
-                                                    <div class="p-1.5 px-2 rounded-2 border fs-11" style="background: var(--mr-surface, #fff);">
-                                                        <div class="fw-semibold text-truncate" title="<?= htmlspecialchars($sub['nama']) ?>"><?= htmlspecialchars($sub['nama']) ?></div>
-                                                        <div class="d-flex justify-content-between font-monospace text-muted mt-0.5">
-                                                            <span class="text-success fw-bold">Rp <?= number_format($sr, 0, ',', '.') ?></span>
-                                                            <span>/ <?= number_format($sp, 0, ',', '.') ?> (<?= $sPct ?>%)</span>
-                                                        </div>
-                                                    </div>
-                                                <?php endforeach; ?>
-                                            </div>
-                                        </details>
-                                    <?php endif; ?>
-                                </div>
+                                <div class="fs-18 fw-extrabold font-monospace" style="color: var(--mr-ink, #0f172a);"><?= number_format($totalPct, 1, ',', '.') ?>%</div>
+                            </div>
+                            <div class="mws-prog-track mt-2" style="height: 7px;">
+                                <div class="mws-prog-fill" style="width: <?= min(100, $totalPct) ?>%; background: #10B981;"></div>
                             </div>
                         </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-        </div>
-
-        <!-- MODE TABEL BULANAN (JAN - DES) -->
-        <div id="budgetTableView" class="d-none">
-            <div class="mws-card overflow-hidden">
-                <div class="mws-card-head d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="mws-card-title mb-0">Rekapitulasi Realisasi Anggaran Kegiatan Monitoring per Bulan (TA <?= (int)$selectedYear ?>)</h6>
-                        <small class="text-muted fs-11.5">RO U13 – U19 (Monitoring &amp; Penertiban) dan GL 078 Poin 103 (Sarpras Pengawasan)</small>
                     </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover table-sm mws-pivot-table align-middle mb-0" style="font-size: 11px;">
-                        <thead>
-                            <tr>
-                                <th class="ps-3">RO</th>
-                                <th style="min-width: 240px;">Uraian</th>
-                                <th class="text-end">PAGU</th>
-                                <?php foreach ($monthShort as $ms): ?>
-                                    <th class="text-end"><?= $ms ?></th>
-                                <?php endforeach; ?>
-                                <th class="text-end">Realisasi</th>
-                                <th class="text-end">Sisa</th>
-                                <th class="text-end pe-3">%</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($roRows as $ro): ?>
-                                <tr>
-                                    <td class="ps-3 fw-bold text-nowrap text-primary font-monospace"><?= htmlspecialchars($ro['ro_code']) ?></td>
-                                    <td style="white-space: normal; min-width: 240px;"><?= htmlspecialchars($ro['uraian']) ?></td>
-                                    <td class="text-end font-monospace fw-bold text-nowrap"><?= number_format((float)$ro['pagu'], 0, ',', '.') ?></td>
-                                    <?php for ($i = 0; $i < 12; $i++):
-                                        $mv = (float)($ro['months'][$i] ?? 0);
-                                    ?>
-                                        <td class="text-end font-monospace text-nowrap <?= $mv > 0 ? '' : 'opacity-25' ?>">
-                                            <?= $mv > 0 ? number_format($mv, 0, ',', '.') : '0' ?>
-                                        </td>
-                                    <?php endfor; ?>
-                                    <td class="text-end font-monospace fw-bold text-success text-nowrap"><?= number_format((float)$ro['realisasi'], 0, ',', '.') ?></td>
-                                    <td class="text-end font-monospace text-warning text-nowrap"><?= number_format((float)$ro['sisa'], 0, ',', '.') ?></td>
-                                    <td class="text-end pe-3 font-monospace fw-bold text-nowrap"><?= number_format((float)$ro['pct'], 2, ',', '.') ?>%</td>
-                                </tr>
-                            <?php endforeach; ?>
-                            <tr class="mws-pivot-total fw-bold">
-                                <td class="ps-3" colspan="2">Total Anggaran Kegiatan Monitoring (RO U13–U19 &amp; GL 078 Poin 103)</td>
-                                <td class="text-end font-monospace text-nowrap"><?= number_format($totalPagu, 0, ',', '.') ?></td>
-                                <?php for ($i = 0; $i < 12; $i++): ?>
-                                    <td class="text-end font-monospace text-nowrap"><?= number_format($monthlyTotals[$i], 0, ',', '.') ?></td>
-                                <?php endfor; ?>
-                                <td class="text-end font-monospace text-success text-nowrap"><?= number_format($totalReal, 0, ',', '.') ?></td>
-                                <td class="text-end font-monospace text-warning text-nowrap"><?= number_format($totalSisa, 0, ',', '.') ?></td>
-                                <td class="text-end pe-3 font-monospace text-nowrap"><?= number_format($totalPct, 2, ',', '.') ?>%</td>
-                            </tr>
-                        </tbody>
-                    </table>
+
+                <!-- GRAFIK SPLIT 3:1: BATANG HORIZONTAL (9 KOLOM) + DIAGRAM PIE (3 KOLOM) -->
+                <div class="row g-3 mb-3 align-items-stretch">
+                    <div class="col-xl-9">
+                        <div class="mws-card p-3 h-100">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                <div>
+                                    <h6 class="fw-bold mb-0 fs-14" style="color: var(--mr-ink, #0f172a);">
+                                        <i class="fa-solid fa-chart-bar text-success me-1.5"></i> Persentase Serapan per RO
+                                    </h6>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center gap-3 fs-11">
+                                    <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:8px;height:8px;background:#10B981;"></span> Optimal (&ge;95%)</span>
+                                    <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:8px;height:8px;background:#0EA5E9;"></span> Berjalan (75–94%)</span>
+                                    <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:8px;height:8px;background:#F59E0B;"></span> Perlu Serapan (&lt;75%)</span>
+                                </div>
+                            </div>
+                            <div id="budgetRoChart" style="min-height: 220px;"></div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3">
+                        <div class="mws-card p-3 h-100 d-flex flex-column">
+                            <h6 class="fw-bold mb-2 fs-14" style="color: var(--mr-ink, #0f172a);">
+                                <i class="fa-solid fa-chart-pie text-primary me-1.5"></i> Proporsi Serapan
+                            </h6>
+                            <div id="budgetPieChart" class="flex-grow-1 d-flex align-items-center justify-content-center" style="min-height: 220px;"></div>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- TABEL BULANAN (FULL WIDTH DI BAWAH GRAFIK) -->
+                <style>
+                    .mr-freeze-table { border-collapse: separate; border-spacing: 0; }
+                    .mr-freeze-col-1 { position: sticky; left: 0; width: 95px; min-width: 95px; max-width: 95px; z-index: 2; }
+                    .mr-freeze-col-2 { position: sticky; left: 95px; width: 430px; min-width: 430px; max-width: 430px; z-index: 2; }
+                    .mr-freeze-col-3 { position: sticky; left: 525px; width: 105px; min-width: 105px; max-width: 105px; z-index: 2; box-shadow: 4px 0 8px -2px rgba(15, 23, 42, 0.12); }
+                    .mr-freeze-col-12 { position: sticky; left: 0; width: 525px; min-width: 525px; z-index: 2; }
+                    .mr-freeze-table thead th.mr-freeze-col-1,
+                    .mr-freeze-table thead th.mr-freeze-col-2,
+                    .mr-freeze-table thead th.mr-freeze-col-3 { z-index: 4; background: var(--mr-surface-inset, #f8fafc) !important; }
+                    .mr-freeze-table tbody td.mr-freeze-col-1,
+                    .mr-freeze-table tbody td.mr-freeze-col-2,
+                    .mr-freeze-table tbody td.mr-freeze-col-3 { background: var(--mr-surface, #ffffff) !important; }
+                    .mr-freeze-table tbody tr.mws-pivot-total td.mr-freeze-col-12,
+                    .mr-freeze-table tbody tr.mws-pivot-total td.mr-freeze-col-3 { background: var(--mr-surface-inset, #f8fafc) !important; }
+                    .mr-freeze-table tbody tr:hover td.mr-freeze-col-1,
+                    .mr-freeze-table tbody tr:hover td.mr-freeze-col-2,
+                    .mr-freeze-table tbody tr:hover td.mr-freeze-col-3 { background: var(--mr-surface-inset, #f1f5f9) !important; }
+                    @media (max-width: 767.98px) {
+                        .mr-freeze-col-1, .mr-freeze-col-2, .mr-freeze-col-3, .mr-freeze-col-12 {
+                            position: static; width: auto; max-width: none; box-shadow: none;
+                        }
+                    }
+                </style>
+                <div id="budgetTableView">
+                    <div class="mws-card overflow-hidden">
+                        <div class="mws-card-head d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mws-card-title mb-0">Rekapitulasi Realisasi Anggaran Kegiatan Monitoring per Bulan (TA <?= (int)$selectedYear ?>)</h6>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                                <table class="table table-bordered table-hover table-sm mws-pivot-table mr-freeze-table align-middle mb-0" style="font-size: 11px;">
+                                    <thead>
+                                        <tr>
+                                            <th class="ps-3 mr-freeze-col-1">RO</th>
+                                            <th class="mr-freeze-col-2">Uraian</th>
+                                            <th class="text-end mr-freeze-col-3">PAGU</th>
+                                            <?php foreach ($monthShort as $ms): ?>
+                                                <th class="text-end"><?= $ms ?></th>
+                                            <?php endforeach; ?>
+                                            <th class="text-end">Realisasi</th>
+                                            <th class="text-end">Sisa</th>
+                                            <th class="text-end pe-3">%</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($roRows as $ro): ?>
+                                            <tr class="ro-table-row" data-group="<?= htmlspecialchars($ro['ro_group']) ?>">
+                                                <td class="ps-3 fw-bold text-nowrap text-primary font-monospace mr-freeze-col-1"><?= htmlspecialchars($ro['ro_code']) ?></td>
+                                                <td class="mr-freeze-col-2" style="white-space: normal;">
+                                                    <div style="line-height: 1.35;">
+                                                        <?= htmlspecialchars($ro['uraian']) ?>
+                                                    </div>
+                                                </td>
+                                                <td class="text-end font-monospace fw-bold text-nowrap mr-freeze-col-3"><?= number_format((float)$ro['pagu'], 0, ',', '.') ?></td>
+                                                <?php for ($i = 0; $i < 12; $i++):
+                                                    $mv = (float)($ro['months'][$i] ?? 0);
+                                                ?>
+                                                    <td class="text-end font-monospace text-nowrap <?= $mv > 0 ? '' : 'opacity-25' ?>">
+                                                        <?= $mv > 0 ? number_format($mv, 0, ',', '.') : '0' ?>
+                                                    </td>
+                                                <?php endfor; ?>
+                                                <td class="text-end font-monospace fw-bold text-success text-nowrap"><?= number_format((float)$ro['realisasi'], 0, ',', '.') ?></td>
+                                                <td class="text-end font-monospace text-warning text-nowrap"><?= number_format((float)$ro['sisa'], 0, ',', '.') ?></td>
+                                                <td class="text-end pe-3 font-monospace fw-bold text-nowrap"><?= number_format((float)$ro['pct'], 2, ',', '.') ?>%</td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                        <tr class="mws-pivot-total fw-bold">
+                                            <td class="ps-3 mr-freeze-col-12" colspan="2">Total Anggaran Kegiatan Monitoring</td>
+                                            <td class="text-end font-monospace text-nowrap mr-freeze-col-3"><?= number_format($totalPagu, 0, ',', '.') ?></td>
+                                            <?php for ($i = 0; $i < 12; $i++): ?>
+                                                <td class="text-end font-monospace text-nowrap"><?= number_format($monthlyTotals[$i], 0, ',', '.') ?></td>
+                                            <?php endfor; ?>
+                                            <td class="text-end font-monospace text-success text-nowrap"><?= number_format($totalReal, 0, ',', '.') ?></td>
+                                            <td class="text-end font-monospace text-warning text-nowrap"><?= number_format($totalSisa, 0, ',', '.') ?></td>
+                                            <td class="text-end pe-3 font-monospace text-nowrap"><?= number_format($totalPct, 2, ',', '.') ?>%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DETAIL RO -->
+<div class="modal fade" id="modalDetailRo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom">
+                <div>
+                    <span class="badge rounded-pill bg-primary-subtle text-primary font-monospace fw-bold px-2.5 py-1 mb-1" id="detailRoCode"></span>
+                    <h6 class="modal-title fw-bold fs-14 mb-0" id="detailRoUraian"></h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <div class="p-2.5 rounded-3 border bg-light">
+                            <div class="fs-11 text-muted">Pagu</div>
+                            <div class="font-monospace fw-bold fs-13 text-primary" id="detailRoPagu"></div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2.5 rounded-3 border bg-light">
+                            <div class="fs-11 text-muted">Realisasi</div>
+                            <div class="font-monospace fw-bold fs-13 text-success" id="detailRoReal"></div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2.5 rounded-3 border bg-light">
+                            <div class="fs-11 text-muted">Sisa (<span id="detailRoPct"></span>)</div>
+                            <div class="font-monospace fw-bold fs-13 text-warning" id="detailRoSisa"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="fw-bold fs-12 mb-2 text-primary">Rincian Sub-Komponen Belanja</div>
+                <div id="detailRoSubs" class="d-flex flex-column gap-1.5" style="max-height: 240px; overflow-y: auto;"></div>
+            </div>
+            <div class="modal-footer border-top justify-content-between">
+                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold" id="btnDetailEditRo">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> Edit Pagu / Realisasi
+                </button>
+                <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -309,21 +360,223 @@ require_once __DIR__ . '/includes/sidebar.php';
 </div>
 
 <script>
-function setBudgetView(mode) {
-    const cards = document.getElementById('budgetCardsView');
-    const tbl = document.getElementById('budgetTableView');
-    const bC = document.getElementById('btnViewCards');
-    const bT = document.getElementById('btnViewTable');
-    if (mode === 'table') {
-        cards?.classList.add('d-none');
-        tbl?.classList.remove('d-none');
-        bC?.classList.remove('is-active');
-        bT?.classList.add('is-active');
+const ALL_RO_DATA = <?= json_encode(array_map(function($r) {
+    return [
+        'id' => (int)$r['id'],
+        'ro_code' => $r['ro_code'],
+        'ro_group' => $r['ro_group'],
+        'uraian' => $r['uraian'],
+        'pagu' => (float)$r['pagu'],
+        'realisasi' => (float)$r['realisasi'],
+        'sisa' => (float)$r['sisa'],
+        'pct' => (float)$r['pct'],
+        'subs' => $r['subs'] ?? [],
+    ];
+}, $roRows), JSON_UNESCAPED_UNICODE) ?>;
+
+let budgetChartInstance = null;
+let budgetPieInstance = null;
+let currentFilteredRo = ALL_RO_DATA.slice();
+
+function formatRp(num) {
+    return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+}
+
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function renderBudgetChart(rows) {
+    const el = document.getElementById('budgetRoChart');
+    if (!el || typeof ApexCharts === 'undefined') return;
+    currentFilteredRo = rows;
+
+    const categories = rows.map(r => r.ro_code);
+    const seriesData = rows.map(r => Math.min(100, Number(r.pct || 0)));
+    const colors = rows.map(r => {
+        const p = Number(r.pct || 0);
+        return p >= 95 ? '#10B981' : (p >= 75 ? '#0EA5E9' : '#F59E0B');
+    });
+    const chartHeight = Math.max(190, rows.length * 22 + 36);
+
+    const options = {
+        series: [{ name: 'Serapan', data: seriesData }],
+        chart: {
+            type: 'bar',
+            height: chartHeight,
+            toolbar: { show: false },
+            fontFamily: 'inherit',
+            events: {
+                dataPointSelection: function(event, chartContext, config) {
+                    const row = currentFilteredRo[config.dataPointIndex];
+                    if (row) openRoDetailModal(row);
+                }
+            }
+        },
+        plotOptions: {
+            bar: {
+                horizontal: true,
+                distributed: true,
+                borderRadius: 3,
+                barHeight: '64%',
+                dataLabels: { position: 'top' }
+            }
+        },
+        colors: colors,
+        legend: { show: false },
+        dataLabels: {
+            enabled: true,
+            textAnchor: 'start',
+            offsetX: 8,
+            style: { fontSize: '10.5px', fontWeight: 700, colors: ['#475569'] },
+            formatter: function(val, opt) {
+                const r = currentFilteredRo[opt.dataPointIndex];
+                return r ? Number(r.pct).toFixed(1).replace('.', ',') + '% (' + formatRp(r.realisasi) + ')' : val + '%';
+            }
+        },
+        xaxis: {
+            categories: categories,
+            max: 125,
+            labels: {
+                formatter: v => v <= 100 ? v + '%' : '',
+                style: { fontSize: '10.5px' }
+            }
+        },
+        yaxis: {
+            labels: {
+                style: { fontSize: '11px', fontWeight: 700 }
+            }
+        },
+        grid: {
+            borderColor: 'rgba(148, 163, 184, 0.18)',
+            padding: { top: -10, bottom: -6 },
+            xaxis: { lines: { show: true } },
+            yaxis: { lines: { show: false } }
+        },
+        tooltip: {
+            custom: function({ dataPointIndex }) {
+                const r = currentFilteredRo[dataPointIndex];
+                if (!r) return '';
+                return '<div class="p-2.5 fs-12" style="max-width:300px;white-space:normal;">' +
+                    '<div class="fw-bold text-primary mb-1">' + escapeHtml(r.ro_code) + '</div>' +
+                    '<div class="text-muted fs-11 mb-2">' + escapeHtml(r.uraian) + '</div>' +
+                    '<div>Pagu: <strong class="font-monospace">' + formatRp(r.pagu) + '</strong></div>' +
+                    '<div>Realisasi: <strong class="font-monospace text-success">' + formatRp(r.realisasi) + ' (' + Number(r.pct).toFixed(2).replace('.', ',') + '%)</strong></div>' +
+                    '<div>Sisa: <strong class="font-monospace text-warning">' + formatRp(r.sisa) + '</strong></div>' +
+                    '<div class="fs-10 text-muted mt-1">Klik batang untuk rincian sub-komponen</div>' +
+                    '</div>';
+            }
+        }
+    };
+
+    if (budgetChartInstance) {
+        budgetChartInstance.destroy();
+    }
+    budgetChartInstance = new ApexCharts(el, options);
+    budgetChartInstance.render();
+    renderBudgetPieChart(rows);
+}
+
+function renderBudgetPieChart(rows) {
+    const pieEl = document.getElementById('budgetPieChart');
+    if (!pieEl || typeof ApexCharts === 'undefined') return;
+
+    let monReal = 0, sarReal = 0, totalSisa = 0;
+    rows.forEach(r => {
+        if (r.ro_group === 'monitoring') monReal += Number(r.realisasi || 0);
+        else if (r.ro_group === 'sarpras') sarReal += Number(r.realisasi || 0);
+        totalSisa += Math.max(0, Number(r.sisa || 0));
+    });
+
+    const labels = [];
+    const series = [];
+    const colors = [];
+    if (monReal > 0) {
+        labels.push('Monitoring (U13–U19)');
+        series.push(Math.round(monReal));
+        colors.push('#0EA5E9');
+    }
+    if (sarReal > 0) {
+        labels.push('Sarpras (GL 078 · 103)');
+        series.push(Math.round(sarReal));
+        colors.push('#10B981');
+    }
+    if (totalSisa > 0) {
+        labels.push('Sisa Pagu');
+        series.push(Math.round(totalSisa));
+        colors.push('#F59E0B');
+    }
+
+    const pieOptions = {
+        series: series,
+        labels: labels,
+        colors: colors,
+        chart: {
+            type: 'pie',
+            height: 270,
+            fontFamily: 'inherit'
+        },
+        legend: {
+            position: 'bottom',
+            fontSize: '11px'
+        },
+        dataLabels: {
+            enabled: true,
+            style: { fontSize: '10.5px', fontWeight: 700 },
+            formatter: val => val.toFixed(1).replace('.', ',') + '%'
+        },
+        tooltip: {
+            y: {
+                formatter: val => formatRp(val)
+            }
+        }
+    };
+
+    if (budgetPieInstance) {
+        budgetPieInstance.destroy();
+    }
+    budgetPieInstance = new ApexCharts(pieEl, pieOptions);
+    budgetPieInstance.render();
+}
+
+function openRoDetailModal(row) {
+    document.getElementById('detailRoCode').textContent = row.ro_code;
+    document.getElementById('detailRoUraian').textContent = row.uraian;
+    document.getElementById('detailRoPagu').textContent = formatRp(row.pagu);
+    document.getElementById('detailRoReal').textContent = formatRp(row.realisasi);
+    document.getElementById('detailRoSisa').textContent = formatRp(row.sisa);
+    document.getElementById('detailRoPct').textContent = Number(row.pct).toFixed(2).replace('.', ',') + '%';
+
+    const subsEl = document.getElementById('detailRoSubs');
+    if (row.subs && row.subs.length > 0) {
+        subsEl.innerHTML = row.subs.map(sub => {
+            const sp = Number(sub.pagu || 0);
+            const sr = Number(sub.realisasi || 0);
+            const sPct = sp > 0 ? ((sr / sp) * 100).toFixed(1).replace('.', ',') : '0';
+            return '<div class="p-2 rounded-2 border d-flex justify-content-between align-items-center gap-2 fs-12">' +
+                '<span class="fw-semibold">' + escapeHtml(sub.nama) + '</span>' +
+                '<span class="font-monospace text-nowrap"><strong class="text-success">' + formatRp(sr) + '</strong> <span class="text-muted">/ ' + formatRp(sp) + ' (' + sPct + '%)</span></span>' +
+                '</div>';
+        }).join('');
     } else {
-        tbl?.classList.add('d-none');
-        cards?.classList.remove('d-none');
-        bT?.classList.remove('is-active');
-        bC?.classList.add('is-active');
+        subsEl.innerHTML = '<div class="text-muted fs-12">Tidak ada sub-komponen.</div>';
+    }
+
+    const editBtn = document.getElementById('btnDetailEditRo');
+    if (editBtn) {
+        editBtn.classList.remove('d-none');
+        editBtn.onclick = function() {
+            const dEl = document.getElementById('modalDetailRo');
+            if (dEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(dEl).hide();
+            }
+            openEditRoModal(row.id, row.ro_code, row.pagu, row.realisasi);
+        };
+    }
+
+    const mEl = document.getElementById('modalDetailRo');
+    if (mEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(mEl).show();
     }
 }
 
@@ -336,8 +589,10 @@ function filterRoCards(group, btn) {
         btn.classList.remove('btn-light', 'border', 'fw-semibold');
         btn.classList.add('mws-btn-accent', 'fw-bold');
     }
-    document.querySelectorAll('.ro-card-col').forEach(col => {
-        col.style.display = (group === 'all' || col.dataset.group === group) ? '' : 'none';
+    const filtered = (group === 'all') ? ALL_RO_DATA : ALL_RO_DATA.filter(r => r.ro_group === group);
+    renderBudgetChart(filtered);
+    document.querySelectorAll('.ro-table-row').forEach(tr => {
+        tr.style.display = (group === 'all' || tr.dataset.group === group) ? '' : 'none';
     });
 }
 
@@ -351,6 +606,10 @@ function openEditRoModal(id, code, pagu, real) {
         bootstrap.Modal.getOrCreateInstance(mEl).show();
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    renderBudgetChart(ALL_RO_DATA);
+});
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

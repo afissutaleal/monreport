@@ -112,23 +112,21 @@ $railCatLinks = [
     <div class="mr-rail-scroll">
         <div class="mr-rail-section">Workspace</div>
 
-        <a href="index.php?year=<?= $activeAppYear ?>" class="mr-rail-item <?= $currentPage === 'index.php' ? 'is-active' : '' ?>" title="Hub Utama">
+        <a href="index.php?year=<?= $activeAppYear ?>" class="mr-rail-item <?= $currentPage === 'index.php' ? 'is-active' : '' ?>" title="Dashboard">
             <span class="mr-rail-ico" style="color: #0EA5E9;"><i class="fa-solid fa-house-chimney"></i></span>
-            <span class="mr-rail-label">Hub Utama</span>
+            <span class="mr-rail-label">Dashboard</span>
         </a>
 
         <a href="capaian_kinerja.php" class="mr-rail-item <?= in_array($currentPage, ['pk_view.php', 'capaian_kinerja.php']) ? 'is-active' : '' ?>" title="Capaian Kinerja (<?= $heroPkTotal ?> PK)">
             <span class="mr-rail-ico" style="color: #F59E0B;"><i class="fa-solid fa-bullseye"></i></span>
             <span class="mr-rail-label">Capaian PK</span>
-            <span class="mr-rail-badge"><?= $heroPkTotal ?></span>
         </a>
 
         <div class="d-flex flex-column">
             <div class="d-flex align-items-center">
-                <a href="kegiatan_monitoring.php?year=<?= $activeAppYear ?>" class="mr-rail-item flex-grow-1 <?= $isMonitoringActive ? 'is-active' : '' ?>" title="Data Kegiatan Monitoring (11 Kategori)">
+                <a href="kegiatan_monitoring.php?year=<?= $activeAppYear ?>" class="mr-rail-item flex-grow-1 <?= $isMonitoringActive ? 'is-active' : '' ?>" title="Data Monitoring (11 Kategori)">
                     <span class="mr-rail-ico" style="color: #10B981;"><i class="fa-solid fa-tower-broadcast"></i></span>
-                    <span class="mr-rail-label">Data Kegiatan Monitoring</span>
-                    <span class="mr-rail-badge">11</span>
+                    <span class="mr-rail-label">Data Monitoring</span>
                 </a>
                 <button type="button" class="btn btn-xs p-1 border-0 bg-transparent text-muted mr-rail-badge me-1" onclick="document.getElementById('mrRailCatSub').classList.toggle('is-open')" title="Buka daftar 11 kategori">
                     <i class="fa-solid fa-chevron-down fs-10"></i>
@@ -149,9 +147,6 @@ $railCatLinks = [
         <a href="verification.php" class="mr-rail-item <?= $currentPage === 'verification.php' ? 'is-active' : '' ?>" title="Pelaporan dan TTE">
             <span class="mr-rail-ico" style="color: #06B6D4;"><i class="fa-solid fa-file-shield"></i></span>
             <span class="mr-rail-label">Pelaporan dan TTE</span>
-            <?php if ($heroPendingReports > 0): ?>
-                <span class="mr-rail-badge text-warning"><?= $heroPendingReports ?></span>
-            <?php endif; ?>
         </a>
 
         <a href="kalender_pribadi.php?year=<?= $activeAppYear ?>" class="mr-rail-item <?= in_array($currentPage, ['kalender_pribadi.php', 'schedules.php', 'schedule_add.php']) ? 'is-active' : '' ?>" title="Kalender &amp; Agenda (Jadwal SPT Kantor, Kalender Pribadi &amp; To-Do)">
@@ -172,7 +167,6 @@ $railCatLinks = [
                 <span class="mr-rail-dot"></span>
             </span>
             <span class="mr-rail-label">Diskusi Tim</span>
-            <span class="mr-rail-badge text-success"><?= $heroOnlineCount ?></span>
         </a>
 
         <a href="profile.php" class="mr-rail-item <?= $currentPage === 'profile.php' ? 'is-active' : '' ?>" title="Akun & Pengaturan">

@@ -347,44 +347,52 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <p class="text-muted fs-12 mb-3">Sasaran Kegiatan: <strong>Meningkatnya Kepatuhan dan Kualitas Pengendalian Spektrum Frekuensi Radio, Perangkat Telekomunikasi dan Layanan Telekomunikasi</strong></p>
 
                 <div class="table-responsive border rounded-3 mb-3">
-                    <table class="table table-hover table-sm align-middle mb-0 fs-12">
+                    <table class="table table-hover table-sm align-middle mb-0 fs-12" style="width: 100%;">
                         <thead class="bg-light text-muted">
                             <tr>
-                                <th style="width: 70px;">Kode</th>
-                                <th>Indikator Sasaran Kinerja</th>
-                                <th style="width: 130px;">Target Resmi</th>
-                                <th style="width: 120px;">Realisasi</th>
-                                <th>Rumus / Formula</th>
-                                <th>Aplikasi Rujukan</th>
+                                <th style="white-space: normal;">Indikator Kinerja</th>
+                                <th class="text-nowrap" style="width: 155px;">Realisasi / Target</th>
+                                <th style="width: 130px; white-space: normal;">Rujukan</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($perjanjianKinerja)): ?>
-                                <tr><td colspan="6" class="text-center text-muted py-3">Belum ada indikator terdaftar pada tahun <?= $selectedYear ?>.</td></tr>
+                                <tr><td colspan="3" class="text-center text-muted py-3">Belum ada indikator terdaftar pada tahun <?= $selectedYear ?>.</td></tr>
                             <?php else: ?>
                                 <?php foreach ($perjanjianKinerja as $pk): ?>
                                     <tr>
-                                        <td><span class="badge badge-primary font-monospace"><?= htmlspecialchars($pk['code']) ?></span></td>
-                                        <td>
-                                            <strong class="d-block text-dark"><?= htmlspecialchars($pk['title']) ?></strong>
-                                            <small class="text-muted"><?= htmlspecialchars($pk['indicator']) ?></small>
+                                        <td style="white-space: normal;">
+                                            <div class="d-flex align-items-start gap-2">
+                                                <span class="badge badge-primary font-monospace flex-shrink-0 mt-1"><?= htmlspecialchars($pk['code']) ?></span>
+                                                <div>
+                                                    <strong class="d-block text-dark"><?= htmlspecialchars($pk['title']) ?></strong>
+                                                    <small class="text-muted d-block"><?= htmlspecialchars($pk['indicator']) ?></small>
+                                                    <?php if (!empty($pk['formula'])): ?>
+                                                        <small class="text-muted d-block mt-1">
+                                                            <span class="fw-semibold">Rumus:</span>
+                                                            <code class="text-dark bg-light px-1 rounded" style="white-space: normal; word-break: break-word;"><?= htmlspecialchars($pk['formula']) ?></code>
+                                                        </small>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </div>
                                         </td>
-                                        <td><span class="badge badge-light border fw-bold"><?= $pk['target_annual'] ?> <?= htmlspecialchars($pk['unit']) ?></span></td>
-                                        <td><strong class="text-<?= $pk['status_class'] ?>"><?= $pk['realization'] ?> <?= htmlspecialchars($pk['unit']) ?></strong></td>
-                                        <td><code class="text-dark bg-light px-1 rounded"><?= htmlspecialchars($pk['formula'] ?: '-') ?></code></td>
-                                        <td>
+                                        <td style="white-space: normal;">
+                                            <strong class="d-block text-<?= $pk['status_class'] ?>"><?= $pk['realization'] ?> <?= htmlspecialchars($pk['unit']) ?></strong>
+                                            <small class="text-muted">Target: <span class="fw-semibold text-dark"><?= $pk['target_annual'] ?> <?= htmlspecialchars($pk['unit']) ?></span></small>
+                                        </td>
+                                        <td style="white-space: normal;">
                                             <?php 
                                             $appRef = function_exists('getAppForPk') ? getAppForPk($pk['code'], $pk['app_reference']) : null;
                                             if ($appRef): 
                                             ?>
                                                 <a href="<?= htmlspecialchars($appRef['url']) ?>" target="_blank" rel="noopener noreferrer" 
-                                                   class="badge badge-xs badge-info light text-decoration-none d-inline-flex align-items-center gap-1 shadow-xs" 
+                                                   class="badge badge-xs badge-info light text-decoration-none d-inline-flex align-items-center gap-1 shadow-xs text-wrap text-start" 
                                                    title="Buka Aplikasi Pelaporan: <?= htmlspecialchars($appRef['name']) ?> (Tab Baru)">
                                                     <span><?= htmlspecialchars($pk['app_reference'] ?: $appRef['badge']) ?></span>
-                                                    <i class="fa-solid fa-arrow-up-right-from-square fs-9"></i>
+                                                    <i class="fa-solid fa-arrow-up-right-from-square fs-9 flex-shrink-0"></i>
                                                 </a>
                                             <?php else: ?>
-                                                <span class="badge badge-xs badge-info light"><?= htmlspecialchars($pk['app_reference'] ?: '-') ?></span>
+                                                <span class="badge badge-xs badge-info light text-wrap text-start"><?= htmlspecialchars($pk['app_reference'] ?: '-') ?></span>
                                             <?php endif; ?>
                                         </td>
                                     </tr>
