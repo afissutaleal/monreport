@@ -203,17 +203,17 @@ $railCatLinks = [
     <a href="index.php?year=<?= $activeAppYear ?>" class="<?= $currentPage === 'index.php' ? 'is-active' : '' ?>">
         <i class="fa-solid fa-house-chimney fs-15"></i><span>Hub</span>
     </a>
-    <a href="kegiatan_monitoring.php" class="<?= $isMonitoringActive ? 'is-active' : '' ?>">
+    <a href="capaian_kinerja.php" class="<?= in_array($currentPage, ['pk_view.php', 'capaian_kinerja.php']) ? 'is-active' : '' ?>">
+        <i class="fa-solid fa-bullseye fs-15"></i><span>PK</span>
+    </a>
+    <a href="kegiatan_monitoring.php?year=<?= $activeAppYear ?>" class="<?= $isMonitoringActive ? 'is-active' : '' ?>">
         <i class="fa-solid fa-tower-broadcast fs-15"></i><span>Mon</span>
     </a>
     <a href="verification.php" class="<?= $currentPage === 'verification.php' ? 'is-active' : '' ?>">
-        <i class="fa-solid fa-file-shield fs-15"></i><span>Lapor</span>
+        <i class="fa-solid fa-file-shield fs-15"></i><span>Laporan</span>
     </a>
     <a href="kalender_pribadi.php?year=<?= $activeAppYear ?>" class="<?= in_array($currentPage, ['kalender_pribadi.php', 'schedules.php', 'schedule_add.php']) ? 'is-active' : '' ?>">
         <i class="fa-solid fa-calendar-days fs-15"></i><span>Kalender</span>
-    </a>
-    <a href="diskusi_tim.php" class="<?= in_array($currentPage, ['diskusi_tim.php', 'chat.php']) ? 'is-active' : '' ?>">
-        <i class="fa-solid fa-comments fs-15"></i><span>Tim</span>
     </a>
 </nav>
 
