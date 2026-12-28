@@ -248,8 +248,10 @@ if (isset($pdo) && $pdo instanceof PDO) {
 .hub-mon-icon {
     width: 40px;
     height: 40px;
-    border-radius: 0;
-    background: transparent !important;
+    border-radius: 12px;
+    background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10));
+    border: 1px solid var(--mr-border, #e2e8f0);
+    color: var(--mr-accent, #0070E0);
     box-shadow: none !important;
     display: inline-flex;
     align-items: center;
@@ -492,15 +494,14 @@ if (isset($pdo) && $pdo instanceof PDO) {
                         <?php foreach ($categories as $cat):
                             $cid = (int)$cat['id'];
                             $url = $catPages[$cid] ?? ('category_view.php?cat=' . $cid);
-                            $color = $catColorById[$cid] ?? '#0EA5E9';
                             $catTitle = $cat['short_title'] ?: $cat['name'];
                         ?>
-                            <a href="<?= $url ?>" class="hub-mon-tile" style="--tile-accent: <?= $color ?>;" title="<?= htmlspecialchars($cat['name']) ?>">
+                            <a href="<?= $url ?>" class="hub-mon-tile" style="--tile-accent: var(--mr-accent, #0070E0);" title="<?= htmlspecialchars($cat['name']) ?>">
                                 <div class="d-flex align-items-center justify-content-between gap-2">
                                     <span class="hub-mon-icon">
-                                        <?= renderCustomCategoryIcon($cid, 36) ?>
+                                        <i class="material-symbols-outlined" style="font-size: 22px;"><?= htmlspecialchars($cat['material_icon'] ?? 'sensors') ?></i>
                                     </span>
-                                    <span class="badge rounded-pill font-mono-code fs-10.5 fw-bold px-2 py-0.5" style="background: <?= $color ?>1F; color: <?= $color ?>;">
+                                    <span class="badge rounded-pill font-mono-code fs-10.5 fw-bold px-2 py-0.5" style="background: var(--mr-accent-soft, rgba(0, 112, 224, 0.10)); color: var(--mr-accent, #0070E0);">
                                         <?= (int)$cat['realized'] ?>
                                     </span>
                                 </div>
@@ -510,12 +511,12 @@ if (isset($pdo) && $pdo instanceof PDO) {
                                 </div>
                             </a>
                         <?php endforeach; ?>
-                        <a href="verification.php" class="hub-mon-tile justify-content-center align-items-center text-center" style="--tile-accent: #0EA5E9; border-style: dashed;">
+                        <a href="verification.php" class="hub-mon-tile justify-content-center align-items-center text-center" style="--tile-accent: var(--mr-accent, #0070E0); border-style: dashed;">
                             <span class="hub-mon-icon">
-                                <?= renderCustomCategoryIcon('pelaporan', 36) ?>
+                                <i class="material-symbols-outlined" style="font-size: 22px;">task_alt</i>
                             </span>
                             <div>
-                                <div class="hub-mon-name text-primary">Pelaporan &amp; TTE</div>
+                                <div class="hub-mon-name" style="color: var(--mr-accent, #0070E0);">Pelaporan &amp; TTE</div>
                                 <div class="fs-10.5 text-muted mt-0.5">Lihat semua <?= $totalRealized ?> berkas</div>
                             </div>
                         </a>
