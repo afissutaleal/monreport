@@ -1602,26 +1602,23 @@ function renderCenterCalendar() {
     } else if (pkCalMode === 'month') {
         if (rangeEl) rangeEl.textContent = `${MONTHS_ID[mo]} ${yr}`;
         const first = new Date(yr, mo, 1);
-        const lastDay = new Date(yr, mo + 1, 0);
         const leadPad = (first.getDay() + 6) % 7;
-        const totalWeeks = Math.ceil((leadPad + lastDay.getDate()) / 7);
-        const totalCells = totalWeeks * 7;
         const start = new Date(yr, mo, 1 - leadPad);
         let html = `<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #e2e8f0;flex:0 0 auto;">` +
             ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(w => `<div class="text-center py-1.5 fs-11 fw-bold text-muted">${w}</div>`).join('') +
-            `</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(${totalWeeks},minmax(68px,1fr));flex:1;">`;
-        for (let i = 0; i < totalCells; i++) {
+            `</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(6,88px);flex:0 0 auto;">`;
+        for (let i = 0; i < 42; i++) {
             const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
             const ymd = fmtYmd(d);
             const info = getItemsForDate(ymd);
             const total = info.spts.length + info.events.length + info.todos.length;
             let chips = '';
-            const maxShow = total > 2 ? 1 : 2;
+            const maxShow = total > 3 ? 2 : 3;
             info.spts.slice(0, maxShow).forEach(s => {
-                chips += `<div class="ncal-ev-card text-truncate" style="--nc-c:${escHtml(s.color)};--nc-bg:${escHtml(s.color)}18;margin-bottom:0;padding:1px 4px;font-size:9.5px;line-height:1.25;white-space:nowrap;cursor:pointer;" onclick="event.stopPropagation(); selectCalendarDate('${ymd}', ${Number(s.id)})">${escHtml(s.cats[0] || s.spt_number)}</div>`;
+                chips += `<div class="ncal-ev-card text-truncate" style="--nc-c:${escHtml(s.color)};--nc-bg:${escHtml(s.color)}18;margin-bottom:0;padding:1px 4px;font-size:9.5px;line-height:1.25;white-space:nowrap;cursor:pointer;" onclick="event.stopPropagation(); selectCalendarDate('${ymd}', ${Number(s.id)})" title="${escHtml(s.cats[0] || s.spt_number)}">${escHtml(s.cats[0] || s.spt_number)}</div>`;
             });
-            if (total > maxShow) chips += `<div class="text-muted fw-bold" style="font-size:9px;line-height:1.15;">+${total - maxShow} lagi</div>`;
-            html += `<div class="border-end border-bottom ${d.getMonth() !== mo ? 'bg-light opacity-50' : ''} ${ymd === selectedCalDate ? 'bg-primary bg-opacity-10' : ''}" style="min-height:68px;padding:4px 5px;overflow:hidden;cursor:pointer;" onclick="selectCalendarDate('${ymd}')">
+            if (total > maxShow) chips += `<div class="text-muted fw-bold" style="font-size:9px;line-height:1.15;">+${total - maxShow} lainnya</div>`;
+            html += `<div class="border-end border-bottom ${d.getMonth() !== mo ? 'bg-light opacity-50' : ''} ${ymd === selectedCalDate ? 'bg-primary bg-opacity-10' : ''}" style="height:88px;padding:4px 5px;overflow:hidden;cursor:pointer;" onclick="selectCalendarDate('${ymd}')">
                 <div class="d-flex justify-content-between align-items-center" style="margin-bottom:2px;">
                     <span class="fs-11 fw-bold ${ymd === selectedCalDate ? 'badge bg-danger rounded-pill' : ''}">${d.getDate()}</span>
                 </div>
