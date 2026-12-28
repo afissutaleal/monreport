@@ -418,19 +418,27 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
             <a href="<?= htmlspecialchars(buildFilterUrl(null, 'queue', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $isQueueActive ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Proses (<?= $totalQueue ?>)</a>
             <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'verified' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Selesai (<?= $totalVerified ?>)</a>
         </div>
-        <div class="d-flex flex-wrap gap-1.5">
-            <select class="form-select form-select-sm no-bootstrap-select vp-control" id="filterCatSelect" onchange="applyReportFilter()" style="width:auto; max-width:170px;">
-                <option value="0" <?= $catFilter == 0 ? 'selected' : '' ?>>Semua Kegiatan</option>
-                <?php foreach ($categories as $cat): $cId = (int)$cat['id']; ?>
-                    <option value="<?= $cId ?>" <?= $catFilter == $cId ? 'selected' : '' ?>><?= sprintf('%02d', $cId) ?>. <?= htmlspecialchars($cat['short_title'] ?: $cat['name']) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <select class="form-select form-select-sm no-bootstrap-select vp-control" id="filterOfficerSelect" onchange="applyReportFilter()" style="width:auto; max-width:150px;">
-                <option value="0" <?= $officerFilter == 0 ? 'selected' : '' ?>>Semua Petugas</option>
-                <?php foreach ($officersList as $off): ?>
-                    <option value="<?= $off['id'] ?>" <?= $officerFilter == $off['id'] ? 'selected' : '' ?>><?= htmlspecialchars($off['name']) ?></option>
-                <?php endforeach; ?>
-            </select>
+        <div class="d-flex flex-wrap gap-1.5 w-100 w-lg-auto">
+            <div class="vp-filter-select-wrap" title="Filter Kegiatan">
+                <i class="fa-solid fa-filter vp-filter-ico"></i>
+                <select class="form-select form-select-sm no-bootstrap-select vp-control" id="filterCatSelect" onchange="applyReportFilter()" style="width:auto; max-width:155px;">
+                    <option value="0" <?= $catFilter == 0 ? 'selected' : '' ?>>Semua Kegiatan</option>
+                    <?php foreach ($categories as $cat): $cId = (int)$cat['id']; ?>
+                        <option value="<?= $cId ?>" <?= $catFilter == $cId ? 'selected' : '' ?>><?= sprintf('%02d', $cId) ?>. <?= htmlspecialchars($cat['short_title'] ?: $cat['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <i class="fa-solid fa-chevron-down vp-filter-caret"></i>
+            </div>
+            <div class="vp-filter-select-wrap" title="Filter Petugas">
+                <i class="fa-solid fa-user vp-filter-ico"></i>
+                <select class="form-select form-select-sm no-bootstrap-select vp-control" id="filterOfficerSelect" onchange="applyReportFilter()" style="width:auto; max-width:140px;">
+                    <option value="0" <?= $officerFilter == 0 ? 'selected' : '' ?>>Semua Petugas</option>
+                    <?php foreach ($officersList as $off): ?>
+                        <option value="<?= $off['id'] ?>" <?= $officerFilter == $off['id'] ? 'selected' : '' ?>><?= htmlspecialchars($off['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <i class="fa-solid fa-chevron-down vp-filter-caret"></i>
+            </div>
             <input type="hidden" id="filterStatusSelect" value="<?= htmlspecialchars($statusFilter) ?>">
         </div>
     </div>
@@ -752,9 +760,57 @@ body[data-theme-version="dark"] .rp-ai-card {
     background: var(--mr-surface-inset, #f8fafc);
 }
 .rp-bento-root .vp-control {
-    background: var(--mr-surface, #ffffff);
+    background-color: var(--mr-surface, #ffffff);
     border-color: var(--mr-border, #e2e8f0);
     color: var(--mr-ink, #0f172a);
+}
+.vp-filter-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background: var(--mr-surface, #ffffff);
+    border: 1px solid var(--mr-border-strong, #cbd5e1);
+    border-radius: 10px;
+    padding: 0 10px;
+    height: 32px;
+    gap: 6px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.vp-filter-select-wrap:focus-within {
+    border-color: #0070E0;
+    box-shadow: 0 0 0 3px rgba(0, 112, 224, 0.12);
+}
+.vp-filter-select-wrap .vp-filter-ico {
+    font-size: 11px;
+    color: var(--mr-muted, #64748b);
+    flex-shrink: 0;
+}
+.vp-filter-select-wrap select.vp-control {
+    border: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    padding: 0 18px 0 0 !important;
+    height: 30px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    outline: none !important;
+}
+.vp-filter-select-wrap .vp-filter-caret {
+    position: absolute;
+    right: 9px;
+    font-size: 10px;
+    color: var(--mr-muted, #64748b);
+    pointer-events: none;
+}
+@media (max-width: 991.98px) {
+    .vp-filter-select-wrap { flex: 1 1 0; min-width: 0; }
+    .vp-filter-select-wrap select.vp-control { width: 100% !important; max-width: 100% !important; }
 }
 
 .vp-shell {
