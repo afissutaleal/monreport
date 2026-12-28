@@ -609,7 +609,7 @@ body[data-theme-version="dark"] .km-year-card {
             11 => 'Kualitas QoS',
         ];
         ?>
-        <section class="mr-mobile-app-launcher km-mobile-launcher" aria-label="Kegiatan Monitoring Mobile">
+        <section class="mr-mobile-app-launcher km-mobile-launcher" id="kmMobileLauncher" aria-label="Kegiatan Monitoring Mobile">
             <div class="mr-mobile-app-head">
                 <span class="mr-mobile-app-title"><i class="fa-solid fa-tower-broadcast me-1 text-primary"></i> Kegiatan Monitoring</span>
                 <span class="mr-mobile-app-sub">TA <?= (int)$selectedYear ?></span>
@@ -1182,18 +1182,21 @@ function deleteVaultItem() {
 function setKmView(mode) {
     const grid = document.getElementById('kmViewGrid');
     const list = document.getElementById('kmViewList');
+    const mobLauncher = document.getElementById('kmMobileLauncher');
     const btnGrid = document.getElementById('kmBtnGrid');
     const btnList = document.getElementById('kmBtnList');
     if (!grid || !list) return;
 
     if (mode === 'list') {
         grid.classList.add('d-none');
+        if (mobLauncher) mobLauncher.style.setProperty('display', 'none', 'important');
         list.classList.remove('d-none');
         btnGrid?.classList.remove('active');
         btnList?.classList.add('active');
     } else {
         list.classList.add('d-none');
         grid.classList.remove('d-none');
+        if (mobLauncher) mobLauncher.style.removeProperty('display');
         btnList?.classList.remove('active');
         btnGrid?.classList.add('active');
     }
