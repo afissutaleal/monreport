@@ -212,10 +212,10 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- TABEL BULANAN (FULL WIDTH DI BAWAH GRAFIK) -->
                 <style>
                     .mr-freeze-table { border-collapse: separate; border-spacing: 0; }
-                    .mr-freeze-col-1 { position: sticky; left: 0; width: 95px; min-width: 95px; max-width: 95px; z-index: 2; }
-                    .mr-freeze-col-2 { position: sticky; left: 95px; width: 430px; min-width: 430px; max-width: 430px; z-index: 2; }
-                    .mr-freeze-col-3 { position: sticky; left: 525px; width: 105px; min-width: 105px; max-width: 105px; z-index: 2; box-shadow: 4px 0 8px -2px rgba(15, 23, 42, 0.12); }
-                    .mr-freeze-col-12 { position: sticky; left: 0; width: 525px; min-width: 525px; z-index: 2; }
+                    .mr-freeze-col-1 { position: sticky; left: 0; width: 118px; min-width: 118px; max-width: 118px; z-index: 2; }
+                    .mr-freeze-col-2 { position: sticky; left: 118px; width: 430px; min-width: 430px; max-width: 430px; z-index: 2; }
+                    .mr-freeze-col-3 { position: sticky; left: 548px; width: 105px; min-width: 105px; max-width: 105px; z-index: 2; box-shadow: 4px 0 8px -2px rgba(15, 23, 42, 0.12); }
+                    .mr-freeze-col-12 { position: sticky; left: 0; width: 548px; min-width: 548px; z-index: 2; }
                     .mr-freeze-table thead th.mr-freeze-col-1,
                     .mr-freeze-table thead th.mr-freeze-col-2,
                     .mr-freeze-table thead th.mr-freeze-col-3 { z-index: 4; background: var(--mr-surface-inset, #f8fafc) !important; }
@@ -250,7 +250,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                 <table class="table table-bordered table-hover table-sm mws-pivot-table mr-freeze-table align-middle mb-0" style="font-size: 11px;">
                                     <thead>
                                         <tr>
-                                            <th class="ps-3 mr-freeze-col-1">RO</th>
+                                            <th class="ps-2 ps-md-3 mr-freeze-col-1">RO</th>
                                             <th class="mr-freeze-col-2">Uraian</th>
                                             <th class="text-end mr-freeze-col-3">PAGU</th>
                                             <?php foreach ($monthShort as $ms): ?>
@@ -264,7 +264,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                     <tbody>
                                         <?php foreach ($roRows as $ro): ?>
                                             <tr class="ro-table-row" data-group="<?= htmlspecialchars($ro['ro_group']) ?>">
-                                                <td class="ps-3 fw-bold text-nowrap text-primary font-monospace mr-freeze-col-1"><?= htmlspecialchars($ro['ro_code']) ?></td>
+                                                <td class="ps-2 ps-md-3 fw-bold text-nowrap text-primary font-monospace mr-freeze-col-1"><?= htmlspecialchars($ro['ro_code']) ?></td>
                                                 <td class="mr-freeze-col-2" style="white-space: normal;">
                                                     <div style="line-height: 1.35;">
                                                         <?= htmlspecialchars($ro['uraian']) ?>
@@ -416,7 +416,8 @@ function renderBudgetChart(rows) {
         const p = Number(r.pct || 0);
         return p >= 95 ? '#10B981' : (p >= 75 ? '#0EA5E9' : '#F59E0B');
     });
-    const chartHeight = Math.max(190, rows.length * 22 + 36);
+    const isMobile = window.innerWidth < 768;
+    const chartHeight = Math.max(190, rows.length * (isMobile ? 24 : 22) + 36);
 
     const options = {
         series: [{ name: 'Serapan', data: seriesData }],
@@ -446,16 +447,18 @@ function renderBudgetChart(rows) {
         dataLabels: {
             enabled: true,
             textAnchor: 'start',
-            offsetX: 8,
-            style: { fontSize: '10.5px', fontWeight: 700, colors: ['#475569'] },
+            offsetX: isMobile ? 4 : 8,
+            style: { fontSize: isMobile ? '10px' : '10.5px', fontWeight: 700, colors: ['#475569'] },
             formatter: function(val, opt) {
                 const r = currentFilteredRo[opt.dataPointIndex];
-                return r ? Number(r.pct).toFixed(1).replace('.', ',') + '% (' + formatRp(r.realisasi) + ')' : val + '%';
+                if (!r) return val + '%';
+                const pctStr = Number(r.pct).toFixed(1).replace('.', ',') + '%';
+                return isMobile ? pctStr : pctStr + ' (' + formatRp(r.realisasi) + ')';
             }
         },
         xaxis: {
             categories: categories,
-            max: 125,
+            max: isMobile ? 118 : 125,
             labels: {
                 formatter: v => v <= 100 ? v + '%' : '',
                 style: { fontSize: '10.5px' }
@@ -463,7 +466,8 @@ function renderBudgetChart(rows) {
         },
         yaxis: {
             labels: {
-                style: { fontSize: '11px', fontWeight: 700 }
+                maxWidth: isMobile ? 96 : 160,
+                style: { fontSize: isMobile ? '10px' : '11px', fontWeight: 700 }
             }
         },
         grid: {
