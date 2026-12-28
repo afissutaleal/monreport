@@ -746,17 +746,17 @@ body[data-theme-version="dark"] .km-year-card {
         <!-- LIST VIEW -->
         <div class="d-flex flex-column gap-2.5 d-none" id="kmViewList">
             <a href="javascript:void(0);" onclick="openAppVaultModal()" class="km-list-row" style="border-left: 4px solid #F59E0B; background: linear-gradient(135deg, #0B1D33 0%, #0E3A4A 60%, #0F766E 100%); color: #FFFFFF;">
-                <div class="d-flex align-items-center gap-3 overflow-hidden">
-                    <div class="km-icon-box" style="width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%); color: #0F172A;">
+                <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+                    <div class="km-icon-box flex-shrink-0" style="width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%); color: #0F172A;">
                         <i class="fa-solid fa-key" style="font-size: 16px;"></i>
                     </div>
-                    <div class="overflow-hidden">
+                    <div class="min-w-0">
                         <span class="font-mono-code fs-10 fw-bold" style="color: #FCD34D;">AKUN-APP</span>
-                        <h6 class="fw-bold mb-0 fs-14 text-truncate text-white">Akses Akun Aplikasi Pelaporan Balmon Samarinda</h6>
-                        <small class="fs-11" style="color: rgba(226, 232, 240, 0.85);">ROL, APSTARD, SMART, MOSFET, Lapor Gangguan, Smart Monitor (Terenkripsi AES-256)</small>
+                        <h6 class="fw-bold mb-0 fs-14 text-white" style="line-height: 1.35;">Akses Akun Aplikasi Pelaporan Balmon Samarinda</h6>
+                        <small class="fs-11 d-block" style="color: rgba(226, 232, 240, 0.85);">ROL, APSTARD, SMART, MOSFET, Lapor Gangguan, Smart Monitor (Terenkripsi AES-256)</small>
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-4 flex-shrink-0">
+                <div class="d-flex align-items-center gap-3 flex-shrink-0 ms-2">
                     <div class="text-center">
                         <div class="fs-10 fw-bold" style="color: rgba(226, 232, 240, 0.8);">APLIKASI</div>
                         <div class="fw-extrabold fs-16 text-white" id="kmVaultListTotalCnt"><?= (int)($vaultSummary['total'] ?? 6) ?></div>
@@ -773,32 +773,18 @@ body[data-theme-version="dark"] .km-year-card {
                 $catId = (int)$cat['id'];
                 $pageLink = monAppendYearParam($catPages[$catId] ?? 'verification.php', $selectedYear);
                 $accentColor = 'var(--mr-accent, #0070E0)';
-                $realized = (int)$cat['realized'];
-                $verified = (int)$cat['verified'];
-                $pending  = (int)$cat['pending'];
             ?>
                 <a href="<?= $pageLink ?>" class="km-list-row" style="border-left: 4px solid <?= $accentColor ?>;">
-                    <div class="d-flex align-items-center gap-3 overflow-hidden">
-                        <div class="km-icon-box" style="width: 38px; height: 38px; border-radius: 11px; background: <?= $accentColor ?>;">
+                    <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+                        <div class="km-icon-box flex-shrink-0" style="width: 38px; height: 38px; border-radius: 11px; background: <?= $accentColor ?>;">
                             <i class="material-symbols-outlined" style="font-size: 19px;"><?= htmlspecialchars($cat['material_icon'] ?? 'sensors') ?></i>
                         </div>
-                        <div class="overflow-hidden">
+                        <div class="min-w-0">
                             <span class="font-mono-code fs-10 text-muted fw-bold"><?= sprintf('KTG-%02d', $idx + 1) ?></span>
-                            <h6 class="fw-bold mb-0 fs-14 text-truncate"><?= htmlspecialchars($cat['name']) ?></h6>
-                            <small class="text-muted fs-11">
-                                <?= $realized === 0 ? "Belum ada laporan" : ($pending > 0 ? "$pending laporan menunggu verifikasi" : "$verified dari $realized laporan terverifikasi") ?>
-                            </small>
+                            <h6 class="fw-bold mb-0 fs-14" style="line-height: 1.35;"><?= htmlspecialchars($cat['name']) ?></h6>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center gap-4 flex-shrink-0">
-                        <div class="text-center">
-                            <div class="text-muted fs-10 fw-bold">MASUK</div>
-                            <div class="fw-extrabold fs-16"><?= $realized ?></div>
-                        </div>
-                        <div class="text-center">
-                            <div class="text-success fs-10 fw-bold">VERIFIED</div>
-                            <div class="fw-extrabold fs-16 text-success"><?= $verified ?></div>
-                        </div>
+                    <div class="d-flex align-items-center flex-shrink-0 ms-2">
                         <i class="fa-solid fa-chevron-right text-muted fs-12"></i>
                     </div>
                 </a>
