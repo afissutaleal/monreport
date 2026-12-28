@@ -1274,7 +1274,7 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
                                 <i class="fa-solid fa-magnifying-glass"></i>
                                 <input type="text" id="verLiveSearch" placeholder="Cari kode, kegiatan, petugas..." oninput="filterVerItems(this.value)" style="width: 100%;">
                             </div>
-                            <div class="vp-mode-switch flex-shrink-0" role="group" aria-label="Mode Tampilan">
+                            <div class="vp-mode-switch d-none d-lg-inline-flex flex-shrink-0" role="group" aria-label="Mode Tampilan">
                                 <button type="button" class="vp-mode-btn active" id="vpBtnMode_kartu" onclick="setVpViewMode('kartu')">
                                     <i class="fa-solid fa-grip"></i> Kartu
                                 </button>
