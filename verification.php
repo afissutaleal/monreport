@@ -153,13 +153,21 @@ $totalPendingKabalmon = $statusBuckets['verified_katim'];
 $totalVerified = $statusBuckets['verified'];
 $totalRevision = $statusBuckets['revision'];
 
-// Recent / Upcoming Schedules for middle Bento card (skipped on ajax_list)
+// Recent / Upcoming Schedules & Monthly Sparkline (skipped on ajax_list)
+$monthlyCounts = array_fill(1, 12, 0);
 $bentoSchedules = [];
 if (!isset($_GET['ajax_list'])) {
+    try {
+        foreach ($pdo->query("SELECT date_monitored FROM monitoring_reports WHERE status != 'draft' AND date_monitored IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN) as $dm) {
+            $m = (int)substr((string)$dm, 5, 2);
+            if ($m >= 1 && $m <= 12) $monthlyCounts[$m]++;
+        }
+    } catch (Exception $e) {}
     try {
         $bentoSchedules = $pdo->query("SELECT s.id, s.title, s.start_date, s.status, u.name as leader_name FROM monitoring_schedules s LEFT JOIN users u ON s.leader_id = u.id ORDER BY CASE WHEN s.status = 'in_progress' THEN 1 WHEN s.status = 'scheduled' THEN 2 ELSE 3 END, s.start_date DESC LIMIT 5")->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) {}
 }
+$maxMonthCnt = max(1, max($monthlyCounts));
 
 // Helper to build URL preserving category, status, and officer filters
 if (!function_exists('buildFilterUrl')) {
