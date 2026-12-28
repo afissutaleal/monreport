@@ -707,20 +707,10 @@ require_once __DIR__ . '/includes/sidebar.php';
                             </a>
                         </div>
                         <?php else: ?>
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseDisposisi" aria-expanded="true" aria-controls="collapseDisposisi">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted">
-                                    <i class="fa fa-chevron-down fs-11"></i>
-                                </span>
-                                <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-stamp" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-1.5">
-                                <button type="button" class="btn btn-outline-danger btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('disposisi')" style="font-size: 10.5px;">
-                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                </button>
-                            </div>
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <button type="button" class="btn btn-outline-danger btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('disposisi')" style="font-size: 10.5px;">
+                                <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                            </button>
                         </div>
                         <?php endif; ?>
                         <div class="collapse show" id="collapseDisposisi">
@@ -761,26 +751,16 @@ require_once __DIR__ . '/includes/sidebar.php';
                             </a>
                         </div>
                         <?php else: ?>
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseNotaKatim" aria-expanded="true" aria-controls="collapseNotaKatim">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted">
-                                    <i class="fa fa-chevron-down fs-11"></i>
-                                </span>
-                                <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-file-contract" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-1.5">
-                                <?php if ($isTvd || $isMwl || $isUnivMon): ?>
-                                    <a href="<?= $isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php') ?>?id=<?= $report['id'] ?>&doc=nota_katim" target="_blank" class="btn btn-outline-success btn-xs rounded-pill px-2 py-0.5" style="font-size: 10.5px;">
-                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                    </a>
-                                <?php else: ?>
-                                    <button type="button" class="btn btn-outline-success btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('nota_katim')" style="font-size: 10.5px;">
-                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                    </button>
-                                <?php endif; ?>
-                            </div>
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <?php if ($isTvd || $isMwl || $isUnivMon): ?>
+                                <a href="<?= $isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php') ?>?id=<?= $report['id'] ?>&doc=nota_katim" target="_blank" class="btn btn-outline-success btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
+                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                </a>
+                            <?php else: ?>
+                                <button type="button" class="btn btn-outline-success btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('nota_katim')" style="font-size: 10.5px;">
+                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                </button>
+                            <?php endif; ?>
                         </div>
                         <?php endif; ?>
                         <div class="collapse show" id="collapseNotaKatim">
@@ -815,26 +795,16 @@ require_once __DIR__ . '/includes/sidebar.php';
                             </a>
                         </div>
                         <?php else: ?>
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseReportBook" aria-expanded="true" aria-controls="collapseReportBook">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted">
-                                    <i class="fa fa-chevron-down fs-11"></i>
-                                </span>
-                                <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-book" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                <?php if ($isTvd || $isMwl || $isUnivMon): ?>
-                                    <a href="<?= $isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php') ?>?id=<?= $report['id'] ?>&doc=laporan" target="_blank" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" style="font-size: 10.5px;">
-                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                    </a>
-                                <?php else: ?>
-                                    <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('report')" style="font-size: 10.5px;">
-                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                    </button>
-                                <?php endif; ?>
-                            </div>
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <?php if ($isTvd || $isMwl || $isUnivMon): ?>
+                                <a href="<?= $isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php') ?>?id=<?= $report['id'] ?>&doc=laporan" target="_blank" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
+                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                </a>
+                            <?php else: ?>
+                                <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('report')" style="font-size: 10.5px;">
+                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                </button>
+                            <?php endif; ?>
                         </div>
                         <?php endif; ?>
                         <div class="collapse show" id="collapseReportBook">
@@ -938,20 +908,10 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- 4. DOKUMEN: DETAIL INPUT TEKNIS LAPANGAN & LAMPIRAN FORMULIR -->
                 <div id="docViewDetailRaw" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #e0f2fe !important;">
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseDetailRaw" aria-expanded="true" aria-controls="collapseDetailRaw">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted">
-                                    <i class="fa fa-chevron-down fs-11"></i>
-                                </span>
-                                <div class="rounded-circle bg-info bg-opacity-10 text-info d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-table-list" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-1.5">
-                                <button type="button" class="btn btn-outline-info btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('detail')" style="font-size: 10.5px;">
-                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                </button>
-                            </div>
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <button type="button" class="btn btn-outline-info btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('detail')" style="font-size: 10.5px;">
+                                <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                            </button>
                         </div>
                         <div class="collapse show" id="collapseDetailRaw">
                             <div class="card-body p-0">
@@ -1509,26 +1469,16 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- 5. DOKUMEN: BERITA ACARA PEMERIKSAAN STASIUN RADIO (BAP) -->
                 <div id="docViewBap" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #fef3c7 !important;">
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseBap" aria-expanded="true" aria-controls="collapseBap">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted">
-                                    <i class="fa fa-chevron-down fs-11"></i>
-                                </span>
-                                <div class="rounded-circle bg-warning bg-opacity-15 text-dark d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-clipboard-check" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-1.5">
-                                <?php if ($isTvd || $isMwl): ?>
-                                    <a href="<?= $isTvd ? 'print_tvd_bundle.php' : 'print_mwl_bundle.php' ?>?id=<?= $report['id'] ?>&doc=bap" target="_blank" class="btn btn-outline-warning btn-xs rounded-pill px-2 py-0.5 text-dark fw-semibold" style="font-size: 10.5px;">
-                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                    </a>
-                                <?php else: ?>
-                                    <button type="button" class="btn btn-outline-warning btn-xs rounded-pill px-2 py-0.5 text-dark fw-semibold" onclick="event.stopPropagation(); printSingleDoc('bap')" style="font-size: 10.5px;">
-                                        <i class="fa fa-print me-1"></i> Cetak Lembar Ini
-                                    </button>
-                                <?php endif; ?>
-                            </div>
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <?php if ($isTvd || $isMwl): ?>
+                                <a href="<?= $isTvd ? 'print_tvd_bundle.php' : 'print_mwl_bundle.php' ?>?id=<?= $report['id'] ?>&doc=bap" target="_blank" class="btn btn-outline-warning btn-xs rounded-pill px-2.5 py-0.5 text-dark fw-semibold" style="font-size: 10.5px;">
+                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                </a>
+                            <?php else: ?>
+                                <button type="button" class="btn btn-outline-warning btn-xs rounded-pill px-2.5 py-0.5 text-dark fw-semibold" onclick="printSingleDoc('bap')" style="font-size: 10.5px;">
+                                    <i class="fa fa-print me-1"></i> Cetak Lembar Ini
+                                </button>
+                            <?php endif; ?>
                         </div>
                         <div class="collapse show" id="collapseBap">
                             <div class="card-body p-0">
@@ -1544,14 +1494,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- DOKUMEN PENERTIBAN APT: BERITA ACARA PEMERIKSAAN APT -->
                 <div id="docViewBaPeriksaApt" class="doc-view-item doc-collapse-card mb-2.5" style="display: block;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #bfdbfe !important;">
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseBaPeriksaApt">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
-                                <div class="rounded-circle bg-primary bg-opacity-15 text-primary d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-clipboard-check" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_periksa_apt')" style="font-size: 10.5px;">
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('ba_periksa_apt')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </button>
                         </div>
@@ -1567,14 +1511,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- 6. DOKUMEN PENERTIBAN: SURAT UNDANGAN KLARIFIKASI -->
                 <div id="docViewUndangan" class="doc-view-item doc-collapse-card mb-2.5" style="display: <?= $isApt ? 'none' : 'block' ?>;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #c7d2fe !important;">
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseUndangan">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
-                                <div class="rounded-circle bg-info bg-opacity-15 text-info d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-envelope" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-outline-info btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('undangan')" style="font-size: 10.5px;">
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <button type="button" class="btn btn-outline-info btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('undangan')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </button>
                         </div>
@@ -1589,14 +1527,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- 7. DOKUMEN PENERTIBAN: SURAT TEGURAN RESMI (ttd Kabalmon) -->
                 <div id="docViewTeguran" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #fecaca !important;">
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseTeguran">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
-                                <div class="rounded-circle bg-danger bg-opacity-15 text-danger d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-file-contract" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-outline-danger btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('teguran')" style="font-size: 10.5px;">
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <button type="button" class="btn btn-outline-danger btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('teguran')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </button>
                         </div>
@@ -1611,14 +1543,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- 8. DOKUMEN PENERTIBAN: BA PENGHENTIAN -->
                 <div id="docViewBaHenti" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #fef3c7 !important;">
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseBaHenti">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
-                                <div class="rounded-circle bg-warning bg-opacity-15 text-dark d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-ban" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-outline-warning btn-xs rounded-pill px-2 py-0.5 text-dark" onclick="event.stopPropagation(); printSingleDoc('ba_henti')" style="font-size: 10.5px;">
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <button type="button" class="btn btn-outline-warning btn-xs rounded-pill px-2.5 py-0.5 text-dark" onclick="printSingleDoc('ba_henti')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </button>
                         </div>
@@ -1633,14 +1559,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- 9. DOKUMEN PENERTIBAN: BA PENYEGELAN -->
                 <div id="docViewBaSegel" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #e2e8f0 !important;">
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseBaSegel">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
-                                <div class="rounded-circle bg-dark bg-opacity-10 text-dark d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-lock" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-outline-dark btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_segel')" style="font-size: 10.5px;">
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <button type="button" class="btn btn-outline-dark btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('ba_segel')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </button>
                         </div>
@@ -1655,14 +1575,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- 10. DOKUMEN PENERTIBAN: BA KESANGGUPAN PEMENUHAN UU -->
                 <div id="docViewBaSanggup" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #dbeafe !important;">
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseBaSanggup">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
-                                <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-file-signature" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_sanggup')" style="font-size: 10.5px;">
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <button type="button" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('ba_sanggup')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </button>
                         </div>
@@ -1677,14 +1591,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- 11. DOKUMEN PENERTIBAN: BA SERAH TERIMA -->
                 <div id="docViewBaSerah" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #dcfce7 !important;">
-                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-between doc-collapse-header d-print-none" data-bs-toggle="collapse" data-bs-target="#collapseBaSerah">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="collapse-icon text-muted"><i class="fa fa-chevron-down fs-11"></i></span>
-                                <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
-                                    <i class="fa fa-handshake" style="font-size: 11px;"></i>
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-outline-success btn-xs rounded-pill px-2 py-0.5" onclick="event.stopPropagation(); printSingleDoc('ba_serah')" style="font-size: 10.5px;">
+                        <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
+                            <button type="button" class="btn btn-outline-success btn-xs rounded-pill px-2.5 py-0.5" onclick="printSingleDoc('ba_serah')" style="font-size: 10.5px;">
                                 <i class="fa fa-print me-1"></i> Cetak Lembar Ini
                             </button>
                         </div>
