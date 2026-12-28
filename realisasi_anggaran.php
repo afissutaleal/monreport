@@ -10,7 +10,7 @@ $pdo = getDbConnection();
 $currentUser = currentUser();
 $selectedYear = monGetSelectedYear();
 $availableYears = monGetAvailableYears();
-$pageTitle = "Realisasi Anggaran Kegiatan Monitoring (TA $selectedYear)";
+$pageTitle = "Realisasi Anggaran Monitoring (TA $selectedYear)";
 $pageStyles = ['pages/monitoring.css', 'pages/category-workspaces.css', 'pages/monitoring-workspace.css'];
 
 $successMsg = '';
@@ -66,7 +66,7 @@ require_once __DIR__ . '/includes/sidebar.php';
             <div>
                 <ol class="breadcrumb mb-1 fs-12">
                     <li class="breadcrumb-item"><a href="index.php?year=<?= (int)$selectedYear ?>" class="text-decoration-none text-muted"><i class="fa-solid fa-house-chimney me-1"></i> Dashboard</a></li>
-                    <li class="breadcrumb-item active text-dark fw-bold">Realisasi Anggaran Kegiatan Monitoring (TA <?= (int)$selectedYear ?>)</li>
+                    <li class="breadcrumb-item active text-dark fw-bold">Realisasi Anggaran Monitoring (TA <?= (int)$selectedYear ?>)</li>
                 </ol>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
@@ -92,7 +92,7 @@ require_once __DIR__ . '/includes/sidebar.php';
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                 <div>
                     <h4 class="fw-bold mb-0 fs-17" style="color: var(--mr-ink, #0f172a);">
-                        Realisasi Anggaran Kegiatan Monitoring TA <?= (int)$selectedYear ?>
+                        Realisasi Anggaran Monitoring TA <?= (int)$selectedYear ?>
                     </h4>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">
@@ -131,34 +131,37 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <!-- 4 KPI RINGKAS (2x2 di HP, 4 kolom di Desktop) -->
                 <div class="row g-2 g-md-3 mb-2 mb-md-3">
                     <div class="col-lg-3 col-6">
-                        <div class="mws-card p-2.5 p-md-3 h-100">
-                            <div class="fs-10.5 text-uppercase fw-bold text-muted mb-1">Total Pagu</div>
-                            <div class="fs-18 fw-extrabold font-monospace text-primary mr-kpi-val">Rp <?= number_format($totalPagu, 0, ',', '.') ?></div>
-                            <div class="fs-10.5 text-muted mt-1"><?= count($roRows) ?> RO Terdaftar</div>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-6">
-                        <div class="mws-card p-2.5 p-md-3 h-100">
-                            <div class="fs-10.5 text-uppercase fw-bold text-muted mb-1">Dana Terpakai</div>
-                            <div class="fs-18 fw-extrabold font-monospace text-success mr-kpi-val">Rp <?= number_format($totalReal, 0, ',', '.') ?></div>
-                            <div class="fs-10.5 text-success mt-1 fw-semibold">Realisasi TA <?= (int)$selectedYear ?></div>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-6">
-                        <div class="mws-card p-2.5 p-md-3 h-100">
-                            <div class="fs-10.5 text-uppercase fw-bold text-muted mb-1">Sisa Anggaran</div>
-                            <div class="fs-18 fw-extrabold font-monospace text-warning mr-kpi-val">Rp <?= number_format($totalSisa, 0, ',', '.') ?></div>
-                            <div class="fs-10.5 text-muted mt-1">Belum terserap</div>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-6">
-                        <div class="mws-card p-2.5 p-md-3 h-100 d-flex flex-column justify-content-between">
+                        <div class="mws-card mr-kpi-card p-3 h-100 d-flex flex-column justify-content-between">
                             <div>
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fs-10.5 text-uppercase fw-bold text-muted">Serapan</span>
-                                    <span class="badge rounded-pill bg-success-subtle text-success font-monospace fw-bold fs-10"><?= number_format($totalPct, 2, ',', '.') ?>%</span>
-                                </div>
-                                <div class="fs-18 fw-extrabold font-monospace mr-kpi-val" style="color: var(--mr-ink, #0f172a);"><?= number_format($totalPct, 1, ',', '.') ?>%</div>
+                                <div class="mr-kpi-lbl fs-11 text-uppercase fw-bold text-muted mb-1">Total Pagu</div>
+                                <div class="mr-kpi-val fs-18 fw-extrabold font-monospace text-primary">Rp <?= number_format($totalPagu, 0, ',', '.') ?></div>
+                            </div>
+                            <div class="mr-kpi-sub fs-11 text-muted mt-1"><?= count($roRows) ?> RO Terdaftar</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <div class="mws-card mr-kpi-card p-3 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="mr-kpi-lbl fs-11 text-uppercase fw-bold text-muted mb-1">Dana Terpakai</div>
+                                <div class="mr-kpi-val fs-18 fw-extrabold font-monospace text-success">Rp <?= number_format($totalReal, 0, ',', '.') ?></div>
+                            </div>
+                            <div class="mr-kpi-sub fs-11 text-success mt-1 fw-semibold">Realisasi TA <?= (int)$selectedYear ?></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <div class="mws-card mr-kpi-card p-3 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="mr-kpi-lbl fs-11 text-uppercase fw-bold text-muted mb-1">Sisa Anggaran</div>
+                                <div class="mr-kpi-val fs-18 fw-extrabold font-monospace text-warning">Rp <?= number_format($totalSisa, 0, ',', '.') ?></div>
+                            </div>
+                            <div class="mr-kpi-sub fs-11 text-muted mt-1">Belum terserap</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <div class="mws-card mr-kpi-card p-3 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="mr-kpi-lbl fs-11 text-uppercase fw-bold text-muted mb-1">Serapan Total</div>
+                                <div class="mr-kpi-val fs-18 fw-extrabold font-monospace" style="color: var(--mr-ink, #0f172a);"><?= number_format($totalPct, 2, ',', '.') ?>%</div>
                             </div>
                             <div class="mws-prog-track mt-2" style="height: 6px;">
                                 <div class="mws-prog-fill" style="width: <?= min(100, $totalPct) ?>%; background: #10B981;"></div>
@@ -229,7 +232,10 @@ require_once __DIR__ . '/includes/sidebar.php';
                             position: static; width: auto; max-width: none; box-shadow: none;
                         }
                         .mr-freeze-col-2 { min-width: 210px !important; }
-                        .mr-kpi-val { font-size: 13.5px !important; }
+                        .mr-kpi-card { padding: 10px 12px !important; border-radius: 12px !important; }
+                        .mr-kpi-lbl { font-size: 9.5px !important; letter-spacing: 0.02em; }
+                        .mr-kpi-val { font-size: 13px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                        .mr-kpi-sub { font-size: 10px !important; }
                         .mr-mobile-hidden { display: none !important; }
                     }
                 </style>
