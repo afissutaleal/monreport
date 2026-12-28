@@ -1064,7 +1064,7 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
                                         <div><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></div>
                                         <?php if (!empty($ps['spt_file_url'])): ?>
                                             <div class="d-flex flex-wrap gap-1 mt-1">
-                                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-9.5" onclick="event.stopPropagation(); openSptFilePreview(<?= htmlspecialchars(json_encode($ps['spt_file_url']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($ps['spt_number']), ENT_QUOTES) ?>)"><i class="fa-regular fa-eye me-1"></i>Preview</button>
+                                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-10" title="Preview Dokumen SPT" aria-label="Preview Dokumen SPT" onclick="event.stopPropagation(); openSptFilePreview(<?= htmlspecialchars(json_encode($ps['spt_file_url']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($ps['spt_number']), ENT_QUOTES) ?>)"><i class="fa-regular fa-eye"></i></button>
                                             </div>
                                         <?php endif; ?>
                                     </td>
@@ -1086,7 +1086,7 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
                                         <div><?= htmlspecialchars($ps['spt_number'] ?: '-') ?></div>
                                         <?php if (!empty($ps['spt_file_url'])): ?>
                                             <div class="d-flex flex-wrap gap-1 mt-1">
-                                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-9.5" onclick="event.stopPropagation(); openSptFilePreview(<?= htmlspecialchars(json_encode($ps['spt_file_url']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($ps['spt_number']), ENT_QUOTES) ?>)"><i class="fa-regular fa-eye me-1"></i>Preview</button>
+                                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-10" title="Preview Dokumen SPT" aria-label="Preview Dokumen SPT" onclick="event.stopPropagation(); openSptFilePreview(<?= htmlspecialchars(json_encode($ps['spt_file_url']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($ps['spt_number']), ENT_QUOTES) ?>)"><i class="fa-regular fa-eye"></i></button>
                                             </div>
                                         <?php endif; ?>
                                     </td>
@@ -1746,11 +1746,11 @@ function renderSptFileBtns(rawUrl, sptNumber, tableOnly = false) {
     const uArg = escHtml(JSON.stringify(rawUrl));
     const nArg = escHtml(JSON.stringify(sptNumber || ''));
     if (tableOnly) {
-        return `<button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-9.5" onclick="event.stopPropagation(); openSptFilePreview(${uArg}, ${nArg})"><i class="fa-regular fa-eye me-1"></i>Preview</button>`;
+        return `<button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-10" onclick="event.stopPropagation(); openSptFilePreview(${uArg}, ${nArg})" title="Preview Dokumen SPT" aria-label="Preview Dokumen SPT"><i class="fa-regular fa-eye"></i></button>`;
     }
     return `<div class="d-inline-flex align-items-center gap-1 flex-shrink-0">
-        <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-10 fw-semibold" onclick="event.stopPropagation(); openSptFilePreview(${uArg}, ${nArg})" title="Preview Dokumen SPT"><i class="fa-regular fa-eye me-1"></i>Preview</button>
-        <a href="${escHtml(urls.downloadUrl)}" target="_blank" rel="noopener" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0 fs-10 fw-semibold" onclick="event.stopPropagation()" title="Download SPT"><i class="fa-solid fa-download"></i></a>
+        <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0 fs-10 fw-semibold" onclick="event.stopPropagation(); openSptFilePreview(${uArg}, ${nArg})" title="Preview Dokumen SPT" aria-label="Preview Dokumen SPT"><i class="fa-regular fa-eye"></i></button>
+        <a href="${escHtml(urls.downloadUrl)}" target="_blank" rel="noopener" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0 fs-10 fw-semibold" onclick="event.stopPropagation()" title="Download SPT" aria-label="Download SPT"><i class="fa-solid fa-download"></i></a>
     </div>`;
 }
 
