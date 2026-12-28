@@ -1132,6 +1132,8 @@ function initRolLegalitasChart() {
 function setSfrSubType(subType) {
     const subInput = document.getElementById('inputSfrSubType');
     if (subInput) subInput.value = subType;
+    const mobSel = document.getElementById('sfrSubTypeSelectMobile');
+    if (mobSel && mobSel.value !== subType) mobSel.value = subType;
 
     // Highlight active pill
     document.querySelectorAll('.sfr-subtype-btn').forEach(btn => {

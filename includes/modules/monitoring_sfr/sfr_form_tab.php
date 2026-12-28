@@ -92,9 +92,16 @@
 
                         <div class="card-body p-4 pt-2">
                             <!-- PILIH JENIS KEGIATAN MONITORING SFR (3 MODE) -->
-                            <div class="mb-4">
+                            <div class="mb-3 mb-md-4">
                                 <label class="form-label fs-12 fw-bold text-dark mb-2">Jenis Kegiatan Monitoring SFR 15 Pita <span class="text-danger">*</span></label>
-                                <div class="row g-2" id="sfrSubTypeSelector">
+                                <div class="d-md-none">
+                                    <select id="sfrSubTypeSelectMobile" class="form-select form-select-sm no-bootstrap-select sfr-select fw-bold" onchange="setSfrSubType(this.value)">
+                                        <option value="pemantauan_15_pita" selected>Pemantauan 15 Pita</option>
+                                        <option value="rutin_bergerak">Monitoring Rutin Bergerak</option>
+                                        <option value="rutin_transportable">Monitoring Rutin Transportable</option>
+                                    </select>
+                                </div>
+                                <div class="row g-2 d-none d-md-flex" id="sfrSubTypeSelector">
                                     <div class="col-md-4">
                                         <button type="button" class="btn btn-primary w-100 text-start p-2.5 rounded-3 border sfr-subtype-btn active" data-subtype="pemantauan_15_pita" onclick="setSfrSubType('pemantauan_15_pita')">
                                             <div class="fw-bold fs-12.5"><i class="fa-solid fa-walkie-talkie me-1.5"></i>Pemantauan 15 Pita</div>
