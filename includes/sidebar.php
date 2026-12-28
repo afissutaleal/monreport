@@ -211,6 +211,16 @@ $railCatLinks = [
     </a>
 </nav>
 
+<!-- FLOATING QUICK CHAT BUTTON (KHUSUS HP <= 767px) -->
+<div class="mr-mobile-fab-wrap" id="mrMobileHubFab">
+    <button type="button" class="mr-mobile-fab-btn position-relative" data-bs-toggle="offcanvas" data-bs-target="#offcanvasChat" aria-controls="offcanvasChat" aria-label="Chat Tim" title="Chat Tim">
+        <i class="fa-solid fa-comment-dots text-white" style="font-size: 20px;"></i>
+        <?php if (!empty($unreadCount) && (int)$unreadCount > 0): ?>
+            <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle" style="font-size: 9px; padding: 2px 5px;"><?= (int)$unreadCount ?></span>
+        <?php endif; ?>
+    </button>
+</div>
+
 <script>
 window.mrToggleRailPin = function() {
     var isPinned = document.body.classList.toggle('mr-rail-pinned');
