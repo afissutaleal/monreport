@@ -968,7 +968,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         <div class="fw-bold fs-12.5 text-dark" id="selectedDateHeading">-</div>
                         <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fs-10.5 fw-bold px-2" id="selectedDateCount">0</span>
                     </div>
-                    <div id="selectedDateActivities" style="max-height: 165px; overflow-y: auto;"></div>
+                    <div id="selectedDateActivities"></div>
                 </div>
 
                 <!-- To-Do List Pekerjaan Harian -->
