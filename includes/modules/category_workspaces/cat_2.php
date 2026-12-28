@@ -639,19 +639,6 @@ body[data-theme-version="dark"] .mwl-st-pending { color: #f87171; }
             </button>
         </li>
     </ul>
-
-    <?php
-    $extractDateLabel = function (string $lbl, string $fallback): string {
-        $parts = array_map('trim', explode('|', $lbl));
-        return count($parts) >= 3 ? end($parts) : ($lbl !== '' ? $lbl : $fallback);
-    };
-    $rsDateLbl = $extractDateLabel((string)($rs['dataset_label'] ?? ''), 'Belum ada data');
-    $osDateLbl = $extractDateLabel((string)($os['dataset_label'] ?? ''), 'Belum ada data');
-    ?>
-    <div class="text-muted" style="font-size: 11.5px;">
-        <i class="fa-solid fa-database me-1 opacity-75"></i>
-        Remote Site: <strong><?= htmlspecialchars($rsDateLbl) ?></strong> &bull; Open Shelter: <strong><?= htmlspecialchars($osDateLbl) ?></strong>
-    </div>
 </div>
 
 <!-- TAB CONTENT -->
