@@ -754,6 +754,12 @@ body[data-theme-version="dark"] .dropdown-item:hover {
     border: none !important;
     height: auto !important;
 }
+body:not([data-theme-version="dark"]) .form-select,
+body:not([data-theme-version="dark"]) .bootstrap-select > .dropdown-toggle {
+    background-color: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    color: #334155 !important;
+}
 .bootstrap-select > .dropdown-toggle {
     display: flex !important;
     align-items: center !important;
