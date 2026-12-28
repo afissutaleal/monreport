@@ -147,9 +147,16 @@ require_once __DIR__ . '/includes/sidebar.php';
         }
         @media (max-width: 575.98px) {
             .sfr-akum-row5 {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-columns: repeat(6, minmax(0, 1fr));
                 gap: 6px;
                 margin-bottom: 0.9rem;
+            }
+            .sfr-akum-row5 .sfr-cmd-card:nth-child(-n+3) {
+                grid-column: span 2;
+            }
+            .sfr-akum-row5 .sfr-cmd-card:nth-child(4),
+            .sfr-akum-row5 .sfr-cmd-card:nth-child(5) {
+                grid-column: span 3;
             }
             .sfr-akum-row5 .sfr-cmd-card {
                 padding: 8px 7px;
