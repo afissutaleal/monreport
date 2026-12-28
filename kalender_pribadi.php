@@ -406,16 +406,34 @@ require_once __DIR__ . '/includes/sidebar.php';
 }
 @media (max-width: 991px) {
     .ncal-shell { grid-template-columns: 1fr; min-height: auto; }
-    .ncal-left { border-right: 0 !important; border-bottom: 1px solid #e2e8f0; padding: 8px 10px; gap: 0; }
-    .ncal-left > div:first-child { display: none; }
-    .ncal-left .ncal-cat-sec-title { display: none; }
-    .ncal-left .ncal-cat-list { flex-direction: row !important; flex-wrap: nowrap; overflow-x: auto; gap: 6px !important; padding-bottom: 2px; }
-    .ncal-left .ncal-cat-item { white-space: nowrap; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 10px; font-size: 11px; }
-    .ncal-topbar { padding: 10px 12px; gap: 8px; }
+    .ncal-left { display: none !important; }
+    .ncal-topbar { padding: 8px 12px; gap: 6px; }
     #pkCalCanvas { overflow-x: auto; }
     .ncal-week-grid { min-width: 560px; }
     .ncal-right { border-left: 0 !important; border-top: 1px solid #e2e8f0; padding: 10px 12px; }
-    /* Mobile pane switching: avoid long vertical stack */
+    #empSelectWrap { flex: 1 1 100%; width: 100%; }
+    #empSelectWrap .ncal-emp-select { width: 100%; min-width: 0; }
+    /* Mobile underline tabs */
+    .mr-mob-utabs { display: flex; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; gap: 4px; }
+    .mr-mob-utab {
+        flex: 1 1 0;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        background: transparent;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+    .mr-mob-utab.is-active {
+        color: #0070E0;
+        font-weight: 700;
+        border-bottom-color: #0070E0;
+    }
+    /* Mobile pane switching */
     body.mr-mob-pane-cal #sptRecapCard { display: none !important; }
     body.mr-mob-pane-cal #todoSideCard { display: none !important; }
     body.mr-mob-pane-cal .ncal-center[data-mode="day"] #pkCalCanvas { display: none !important; }
@@ -855,13 +873,13 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
 <div class="content-body">
     <div class="container-fluid">
         <!-- Unified Module Switcher (Instant No-Reload Switching) -->
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2.5">
             <div class="d-inline-flex align-items-center gap-1 p-1 rounded-pill border bg-white shadow-xs">
                 <button type="button" id="tabScopePersonal" onclick="switchCalendarScope('personal')" class="btn btn-sm <?= !$isOfficeScope ? 'btn-primary fw-bold' : 'btn-light fw-semibold text-muted' ?> rounded-pill px-3 fs-12">
-                    <i class="fa-solid fa-calendar-check me-1"></i> Kalender Pribadi &amp; To-Do
+                    <i class="fa-solid fa-calendar-check me-1"></i><span class="d-none d-lg-inline">Kalender </span>Pribadi<span class="d-none d-lg-inline"> &amp; To-Do</span>
                 </button>
                 <button type="button" id="tabScopeOffice" onclick="switchCalendarScope('office')" class="btn btn-sm <?= $isOfficeScope ? 'btn-primary fw-bold' : 'btn-light fw-semibold text-muted' ?> rounded-pill px-3 fs-12">
-                    <i class="fa-solid fa-calendar-days me-1"></i> Jadwal SPT Kantor
+                    <i class="fa-solid fa-calendar-days me-1"></i><span class="d-none d-lg-inline">Jadwal SPT </span>Kantor
                 </button>
             </div>
         </div>
@@ -874,8 +892,8 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
         <?php endif; ?>
 
         <!-- Top Bar: Pegawai & Tahun -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div class="d-flex align-items-center gap-2.5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2.5">
+            <div class="d-none d-lg-flex align-items-center gap-2.5">
                 <span class="ncal-title-ico">
                     <i class="fa-solid fa-calendar-check"></i>
                 </span>
@@ -920,17 +938,11 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
             </div>
         </div>
 
-        <!-- Mobile Quick Pane Switcher (Only on < 992px to eliminate excessive scroll) -->
-        <div class="d-flex d-lg-none gap-1.5 mb-2.5 overflow-auto pb-0.5" id="mobileCalPaneTabs">
-            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0" id="mobTabCal" onclick="setMobileCalPane('cal')">
-                <i class="fa-regular fa-calendar me-1"></i> Jadwal
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-secondary bg-white rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0" id="mobTabTodo" onclick="setMobileCalPane('todo')" style="<?= $isOfficeScope ? 'display:none!important;' : '' ?>">
-                <i class="fa-solid fa-square-check me-1 text-warning"></i> To-Do Harian
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-secondary bg-white rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0" id="mobTabRecap" onclick="setMobileCalPane('recap')">
-                <i class="fa-solid fa-table me-1 text-success"></i> Rekap SPT (<?= count($personalSpts) ?>)
-            </button>
+        <!-- Mobile Quick Underline Tabs (Only on < 992px) -->
+        <div class="d-flex d-lg-none mr-mob-utabs" id="mobileCalPaneTabs">
+            <button type="button" class="mr-mob-utab is-active" id="mobTabCal" onclick="setMobileCalPane('cal')">Jadwal</button>
+            <button type="button" class="mr-mob-utab" id="mobTabTodo" onclick="setMobileCalPane('todo')" style="<?= $isOfficeScope ? 'display:none!important;' : '' ?>">To-Do Harian</button>
+            <button type="button" class="mr-mob-utab" id="mobTabRecap" onclick="setMobileCalPane('recap')">Rekap (<?= count($personalSpts) ?>)</button>
         </div>
 
         <!-- 3-PANE NOTION CALENDAR WORKSPACE -->
@@ -978,7 +990,13 @@ body:not([data-theme-version="dark"]) .ncal-emp-select,
                         <span class="badge rounded-pill bg-light text-muted border fs-10.5 fw-semibold" id="calRangeLabel">-</span>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-1.5">
-                        <div class="btn-group btn-group-sm" role="group">
+                        <select id="pkMobileModeSelect" class="form-select form-select-sm no-bootstrap-select d-lg-none fw-bold" style="width: auto; font-size: 11.5px; border-radius: 8px; padding-top: 3px; padding-bottom: 3px;" onchange="onMobileModeChange(this.value)">
+                            <option value="day" selected>Hari Ini</option>
+                            <option value="week">Minggu</option>
+                            <option value="month">Bulan</option>
+                            <option value="year">1 Tahun</option>
+                        </select>
+                        <div class="btn-group btn-group-sm d-none d-lg-inline-flex" role="group">
                             <button type="button" class="ncal-ctrl-btn is-active" id="pkModeDay" onclick="goToday()">Hari Ini</button>
                             <button type="button" class="ncal-ctrl-btn" id="pkModeWeek" onclick="setPkMode('week')">Minggu</button>
                             <button type="button" class="ncal-ctrl-btn" id="pkModeMonth" onclick="setPkMode('month')">Bulan</button>
@@ -1357,7 +1375,7 @@ function applyEmployeeCalendarPayload(data) {
     const mobTabTodo = document.getElementById('mobTabTodo');
     const mobTabRecap = document.getElementById('mobTabRecap');
     if (mobTabTodo) mobTabTodo.style.setProperty('display', isOffice ? 'none' : 'inline-flex', 'important');
-    if (mobTabRecap) mobTabRecap.innerHTML = `<i class="fa-solid fa-table me-1 text-success"></i> Rekap SPT (${PK_SPTS.length})`;
+    if (mobTabRecap) mobTabRecap.textContent = `Rekap (${PK_SPTS.length})`;
     if (isOffice && document.body.classList.contains('mr-mob-pane-todo')) {
         setMobileCalPane('cal');
     }
@@ -1526,10 +1544,17 @@ function renderMiniCalendar() {
     gridEl.innerHTML = html;
 }
 
+function onMobileModeChange(val) {
+    if (val === 'day') goToday();
+    else setPkMode(val);
+}
+
 function setPkMode(m) {
     pkCalMode = m;
     const cp = document.getElementById('ncalCenterPane');
     if (cp) cp.setAttribute('data-mode', m);
+    const ms = document.getElementById('pkMobileModeSelect');
+    if (ms && ms.value !== m) ms.value = m;
     ['day', 'week', 'month', 'year'].forEach(k => {
         const b = document.getElementById('pkMode' + k.charAt(0).toUpperCase() + k.slice(1));
         if (b) b.classList.toggle('is-active', k === m);
@@ -1542,6 +1567,8 @@ function goToday() {
     pkCalMode = 'day';
     const cp = document.getElementById('ncalCenterPane');
     if (cp) cp.setAttribute('data-mode', 'day');
+    const ms = document.getElementById('pkMobileModeSelect');
+    if (ms) ms.value = 'day';
     ['day', 'week', 'month', 'year'].forEach(k => {
         const b = document.getElementById('pkMode' + k.charAt(0).toUpperCase() + k.slice(1));
         if (b) b.classList.toggle('is-active', k === 'day');
@@ -2072,9 +2099,7 @@ function setMobileCalPane(pane) {
     Object.keys(map).forEach(k => {
         const btn = document.getElementById(map[k]);
         if (!btn) return;
-        btn.className = (k === pane)
-            ? 'btn btn-sm btn-primary rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0'
-            : 'btn btn-sm btn-outline-secondary bg-white rounded-pill px-3 fw-semibold fs-11.5 flex-shrink-0';
+        btn.classList.toggle('is-active', k === pane);
     });
     if (pane === 'recap') {
         const rb = document.getElementById('sptRecapBody');
