@@ -577,11 +577,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                         </button>
                     </li>
                     <li class="nav-item">
-                        <button class="nav-link <?= ($activeTab === 'drafts') ? 'active' : '' ?> position-relative" id="tab-drafts-btn" data-bs-toggle="pill" data-bs-target="#tab-drafts" type="button" role="tab">
+                        <button class="nav-link <?= ($activeTab === 'drafts') ? 'active' : '' ?>" id="tab-drafts-btn" data-bs-toggle="pill" data-bs-target="#tab-drafts" type="button" role="tab">
                             <i class="fa-solid fa-file-invoice me-md-2"></i><span class="d-none d-md-inline">Draft Laporan</span><span class="d-md-none">Draft</span>
-                            <?php if ($draftCount > 0): ?>
-                                <span class="badge bg-danger rounded-pill ms-1 ms-md-2"><?= $draftCount ?></span>
-                            <?php endif; ?>
                         </button>
                     </li>
                     <li class="nav-item">

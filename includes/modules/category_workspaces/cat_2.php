@@ -628,9 +628,6 @@ body[data-theme-version="dark"] .mwl-st-pending { color: #f87171; }
         <li class="nav-item" role="presentation">
             <button class="nav-link <?= $mwlActiveTab === 'drafts' ? 'active' : '' ?>" id="tab-mwl-drafts-btn" data-bs-toggle="tab" data-bs-target="#mwlTabDrafts" type="button" role="tab">
                 <i class="fa-solid fa-file-invoice"></i> <span class="d-none d-md-inline">Draft Laporan</span><span class="d-md-none">Draft</span>
-                <?php if (count($mwlDraftReports) > 0): ?>
-                    <span class="badge bg-danger rounded-pill ms-1"><?= count($mwlDraftReports) ?></span>
-                <?php endif; ?>
             </button>
         </li>
         <li class="nav-item" role="presentation">
