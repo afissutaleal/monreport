@@ -139,7 +139,7 @@ include __DIR__ . '/includes/sidebar.php';
 }
 @keyframes mrPhotoMotion {
     0%   { transform: scale(1.0) translate(0px, 0px); }
-    50%  { transform: scale(1.06) translate(0px, -6px); }
+    50%  { transform: scale(1.03) translate(0px, -3px); }
     100% { transform: scale(1.0) translate(0px, 0px); }
 }
 .mr-dl-photo-frame {
@@ -205,6 +205,16 @@ include __DIR__ . '/includes/sidebar.php';
     }
     .mr-dl-edition {
         align-self: flex-start;
+    }
+    .mr-dl-photo-frame {
+        width: min(280px, 72vw);
+        height: min(280px, 72vw);
+        min-width: 0;
+        min-height: 0;
+        margin: 0 auto;
+    }
+    .mr-dl-photo-frame img {
+        object-position: center center;
     }
 }
 </style>
