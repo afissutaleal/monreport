@@ -153,11 +153,11 @@ if (!function_exists('cwRenderDraftRowActions')) {
      * Tombol aksi khusus baris berstatus Draft di tabel Pelaporan: Edit, Preview, Submit.
      */
     function cwRenderDraftRowActions(int $reportId): string {
-        $btnStyle = 'width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;';
+        $btnStyle = 'width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;';
         return '<div class="d-inline-flex align-items-center gap-1 flex-nowrap">'
-            . '<a href="report_detail.php?id=' . $reportId . '" class="btn btn-light border text-warning" style="' . $btnStyle . '" title="Edit Draft" aria-label="Edit Draft"><i class="fa-solid fa-pen-to-square fs-11"></i></a>'
-            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="btn btn-light border text-info" style="' . $btnStyle . '" title="Preview Berkas" aria-label="Preview Berkas"><i class="fa-solid fa-eye fs-11"></i></a>'
-            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="btn btn-light border text-success" style="' . $btnStyle . '" title="Submit ke Katim" aria-label="Submit ke Katim"><i class="fa-solid fa-paper-plane fs-11"></i></a>'
+            . '<a href="report_detail.php?id=' . $reportId . '" class="text-warning text-decoration-none" style="' . $btnStyle . '" title="Edit Draft" aria-label="Edit Draft"><i class="fa-solid fa-pen-to-square fs-13"></i></a>'
+            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="text-info text-decoration-none" style="' . $btnStyle . '" title="Preview Berkas" aria-label="Preview Berkas"><i class="fa-solid fa-eye fs-13"></i></a>'
+            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="text-success text-decoration-none" style="' . $btnStyle . '" title="Submit ke Katim" aria-label="Submit ke Katim"><i class="fa-solid fa-paper-plane fs-13"></i></a>'
             . '</div>';
     }
 }
