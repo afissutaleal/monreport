@@ -138,32 +138,36 @@
                             <!-- MOBILE CARD LIST (< 768px) -->
                             <div class="d-md-none d-flex flex-column gap-2">
                                 <?php foreach ($reports as $rp):
+                                    $rpTech = json_decode($rp['technical_data'] ?? '', true) ?? [];
+                                    $rpNamaKeg = trim((string)($rpTech['activity_name'] ?? '')) ?: $rp['target_name'];
+                                    $rpSptNo = trim((string)($rpTech['spt_number'] ?? ''));
+                                    if ($rpSptNo === '' && !empty($rpTech['spt_numbers']) && is_array($rpTech['spt_numbers'])) {
+                                        $rpSptNo = implode(', ', $rpTech['spt_numbers']);
+                                    }
+                                    $rpMulai = !empty($rpTech['start_date']) ? date('d M Y', strtotime($rpTech['start_date'])) : (!empty($rp['date_monitored']) ? date('d M Y', strtotime($rp['date_monitored'])) : '-');
+                                    $rpSelesai = !empty($rpTech['end_date']) ? date('d M Y', strtotime($rpTech['end_date'])) : $rpMulai;
+                                    $rpKabKota = trim((string)($rpTech['kab_kota'] ?? '')) ?: ($rp['location'] ?: '-');
+                                    $rpTglInput = !empty($rp['created_at']) ? date('d M Y', strtotime($rp['created_at'])) : '-';
                                     $stMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
                                     $stInfo = $stMap[$rp['status']] ?? ['bg-light text-dark', $rp['status']];
                                 ?>
                                     <div class="p-2.5 rounded-3 border bg-light bg-opacity-50">
                                         <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                                            <div class="d-flex align-items-center gap-1.5">
-                                                <span class="badge bg-primary-subtle text-primary font-monospace fw-bold fs-10.5"><?= htmlspecialchars($rp['report_code']) ?></span>
-                                                <span class="fs-10.5 text-muted"><?= date('d M Y', strtotime($rp['date_monitored'])) ?></span>
-                                            </div>
+                                            <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="badge bg-primary-subtle text-primary font-monospace fw-bold fs-10.5 text-decoration-none"><?= htmlspecialchars($rp['report_code']) ?></a>
                                             <span class="badge <?= $stInfo[0] ?> rounded-pill fs-10"><?= $stInfo[1] ?></span>
                                         </div>
-                                        <div class="fw-bold text-dark fs-12.5 lh-sm mb-0.5"><?= htmlspecialchars($rp['target_name']) ?></div>
-                                        <div class="fs-11 text-muted lh-sm mb-1"><?= htmlspecialchars($rp['title']) ?></div>
-                                        <?php if (!empty($rp['location'])): ?>
-                                            <div class="fs-10.5 text-primary fw-semibold mb-2"><i class="fa-solid fa-location-dot me-1"></i><?= htmlspecialchars($rp['location']) ?></div>
-                                        <?php endif; ?>
-                                        <div class="d-flex flex-wrap align-items-center gap-1.5">
-                                            <button type="button" onclick="sfrFboOpenModalForReport(<?= (int)$rp['id'] ?>)" class="btn btn-xs btn-outline-success rounded-pill px-2 py-1 fw-bold">
-                                                <i class="fa-solid fa-calculator"></i> FBO
-                                            </button>
-                                            <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="btn btn-xs btn-primary rounded-pill px-2.5 py-1 fw-bold">
-                                                <i class="fa-solid fa-folder-open me-1"></i> 5 Berkas
-                                            </a>
-                                            <a href="print_sfr_bundle.php?id=<?= (int)$rp['id'] ?>&doc=all" target="_blank" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-1">
-                                                <i class="fa-solid fa-print"></i> PDF
-                                            </a>
+                                        <div class="fw-bold text-dark fs-12.5 lh-sm mb-1">
+                                            <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rpNamaKeg) ?></a>
+                                        </div>
+                                        <div class="fs-11 text-muted mb-1">
+                                            <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($rpSptNo ?: '-') ?></span>
+                                            <span> &bull; <?= htmlspecialchars($rpKabKota) ?></span>
+                                        </div>
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 fs-10.5 text-muted">
+                                            <div>
+                                                <div>Pelaksanaan: <?= htmlspecialchars($rpMulai) ?> – <?= htmlspecialchars($rpSelesai) ?></div>
+                                                <div>Input: <?= htmlspecialchars($rpTglInput) ?></div>
+                                            </div>
                                             <div class="btn-group">
                                                 <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 dropdown-toggle fw-semibold" data-bs-toggle="dropdown" aria-expanded="false">
                                                     <i class="fa-solid fa-download me-1"></i> Unduh
@@ -175,6 +179,8 @@
                                                     <li><hr class="dropdown-divider my-1"></li>
                                                     <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=analisa_okupansi"><i class="fa-solid fa-file-excel text-success me-1.5"></i>4. Analisa Okupansi (.xlsx)</a></li>
                                                     <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=lampiran_rol"><i class="fa-solid fa-file-excel text-success me-1.5"></i>5. Lampiran ROL 15 Pita (.xlsx)</a></li>
+                                                    <li><hr class="dropdown-divider my-1"></li>
+                                                    <li><a class="dropdown-item rounded-2 py-1" href="print_sfr_bundle.php?id=<?= (int)$rp['id'] ?>&doc=all" target="_blank"><i class="fa-solid fa-print text-danger me-1.5"></i>Cetak Bundel PDF</a></li>
                                                 </ul>
                                             </div>
                                         </div>
@@ -187,45 +193,51 @@
                                 <table class="table table-hover align-middle mb-0 fs-12">
                                     <thead class="fs-11 text-uppercase text-muted" style="background: #F8FAFC;">
                                         <tr>
-                                            <th class="ps-3 py-2">Kode &amp; Tgl</th>
-                                            <th class="py-2">Kegiatan / Tim</th>
-                                            <th class="py-2">Wilayah</th>
-                                            <th class="py-2">Status</th>
-                                            <th class="text-end pe-3 py-2">Pratinjau &amp; Unduh Format Resmi</th>
+                                            <th class="ps-3 py-2">Kode</th>
+                                            <th class="py-2">Nama Kegiatan</th>
+                                            <th class="py-2">Nomor SPT</th>
+                                            <th class="py-2">Tanggal Mulai</th>
+                                            <th class="py-2">Tanggal Selesai</th>
+                                            <th class="py-2">Kab/Kota</th>
+                                            <th class="py-2">Tanggal Input</th>
+                                            <th class="py-2 text-center">Status</th>
+                                            <th class="text-end pe-3 py-2">Unduh</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($reports as $rp): ?>
+                                        <?php foreach ($reports as $rp):
+                                            $rpTech = json_decode($rp['technical_data'] ?? '', true) ?? [];
+                                            $rpNamaKeg = trim((string)($rpTech['activity_name'] ?? '')) ?: $rp['target_name'];
+                                            $rpSptNo = trim((string)($rpTech['spt_number'] ?? ''));
+                                            if ($rpSptNo === '' && !empty($rpTech['spt_numbers']) && is_array($rpTech['spt_numbers'])) {
+                                                $rpSptNo = implode(', ', $rpTech['spt_numbers']);
+                                            }
+                                            $rpMulai = !empty($rpTech['start_date']) ? date('d M Y', strtotime($rpTech['start_date'])) : (!empty($rp['date_monitored']) ? date('d M Y', strtotime($rp['date_monitored'])) : '-');
+                                            $rpSelesai = !empty($rpTech['end_date']) ? date('d M Y', strtotime($rpTech['end_date'])) : $rpMulai;
+                                            $rpKabKota = trim((string)($rpTech['kab_kota'] ?? '')) ?: ($rp['location'] ?: '-');
+                                            $rpTglInput = !empty($rp['created_at']) ? date('d M Y', strtotime($rp['created_at'])) : '-';
+                                            $stMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
+                                            $stInfo = $stMap[$rp['status']] ?? ['bg-light text-dark', $rp['status']];
+                                        ?>
                                             <tr>
                                                 <td class="ps-3 py-2 text-nowrap">
-                                                    <span class="badge bg-primary-subtle text-primary font-monospace fw-bold"><?= htmlspecialchars($rp['report_code']) ?></span>
-                                                    <div class="fs-10 text-muted mt-0.5"><?= date('d M Y', strtotime($rp['date_monitored'])) ?></div>
+                                                    <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="badge bg-primary-subtle text-primary font-monospace fw-bold text-decoration-none"><?= htmlspecialchars($rp['report_code']) ?></a>
                                                 </td>
-                                                <td class="py-2" style="max-width:280px;">
-                                                    <div class="fw-bold text-dark text-truncate" title="<?= htmlspecialchars($rp['target_name']) ?>"><?= htmlspecialchars($rp['target_name']) ?></div>
-                                                    <div class="fs-10.5 text-muted text-truncate" title="<?= htmlspecialchars($rp['title']) ?>"><?= htmlspecialchars($rp['title']) ?></div>
+                                                <td class="py-2 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
+                                                    <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rpNamaKeg) ?></a>
                                                 </td>
-                                                <td class="py-2 text-nowrap fw-semibold"><?= htmlspecialchars($rp['location']) ?></td>
-                                                <td class="py-2 text-nowrap">
-                                                    <?php
-                                                    $stMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
-                                                    $stInfo = $stMap[$rp['status']] ?? ['bg-light text-dark', $rp['status']];
-                                                    ?>
+                                                <td class="py-2 font-monospace text-primary fs-11.5"><?= htmlspecialchars($rpSptNo ?: '-') ?></td>
+                                                <td class="py-2 text-nowrap fs-11.5"><?= htmlspecialchars($rpMulai) ?></td>
+                                                <td class="py-2 text-nowrap fs-11.5"><?= htmlspecialchars($rpSelesai) ?></td>
+                                                <td class="py-2 text-muted fs-11.5"><?= htmlspecialchars($rpKabKota) ?></td>
+                                                <td class="py-2 text-muted text-nowrap fs-11.5"><?= htmlspecialchars($rpTglInput) ?></td>
+                                                <td class="py-2 text-center text-nowrap">
                                                     <span class="badge <?= $stInfo[0] ?> rounded-pill fs-10"><?= $stInfo[1] ?></span>
                                                 </td>
                                                 <td class="text-end pe-3 py-2 text-nowrap">
-                                                    <button type="button" onclick="sfrFboOpenModalForReport(<?= (int)$rp['id'] ?>)" class="btn btn-xs btn-outline-success rounded-pill px-2 py-1 fw-bold me-1" title="Hitung / Edit FBO 15 Pita untuk laporan ini">
-                                                        <i class="fa-solid fa-calculator"></i> FBO
-                                                    </button>
-                                                    <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="btn btn-xs btn-primary rounded-pill px-2.5 py-1 fw-bold me-1" title="Buka 5 Dokumen Resmi">
-                                                        <i class="fa-solid fa-folder-open me-1"></i> 5 Berkas
-                                                    </a>
-                                                    <a href="print_sfr_bundle.php?id=<?= (int)$rp['id'] ?>&doc=all" target="_blank" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-1 me-1" title="Cetak Bundel PDF">
-                                                        <i class="fa-solid fa-print"></i> PDF
-                                                    </a>
                                                     <div class="btn-group">
                                                         <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 dropdown-toggle fw-semibold" data-bs-toggle="dropdown" aria-expanded="false">
-                                                            <i class="fa-solid fa-download me-1"></i> Word / Excel
+                                                            <i class="fa-solid fa-download me-1"></i> Unduh
                                                         </button>
                                                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-1.5 fs-11.5" style="min-width:240px;">
                                                             <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=nota_kabalmon"><i class="fa-solid fa-file-word text-primary me-1.5"></i>1. ND Kabalmon (.docx)</a></li>
@@ -234,6 +246,8 @@
                                                             <li><hr class="dropdown-divider my-1"></li>
                                                             <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=analisa_okupansi"><i class="fa-solid fa-file-excel text-success me-1.5"></i>4. Analisa Okupansi (.xlsx)</a></li>
                                                             <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=lampiran_rol"><i class="fa-solid fa-file-excel text-success me-1.5"></i>5. Lampiran ROL 15 Pita (.xlsx)</a></li>
+                                                            <li><hr class="dropdown-divider my-1"></li>
+                                                            <li><a class="dropdown-item rounded-2 py-1" href="print_sfr_bundle.php?id=<?= (int)$rp['id'] ?>&doc=all" target="_blank"><i class="fa-solid fa-print text-danger me-1.5"></i>Cetak Bundel PDF</a></li>
                                                         </ul>
                                                     </div>
                                                 </td>
