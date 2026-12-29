@@ -414,9 +414,11 @@ require_once __DIR__ . '/includes/sidebar.php';
         $pkCard            = $sfrPkCardData ?? [];
         $akumHasData       = (bool)($pkCard['has_data'] ?? false);
         $akumMonthName     = (string)($pkCard['month_name'] ?? 'November');
-        $akumCities        = $pkCard['pk_cities'] ?? [];
-        $akumPkCount       = (int)($pkCard['pk_count'] ?? count($akumCities));
-        $akumPkPct         = (int)($pkCard['pk_pct'] ?? 0);
+        $akumCities        = array_values(array_filter($pkCard['pk_cities'] ?? [], static function ($c) {
+            return stripos((string)$c, 'berau') === false;
+        }));
+        $akumPkCount       = count($akumCities);
+        $akumPkPct         = $akumPkCount > 0 ? min(100, (int)round(($akumPkCount / 9) * 100)) : 0;
         $akumOccCount      = (int)($pkCard['occ_count'] ?? 0);
         $akumOccPct        = (int)($pkCard['occ_pct'] ?? 0);
         $akumPitaCount     = (int)($pkCard['max_bands'] ?? 0);
@@ -433,7 +435,7 @@ require_once __DIR__ . '/includes/sidebar.php';
         $akumBelumTl       = (int)($pkCard['belum_tl'] ?? 0);
         $akumDriveUrl      = 'https://drive.google.com/drive/folders/1e88BASQimkoj1Gim45gi_OuGybKV3DOo?hl=id';
 
-        $pkBadgeCls  = $akumPkCount >= 10 ? 'bg-success-subtle text-success' : ($akumPkCount > 0 ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary');
+        $pkBadgeCls  = $akumPkCount >= 9 ? 'bg-success-subtle text-success' : ($akumPkCount > 0 ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary');
         $occBadgeCls = $akumOccPct >= 100 ? 'bg-success-subtle text-success' : ($akumOccPct > 0 ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary');
         $isrBadgeCls = $akumIsrVsTargetPct >= 100 ? 'bg-success-subtle text-success' : ($akumIsrVsTargetPct > 0 ? 'bg-warning-subtle text-warning' : 'bg-secondary-subtle text-secondary');
         ?>
@@ -445,14 +447,14 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <div>
                     <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
                         <span class="sfr-cmd-label"><i class="fa-solid fa-map-location-dot text-primary me-1"></i> 1. Kab/Kota</span>
-                        <span id="akumPkBadge" class="badge rounded-pill <?= $pkBadgeCls ?> font-monospace fw-bold fs-10"><?= $akumPkCount ?>/10</span>
+                        <span id="akumPkBadge" class="badge rounded-pill <?= $pkBadgeCls ?> font-monospace fw-bold fs-10"><?= $akumPkCount ?>/9</span>
                     </div>
                     <div class="d-flex align-items-baseline gap-2 mb-1.5">
                         <span id="akumPkCount" class="sfr-cmd-kpi font-monospace"><?= $akumPkCount ?></span>
                         <span id="akumPkPctLabel" class="fs-11.5 fw-semibold text-muted">Tercapai (<?= $akumPkPct ?>%)</span>
                     </div>
                     <div class="progress mb-2" style="height: 5px; border-radius: 99px; background: rgba(16, 185, 129, 0.14);">
-                        <div id="akumPkProgressBar" class="progress-bar <?= $akumPkCount >= 10 ? 'bg-success' : 'bg-primary' ?>" style="width: <?= $akumPkPct ?>%; border-radius: 99px; transition: width .22s ease;"></div>
+                        <div id="akumPkProgressBar" class="progress-bar <?= $akumPkCount >= 9 ? 'bg-success' : 'bg-primary' ?>" style="width: <?= $akumPkPct ?>%; border-radius: 99px; transition: width .22s ease;"></div>
                     </div>
                 </div>
                 <div id="akumPkCityList" class="sfr-akum-city-list">
@@ -474,6 +476,9 @@ require_once __DIR__ . '/includes/sidebar.php';
                         }, $akumCities);
                     ?>
                         <?= htmlspecialchars(implode(', ', $shortCities)) ?>.
+                        <div class="mt-1 text-muted" style="font-size: 9.5px; line-height: 1.3;">
+                            <i class="fa-solid fa-circle-info text-info me-1"></i>Per Agustus 2026, Berau masuk wilayah Kaltara (SOTK baru).
+                        </div>
                     <?php endif; ?>
                 </div>
             </div>

@@ -2271,30 +2271,46 @@ function updateSfrAkumCardsForMonth(monthNum) {
     }
 
     const applyUpdate = function() {
-        const pkBadgeCls  = d.pk_count >= 10 ? 'bg-success-subtle text-success' : (d.pk_count > 0 ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary');
+        const filteredCities = (d.pk_cities || []).filter(c => String(c).toLowerCase().indexOf('berau') === -1);
+        const pkCntVal = filteredCities.length;
+        const pkPctVal = pkCntVal > 0 ? Math.min(100, Math.round((pkCntVal / 9) * 100)) : 0;
+        const pkBadgeCls  = pkCntVal >= 9 ? 'bg-success-subtle text-success' : (pkCntVal > 0 ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary');
         const occBadgeCls = d.occ_pct >= 100 ? 'bg-success-subtle text-success' : (d.occ_pct > 0 ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary');
         const isrBadgeCls = d.isr_vs_target_pct >= 100 ? 'bg-success-subtle text-success' : (d.isr_vs_target_pct > 0 ? 'bg-warning-subtle text-warning' : 'bg-secondary-subtle text-secondary');
 
-        // Card 1: Kab/Kota
+        // Card 1: Kab/Kota (9 Kab/Kota Kaltim pasca SOTK Baru Agustus 2026)
         const pkBadge = document.getElementById('akumPkBadge');
-        if (pkBadge) { pkBadge.className = 'badge rounded-pill ' + pkBadgeCls + ' font-monospace fw-bold fs-10'; pkBadge.textContent = d.pk_count + '/10'; }
+        if (pkBadge) { pkBadge.className = 'badge rounded-pill ' + pkBadgeCls + ' font-monospace fw-bold fs-10'; pkBadge.textContent = pkCntVal + '/9'; }
         const pkCnt = document.getElementById('akumPkCount');
-        if (pkCnt) pkCnt.textContent = String(d.pk_count);
+        if (pkCnt) pkCnt.textContent = String(pkCntVal);
         const pkPctLbl = document.getElementById('akumPkPctLabel');
-        if (pkPctLbl) pkPctLbl.textContent = 'Tercapai (' + d.pk_pct + '%)';
+        if (pkPctLbl) pkPctLbl.textContent = 'Tercapai (' + pkPctVal + '%)';
         const pkBar = document.getElementById('akumPkProgressBar');
         if (pkBar) {
-            pkBar.className = 'progress-bar ' + (d.pk_count >= 10 ? 'bg-success' : 'bg-primary');
-            pkBar.style.width = d.pk_pct + '%';
+            pkBar.className = 'progress-bar ' + (pkCntVal >= 9 ? 'bg-success' : 'bg-primary');
+            pkBar.style.width = pkPctVal + '%';
         }
         const pkList = document.getElementById('akumPkCityList');
         if (pkList) {
             if (!d.has_data) {
                 pkList.innerHTML = 'Belum ada rekap bulan <strong>' + escapeGisHtml(d.month_name) + '</strong>. Unggah data ROL untuk rekap otomatis.';
-            } else if (!d.pk_cities || d.pk_cities.length === 0) {
+            } else if (filteredCities.length === 0) {
                 pkList.innerHTML = 'Belum ada Kab/Kota memenuhi target PK pada <strong>' + escapeGisHtml(d.month_name) + ' ' + year + '</strong>.';
             } else {
-                pkList.textContent = d.pk_cities.join(', ') + '.';
+                const abbrMap = {
+                    'Kutai Kartanegara': 'Kukar',
+                    'Kutai Barat': 'Kubar',
+                    'Kutai Timur': 'Kutim',
+                    'Penajam Paser Utara': 'PPU',
+                    'Mahakam Ulu': 'Mahulu'
+                };
+                const shortList = filteredCities.map(c => {
+                    const clean = String(c).replace(/^(Kabupaten|Kab\.|Kota)\s+/i, '').trim();
+                    return abbrMap[clean] || clean;
+                });
+                pkList.innerHTML = escapeGisHtml(shortList.join(', ')) + '.' +
+                    '<div class="mt-1 text-muted" style="font-size: 9.5px; line-height: 1.3;">' +
+                    '<i class="fa-solid fa-circle-info text-info me-1"></i>Per Agustus 2026, Berau masuk wilayah Kaltara (SOTK baru).</div>';
             }
         }
 
