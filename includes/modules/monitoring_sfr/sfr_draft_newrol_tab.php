@@ -72,6 +72,9 @@
                                                 <div>Pelaksanaan: <?= htmlspecialchars($rf['tgl_mulai']) ?> – <?= htmlspecialchars($rf['tgl_selesai']) ?></div>
                                                 <div>Input: <?= htmlspecialchars($rf['tgl_input']) ?></div>
                                             </div>
+                                            <?php if ($isDraftRow): ?>
+                                                <?= cwRenderDraftRowActions((int)$rp['id']) ?>
+                                            <?php else: ?>
                                             <div class="btn-group">
                                                 <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 dropdown-toggle fw-semibold" data-bs-toggle="dropdown" aria-expanded="false">
                                                     <i class="fa-solid fa-download me-1"></i> Unduh
@@ -87,6 +90,7 @@
                                                     <li><a class="dropdown-item rounded-2 py-1" href="print_sfr_bundle.php?id=<?= (int)$rp['id'] ?>&doc=all" target="_blank"><i class="fa-solid fa-print text-danger me-1.5"></i>Cetak Bundel PDF</a></li>
                                                 </ul>
                                             </div>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
@@ -124,6 +128,9 @@
                                                     <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10"><?= htmlspecialchars($rf['status_label']) ?></span>
                                                 </td>
                                                 <td class="text-end pe-3 py-2 text-nowrap">
+                                                    <?php if ($isDraftRow): ?>
+                                                        <?= cwRenderDraftRowActions((int)$rp['id']) ?>
+                                                    <?php else: ?>
                                                     <div class="btn-group">
                                                         <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 dropdown-toggle fw-semibold" data-bs-toggle="dropdown" aria-expanded="false">
                                                             <i class="fa-solid fa-download me-1"></i> Unduh
@@ -139,6 +146,7 @@
                                                             <li><a class="dropdown-item rounded-2 py-1" href="print_sfr_bundle.php?id=<?= (int)$rp['id'] ?>&doc=all" target="_blank"><i class="fa-solid fa-print text-danger me-1.5"></i>Cetak Bundel PDF</a></li>
                                                         </ul>
                                                     </div>
+                                                    <?php endif; ?>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>

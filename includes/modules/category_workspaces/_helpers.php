@@ -126,7 +126,7 @@ if (!function_exists('cwExtractReportRowFields')) {
         $tglInput = !empty($rawInput) && strtotime((string)$rawInput) ? date('d M Y', strtotime((string)$rawInput)) : '-';
 
         $stMap = [
-            'verified'       => ['bg-success', 'Disahkan'],
+            'verified'       => ['bg-success', 'TTE Kabalmon'],
             'verified_katim' => ['bg-info', 'Acc Katim'],
             'submitted'      => ['bg-warning text-dark', 'Menunggu'],
             'revision'       => ['bg-danger', 'Revisi'],
@@ -145,6 +145,19 @@ if (!function_exists('cwExtractReportRowFields')) {
             'status_class'  => $st[0],
             'status_label'  => $st[1],
         ];
+    }
+}
+
+if (!function_exists('cwRenderDraftRowActions')) {
+    /**
+     * Tombol aksi khusus baris berstatus Draft di tabel Pelaporan: Edit, Preview, Submit.
+     */
+    function cwRenderDraftRowActions(int $reportId): string {
+        return '<div class="d-inline-flex align-items-center gap-1 flex-nowrap">'
+            . '<a href="report_detail.php?id=' . $reportId . '" class="btn btn-xs btn-outline-warning rounded-pill px-2 py-1 fw-semibold text-dark" title="Edit Draft"><i class="fa-solid fa-pen-to-square me-1"></i>Edit</a>'
+            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="btn btn-xs btn-outline-info rounded-pill px-2 py-1 fw-semibold" title="Preview Berkas"><i class="fa-solid fa-eye me-1"></i>Preview</a>'
+            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="btn btn-xs btn-success rounded-pill px-2 py-1 fw-semibold" title="Submit Laporan ke Katim"><i class="fa-solid fa-paper-plane me-1"></i>Submit</a>'
+            . '</div>';
     }
 }
 
