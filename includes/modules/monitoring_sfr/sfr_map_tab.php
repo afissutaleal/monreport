@@ -831,20 +831,17 @@ if (isset($pdo) && $pdo instanceof PDO) {
     <!-- BAGIAN 3: DAFTAR TARGET ISR TERMONITOR (SEARCH & PAGINASI)   -->
     <!-- ============================================================ -->
     <div class="sfr-mat-card p-3" id="sfrTargetTableSection">
-        <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-nowrap flex-md-wrap">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-nowrap">
             <div class="min-w-0">
-                <h6 class="fw-bold mb-0" style="font-size: 14.5px;">
-                    <span class="d-none d-md-inline">Daftar Target ISR Termonitor (<?= number_format($isrTotal, 0, ',', '.') ?> Frekuensi Berizin)</span>
-                    <span class="d-md-none">Target ISR Termonitor</span>
-                </h6>
+                <h6 class="fw-bold mb-0" style="font-size: 14.5px;">Target ISR Termonitor</h6>
                 <small class="text-muted" style="font-size: 11.5px;">Termonitor: <strong class="text-success"><?= number_format($isrV, 0, ',', '.') ?></strong> &bull; Belum: <strong class="text-danger"><?= number_format($isrX, 0, ',', '.') ?></strong></small>
             </div>
-            <div class="d-flex align-items-center gap-1.5 gap-md-2 flex-shrink-0">
-                <button type="button" id="btnExportTargetIsrCsv" onclick="exportTargetIsrCsv()" class="btn btn-light border btn-sm rounded-pill px-2.5 px-md-3 fw-semibold" title="Ekspor CSV" aria-label="Ekspor CSV">
-                    <i class="fa-solid fa-file-csv text-success me-md-1"></i><span class="d-none d-md-inline">Ekspor CSV</span>
+            <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+                <button type="button" id="btnExportTargetIsrCsv" onclick="exportTargetIsrCsv()" class="btn btn-light border btn-sm rounded-pill px-2.5 fw-semibold" title="Ekspor CSV" aria-label="Ekspor CSV">
+                    <i class="fa-solid fa-file-csv text-success"></i>
                 </button>
-                <button type="button" class="btn btn-primary btn-sm rounded-pill px-2.5 px-md-3 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalUploadTargetIsr" title="Update Target ISR" aria-label="Update Target ISR">
-                    <i class="fa-solid fa-cloud-arrow-up me-md-1"></i><span class="d-none d-md-inline">Update Target ISR</span>
+                <button type="button" class="btn btn-primary btn-sm rounded-pill px-2.5 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalUploadTargetIsr" title="Update Target ISR" aria-label="Update Target ISR">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
                 </button>
             </div>
         </div>
