@@ -770,11 +770,11 @@ if (isset($pdo) && $pdo instanceof PDO) {
 
         <div class="col-lg-5 d-flex flex-column gap-3">
             <!-- Realisasi per Kab/Kota -->
-            <div class="sfr-mat-card p-2.5">
-                <div class="d-flex justify-content-between align-items-center mb-1.5">
+            <div class="sfr-mat-card overflow-hidden">
+                <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
                     <span class="fw-bold" style="font-size: 12px;"><i class="fa-solid fa-city text-primary me-1.5"></i>Realisasi per Kab/Kota</span>
                 </div>
-                <div class="d-flex flex-column gap-0">
+                <div class="px-3 py-2 d-flex flex-column gap-0">
                     <?php foreach ($isrCities as $cName => $cd):
                         $cTgt60 = (int)($cd['target_60'] ?? ceil($cd['total'] * 0.6));
                         $cAch60 = !empty($cd['achieved_60']) || ($cTgt60 > 0 && $cd['v'] >= $cTgt60);
@@ -799,11 +799,11 @@ if (isset($pdo) && $pdo instanceof PDO) {
             </div>
 
             <!-- Realisasi per Dinas -->
-            <div class="sfr-mat-card p-2.5">
-                <div class="d-flex justify-content-between align-items-center mb-1.5">
+            <div class="sfr-mat-card overflow-hidden">
+                <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
                     <span class="fw-bold" style="font-size: 12px;"><i class="fa-solid fa-layer-group text-primary me-1.5"></i>Realisasi per Dinas</span>
                 </div>
-                <div class="d-flex flex-column gap-0">
+                <div class="px-3 py-2 d-flex flex-column gap-0">
                     <?php foreach ($isrDinas as $dName => $dd): ?>
                         <button type="button" class="sfr-prog-item tisr-dinas-chip" data-dinas="<?= htmlspecialchars($dName) ?>" onclick="setTargetIsrDinasChip('<?= htmlspecialchars($dName, ENT_QUOTES) ?>')">
                             <div class="d-flex justify-content-between align-items-center mb-0.5" style="font-size: 10.5px;">
