@@ -2320,9 +2320,10 @@ function updateSfrAkumCardsForMonth(monthNum) {
         const pitaCnt = d.occ_count > 0 ? (d.max_bands || 15) : 0;
         const occSub = document.getElementById('akumOccSubtitle');
         if (occSub) {
-            occSub.innerHTML = d.occ_count > 0
-                ? '<strong class="text-primary font-monospace">' + pitaCnt + ' Pita</strong> di <strong class="font-monospace">' + d.occ_count + '/10</strong> Kab/Kota'
-                : '<strong class="font-monospace">0/10</strong> Kab/Kota Termonitor (' + escapeGisHtml(d.month_name) + ')';
+            const occCap = Math.min(9, Number(d.occ_count || 0));
+            occSub.innerHTML = occCap > 0
+                ? '<strong class="text-primary font-monospace">' + pitaCnt + ' Pita</strong> di <strong class="font-monospace">' + occCap + '/9</strong> Kab/Kota'
+                : '<strong class="font-monospace">0/9</strong> Kab/Kota Termonitor (' + escapeGisHtml(d.month_name) + ')';
         }
 
         // Card 3: ISR Monitor

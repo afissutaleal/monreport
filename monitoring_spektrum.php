@@ -492,9 +492,9 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <div id="chartAkumPitaRadial" class="mx-auto" style="width: 105px; min-height: 98px;"></div>
                 <div id="akumOccSubtitle" class="text-center fs-11 text-muted lh-sm">
                     <?php if ($akumOccCount > 0): ?>
-                        <strong class="text-primary font-monospace"><?= $akumPitaCount ?: 15 ?> Pita</strong> di <strong class="font-monospace"><?= $akumOccCount ?>/10</strong> Kab/Kota
+                        <strong class="text-primary font-monospace"><?= $akumPitaCount ?: 15 ?> Pita</strong> di <strong class="font-monospace"><?= min(9, $akumOccCount) ?>/9</strong> Kab/Kota
                     <?php else: ?>
-                        <strong class="font-monospace">0/10</strong> Kab/Kota Termonitor (<?= htmlspecialchars($akumMonthName) ?>)
+                        <strong class="font-monospace">0/9</strong> Kab/Kota Termonitor (<?= htmlspecialchars($akumMonthName) ?>)
                     <?php endif; ?>
                 </div>
             </div>
