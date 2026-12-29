@@ -125,16 +125,6 @@ if (!function_exists('monRenderScheduleSptPreviewHtml')) {
             <?php if (!empty($sptLinks)): ?>
                 <?php foreach ($sptLinks as $idx => $lk): ?>
                     <div class="sfr-sheet sfr-sheet-a4 sfr-sheet-body" style="padding: 8mm;">
-                        <div class="sfr-screen-only" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:6px 10px; margin-bottom:8px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; font-size:9.5pt;">
-                            <span>
-                                <i class="fa-solid fa-file-pdf" style="color:#DC2626; margin-right:6px;"></i>
-                                <strong>SPT <?= count($sptLinks) > 1 ? ($idx + 1) . '/' . count($sptLinks) . ' — ' : '' ?><?= htmlspecialchars($lk['spt_number']) ?></strong>
-                                <span style="margin-left:6px; font-size:8pt; color:#059669; font-weight:700;">&bull; Sumber: Spreadsheet Kalender SPT</span>
-                            </span>
-                            <span style="display:inline-flex; gap:6px;">
-                                <a href="<?= htmlspecialchars($lk['download_url']) ?>" target="_blank" rel="noopener" style="padding:4px 10px; background:#2563EB; color:#FFFFFF; border-radius:999px; text-decoration:none; font-weight:700; font-size:8.5pt;">Unduh PDF</a>
-                            </span>
-                        </div>
                         <?php if (!$isPrint): ?>
                             <iframe src="<?= htmlspecialchars($lk['preview_url']) ?>" allow="autoplay" style="width:100%; height:264mm; border:1px solid #E2E8F0; border-radius:4px; background:#FFFFFF;"></iframe>
                         <?php else: ?>
