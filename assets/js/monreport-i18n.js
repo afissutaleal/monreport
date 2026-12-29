@@ -1,15 +1,19 @@
 /**
  * MonReport Bilingual Switcher (Indonesia / English)
- * Client-side DOM & attribute translator with lossless ID restoration.
+ * Client-side DOM & attribute translator with lossless ID restoration & SVG flags.
  */
 (function () {
     'use strict';
 
     var STORAGE_KEY = 'monreport_lang';
 
-    // Exact & phrase dictionary (Indonesian -> English)
-    // Ordered/matched longest-first for sub-phrases when needed.
-    var DICT = {
+    var FLAG_SVGS = {
+        id: '<svg viewBox="0 0 24 16" width="18" height="13" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="8" y="0" fill="#CE1126"/><rect width="24" height="8" y="8" fill="#FFFFFF"/></svg>',
+        en: '<svg viewBox="0 0 60 40" width="18" height="13" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFFFFF" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#FFFFFF" stroke-width="12"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/></svg>'
+    };
+
+    // Multi-word & exact UI phrases (longest-first matching)
+    var PHRASES = {
         // Headbar & Profile
         'Akses Cepat': 'Quick Access',
         'Enter untuk buka': 'Enter to open',
@@ -20,115 +24,115 @@
         'Diskusi Tim & Petugas Online': 'Team Discussion & Online Officers',
         'Profil Saya': 'My Profile',
         'Kalender Pribadi & To-Do': 'Personal Calendar & To-Do',
-        'Bahasa': 'Language',
-        'Pilih Bahasa': 'Select Language',
+        'Kalender Pribadi': 'Personal Calendar',
         'Bahasa Indonesia': 'Indonesian',
+        'Pilih Bahasa': 'Select Language',
         'Keluar': 'Logout',
 
-        // Sidebar & Mobile Dock
+        // Sidebar & Categories
         'Beranda': 'Home',
         'Hub Utama': 'Main Hub',
-        'Capaian Kinerja': 'Performance',
+        'Capaian Kinerja': 'Performance Achievement',
+        'Capaian PK': 'KPI Achievement',
+        'Data Monitoring': 'Monitoring Data',
         'Kegiatan Monitoring': 'Monitoring Activities',
-        'Pelaporan': 'Reports',
-        'Kalender': 'Calendar',
-        'Kalender SPT': 'SPT Calendar',
-        'Jadwal SPT': 'SPT Schedule',
-        'Monitoring SFR': 'SFR Monitoring',
-        'Monitor SFR': 'SFR Monitor',
-        'Microwavelink': 'Microwave Link',
-        'Radio FM': 'FM Radio',
-        'TV Digital': 'Digital TV',
+        'Pelaporan dan TTE': 'Reports & E-Sign',
+        'Pengetahuan PFR': 'PFR Knowledge',
+        'Diskusi Tim': 'Team Discussion',
+        'Akun Saya': 'My Account',
+        'Aplikasi Mobile': 'Mobile App',
+        '1. Spektrum SFR': '1. SFR Spectrum',
+        '2. Microwave Link': '2. Microwave Link',
+        '3. Radio Siaran FM': '3. FM Broadcast Radio',
+        '4. TV Digital DVB-T2': '4. DVB-T2 Digital TV',
+        '5. Monitor HF': '5. HF Monitoring',
+        '6. Perangkat APT': '6. Telecom Devices',
+        '7. Penertiban SFR': '7. SFR Enforcement',
+        '8. Penertiban APT': '8. Device Enforcement',
+        '9. Penugasan Khusus': '9. Special Assignments',
+        '10. Gangguan SFR': '10. SFR Interference',
+        '11. Kualitas QoS': '11. QoS Quality',
+        'Monitoring Spektrum Frekuensi Radio': 'Radio Frequency Spectrum Monitoring',
+        'Monitoring Radio Siaran FM': 'FM Broadcast Radio Monitoring',
+        'Monitoring TV Digital': 'Digital TV Monitoring',
         'Monitoring HF': 'HF Monitoring',
-        'Monitor HF': 'HF Monitor',
         'Alat Telekomunikasi': 'Telecom Devices',
         'Penertiban Frekuensi': 'Frequency Enforcement',
         'Penertiban Alat': 'Device Enforcement',
         'Penugasan Lainnya': 'Other Assignments',
         'Penanganan Gangguan': 'Interference Handling',
         'Kualitas Layanan (QoS)': 'Quality of Service (QoS)',
-        'Laporan Kegiatan': 'Activity Reports',
         'Laporan Kegiatan Monitoring': 'Monitoring Activity Reports',
+        'Laporan Kegiatan': 'Activity Reports',
         'Verifikasi & TTE': 'Verification & E-Sign',
-        'Verifikasi': 'Verification',
-        'Data Master': 'Master Data',
-        'Pengaturan': 'Settings',
-
-        // Common UI, Filters, Buttons & Status
-        'Semua': 'All',
-        'Rutin': 'Routine',
-        'SBK': 'SBK',
-        'Termonitor': 'Monitored',
-        'Belum': 'Pending',
-        'Target': 'Target',
-        'Realisasi': 'Realization',
-        'Tercapai': 'Achieved',
-        'Selesai': 'Completed',
-        'Proses': 'In Progress',
-        'Draft': 'Draft',
-        'Submitted': 'Submitted',
-        'Disahkan': 'Approved',
-        'TTE Kabalmon': 'Head E-Sign',
-        'ACC Katim': 'Team Lead Approved',
-        'Menunggu': 'Waiting',
-        'Ditolak': 'Rejected',
-        'Revisi': 'Revision',
-        'Unduh': 'Download',
-        'Preview': 'Preview',
-        'Edit': 'Edit',
-        'Hapus': 'Delete',
-        'Simpan': 'Save',
-        'Batal': 'Cancel',
-        'Tutup': 'Close',
-        'Kembali': 'Back',
-        'Kirim': 'Submit',
-        'Cetak': 'Print',
-        'Cetak Lembar Ini': 'Print This Sheet',
-        'Ekspor CSV': 'Export CSV',
-        'Update Target ISR': 'Update ISR Target',
-        'Semua Bulan': 'All Months',
-        'Pilih Bulan': 'Select Month',
-        'Semua Kab/Kota': 'All Regency/City',
-        'Semua Dinas': 'All Services',
-        'Semua Kegiatan': 'All Activities',
-        'Semua Petugas': 'All Officers',
-        'Cari': 'Search',
-        'Lihat Semua': 'View All',
-        'Buka': 'Open',
-        'Detail': 'Detail',
-
-        // Table Headers
-        'No': 'No',
-        'Nama Kegiatan': 'Activity Name',
-        'Nomor SPT': 'SPT Number',
-        'Tanggal Mulai': 'Start Date',
-        'Tanggal Selesai': 'End Date',
-        'Kab/Kota': 'Regency/City',
-        'Tanggal Input': 'Input Date',
-        'Tanggal': 'Date',
-        'Status': 'Status',
-        'Aksi': 'Action',
-        'Progres': 'Progress',
-        'Judul': 'Title',
-        'Petugas': 'Officer',
-        'Tim Pelaksana': 'Execution Team',
-        'Dinas': 'Service',
-        'Frekuensi': 'Frequency',
-        'Lokasi': 'Location',
-        'Keterangan': 'Notes',
+        'Kalender SPT': 'SPT Calendar',
+        'Jadwal SPT': 'SPT Schedule',
 
         // Dashboard & Cards
+        'Dashboard Capaian Kinerja dan Kegiatan Monitoring': 'Performance & Monitoring Activities Dashboard',
+        'Pilih Tahun Anggaran': 'Select Fiscal Year',
+        'Tahun Anggaran': 'Fiscal Year',
+        'Rata-Rata Capaian PK': 'Average KPI Achievement',
+        'Realisasi Anggaran': 'Budget Realization',
+        'Jumlah Laporan Masuk': 'Total Incoming Reports',
+        'Lihat Kalender Kegiatan': 'View Activity Calendar',
+        'Lihat Kalender': 'View Calendar',
         'Target ISR Termonitor': 'Monitored ISR Targets',
         'Matriks Sebaran Kab/Kota × Dinas': 'Regency/City × Service Matrix',
         'Realisasi per Kab/Kota': 'Realization per Regency/City',
         'Realisasi per Dinas': 'Realization per Service',
         'Total Laporan': 'Total Reports',
         'Laporan Masuk': 'Incoming Reports',
+        'Laporan Selesai': 'Completed Reports',
+        'Laporan selesai': 'completed reports',
         'Menunggu Verifikasi': 'Awaiting Verification',
         'Terverifikasi': 'Verified',
-        'Ringkasan': 'Summary',
-        'Grafik': 'Chart',
-        'Statistik': 'Statistics',
+        'Target Tercapai': 'Target Achieved',
+        'Tercapai': 'Achieved',
+        'Belum Tercapai': 'Not Yet Achieved',
+        'Rekap Kumulatif': 'Cumulative Summary',
+        'Rekapitulasi': 'Recapitulation',
+
+        // Filters, Status & Actions
+        'Semua Bulan': 'All Months',
+        'Pilih Bulan': 'Select Month',
+        'Semua Kab/Kota': 'All Regency/City',
+        'Semua Dinas': 'All Services',
+        'Semua Kegiatan': 'All Activities',
+        'Semua Petugas': 'All Officers',
+        'Semua Status': 'All Statuses',
+        'TTE Kabalmon': 'Head E-Sign',
+        'ACC Katim': 'Team Lead Approved',
+        'Update Target ISR': 'Update ISR Target',
+        'Ekspor CSV': 'Export CSV',
+        'Cetak Lembar Ini': 'Print This Sheet',
+        'Lihat Semua': 'View All',
+        'Tambah Laporan': 'Add Report',
+        'Buat Laporan': 'Create Report',
+        'Simpan Perubahan': 'Save Changes',
+        'Simpan Draft': 'Save Draft',
+        'Kirim Laporan': 'Submit Report',
+        'Tidak ada data': 'No data available',
+        'Belum ada data': 'No data yet',
+
+        // Table Headers
+        'Nama Kegiatan': 'Activity Name',
+        'Nomor SPT': 'SPT Number',
+        'Tanggal Mulai': 'Start Date',
+        'Tanggal Selesai': 'End Date',
+        'Tanggal Input': 'Input Date',
+        'Kab/Kota': 'Regency/City',
+        'Tim Pelaksana': 'Execution Team',
+        'Unit Kerja': 'Work Unit',
+        'Jenis Kegiatan': 'Activity Type',
+
+        // Form Sections
+        'Dasar Penugasan Lapangan': 'Field Assignment Basis',
+        'Surat Perintah Tugas': 'Assignment Order',
+        'Petugas Pelaksana': 'Field Officers',
+        'Data Teknis': 'Technical Data',
+        'Dokumentasi': 'Documentation',
+        'Lampiran': 'Attachment',
 
         // Months
         'Januari': 'January',
@@ -145,9 +149,131 @@
         'Desember': 'December'
     };
 
-    var PHRASE_KEYS = Object.keys(DICT).sort(function (a, b) {
+    // Word-level fallback dictionary (Indonesian -> English, lowercase keys)
+    var WORDS = {
+        'semua': 'all',
+        'rutin': 'routine',
+        'termonitor': 'monitored',
+        'belum': 'pending',
+        'sudah': 'already',
+        'selesai': 'completed',
+        'proses': 'in progress',
+        'menunggu': 'waiting',
+        'ditolak': 'rejected',
+        'revisi': 'revision',
+        'disahkan': 'approved',
+        'sah': 'verified',
+        'unduh': 'download',
+        'hapus': 'delete',
+        'simpan': 'save',
+        'batal': 'cancel',
+        'tutup': 'close',
+        'kembali': 'back',
+        'kirim': 'submit',
+        'cetak': 'print',
+        'cari': 'search',
+        'buka': 'open',
+        'lihat': 'view',
+        'tambah': 'add',
+        'buat': 'create',
+        'ubah': 'edit',
+        'unggah': 'upload',
+        'pilih': 'select',
+        'laporan': 'report',
+        'pelaporan': 'reports',
+        'kegiatan': 'activity',
+        'kalender': 'calendar',
+        'jadwal': 'schedule',
+        'anggaran': 'budget',
+        'realisasi': 'realization',
+        'capaian': 'achievement',
+        'kinerja': 'performance',
+        'indikator': 'indicator',
+        'sasaran': 'target',
+        'persentase': 'percentage',
+        'grafik': 'chart',
+        'tabel': 'table',
+        'kartu': 'card',
+        'statistik': 'statistics',
+        'ringkasan': 'summary',
+        'rincian': 'details',
+        'detail': 'detail',
+        'catatan': 'notes',
+        'keterangan': 'notes',
+        'dokumen': 'document',
+        'formulir': 'form',
+        'judul': 'title',
+        'tanggal': 'date',
+        'bulan': 'month',
+        'tahun': 'year',
+        'minggu': 'week',
+        'hari': 'day',
+        'jam': 'hour',
+        'lokasi': 'location',
+        'frekuensi': 'frequency',
+        'dinas': 'service',
+        'petugas': 'officer',
+        'anggota': 'member',
+        'progres': 'progress',
+        'aksi': 'action',
+        'masuk': 'incoming',
+        'keluar': 'outgoing',
+        'aktif': 'active',
+        'nonaktif': 'inactive',
+        'tersedia': 'available',
+        'kosong': 'empty',
+        'berhasil': 'succeeded',
+        'gagal': 'failed',
+        'wajib': 'required',
+        'opsional': 'optional',
+        'halaman': 'page',
+        'baris': 'rows',
+        'menampilkan': 'showing',
+        'entri': 'entries',
+        'sebelumnya': 'previous',
+        'berikutnya': 'next',
+        'pertama': 'first',
+        'terakhir': 'last',
+        'terbaru': 'latest',
+        'selengkapnya': 'read more',
+        'notifikasi': 'notifications',
+        'pesan': 'messages',
+        'profil': 'profile',
+        'pengaturan': 'settings',
+        'daftar': 'list',
+        'jumlah': 'total',
+        'rata-rata': 'average',
+        'dan': 'and',
+        'atau': 'or',
+        'untuk': 'for',
+        'dengan': 'with',
+        'dari': 'from',
+        'pada': 'on',
+        'oleh': 'by',
+        'yang': 'that',
+        'di': 'in',
+        'ke': 'to',
+        'sampai': 'to',
+        'hingga': 'until',
+        'per': 'per',
+        'ini': 'this',
+        'itu': 'that',
+        'anda': 'you',
+        'kami': 'we',
+        'tidak': 'not',
+        'ada': 'available'
+    };
+
+    var PHRASE_KEYS = Object.keys(PHRASES).sort(function (a, b) {
         return b.length - a.length;
     });
+
+    var WORD_KEYS = Object.keys(WORDS).sort(function (a, b) {
+        return b.length - a.length;
+    });
+    var WORD_REGEX = new RegExp('\\b(' + WORD_KEYS.map(function (w) {
+        return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }).join('|') + ')\\b', 'gi');
 
     var originalTextMap = new WeakMap();
     var observer = null;
@@ -171,28 +297,55 @@
         applyLanguage(lang);
     }
 
+    function matchCase(source, replacement) {
+        if (!source) return replacement;
+        if (source === source.toUpperCase() && source !== source.toLowerCase()) {
+            return replacement.toUpperCase();
+        }
+        var first = source.charAt(0);
+        if (first === first.toUpperCase() && first !== first.toLowerCase()) {
+            return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+        }
+        return replacement;
+    }
+
     function translateString(str) {
         if (!str || !str.trim()) return str;
         var trimmed = str.trim();
 
-        // Direct exact match
-        if (Object.prototype.hasOwnProperty.call(DICT, trimmed)) {
-            return str.replace(trimmed, DICT[trimmed]);
+        // 1. Exact phrase match
+        if (Object.prototype.hasOwnProperty.call(PHRASES, trimmed)) {
+            return str.replace(trimmed, PHRASES[trimmed]);
         }
 
-        // Prefix/label match like "Termonitor: 2.037 • Belum: 149" or "Draft (4)"
-        var out = str;
+        // 2. Longest-first phrase replacement using placeholder tokens so words aren't double-translated
+        var tokens = [];
+        var work = str;
         for (var i = 0; i < PHRASE_KEYS.length; i++) {
             var k = PHRASE_KEYS[i];
-            if (out.indexOf(k) === -1) continue;
-            // Word/boundary-safe replacement for short words
+            if (work.toLowerCase().indexOf(k.toLowerCase()) === -1) continue;
             var escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            var re = new RegExp('(^|[\\s(\\[,:;/•-])' + escaped + '(?=$|[\\s)\\],:;/•-])', 'g');
-            out = out.replace(re, function (full, p1) {
-                return p1 + DICT[k];
+            var re = new RegExp('(^|[\\s(\\[,:;/•-])(' + escaped + ')(?=$|[\\s)\\],:;/•-])', 'gi');
+            work = work.replace(re, function (full, prefix, matched) {
+                var token = '\u0000T' + tokens.length + '\u0000';
+                tokens.push(matchCase(matched, PHRASES[k]));
+                return prefix + token;
             });
         }
-        return out;
+
+        // 3. Word-level fallback on remaining untranslated text
+        work = work.replace(WORD_REGEX, function (matched) {
+            var lower = matched.toLowerCase();
+            if (!Object.prototype.hasOwnProperty.call(WORDS, lower)) return matched;
+            return matchCase(matched, WORDS[lower]);
+        });
+
+        // 4. Restore phrase tokens
+        for (var t = 0; t < tokens.length; t++) {
+            work = work.replace('\u0000T' + t + '\u0000', tokens[t]);
+        }
+
+        return work;
     }
 
     function shouldSkipElement(el) {
@@ -282,6 +435,11 @@
     function updateSwitcherUI(lang) {
         var codeEl = document.getElementById('mrLangCurrentCode');
         if (codeEl) codeEl.textContent = lang.toUpperCase();
+
+        var flagEl = document.getElementById('mrLangCurrentFlag');
+        if (flagEl && FLAG_SVGS[lang]) {
+            flagEl.innerHTML = FLAG_SVGS[lang];
+        }
 
         var items = document.querySelectorAll('[data-mr-lang]');
         for (var i = 0; i < items.length; i++) {

@@ -90,18 +90,30 @@ try {
                     <!-- Language Switcher (ID / EN) -->
                     <li class="nav-item dropdown notranslate" id="mrLangSwitcherLi">
                         <a class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill border text-decoration-none" style="border-color: var(--mr-border) !important; background: var(--mr-surface-inset); color: var(--mr-ink); height: 36px;" href="javascript:void(0);" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Pilih Bahasa / Select Language" aria-label="Select Language">
-                            <i class="fa-solid fa-globe fs-13 text-primary"></i>
+                            <span id="mrLangCurrentFlag" class="d-inline-flex align-items-center flex-shrink-0" style="width: 18px; height: 13px; border-radius: 2px; overflow: hidden; border: 1px solid rgba(0,0,0,0.18);">
+                                <svg viewBox="0 0 24 16" width="18" height="13" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="8" y="0" fill="#CE1126"/><rect width="24" height="8" y="8" fill="#FFFFFF"/></svg>
+                            </span>
                             <span id="mrLangCurrentCode" class="fs-11 fw-bold" style="letter-spacing: 0.3px;">ID</span>
                             <i class="fa-solid fa-chevron-down fs-9 text-muted d-none d-sm-inline"></i>
                         </a>
-                        <div class="dropdown-menu dropdown-menu-end rounded-4 p-1.5 shadow-lg" style="min-width: 175px;">
+                        <div class="dropdown-menu dropdown-menu-end rounded-4 p-1.5 shadow-lg" style="min-width: 185px;">
                             <div class="px-2.5 py-1 fs-10 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Language / Bahasa</div>
                             <a href="javascript:void(0);" class="dropdown-item rounded-3 py-1.5 px-2.5 fs-12 d-flex align-items-center justify-content-between" data-mr-lang="id">
-                                <span><span class="me-1.5">🇮🇩</span> Indonesia (ID)</span>
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <span class="d-inline-flex align-items-center flex-shrink-0" style="width: 18px; height: 13px; border-radius: 2px; overflow: hidden; border: 1px solid rgba(0,0,0,0.18);">
+                                        <svg viewBox="0 0 24 16" width="18" height="13" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="8" y="0" fill="#CE1126"/><rect width="24" height="8" y="8" fill="#FFFFFF"/></svg>
+                                    </span>
+                                    <span>Indonesia (ID)</span>
+                                </span>
                                 <i class="fa-solid fa-check text-primary fs-11 mr-lang-check" style="opacity: 1;"></i>
                             </a>
                             <a href="javascript:void(0);" class="dropdown-item rounded-3 py-1.5 px-2.5 fs-12 d-flex align-items-center justify-content-between" data-mr-lang="en">
-                                <span><span class="me-1.5">🇬🇧</span> English (EN)</span>
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <span class="d-inline-flex align-items-center flex-shrink-0" style="width: 18px; height: 13px; border-radius: 2px; overflow: hidden; border: 1px solid rgba(0,0,0,0.18);">
+                                        <svg viewBox="0 0 60 40" width="18" height="13" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFFFFF" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#FFFFFF" stroke-width="12"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/></svg>
+                                    </span>
+                                    <span>English (EN)</span>
+                                </span>
                                 <i class="fa-solid fa-check text-primary fs-11 mr-lang-check" style="opacity: 0;"></i>
                             </a>
                         </div>
