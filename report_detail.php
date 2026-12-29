@@ -507,29 +507,15 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <?php if ($isSfr): ?>
                     <div class="dropdown">
                         <button class="btn btn-primary btn-xs rounded-pill px-3 py-1 dropdown-toggle fw-bold" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 11px;">
-                            <i class="fa fa-file-arrow-down me-1"></i> Unduh Format Resmi (Word / Excel / PDF)
+                            <i class="fa fa-file-arrow-down me-1"></i> Unduh Laporan (PDF)
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-1.5" style="min-width: 280px; font-size: 12px;">
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-1.5" style="min-width: 240px; font-size: 12px;">
                             <li class="dropdown-header fs-10 text-uppercase fw-bold text-muted px-2 py-1">Cetak PDF Persis Template</li>
-                            <li><a class="dropdown-item rounded-2 py-1.5" href="print_sfr_bundle.php?id=<?= $report['id'] ?>&doc=all" target="_blank"><i class="fa-solid fa-print text-danger me-2"></i>Cetak Bundel 5 Dokumen (PDF)</a></li>
-                            <li><a class="dropdown-item rounded-2 py-1.5" href="print_sfr_bundle.php?id=<?= $report['id'] ?>&doc=disposisi" target="_blank"><i class="fa-solid fa-stamp text-danger me-2"></i>0. Disposisi Kabalmon (PDF)</a></li>
-                            <li><hr class="dropdown-divider my-1"></li>
-                            <li class="dropdown-header fs-10 text-uppercase fw-bold text-muted px-2 py-1">Unduh Microsoft Word (.docx)</li>
-                            <li><a class="dropdown-item rounded-2 py-1.5" href="api/export_sfr_official.php?id=<?= $report['id'] ?>&doc=nota_kabalmon"><i class="fa-solid fa-file-word text-primary me-2"></i>1. Nota Dinas Kabalmon (.docx)</a></li>
-                            <li><a class="dropdown-item rounded-2 py-1.5" href="api/export_sfr_official.php?id=<?= $report['id'] ?>&doc=nota_katim"><i class="fa-solid fa-file-word text-primary me-2"></i>2. Nota Dinas Katim (.docx)</a></li>
-                            <li><a class="dropdown-item rounded-2 py-1.5" href="api/export_sfr_official.php?id=<?= $report['id'] ?>&doc=laporan"><i class="fa-solid fa-file-word text-primary me-2"></i>3. Laporan SFR 15 Pita (.docx)</a></li>
-                            <li><hr class="dropdown-divider my-1"></li>
-                            <li class="dropdown-header fs-10 text-uppercase fw-bold text-muted px-2 py-1">Unduh Microsoft Excel (.xlsx)</li>
-                            <li><a class="dropdown-item rounded-2 py-1.5" href="api/export_sfr_official.php?id=<?= $report['id'] ?>&doc=analisa_okupansi"><i class="fa-solid fa-file-excel text-success me-2"></i>4. Analisa Okupansi 15 Pita (.xlsx)</a></li>
-                            <li><a class="dropdown-item rounded-2 py-1.5" href="api/export_sfr_official.php?id=<?= $report['id'] ?>&doc=lampiran_rol"><i class="fa-solid fa-file-excel text-success me-2"></i>5. Lampiran Rekap &amp; ROL 15 Pita (.xlsx)</a></li>
+                            <li><a class="dropdown-item rounded-2 py-1.5" href="print_sfr_bundle.php?id=<?= $report['id'] ?>&doc=all" target="_blank"><i class="fa-solid fa-print text-danger me-2"></i>Cetak Bundel Laporan (PDF)</a></li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li><button type="button" class="dropdown-item rounded-2 py-1.5 text-success fw-semibold" onclick="sfrFboOpenModalForReport(<?= (int)$report['id'] ?>)"><i class="fa-solid fa-calculator me-2"></i>Hitung / Edit FBO 15 Pita</button></li>
                         </ul>
                     </div>
-                <?php else: ?>
-                    <a href="export.php?id=<?= $report['id'] ?>" class="btn btn-outline-success btn-xs rounded-pill px-2.5 py-1" style="font-size: 11px;">
-                        <i class="fa fa-file-excel me-1"></i> Unduh Excel
-                    </a>
                 <?php endif; ?>
             </div>
         </div>
