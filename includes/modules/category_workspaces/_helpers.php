@@ -79,6 +79,31 @@ if (!function_exists('cwExtractReportRowFields')) {
             $namaKeg = trim((string)($r['title'] ?? '')) ?: trim((string)($r['target_name'] ?? '')) ?: '-';
         }
 
+        // Ringkas nama kegiatan untuk SPT rutin agar tidak terlalu panjang
+        $catId = (int)($r['category_id'] ?? 0);
+        $rawTitle = trim((string)($r['title'] ?? ''));
+        $subType = strtolower(trim((string)($tech['sfr_activity_type'] ?? ($tech['activity_type'] ?? ($tech['jenis_kegiatan'] ?? ($tech['sub_type'] ?? ''))))));
+        $isRoutine = (
+            strpos($namaKeg, ' + ') !== false
+            || stripos($namaKeg, 'monitoring rutin') !== false
+            || (stripos($namaKeg, '15 pita') !== false && (stripos($namaKeg, 'transportable') !== false || stripos($namaKeg, 'bergerak') !== false))
+            || stripos($rawTitle, 'monitoring rutin') !== false
+            || in_array($subType, ['rutin_bergerak', 'rutin_transportable'], true)
+        );
+        if ($isRoutine) {
+            if ($catId === 5 || (stripos($rawTitle, 'hf') !== false && stripos($rawTitle, '15 pita') === false) || (stripos($namaKeg, 'monitoring rutin hf') !== false && strpos($namaKeg, ' + ') === false)) {
+                $namaKeg = 'Monitoring HF (Rutin)';
+            } elseif ($subType === 'rutin_transportable' || (stripos($rawTitle, 'transportable') !== false && stripos($rawTitle, 'bergerak') === false) || (stripos($namaKeg, '15 pita') !== false && stripos($namaKeg, 'transportable') !== false && stripos($namaKeg, 'bergerak') === false)) {
+                $namaKeg = 'Monitoring 15 Pita Stasiun Transportable (Rutin)';
+            } elseif ($subType === 'rutin_bergerak' || (stripos($rawTitle, 'bergerak') !== false && stripos($rawTitle, 'transportable') === false) || (stripos($namaKeg, '15 pita') !== false && stripos($namaKeg, 'bergerak') !== false && stripos($namaKeg, 'transportable') === false)) {
+                $namaKeg = 'Monitoring 15 Pita Stasiun Bergerak (Rutin)';
+            } elseif ($catId === 11 || stripos($rawTitle, 'kualitas layanan') !== false) {
+                $namaKeg = 'Monitoring Kualitas Layanan (Rutin)';
+            } elseif ($catId === 1 && stripos($rawTitle, 'transportable') !== false && stripos($rawTitle, 'bergerak') !== false) {
+                $namaKeg = 'Monitoring 15 Pita Stasiun Transportable & Bergerak (Rutin)';
+            }
+        }
+
         $rawMulai = $tech['start_date'] ?? ($tech['spt_data']['start_date'] ?? ($r['date_monitored'] ?? ''));
         $mulai = !empty($rawMulai) && strtotime((string)$rawMulai) ? date('d M Y', strtotime((string)$rawMulai)) : '-';
 
