@@ -834,7 +834,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
         <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-nowrap">
             <div class="min-w-0">
                 <h6 class="fw-bold mb-0" style="font-size: 14.5px;">Target ISR Termonitor</h6>
-                <small class="text-muted" style="font-size: 11.5px;">Termonitor: <strong class="text-success"><?= number_format($isrV, 0, ',', '.') ?></strong> &bull; Belum: <strong class="text-danger"><?= number_format($isrX, 0, ',', '.') ?></strong></small>
+                <small class="text-muted" style="font-size: 11.5px;">Target: <strong class="text-primary"><?= number_format($isrTotal, 0, ',', '.') ?></strong> &bull; Termonitor: <strong class="text-success"><?= number_format($isrV, 0, ',', '.') ?></strong> &bull; Belum: <strong class="text-danger"><?= number_format($isrX, 0, ',', '.') ?></strong></small>
             </div>
             <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
                 <button type="button" id="btnExportTargetIsrCsv" onclick="exportTargetIsrCsv()" class="btn btn-light border btn-sm rounded-pill px-2.5 fw-semibold" title="Ekspor CSV" aria-label="Ekspor CSV">
