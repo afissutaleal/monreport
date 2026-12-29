@@ -267,6 +267,20 @@
         'Filter Tim Kerja:': 'Filter Work Team:',
         'Tidak ada personil yang sesuai filter': 'No personnel match the filter',
         'Pilih Personil Balmon': 'Select Balmon Personnel',
+        'Interaksi & Komunikasi': 'Interaction & Communication',
+        'Forum Koordinasi Tim': 'Team Coordination Forum',
+        'Semua Petugas menerima pesan ini': 'All Officers receive this message',
+        'Semua pegawai menerima pesan ini': 'All staff receive this message',
+        'Pegawai Aktif': 'Active Staff',
+        'Grup Tim': 'Team Groups',
+        'Semua Tim Kerja': 'All Work Teams',
+        'Pesan Langsung': 'Direct Messages',
+        'Cari grup atau nama...': 'Search group or name...',
+        'Ketik pesan untuk tim...': 'Type a message for the team...',
+        'Ketik pesan koordinasi...': 'Type a coordination message...',
+        'Ketik pesan koordinasi untuk seluruh Tim Kerja Balmon...': 'Type a coordination message for all Balmon Work Teams...',
+        'Memuat riwayat percakapan...': 'Loading chat history...',
+        'Anggota': 'Members',
 
         // Mobile App Download Page
         'Unduh file APK resmi MonReport untuk perangkat Android 7.0+': 'Download the official MonReport APK file for Android 7.0+ devices',
@@ -615,10 +629,10 @@
         if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CODE' || tag === 'PRE' || tag === 'TEXTAREA') {
             return true;
         }
-        if (el.classList && (el.classList.contains('notranslate') || el.classList.contains('sfr-sheet'))) {
+        if (el.classList && (el.classList.contains('notranslate') || el.classList.contains('sfr-sheet') || el.classList.contains('material-symbols-outlined') || el.classList.contains('material-icons'))) {
             return true;
         }
-        if (el.closest && el.closest('.notranslate, .sfr-sheet')) {
+        if (el.closest && el.closest('.notranslate, .sfr-sheet, .material-symbols-outlined, .material-icons, #mainChatContainer .bg-white, #mainChatContainer .bg-primary')) {
             return true;
         }
         return false;
