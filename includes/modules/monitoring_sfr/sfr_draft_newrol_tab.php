@@ -11,21 +11,52 @@
                             <button type="button" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalSfrFboCalculator">
                                 <i class="fa-solid fa-calculator me-1"></i> Kalkulator FBO 15 Pita (CSV / SMSN)
                             </button>
-                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-11 font-monospace fw-bold"><?= count($reports) ?> Laporan</span>
+                            <span id="sfrPelaporanCountBadge" class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-11 font-monospace fw-bold"><?= count($reports) ?> Laporan</span>
                         </div>
                     </div>
                     <div class="card-body pt-1">
                         <?php if (empty($reports)): ?>
                             <div class="text-center text-muted py-4 fs-12">Belum ada laporan Monitoring SFR untuk TA <?= (int)$selectedYear ?>.</div>
-                        <?php else: ?>
-                            <?php require_once __DIR__ . '/../category_workspaces/_helpers.php'; ?>
+                        <?php else:
+                            require_once __DIR__ . '/../category_workspaces/_helpers.php';
+                            $sfrPrepared = [];
+                            $sfrSbkCount = 0;
+                            $sfrRutinCount = 0;
+                            foreach ($reports as $rp) {
+                                $rf = cwExtractReportRowFields($rp);
+                                $rpTech = json_decode((string)($rp['technical_data'] ?? ''), true);
+                                $subType = is_array($rpTech) ? strtolower((string)($rpTech['sfr_activity_type'] ?? '')) : '';
+                                $isRutin = in_array($subType, ['rutin_transportable', 'rutin_bergerak'], true)
+                                    || stripos((string)($rp['title'] ?? ''), 'rutin') !== false
+                                    || stripos((string)($rf['nama_kegiatan'] ?? ''), '(Rutin)') !== false;
+                                $kind = $isRutin ? 'rutin' : 'sbk';
+                                if ($isRutin) $sfrRutinCount++; else $sfrSbkCount++;
+                                $sfrPrepared[] = [
+                                    'rp'      => $rp,
+                                    'rf'      => $rf,
+                                    'kind'    => $kind,
+                                    'isDraft' => (($rp['status'] ?? '') === 'draft'),
+                                ];
+                            }
+                        ?>
+                            <div class="d-flex align-items-center gap-1.5 flex-wrap mb-3" id="sfrPelaporanFilterTabs">
+                                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold sfr-pel-tab" data-kind="all" onclick="filterSfrPelaporanTab('all', this)">
+                                    Semua <span class="badge bg-white text-primary rounded-pill ms-1"><?= count($sfrPrepared) ?></span>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold sfr-pel-tab" data-kind="sbk" onclick="filterSfrPelaporanTab('sbk', this)">
+                                    SBK <span class="badge bg-secondary-subtle text-secondary rounded-pill ms-1"><?= $sfrSbkCount ?></span>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold sfr-pel-tab" data-kind="rutin" onclick="filterSfrPelaporanTab('rutin', this)">
+                                    Rutin <span class="badge bg-secondary-subtle text-secondary rounded-pill ms-1"><?= $sfrRutinCount ?></span>
+                                </button>
+                            </div>
+
                             <!-- MOBILE CARD LIST (< 768px) -->
-                            <div class="d-md-none d-flex flex-column gap-2">
-                                <?php foreach ($reports as $rp):
-                                    $rf = cwExtractReportRowFields($rp);
-                                    $isDraftRow = (($rp['status'] ?? '') === 'draft');
+                            <div class="d-md-none d-flex flex-column gap-2" id="sfrPelaporanMobileList">
+                                <?php foreach ($sfrPrepared as $item):
+                                    $rp = $item['rp']; $rf = $item['rf']; $isDraftRow = $item['isDraft'];
                                 ?>
-                                    <div class="p-2.5 rounded-3 border <?= $isDraftRow ? 'border-warning bg-warning bg-opacity-10' : 'bg-light bg-opacity-50' ?>">
+                                    <div data-sfr-kind="<?= $item['kind'] ?>" class="sfr-pel-item p-2.5 rounded-3 border <?= $isDraftRow ? 'border-warning bg-warning bg-opacity-10' : 'bg-light bg-opacity-50' ?>">
                                         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                                             <div class="fw-bold text-dark fs-12.5 lh-sm">
                                                 <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rf['nama_kegiatan']) ?></a>
@@ -76,12 +107,11 @@
                                             <th class="text-end pe-3 py-2">Unduh</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
-                                        <?php foreach ($reports as $rp):
-                                            $rf = cwExtractReportRowFields($rp);
-                                            $isDraftRow = (($rp['status'] ?? '') === 'draft');
+                                    <tbody id="sfrPelaporanDesktopBody">
+                                        <?php foreach ($sfrPrepared as $item):
+                                            $rp = $item['rp']; $rf = $item['rf']; $isDraftRow = $item['isDraft'];
                                         ?>
-                                            <tr class="<?= $isDraftRow ? 'table-warning' : '' ?>">
+                                            <tr data-sfr-kind="<?= $item['kind'] ?>" class="sfr-pel-item <?= $isDraftRow ? 'table-warning' : '' ?>">
                                                 <td class="ps-3 py-2 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
                                                     <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rf['nama_kegiatan']) ?></a>
                                                 </td>
@@ -115,6 +145,40 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <script>
+                            function filterSfrPelaporanTab(kind, btn) {
+                                document.querySelectorAll('#sfrPelaporanFilterTabs .sfr-pel-tab').forEach(function (b) {
+                                    b.classList.remove('btn-primary');
+                                    b.classList.add('btn-outline-secondary');
+                                    var bd = b.querySelector('.badge');
+                                    if (bd) {
+                                        bd.classList.remove('bg-white', 'text-primary');
+                                        bd.classList.add('bg-secondary-subtle', 'text-secondary');
+                                    }
+                                });
+                                if (btn) {
+                                    btn.classList.remove('btn-outline-secondary');
+                                    btn.classList.add('btn-primary');
+                                    var activeBd = btn.querySelector('.badge');
+                                    if (activeBd) {
+                                        activeBd.classList.remove('bg-secondary-subtle', 'text-secondary');
+                                        activeBd.classList.add('bg-white', 'text-primary');
+                                    }
+                                }
+                                var visibleDesktop = 0;
+                                document.querySelectorAll('#sfrPelaporanDesktopBody .sfr-pel-item').forEach(function (el) {
+                                    var show = (kind === 'all' || el.getAttribute('data-sfr-kind') === kind);
+                                    el.classList.toggle('d-none', !show);
+                                    if (show) visibleDesktop++;
+                                });
+                                document.querySelectorAll('#sfrPelaporanMobileList .sfr-pel-item').forEach(function (el) {
+                                    var show = (kind === 'all' || el.getAttribute('data-sfr-kind') === kind);
+                                    el.classList.toggle('d-none', !show);
+                                });
+                                var countBadge = document.getElementById('sfrPelaporanCountBadge');
+                                if (countBadge) countBadge.textContent = visibleDesktop + ' Laporan';
+                            }
+                            </script>
                         <?php endif; ?>
                     </div>
                 </div>
