@@ -463,35 +463,8 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
             <a href="verification.php" class="btn btn-sm btn-primary rounded-pill px-3 mt-2" onclick="return loadReportsTab(event, this.href)">Tampilkan Semua</a>
         </div>
     <?php else: ?>
-        <div id="vpView_kartu">
-            <div class="rp-lib-grid" id="vpKartuGrid" style="max-height: 560px; overflow-y: auto; padding-right: 4px;">
-                <?php foreach ($preparedReports as $it): ?>
-                    <div class="rp-lib-item vp-kartu-item" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
-                        <div>
-                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                                <span class="rp-lib-icon" style="background: <?= $it['cat_color'] ?>28; color: <?= $it['cat_color'] ?>;">
-                                    <i class="fa-solid fa-file-lines"></i>
-                                </span>
-                                <span class="font-mono-code fs-10.5 fw-bold rp-muted"><?= htmlspecialchars($it['code']) ?></span>
-                            </div>
-                            <a href="report_detail.php?id=<?= $it['id'] ?>" class="text-decoration-none">
-                                <div class="fw-bold rp-ink fs-13 mb-1" style="line-height: 1.35;"><?= htmlspecialchars($it['title']) ?></div>
-                            </a>
-                            <div class="fs-11 rp-muted">
-                                <div class="text-truncate"><?= htmlspecialchars($it['cat_short']) ?> &bull; <?= htmlspecialchars($it['date_txt']) ?></div>
-                                <div class="text-truncate"><?= htmlspecialchars($it['officer_name']) ?></div>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center justify-content-between gap-1 pt-2 rp-border-top">
-                            <div><?= vpRenderStatusHtml($it['status']) ?></div>
-                            <div class="d-flex align-items-center gap-1"><?= vpRenderActionBtnsHtml($it) ?></div>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
-        <div id="vpView_ringkas" style="display: none;">
-            <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+        <div id="vpView_ringkas">
+            <div class="table-responsive">
                 <table class="vp-table">
                     <thead>
                         <tr>
@@ -1368,16 +1341,6 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
             <div class="row g-3 mb-3">
                 <div class="col-12">
                     <div class="rp-card" id="reportsLibraryCard">
-                        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-2 rp-lib-toolbar">
-                            <div class="vp-mode-switch d-none d-lg-inline-flex flex-shrink-0" role="group" aria-label="Mode Tampilan">
-                                <button type="button" class="vp-mode-btn active" id="vpBtnMode_kartu" onclick="setVpViewMode('kartu')">
-                                    <i class="fa-solid fa-grip"></i> Kartu
-                                </button>
-                                <button type="button" class="vp-mode-btn" id="vpBtnMode_ringkas" onclick="setVpViewMode('ringkas')">
-                                    <i class="fa-solid fa-table-list"></i> Tabel
-                                </button>
-                            </div>
-                        </div>
                         <div id="reportsLibraryBody"><?= vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFilter, $officerFilter, $totalQueue, $totalVerified, $myDraftCount, $categories, $officersList) ?></div>
                     </div>
                 </div>
@@ -1835,14 +1798,9 @@ let vpShowAll = false;
 let vpCurrentQuery = '';
 
 function setVpViewMode(mode) {
-    ['ringkas', 'kartu'].forEach(m => {
-        const panel = document.getElementById('vpView_' + m);
-        const btn = document.getElementById('vpBtnMode_' + m);
-        if (panel) panel.style.display = (m === mode) ? 'block' : 'none';
-        if (btn) btn.classList.toggle('active', m === mode);
-    });
-    try { localStorage.setItem('monreport_ver_view', mode); } catch (e) {}
-    if (mode === 'ringkas') vpRenderRingkasPage();
+    const panel = document.getElementById('vpView_ringkas');
+    if (panel) panel.style.display = 'block';
+    vpRenderRingkasPage();
 }
 
 function vpRenderRingkasPage() {
