@@ -525,7 +525,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                     </div>
                 </div>
                 <div id="chartAkumPenggunaSpark" style="min-height: 68px;"></div>
-                <div id="akumUserSubtitle" class="fs-10.5 text-muted lh-sm">
+                <div id="akumUserSubtitle" class="text-muted lh-sm" style="font-size: 9.5px;">
                     <?php if ($akumHasData): ?>
                         Rekap kumulatif s.d. <strong><?= htmlspecialchars($akumMonthName) ?> <?= (int)$selectedYear ?></strong>
                     <?php else: ?>
