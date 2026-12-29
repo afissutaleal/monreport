@@ -692,7 +692,7 @@ if (!function_exists('cwRenderSfrDraftTab')) {
                                         $isDraftRow = (($rp['status'] ?? '') === 'draft');
                                     ?>
                                         <tr class="<?= $isDraftRow ? 'table-warning' : '' ?>">
-                                            <td class="ps-3 py-2 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
+                                            <td class="ps-3 py-2 fw-bold text-dark" style="min-width: 320px; white-space: <?= stripos($rf['nama_kegiatan'], '(Rutin)') !== false ? 'nowrap' : 'normal' ?>;">
                                                 <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rf['nama_kegiatan']) ?></a>
                                             </td>
                                             <td class="py-2 font-monospace text-primary fs-11.5"><?= htmlspecialchars($rf['spt_number']) ?></td>

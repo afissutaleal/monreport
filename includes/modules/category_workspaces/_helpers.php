@@ -59,6 +59,7 @@ if (!function_exists('cwExtractReportRowFields')) {
         }
         if ($sptNo !== '') {
             $sptNo = preg_replace('/\(\s*\d+\s*SPT\s+Mingguan\s*[·•]\s*/iu', '(', $sptNo);
+            $sptNo = preg_replace('/^SPT\s*No\.?\s*/iu', '', trim($sptNo));
         } else {
             $sptNo = '-';
         }
