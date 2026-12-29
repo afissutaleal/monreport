@@ -173,6 +173,24 @@
         'Tidak ada data': 'No data available',
         'Belum ada data': 'No data yet',
 
+        // Verification & Queue Page
+        'Distribusi Laporan': 'Report Distribution',
+        'Klik untuk filter': 'Click to filter',
+        'Sudah di TTE': 'E-Signed',
+        'Sudah TTE': 'E-Signed',
+        'Tunggu Katim': 'Await Team Lead',
+        'Menunggu Katim': 'Awaiting Team Lead',
+        'Menunggu Kabalmon': 'Awaiting Head',
+        'Perlu Revisi': 'Needs Revision',
+        'Perlu Tindakan Anda': 'Action Required',
+        'Buka Antrean': 'Open Queue',
+        'Semua tugas Anda beres': 'All your tasks are done',
+        'Siap Anda TTE / Sahkan': 'Ready for E-Sign / Approval',
+        'Draft / Revisi Anda': 'Your Drafts / Revisions',
+        'Peran Aktif': 'Active Role',
+        'Petugas PFR': 'PFR Officer',
+        'total global': 'global total',
+
         // Table Headers
         'Nama Kegiatan': 'Activity Name',
         'Nomor SPT': 'SPT Number',
@@ -210,6 +228,16 @@
     // Word-level fallback dictionary (Indonesian -> English, lowercase keys)
     var WORDS = {
         'sisa': 'remaining',
+        'distribusi': 'distribution',
+        'tindakan': 'action',
+        'antrean': 'queue',
+        'tugas': 'tasks',
+        'beres': 'done',
+        'siap': 'ready',
+        'peran': 'role',
+        'tunggu': 'wait',
+        'perlu': 'needs',
+        'sahkan': 'approve',
         'akun': 'account',
         'akses': 'access',
         'terisi': 'filled',
