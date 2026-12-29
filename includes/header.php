@@ -94,9 +94,9 @@ try {
                                 <svg viewBox="0 0 24 16" width="18" height="13" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="8" y="0" fill="#CE1126"/><rect width="24" height="8" y="8" fill="#FFFFFF"/></svg>
                             </span>
                         </a>
-                        <div class="dropdown-menu dropdown-menu-end rounded-4 p-1.5 shadow-lg" style="min-width: 185px;">
-                            <div class="px-2.5 py-1 fs-10 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Language / Bahasa</div>
-                            <a href="javascript:void(0);" class="dropdown-item rounded-3 py-1.5 px-2.5 fs-12 d-flex align-items-center justify-content-between" data-mr-lang="id">
+                        <div class="dropdown-menu dropdown-menu-end rounded-4 shadow-lg" style="min-width: 196px; padding: 8px;">
+                            <div class="px-3 py-1 mb-1 fs-10 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Language / Bahasa</div>
+                            <a href="javascript:void(0);" class="dropdown-item rounded-3 px-3 py-2 fs-12 d-flex align-items-center justify-content-between" data-mr-lang="id">
                                 <span class="d-inline-flex align-items-center gap-2">
                                     <span class="d-inline-flex align-items-center flex-shrink-0" style="width: 18px; height: 13px; border-radius: 2px; overflow: hidden; border: 1px solid rgba(0,0,0,0.18);">
                                         <svg viewBox="0 0 24 16" width="18" height="13" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="8" y="0" fill="#CE1126"/><rect width="24" height="8" y="8" fill="#FFFFFF"/></svg>
@@ -105,7 +105,7 @@ try {
                                 </span>
                                 <i class="fa-solid fa-check text-primary fs-11 mr-lang-check" style="opacity: 1;"></i>
                             </a>
-                            <a href="javascript:void(0);" class="dropdown-item rounded-3 py-1.5 px-2.5 fs-12 d-flex align-items-center justify-content-between" data-mr-lang="en">
+                            <a href="javascript:void(0);" class="dropdown-item rounded-3 px-3 py-2 fs-12 d-flex align-items-center justify-content-between" data-mr-lang="en">
                                 <span class="d-inline-flex align-items-center gap-2">
                                     <span class="d-inline-flex align-items-center flex-shrink-0" style="width: 18px; height: 13px; border-radius: 2px; overflow: hidden; border: 1px solid rgba(0,0,0,0.18);">
                                         <svg viewBox="0 0 60 40" width="18" height="13" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFFFFF" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#FFFFFF" stroke-width="12"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/></svg>
