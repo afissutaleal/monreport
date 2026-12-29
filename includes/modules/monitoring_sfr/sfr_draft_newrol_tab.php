@@ -73,7 +73,7 @@
                                                 <div>Input: <?= htmlspecialchars($rf['tgl_input']) ?></div>
                                             </div>
                                             <?php if ($isDraftRow): ?>
-                                                <?= cwRenderDraftRowActions((int)$rp['id']) ?>
+                                                <?= cwRenderDraftRowActions((int)$rp['id'], 1) ?>
                                             <?php else: ?>
                                             <div class="btn-group">
                                                 <button type="button" class="text-primary" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" data-bs-toggle="dropdown" aria-expanded="false" title="Unduh" aria-label="Unduh">
@@ -129,7 +129,7 @@
                                                 </td>
                                                 <td class="text-end pe-3 py-2 text-nowrap">
                                                     <?php if ($isDraftRow): ?>
-                                                        <?= cwRenderDraftRowActions((int)$rp['id']) ?>
+                                                        <?= cwRenderDraftRowActions((int)$rp['id'], 1) ?>
                                                     <?php else: ?>
                                                     <div class="btn-group">
                                                         <button type="button" class="text-primary" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" data-bs-toggle="dropdown" aria-expanded="false" title="Unduh" aria-label="Unduh">

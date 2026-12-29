@@ -152,13 +152,47 @@ if (!function_exists('cwRenderDraftRowActions')) {
     /**
      * Tombol aksi khusus baris berstatus Draft di tabel Pelaporan: Edit, Preview, Submit.
      */
-    function cwRenderDraftRowActions(int $reportId): string {
+    function cwRenderDraftRowActions(int $reportId, int $categoryId = 0): string {
+        static $scriptRendered = false;
         $btnStyle = 'width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;';
-        return '<div class="d-inline-flex align-items-center gap-1 flex-nowrap">'
-            . '<a href="report_detail.php?id=' . $reportId . '" class="text-warning text-decoration-none" style="' . $btnStyle . '" title="Edit Draft" aria-label="Edit Draft"><i class="fa-solid fa-pen-to-square fs-13"></i></a>'
-            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="text-info text-decoration-none" style="' . $btnStyle . '" title="Preview Berkas" aria-label="Preview Berkas"><i class="fa-solid fa-eye fs-13"></i></a>'
-            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="text-success text-decoration-none" style="' . $btnStyle . '" title="Submit ke Katim" aria-label="Submit ke Katim"><i class="fa-solid fa-paper-plane fs-13"></i></a>'
+        $previewUrl = ($categoryId === 1)
+            ? ('print_sfr_bundle.php?id=' . $reportId . '&doc=all')
+            : ('report_detail.php?id=' . $reportId . '#print');
+        $html = '<div class="d-inline-flex align-items-center gap-1 flex-nowrap">'
+            . '<a href="report_detail.php?id=' . $reportId . '" class="text-warning text-decoration-none" style="' . $btnStyle . '" title="Edit Berkas Draft" aria-label="Edit Berkas Draft"><i class="fa-solid fa-pen-to-square fs-13"></i></a>'
+            . '<a href="' . $previewUrl . '" target="_blank" class="text-info text-decoration-none" style="' . $btnStyle . '" title="Preview Dokumen (Tab Baru)" aria-label="Preview Dokumen"><i class="fa-solid fa-eye fs-13"></i></a>'
+            . '<button type="button" onclick="cwSubmitDraftRow(' . $reportId . ', this)" class="text-success" style="' . $btnStyle . '" title="Submit Langsung ke Katim" aria-label="Submit Langsung ke Katim"><i class="fa-solid fa-paper-plane fs-13"></i></button>'
             . '</div>';
+        if (!$scriptRendered) {
+            $scriptRendered = true;
+            $html .= '<script>
+            if (typeof window.cwSubmitDraftRow !== "function") {
+                window.cwSubmitDraftRow = function(reportId, btn) {
+                    if (!confirm("Submit laporan draft ini ke Katim?")) return;
+                    if (btn) btn.disabled = true;
+                    fetch("api/verification.php", {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({ action: "submit_draft", report_ids: [reportId] })
+                    })
+                    .then(function(r) { return r.json(); })
+                    .then(function(d) {
+                        if (d && d.success) {
+                            location.reload();
+                        } else {
+                            alert((d && d.message) ? d.message : "Gagal submit laporan.");
+                            if (btn) btn.disabled = false;
+                        }
+                    })
+                    .catch(function(err) {
+                        alert("Terjadi kesalahan: " + err.message);
+                        if (btn) btn.disabled = false;
+                    });
+                };
+            }
+            </script>';
+        }
+        return $html;
     }
 }
 
