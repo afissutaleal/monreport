@@ -416,13 +416,13 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
         <span><i class="fa-solid fa-folder-open text-primary me-2"></i>Laporan Kegiatan Monitoring</span>
         <span class="fs-11.5 rp-muted"><?= count($preparedReports) ?> berkas</span>
     </div>
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 rp-border-bottom">
-        <div class="d-flex flex-wrap gap-3">
+    <div class="d-flex flex-wrap flex-md-nowrap align-items-center justify-content-between gap-2 pb-2 mb-3 rp-border-bottom">
+        <div class="d-flex flex-nowrap gap-3 flex-shrink-0">
             <a href="<?= htmlspecialchars(buildFilterUrl(null, 'draft', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'draft' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Draft (<?= $myDraftCount ?>)</a>
             <a href="<?= htmlspecialchars(buildFilterUrl(null, 'queue', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $isQueueActive ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Proses (<?= $totalQueue ?>)</a>
             <a href="<?= htmlspecialchars(buildFilterUrl(null, 'verified', $catFilter, $statusFilter, null, $officerFilter)) ?>" class="rp-lib-tab <?= $statusFilter === 'verified' ? 'active' : '' ?>" onclick="return loadReportsTab(event, this.href)">Selesai (<?= $totalVerified ?>)</a>
         </div>
-        <div class="d-flex flex-wrap gap-1.5 w-100 w-lg-auto">
+        <div class="d-flex flex-nowrap align-items-center gap-1.5 ms-md-auto">
             <div class="vp-filter-select-wrap" title="Filter Kegiatan">
                 <i class="fa-solid fa-filter vp-filter-ico"></i>
                 <select class="form-select form-select-sm no-bootstrap-select vp-control" id="filterCatSelect" onchange="applyReportFilter()" style="width:auto; max-width:155px;">
