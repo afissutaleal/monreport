@@ -426,16 +426,12 @@ if (!function_exists('renderMwlNotaDinasKatimHtml')) {
 
                 <div style="border-top: 1.5px solid #000000; margin-bottom: 10pt;"></div>
 
-                <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 10pt 0; line-height: 1.5;">
-                    Dengan hormat, bersama ini perkenankanlah kami menyampaikan <?= $halText ?> yang dilaksanakan pada tanggal <?= htmlspecialchars($tglRange) ?> dengan hasil sebagai berikut:
+                <p style="text-align: justify; text-indent: 17.5mm; margin: 14pt 0 8pt 0; line-height: 1.5;">
+                    Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?> telah dilaksanakan Kegiatan Inspeksi Validasi Data Izin Stasiun Radio Microwave Link (<?= htmlspecialchars($ctx['site_label']) ?>) tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
                 </p>
 
-                <div style="margin: 8pt 0 12pt 0;">
-                    <?= renderMwlRekapTableHtml($ctx['rekap_rows']) ?>
-                </div>
-
-                <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 18pt 0; line-height: 1.5;">
-                    Laporan lengkap hasil kegiatan terlampir. Demikian disampaikan, atas perhatiannya diucapkan terima kasih.
+                <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 28pt 0; line-height: 1.5;">
+                    Demikian disampaikan, atas perhatiannya diucapkan terima kasih.
                 </p>
 
                 <div style="display: flex; justify-content: flex-end; margin-top: 16pt;">
