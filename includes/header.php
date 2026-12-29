@@ -87,6 +87,26 @@ try {
                         </a>
                     </li>
 
+                    <!-- Language Switcher (ID / EN) -->
+                    <li class="nav-item dropdown notranslate" id="mrLangSwitcherLi">
+                        <a class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill border text-decoration-none" style="border-color: var(--mr-border) !important; background: var(--mr-surface-inset); color: var(--mr-ink); height: 36px;" href="javascript:void(0);" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Pilih Bahasa / Select Language" aria-label="Select Language">
+                            <i class="fa-solid fa-globe fs-13 text-primary"></i>
+                            <span id="mrLangCurrentCode" class="fs-11 fw-bold" style="letter-spacing: 0.3px;">ID</span>
+                            <i class="fa-solid fa-chevron-down fs-9 text-muted d-none d-sm-inline"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end rounded-4 p-1.5 shadow-lg" style="min-width: 175px;">
+                            <div class="px-2.5 py-1 fs-10 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Language / Bahasa</div>
+                            <a href="javascript:void(0);" class="dropdown-item rounded-3 py-1.5 px-2.5 fs-12 d-flex align-items-center justify-content-between" data-mr-lang="id">
+                                <span><span class="me-1.5">🇮🇩</span> Indonesia (ID)</span>
+                                <i class="fa-solid fa-check text-primary fs-11 mr-lang-check" style="opacity: 1;"></i>
+                            </a>
+                            <a href="javascript:void(0);" class="dropdown-item rounded-3 py-1.5 px-2.5 fs-12 d-flex align-items-center justify-content-between" data-mr-lang="en">
+                                <span><span class="me-1.5">🇬🇧</span> English (EN)</span>
+                                <i class="fa-solid fa-check text-primary fs-11 mr-lang-check" style="opacity: 0;"></i>
+                            </a>
+                        </div>
+                    </li>
+
                     <!-- Officer Profile Dropdown -->
                     <li class="nav-item dropdown header-profile2">
                         <a class="d-inline-flex align-items-center gap-2 p-1 pe-2 rounded-pill border text-decoration-none" style="border-color: var(--mr-border) !important; background: var(--mr-surface-inset);" href="javascript:void(0);" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="<?= htmlspecialchars($currentUser['name'] ?? 'Petugas Balmon') ?>">

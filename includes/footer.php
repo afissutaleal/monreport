@@ -243,6 +243,7 @@
     <script src="assets/vendor/datepicker/js/bootstrap-datepicker.min.js"></script>
     <script src="assets/js/custom.js?v=<?= filemtime(__DIR__ . '/../assets/js/custom.js') ?>"></script>
     <script src="assets/js/dlabnav-init.js?v=<?= filemtime(__DIR__ . '/../assets/js/dlabnav-init.js') ?>"></script>
+    <script src="assets/js/monreport-i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/monreport-i18n.js') ?>"></script>
 
     <!-- Global Application Scripts for Balmon Samarinda -->
     <script>
