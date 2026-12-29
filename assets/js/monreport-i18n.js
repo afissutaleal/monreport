@@ -513,8 +513,9 @@
             });
         }
 
-        // 3. Word-level fallback on remaining untranslated text
+        // 3. Word-level fallback on remaining untranslated text (preserve ALL-CAPS acronyms like ITU, PK, SFR)
         work = work.replace(WORD_REGEX, function (matched) {
+            if (matched === matched.toUpperCase() && matched.length >= 2) return matched;
             var lower = matched.toLowerCase();
             if (!Object.prototype.hasOwnProperty.call(WORDS, lower)) return matched;
             return matchCase(matched, WORDS[lower]);

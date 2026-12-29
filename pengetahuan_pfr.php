@@ -789,7 +789,45 @@ function calculateWavelength() {
 }
 
 // Mini Quiz PFR
-const pfrQuizData = [
+const isEnLang = <?= $isEn ? 'true' : 'false' ?>;
+const pfrQuizData = isEnLang ? [
+    {
+        q: 'Which ITU frequency allocation region does Indonesia belong to?',
+        options: ['ITU Region 1', 'ITU Region 2', 'ITU Region 3', 'ITU Region 4'],
+        answer: 2,
+        explain: 'Indonesia is located in ITU Region 3, which covers the Asia-Pacific region.'
+    },
+    {
+        q: 'The 108 – 137 MHz band with highest Safety of Life protection priority is used for which service?',
+        options: ['FM Radio Broadcasting', 'Aeronautical Navigation & Communication (Airband)', 'DVB-T2 Digital Television', 'LoRaWAN Communications'],
+        answer: 1,
+        explain: '108–117.975 MHz is used for aeronautical navigation (VOR/ILS) and 118–137 MHz for pilot–ATC voice communications.'
+    },
+    {
+        q: 'What is the global conference held by the ITU every 3–4 years to revise the Radio Regulations called?',
+        options: ['WRC (World Radiocommunication Conference)', 'TASFR Summit', 'ASEAN Postel Forum', 'ITU-T Plenipotentiary'],
+        answer: 0,
+        explain: 'WRC (World Radiocommunication Conference) is the official ITU-R forum for updating the Radio Regulations globally.'
+    },
+    {
+        q: 'In the emission class notation "200KF8E" for Stereo FM Radio, what does "200K" indicate?',
+        options: ['200 Watt transmit power', '200 MHz center frequency', '200 kHz necessary bandwidth', '200 km coverage range'],
+        answer: 2,
+        explain: 'The first four characters of an ITU emission code always indicate the necessary bandwidth (200K = 200 kHz).'
+    },
+    {
+        q: 'The 700 MHz band (Digital Dividend) used for 4G/5G expansion in Indonesia was freed by transitioning which service?',
+        options: ['Point-to-Point Microwave Link', 'Analog TV to Digital TV Migration (ASO)', 'HF Broadcast Radio', 'C-Band Satellite Earth Station'],
+        answer: 1,
+        explain: 'Analog Switch Off (ASO) and migration to DVB-T2 freed the 700 MHz band for mobile broadband services.'
+    },
+    {
+        q: 'Which Direction Finding method uses signal arrival time differences across at least 3 GPS-synchronized sensors?',
+        options: ['TDOA (Time Difference of Arrival)', 'FDD (Frequency Division Duplex)', 'ERP (Effective Radiated Power)', 'XPIC (Cross-Polarization)'],
+        answer: 0,
+        explain: 'TDOA computes arrival time differences between sensors to determine the transmitter coordinates.'
+    }
+] : [
     {
         q: 'Indonesia termasuk dalam wilayah alokasi frekuensi ITU mana?',
         options: ['ITU Region 1', 'ITU Region 2', 'ITU Region 3', 'ITU Region 4'],
@@ -841,8 +879,8 @@ function renderQuizQuestion() {
     const nextBtn = document.getElementById('quizNextBtn');
 
     quizAnswered = false;
-    badge.textContent = `Soal ${quizIdx + 1} dari ${pfrQuizData.length}`;
-    document.getElementById('quizScoreBadge').textContent = `Skor: ${quizScore}`;
+    badge.textContent = isEnLang ? `Question ${quizIdx + 1} of ${pfrQuizData.length}` : `Soal ${quizIdx + 1} dari ${pfrQuizData.length}`;
+    document.getElementById('quizScoreBadge').textContent = (isEnLang ? 'Score: ' : 'Skor: ') + quizScore;
     qText.textContent = item.q;
     fbBox.className = 'alert d-none mt-3 fs-13';
     nextBtn.classList.add('d-none');
@@ -866,16 +904,18 @@ function selectQuizOption(idx, btn) {
     if (idx === item.answer) {
         quizScore++;
         fbBox.className = 'alert alert-success mt-3 fs-13';
-        fbBox.innerHTML = `<strong><i class="fa-solid fa-circle-check me-1"></i>Benar!</strong> ${item.explain}`;
+        fbBox.innerHTML = `<strong><i class="fa-solid fa-circle-check me-1"></i>${isEnLang ? 'Correct!' : 'Benar!'}</strong> ${item.explain}`;
     } else {
         btn.classList.add('is-wrong');
         fbBox.className = 'alert alert-danger mt-3 fs-13';
-        fbBox.innerHTML = `<strong><i class="fa-solid fa-circle-xmark me-1"></i>Kurang tepat.</strong> ${item.explain}`;
+        fbBox.innerHTML = `<strong><i class="fa-solid fa-circle-xmark me-1"></i>${isEnLang ? 'Not quite right.' : 'Kurang tepat.'}</strong> ${item.explain}`;
     }
 
-    document.getElementById('quizScoreBadge').textContent = `Skor: ${quizScore}`;
+    document.getElementById('quizScoreBadge').textContent = (isEnLang ? 'Score: ' : 'Skor: ') + quizScore;
     const nextBtn = document.getElementById('quizNextBtn');
-    nextBtn.textContent = (quizIdx + 1 < pfrQuizData.length) ? 'Soal Berikutnya' : 'Lihat Hasil Akhir';
+    nextBtn.textContent = (quizIdx + 1 < pfrQuizData.length)
+        ? (isEnLang ? 'Next Question' : 'Soal Berikutnya')
+        : (isEnLang ? 'View Final Result' : 'Lihat Hasil Akhir');
     nextBtn.classList.remove('d-none');
 }
 
@@ -885,11 +925,15 @@ function nextQuizQuestion() {
         renderQuizQuestion();
     } else {
         const pct = Math.round((quizScore / pfrQuizData.length) * 100);
-        document.getElementById('quizQuestionText').textContent = `Kuis Selesai! Nilai Anda: ${quizScore} / ${pfrQuizData.length} (${pct}%)`;
+        document.getElementById('quizQuestionText').textContent = isEnLang
+            ? `Quiz Completed! Your Score: ${quizScore} / ${pfrQuizData.length} (${pct}%)`
+            : `Kuis Selesai! Nilai Anda: ${quizScore} / ${pfrQuizData.length} (${pct}%)`;
         document.getElementById('quizOptionsBox').innerHTML = `
             <div class="p-4 text-center rounded-3 border bg-light-subtle">
                 <i class="fa-solid fa-award fa-3x text-warning mb-2"></i>
-                <p class="mb-0 fs-14 fw-semibold">${pct >= 80 ? 'Luar biasa! Pemahaman regulasi dan teknis PFR Anda sangat baik.' : 'Terus pelajari materi di tab Pengetahuan untuk memperdalam wawasan PFR.'}</p>
+                <p class="mb-0 fs-14 fw-semibold">${pct >= 80
+                    ? (isEnLang ? 'Excellent! Your understanding of PFR regulations and engineering is outstanding.' : 'Luar biasa! Pemahaman regulasi dan teknis PFR Anda sangat baik.')
+                    : (isEnLang ? 'Keep reviewing the Knowledge Materials tab to deepen your PFR expertise.' : 'Terus pelajari materi di tab Pengetahuan untuk memperdalam wawasan PFR.')}</p>
             </div>
         `;
         document.getElementById('quizFeedbackBox').classList.add('d-none');
