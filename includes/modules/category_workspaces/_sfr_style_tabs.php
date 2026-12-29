@@ -614,102 +614,7 @@ if (!function_exists('cwRenderSfrDraftTab')) {
         ob_start();
         ?>
         <div class="tab-pane fade <?= $isAct ?>" id="cwTabDrafts" role="tabpanel">
-            <!-- ANTRIAN DRAFT LAPORAN -->
-            <div class="cw-bento-card p-0 overflow-hidden mb-3">
-                <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div>
-                        <h5 class="fw-bold mb-0 fs-15">
-                            <i class="fa-solid fa-file-invoice me-1.5" style="color: <?= htmlspecialchars($accent) ?>;"></i>
-                            Antrian Draft Laporan — <?= htmlspecialchars($category['short_title'] ?: $category['name']) ?>
-                        </h5>
-                        <small class="text-muted fs-11.5">Draft yang menunggu kelengkapan berkas &amp; pengajuan ke Katim</small>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <button type="button" <?= $createAction ?> class="btn btn-sm rounded-pill px-3 fw-bold mws-btn-accent" style="--mws-accent: <?= htmlspecialchars($accent) ?>;">
-                            <i class="fa-solid fa-plus me-1"></i> Input Laporan Baru
-                        </button>
-                        <a href="verification.php?status=draft" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
-                            <i class="fa-solid fa-folder-open me-1"></i> Semua Draft Saya
-                        </a>
-                    </div>
-                </div>
-
-                <div class="p-3">
-                    <?php if (empty($draftReports)): ?>
-                        <div class="text-center py-4">
-                            <div class="rounded-circle bg-light d-inline-flex p-3 mb-2 text-muted">
-                                <i class="fa-solid fa-folder-open fs-28"></i>
-                            </div>
-                            <h6 class="fw-bold mb-1">Tidak Ada Draft Laporan Tertunda</h6>
-                            <p class="text-muted fs-12 mb-3">Belum ada draft laporan yang tersimpan untuk TA <?= $selectedYear ?>.</p>
-                            <button type="button" <?= $createAction ?> class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                <i class="fa-solid fa-plus me-1"></i> Buat Draft Laporan Baru
-                            </button>
-                        </div>
-                    <?php else: ?>
-                        <!-- MOBILE CARD LIST (< 768px) -->
-                        <div class="d-md-none d-flex flex-column gap-2">
-                            <?php foreach ($draftReports as $drp):
-                                $rf = cwExtractReportRowFields($drp);
-                            ?>
-                                <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="d-block p-2.5 rounded-3 border bg-light bg-opacity-50 text-decoration-none">
-                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                        <div class="fw-bold text-dark fs-12.5 lh-sm"><?= htmlspecialchars($rf['nama_kegiatan']) ?></div>
-                                        <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10 flex-shrink-0"><?= htmlspecialchars($rf['status_label']) ?></span>
-                                    </div>
-                                    <div class="fs-11 text-muted mb-1">
-                                        <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($rf['spt_number']) ?></span>
-                                        <span> &bull; <?= htmlspecialchars($rf['kab_kota']) ?></span>
-                                    </div>
-                                    <div class="d-flex flex-wrap justify-content-between gap-1 fs-10.5 text-muted">
-                                        <span>Pelaksanaan: <?= htmlspecialchars($rf['tgl_mulai']) ?> – <?= htmlspecialchars($rf['tgl_selesai']) ?></span>
-                                        <span>Input: <?= htmlspecialchars($rf['tgl_input']) ?></span>
-                                    </div>
-                                </a>
-                            <?php endforeach; ?>
-                        </div>
-
-                        <!-- DESKTOP TABLE (>= 768px) -->
-                        <div class="table-responsive d-none d-md-block">
-                            <table class="table table-hover mws-table align-middle mb-0 fs-12">
-                                <thead class="fs-11 text-uppercase text-muted" style="background: #F8FAFC;">
-                                    <tr>
-                                        <th class="ps-3 py-2.5">Nama Kegiatan</th>
-                                        <th class="py-2.5">Nomor SPT</th>
-                                        <th class="py-2.5">Tanggal Mulai</th>
-                                        <th class="py-2.5">Tanggal Selesai</th>
-                                        <th class="py-2.5">Kab/Kota</th>
-                                        <th class="py-2.5">Tanggal Input</th>
-                                        <th class="pe-3 py-2.5 text-center">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="fs-12.5">
-                                    <?php foreach ($draftReports as $drp):
-                                        $rf = cwExtractReportRowFields($drp);
-                                    ?>
-                                        <tr>
-                                            <td class="ps-3 py-2.5 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
-                                                <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="text-dark text-decoration-none">
-                                                    <?= htmlspecialchars($rf['nama_kegiatan']) ?>
-                                                </a>
-                                            </td>
-                                            <td class="py-2.5 font-monospace text-primary fs-11.5"><?= htmlspecialchars($rf['spt_number']) ?></td>
-                                            <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_mulai']) ?></td>
-                                            <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_selesai']) ?></td>
-                                            <td class="py-2.5 text-muted fs-11.5"><?= htmlspecialchars($rf['kab_kota']) ?></td>
-                                            <td class="py-2.5 text-muted text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_input']) ?></td>
-                                            <td class="pe-3 py-2.5 text-center text-nowrap">
-                                                <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10.5"><?= htmlspecialchars($rf['status_label']) ?></span>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-
+            <?php $allPelaporan = array_merge($draftReports, $officialReports); ?>
             <!-- PELAPORAN RESMI & FORMAT DOKUMEN -->
             <div class="cw-bento-card p-0 overflow-hidden">
                 <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -717,25 +622,26 @@ if (!function_exists('cwRenderSfrDraftTab')) {
                         <h5 class="fw-bold mb-0 fs-15">
                             <i class="fa-solid fa-file-word text-primary me-1.5"></i> Pelaporan <?= htmlspecialchars($category['short_title'] ?: $category['name']) ?>
                         </h5>
-                        <small class="text-muted fs-11.5">Daftar laporan diajukan &amp; disahkan Kabalmon (format dokumen resmi per kegiatan siap disambungkan)</small>
+                        <small class="text-muted fs-11.5">Daftar laporan (baris kuning menandakan status masih Draft)</small>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <a href="export.php?category_id=<?= (int)$category['id'] ?>" class="btn btn-light border btn-sm rounded-pill px-3 fw-semibold">
                             <i class="fa-solid fa-file-excel text-success me-1"></i> Ekspor Rekap
                         </a>
-                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-11 font-monospace fw-bold"><?= count($officialReports) ?> Laporan</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-11 font-monospace fw-bold"><?= count($allPelaporan) ?> Laporan</span>
                     </div>
                 </div>
                 <div class="p-3">
-                    <?php if (empty($officialReports)): ?>
-                        <div class="text-center text-muted py-4 fs-12">Belum ada laporan diajukan untuk TA <?= $selectedYear ?>.</div>
+                    <?php if (empty($allPelaporan)): ?>
+                        <div class="text-center text-muted py-4 fs-12">Belum ada laporan untuk TA <?= $selectedYear ?>.</div>
                     <?php else: ?>
                         <!-- MOBILE CARD LIST (< 768px) -->
                         <div class="d-md-none d-flex flex-column gap-2">
-                            <?php foreach ($officialReports as $rp):
+                            <?php foreach ($allPelaporan as $rp):
                                 $rf = cwExtractReportRowFields($rp);
+                                $isDraftRow = (($rp['status'] ?? '') === 'draft');
                             ?>
-                                <div class="p-2.5 rounded-3 border bg-light bg-opacity-50">
+                                <div class="p-2.5 rounded-3 border <?= $isDraftRow ? 'border-warning bg-warning bg-opacity-10' : 'bg-light bg-opacity-50' ?>">
                                     <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                                         <div class="fw-bold text-dark fs-12.5 lh-sm">
                                             <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rf['nama_kegiatan']) ?></a>
@@ -781,10 +687,11 @@ if (!function_exists('cwRenderSfrDraftTab')) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php foreach ($officialReports as $rp):
+                                    <?php foreach ($allPelaporan as $rp):
                                         $rf = cwExtractReportRowFields($rp);
+                                        $isDraftRow = (($rp['status'] ?? '') === 'draft');
                                     ?>
-                                        <tr>
+                                        <tr class="<?= $isDraftRow ? 'table-warning' : '' ?>">
                                             <td class="ps-3 py-2 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
                                                 <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rf['nama_kegiatan']) ?></a>
                                             </td>
