@@ -46,10 +46,14 @@ if (!function_exists('univExtractOfficialContext')) {
         $sptShortNo = explode('/', $sptNumber)[0] ?: $sptNumber;
         $dispoDateShort = date('d-m-Y', strtotime($ndDate));
         $halText = 'Laporan Hasil Kegiatan ' . $catName . ' di ' . $location;
+        $hfMonths = [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'];
+        $hfPeriod = ($hfMonths[(int)date('n', strtotime($startDate ?: 'now'))] ?? date('F')) . ' ' . $year;
 
         return [
             'report' => $report,
             'tech' => $tech,
+            'category_id' => (int)($report['category_id'] ?? 0),
+            'hf_period' => $hfPeriod,
             'category_name' => $catName,
             'location' => $location,
             'year' => $year,
@@ -104,18 +108,23 @@ if (!function_exists('renderUnivNotaDinasKabalmonHtml')) {
                     </div>
                 </div>
                 <div style="margin-top: 18pt; color: #000000;">
+                    <?php $isHf = ((int)($ctx['category_id'] ?? 0) === 5); ?>
                     <table class="sfr-nodin-meta" style="color: #000000;">
-                        <tr><td style="width: 31mm;">Kepada Yth.</td><td style="width: 6.5mm;">:</td><td>Direktur Pengendalian Infrastruktur Digital</td></tr>
-                        <tr><td>Dari</td><td>:</td><td>Kepala Balai Monitor SFR &amp; Infradigi Kelas I Samarinda</td></tr>
-                        <tr><td>Hal</td><td>:</td><td style="text-align: justify;"><?= htmlspecialchars($ctx['hal_kabalmon']) ?></td></tr>
-                        <tr><td>Klasifikasi</td><td>:</td><td>Biasa</td></tr>
+                        <tr><td style="width: 31mm;">Kepada Yth.</td><td style="width: 6.5mm;">:</td><td><?= $isHf ? 'Kepala Balai Monitor SFR dan Infrastruktur Digital Kelas II Merauke' : 'Direktur Pengendalian Infrastruktur Digital' ?></td></tr>
+                        <tr><td>Dari</td><td>:</td><td><?= $isHf ? 'Kepala Balai Monitor SFR dan Infrastruktur Digital Kelas I Samarinda' : 'Kepala Balai Monitor SFR &amp; Infradigi Kelas I Samarinda' ?></td></tr>
+                        <tr><td>Hal</td><td>:</td><td style="text-align: justify;"><?= $isHf ? ('Laporan Monitoring HF Internasional MSPA-Samarinda Bulan ' . htmlspecialchars($ctx['hf_period'])) : htmlspecialchars($ctx['hal_kabalmon']) ?></td></tr>
+                        <tr><td>Klasifikasi</td><td>:</td><td><?= $isHf ? '-' : 'Biasa' ?></td></tr>
                         <tr><td>Tanggal</td><td>:</td><td><?= htmlspecialchars($ndTgl) ?></td></tr>
                         <tr><td>Lampiran</td><td>:</td><td>1 (satu) berkas</td></tr>
                     </table>
                     <hr class="sfr-nodin-divider">
                 </div>
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 14pt 0 6pt 0; color: #000000; font-size: 12pt; line-height: 1.5;">
-                    Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?> telah dilaksanakan Kegiatan <?= $catName ?> tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
+                    <?php if ($isHf): ?>
+                        Memperhatikan program monitoring BR-ITU pada pita frekuensi 2250 &ndash; 28000 kHz dan program monitoring HF Nasional, bersama ini perkenankanlah kami menyampaikan laporan Monitoring HF Internasional MSPA-Samarinda bulan <?= htmlspecialchars($ctx['hf_period']) ?>.
+                    <?php else: ?>
+                        Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?> telah dilaksanakan Kegiatan <?= $catName ?> tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
+                    <?php endif; ?>
                 </p>
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 18pt 0; color: #000000; font-size: 12pt; line-height: 1.5;">
                     Demikian disampaikan, atas perhatiannya diucapkan terima kasih.
@@ -164,16 +173,21 @@ if (!function_exists('renderUnivNotaDinasKatimHtml')) {
                 <div style="text-align: center; margin-bottom: 18pt;">
                     <div style="font-family: Arial, Helvetica, sans-serif; font-size: 14pt; font-weight: 700; text-decoration: underline; line-height: 1.2;">NOTA DINAS</div>
                 </div>
+                <?php $isHf = ((int)($ctx['category_id'] ?? 0) === 5); ?>
                 <table class="sfr-nodin-meta" style="color: #000000;">
-                    <tr><td style="width: 31mm;">Kepada Yth.</td><td style="width: 6.5mm;">:</td><td>Kepala Balai Monitor SFR &amp; ID Kelas I Samarinda</td></tr>
-                    <tr><td>Dari</td><td>:</td><td>Ketua Tim Kerja Monitoring dan Penertiban SFR/APT</td></tr>
-                    <tr><td>Hal</td><td>:</td><td style="text-align: justify;"><?= htmlspecialchars($ctx['hal_katim']) ?></td></tr>
+                    <tr><td style="width: 31mm;">Kepada Yth.</td><td style="width: 6.5mm;">:</td><td><?= $isHf ? 'Kepala Balai Monitor SFR dan Infrastruktur Digital Kelas I Samarinda' : 'Kepala Balai Monitor SFR &amp; ID Kelas I Samarinda' ?></td></tr>
+                    <tr><td>Dari</td><td>:</td><td><?= $isHf ? 'Ketua Tim Kerja Montib SFR dan APT Balmon Samarinda' : 'Ketua Tim Kerja Monitoring dan Penertiban SFR/APT' ?></td></tr>
+                    <tr><td>Hal</td><td>:</td><td style="text-align: justify;"><?= $isHf ? ('Laporan Monitoring HF Internasional MSPA-Samarinda Bulan ' . htmlspecialchars($ctx['hf_period'])) : htmlspecialchars($ctx['hal_katim']) ?></td></tr>
                     <tr><td>Tanggal</td><td>:</td><td><?= htmlspecialchars($ndTgl) ?></td></tr>
                     <tr><td>Lampiran</td><td>:</td><td>1 (satu) berkas</td></tr>
                 </table>
                 <hr class="sfr-nodin-divider">
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 14pt 0 8pt 0; color: #000000;">
-                    Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars(formatIndonesianDate($ctx['spt_date'])) ?> telah dilaksanakan Kegiatan <?= $catName ?> tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
+                    <?php if ($isHf): ?>
+                        Memperhatikan program monitoring BR-ITU pada pita frekuensi 2250 &ndash; 28000 kHz dan program monitoring HF Nasional, bersama ini perkenankanlah kami menyampaikan laporan Monitoring HF Internasional MSPA-Samarinda bulan <?= htmlspecialchars($ctx['hf_period']) ?>.
+                    <?php else: ?>
+                        Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars(formatIndonesianDate($ctx['spt_date'])) ?> telah dilaksanakan Kegiatan <?= $catName ?> tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
+                    <?php endif; ?>
                 </p>
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 28pt 0; color: #000000;">
                     Demikian disampaikan, atas perhatiannya diucapkan terima kasih.
