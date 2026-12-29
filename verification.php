@@ -296,20 +296,22 @@ $catAccentMap = [
 ];
 
 // Siapkan daftar laporan siap render (termasuk hak TTE yang akurat per baris)
+require_once __DIR__ . '/includes/modules/category_workspaces/_helpers.php';
 $preparedReports = [];
 $reportsByCat = [];
 foreach ($reports as $rep) {
     $cid = (int)$rep['category_id'];
     $tech = json_decode($rep['technical_data'] ?? '{}', true) ?: [];
-    $sptNo = $tech['spt_data']['spt_number']
-        ?? ($tech['raw_row']['spt_no']
-        ?? ($tech['warrant_number']
-        ?? ($tech['spt_number'] ?? '')));
+    $rf = cwExtractReportRowFields($rep);
+    $sptNo = $rf['spt_number'];
     $cleanTitle = trim(preg_replace('/\s*\[[^\]]*(?:BALMON|KP\.\d+|SPT)[^\]]*\]/i', '', (string)$rep['title']));
     $formattedTitle = formatCapitalWords($cleanTitle, true);
     $formattedTarget = !empty($rep['target_name']) ? formatCapitalWords($rep['target_name']) : '';
-    $formattedLoc = formatCapitalWords($rep['location'] ?: '-');
+    $formattedLoc = $rf['kab_kota'];
     $dateTxt = !empty($rep['date_monitored']) ? date('d M Y', strtotime($rep['date_monitored'])) : '-';
+    $dateRange = ($rf['tgl_mulai'] !== '-' && $rf['tgl_selesai'] !== '-' && $rf['tgl_mulai'] !== $rf['tgl_selesai'])
+        ? ($rf['tgl_mulai'] . ' – ' . $rf['tgl_selesai'])
+        : ($rf['tgl_mulai'] !== '-' ? $rf['tgl_mulai'] : $dateTxt);
     $catShort = $catMap[$cid]['short_title'] ?? ($rep['short_title'] ?: $rep['category_name']);
     $catColor = $catAccentMap[$cid] ?? '#0070E0';
 
@@ -327,9 +329,12 @@ foreach ($reports as $rep) {
         'cat_color'        => $catColor,
         'code'             => (string)$rep['report_code'],
         'title'            => $formattedTitle,
+        'nama_kegiatan'    => $rf['nama_kegiatan'],
+        'kab_kota'         => $rf['kab_kota'],
         'target'           => $formattedTarget,
         'location'         => $formattedLoc,
         'date_txt'         => $dateTxt,
+        'date_range'       => $dateRange,
         'officer_name'     => (string)($rep['officer_name'] ?: '-'),
         'spt_no'           => (string)$sptNo,
         'spt_file_url'     => (string)($sptLinks[0]['raw_url'] ?? ''),
@@ -485,9 +490,9 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
                 <table class="vp-table">
                     <thead>
                         <tr>
-                            <th>Kode</th>
-                            <th>Judul</th>
-                            <th>Tanggal</th>
+                            <th>Nama Kegiatan</th>
+                            <th>Nomor SPT</th>
+                            <th>Tanggal Kegiatan</th>
                             <th>Progres</th>
                             <th class="text-end">Aksi</th>
                         </tr>
@@ -495,9 +500,12 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
                     <tbody id="vpRingkasTbody">
                         <?php foreach ($preparedReports as $it): ?>
                             <tr class="vp-ringkas-row" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
-                                <td class="text-nowrap"><a href="report_detail.php?id=<?= $it['id'] ?>" class="font-mono-code fw-bold text-primary text-decoration-none fs-11.5"><?= htmlspecialchars($it['code']) ?></a></td>
-                                <td><a href="report_detail.php?id=<?= $it['id'] ?>" class="rp-ink text-decoration-none fs-12 fw-semibold"><?= htmlspecialchars($it['title']) ?></a></td>
-                                <td class="text-nowrap fs-11 rp-muted"><?= htmlspecialchars($it['date_txt']) ?></td>
+                                <td>
+                                    <a href="report_detail.php?id=<?= $it['id'] ?>" class="rp-ink text-decoration-none fs-12 fw-semibold"><?= htmlspecialchars($it['nama_kegiatan']) ?></a>
+                                    <div class="fs-10.5 rp-muted mt-0.5"><i class="fa-solid fa-location-dot me-1"></i><?= htmlspecialchars($it['kab_kota']) ?></div>
+                                </td>
+                                <td class="font-mono-code text-primary fs-11"><?= htmlspecialchars($it['spt_no']) ?></td>
+                                <td class="text-nowrap fs-11 rp-muted"><?= htmlspecialchars($it['date_range']) ?></td>
                                 <td><?= vpRenderStatusHtml($it['status']) ?></td>
                                 <td class="text-end text-nowrap"><?= vpRenderActionBtnsHtml($it) ?></td>
                             </tr>
