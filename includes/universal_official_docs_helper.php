@@ -218,7 +218,7 @@ if (!function_exists('renderUnivLaporanHtml')) {
         $tglRangeUpper = htmlspecialchars(strtoupper(formatIndonesianDate($ctx['start_date']) . ' S/D ' . formatIndonesianDate($ctx['end_date'])));
         $officers = $ctx['officers'];
         $stations = $ctx['stations'];
-        $logoPath = file_exists(__DIR__ . '/../assets/images/logo_komdigi.png') ? 'assets/images/logo_komdigi.png' : 'assets/images/logo_komdigi.png';
+        $logoPath = file_exists(__DIR__ . '/../assets/images/templates_sfr/laporan_image1.png') ? 'assets/images/templates_sfr/laporan_image1.png' : 'assets/images/logo_komdigi.png';
 
         ob_start();
         if (function_exists('sfrOfficialCommonCss')) echo sfrOfficialCommonCss();

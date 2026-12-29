@@ -471,7 +471,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
     <?php if ($activeSection === 'disposisi'): ?>
     <div class="a4-sheet page-break">
         <div class="official-kop" style="margin-bottom: 14px;">
-            <img src="assets/images/logo_balmon_square.jpg" class="kop-logo" onerror="this.src='assets/images/favicon.png'">
+            <img src="assets/images/templates_sfr/laporan_image1.png" class="kop-logo" onerror="this.src='assets/images/logo_komdigi.png'">
             <div class="kop-text-1">KEMENTERIAN KOMUNIKASI DAN DIGITAL REPUBLIK INDONESIA</div>
             <div class="kop-text-2">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
             <div class="kop-text-3">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
@@ -572,7 +572,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
     <?php if ($activeSection === 'all' || $activeSection === 'nota_dinas'): ?>
     <div class="a4-sheet page-break">
         <div class="official-kop">
-            <img src="assets/images/logo_balmon_square.jpg" class="kop-logo" onerror="this.src='assets/images/favicon.png'">
+            <img src="assets/images/templates_sfr/laporan_image1.png" class="kop-logo" onerror="this.src='assets/images/logo_komdigi.png'">
             <div class="kop-text-1">KEMENTERIAN KOMUNIKASI DAN DIGITAL REPUBLIK INDONESIA</div>
             <div class="kop-text-2">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
             <div class="kop-text-3">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
@@ -673,7 +673,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
         <!-- =============================================================== -->
         <div class="a4-sheet page-break">
             <div class="official-kop" style="margin-bottom: 20px;">
-                <img src="assets/images/logo_balmon_square.jpg" class="kop-logo" onerror="this.src='assets/images/favicon.png'">
+                <img src="assets/images/templates_sfr/laporan_image1.png" class="kop-logo" onerror="this.src='assets/images/logo_komdigi.png'">
                 <div class="kop-text-1">KEMENTERIAN KOMUNIKASI DAN DIGITAL REPUBLIK INDONESIA</div>
                 <div class="kop-text-2">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
                 <div class="kop-text-3">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
@@ -849,7 +849,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
         <div class="a4-sheet page-break">
             <div class="cover-container">
                 <div>
-                    <img src="assets/images/logo_balmon_square.jpg" class="cover-logo" onerror="this.src='assets/images/favicon.png'">
+                    <img src="assets/images/templates_sfr/laporan_image1.png" class="cover-logo" onerror="this.src='assets/images/logo_komdigi.png'">
                     <div class="cover-title">LAPORAN HASIL KEGIATAN</div>
                     <div class="cover-subtitle">PEMANTAUAN SPEKTRUM FREKUENSI RADIO (SFR)<br>DI <?= strtoupper(htmlspecialchars($genReport['location'])) ?></div>
                     <div style="font-size: 11pt; color: #4b5563; font-style: italic;">
@@ -876,7 +876,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
         <!-- LEMBAR PENGESAHAN LAPORAN -->
         <div class="a4-sheet page-break">
             <div class="official-kop" style="margin-bottom: 25px;">
-                <img src="assets/images/logo_balmon_square.jpg" class="kop-logo" style="width: 60px;">
+                <img src="assets/images/templates_sfr/laporan_image1.png" class="kop-logo" style="width: 60px;" onerror="this.src='assets/images/logo_komdigi.png'">
                 <div class="kop-text-1" style="font-size: 11pt;">KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</div>
                 <div class="kop-text-2" style="font-size: 10pt;">DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
                 <div class="kop-text-3" style="font-size: 11.5pt;">BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>

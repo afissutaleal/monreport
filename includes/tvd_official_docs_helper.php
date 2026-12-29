@@ -379,7 +379,8 @@ if (!function_exists('renderTvdLaporanHtml')) {
                     <div>TANGGAL <?= $tglRangeUpper ?></div>
                 </div>
                 <div style="margin: 22mm auto;">
-                    <img src="assets/images/logo_komdigi.png" alt="Logo Komdigi" style="width: 34mm; height: auto; object-fit: contain;">
+                    <?php $tvdCoverLogo = file_exists(__DIR__ . '/../assets/images/templates_sfr/laporan_image1.png') ? 'assets/images/templates_sfr/laporan_image1.png' : 'assets/images/logo_komdigi.png'; ?>
+                    <img src="<?= htmlspecialchars($tvdCoverLogo) ?>" alt="Logo Komdigi" style="width: 48mm; height: auto; object-fit: contain;">
                 </div>
                 <div style="margin-bottom: 10mm; font-family: Arial, Helvetica, sans-serif; font-size: 12pt; font-weight: 700; line-height: 1.5; color: #000000;">
                     <div>KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</div>

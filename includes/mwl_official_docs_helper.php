@@ -495,7 +495,8 @@ if (!function_exists('renderMwlLaporanHtml')) {
                     <div>TANGGAL <?= $tglRangeUpper ?></div>
                 </div>
                 <div style="margin: auto;">
-                    <img src="assets/images/logo_komdigi.png" alt="Logo Komdigi" style="width: 58mm; height: auto; object-fit: contain;">
+                    <?php $mwlCoverLogo = file_exists(__DIR__ . '/../assets/images/templates_sfr/laporan_image1.png') ? 'assets/images/templates_sfr/laporan_image1.png' : 'assets/images/logo_komdigi.png'; ?>
+                    <img src="<?= htmlspecialchars($mwlCoverLogo) ?>" alt="Logo Komdigi" style="width: 58mm; height: auto; object-fit: contain;">
                 </div>
                 <div style="margin-bottom: 0; font-size: 11.5pt; font-weight: 700; line-height: 1.45;">
                     <div>KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</div>
