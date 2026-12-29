@@ -128,7 +128,7 @@ if (!function_exists('cwExtractReportRowFields')) {
         $stMap = [
             'verified'       => ['bg-success', 'TTE Kabalmon'],
             'verified_katim' => ['bg-info', 'Acc Katim'],
-            'submitted'      => ['bg-warning text-dark', 'Menunggu'],
+            'submitted'      => ['bg-warning text-dark', 'Submitted'],
             'revision'       => ['bg-danger', 'Revisi'],
             'draft'          => ['bg-secondary', 'Draft'],
         ];
