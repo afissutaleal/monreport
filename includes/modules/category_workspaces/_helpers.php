@@ -57,7 +57,11 @@ if (!function_exists('cwExtractReportRowFields')) {
         if ($sptNo === '' && !empty($tech['spt_numbers']) && is_array($tech['spt_numbers'])) {
             $sptNo = implode(', ', $tech['spt_numbers']);
         }
-        if ($sptNo === '') $sptNo = '-';
+        if ($sptNo !== '') {
+            $sptNo = preg_replace('/\(\s*\d+\s*SPT\s+Mingguan\s*[·•]\s*/iu', '(', $sptNo);
+        } else {
+            $sptNo = '-';
+        }
 
         $namaKeg = '';
         if ($sptNo !== '-') {
