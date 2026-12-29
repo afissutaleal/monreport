@@ -658,13 +658,7 @@ if (!function_exists('cwRenderSfrDraftTab')) {
                                             <div>Input: <?= htmlspecialchars($rf['tgl_input']) ?></div>
                                         </div>
                                         <?php $cwPrintUrl = ((int)($category['id'] ?? 0) === 4 ? 'print_tvd_bundle.php' : 'print_report_bundle.php') . '?id=' . (int)$rp['id'] . '&doc=all'; ?>
-                                        <?php if ($isDraftRow): ?>
-                                            <?= cwRenderDraftRowActions((int)$rp['id'], (int)($category['id'] ?? 0)) ?>
-                                        <?php else: ?>
-                                            <a href="<?= $cwPrintUrl ?>" target="_blank" class="text-primary text-decoration-none" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" title="Unduh Laporan Lengkap (PDF)" aria-label="Unduh Laporan Lengkap (PDF)">
-                                                <i class="fa-solid fa-download fs-13"></i>
-                                            </a>
-                                        <?php endif; ?>
+                                        <?= cwRenderPelaporanRowActions((int)$rp['id'], (string)($rp['status'] ?? ''), (int)($category['id'] ?? 0), $cwPrintUrl) ?>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
@@ -705,13 +699,7 @@ if (!function_exists('cwRenderSfrDraftTab')) {
                                             </td>
                                             <td class="text-end text-nowrap">
                                                 <?php $cwPrintUrl = ((int)($category['id'] ?? 0) === 4 ? 'print_tvd_bundle.php' : 'print_report_bundle.php') . '?id=' . (int)$rp['id'] . '&doc=all'; ?>
-                                                <?php if ($isDraftRow): ?>
-                                                    <?= cwRenderDraftRowActions((int)$rp['id'], (int)($category['id'] ?? 0)) ?>
-                                                <?php else: ?>
-                                                    <a href="<?= $cwPrintUrl ?>" target="_blank" class="text-primary text-decoration-none" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" title="Unduh Laporan Lengkap (PDF)" aria-label="Unduh Laporan Lengkap (PDF)">
-                                                        <i class="fa-solid fa-download fs-13"></i>
-                                                    </a>
-                                                <?php endif; ?>
+                                                <?= cwRenderPelaporanRowActions((int)$rp['id'], (string)($rp['status'] ?? ''), (int)($category['id'] ?? 0), $cwPrintUrl) ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

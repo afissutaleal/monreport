@@ -494,20 +494,14 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
                                 <td class="text-nowrap fs-10.5 rp-muted"><?= htmlspecialchars($it['tgl_input']) ?></td>
                                 <td class="text-center text-nowrap"><span class="badge <?= htmlspecialchars($it['status_class']) ?> rounded-pill fs-10"><?= htmlspecialchars($it['status_label']) ?></span></td>
                                 <td class="text-end text-nowrap">
-                                    <?php if ($it['status'] === 'draft'): ?>
-                                        <?= cwRenderDraftRowActions((int)$it['id'], $cidIt) ?>
-                                    <?php else: ?>
-                                        <div class="d-inline-flex align-items-center gap-1">
-                                            <a href="<?= $dlUrl ?>" target="_blank" class="text-primary text-decoration-none" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" title="Unduh Laporan Lengkap (PDF)" aria-label="Unduh Laporan Lengkap (PDF)">
-                                                <i class="fa-solid fa-download fs-13"></i>
-                                            </a>
-                                            <?php if (!empty($it['can_sign_katim'])): ?>
-                                                <button type="button" class="btn btn-success btn-xs rounded-pill px-2 py-0.5 fw-bold" onclick="openVerifyModal(<?= htmlspecialchars(json_encode($it['raw'])) ?>)">TTE</button>
-                                            <?php elseif (!empty($it['can_sign_kabalmon'])): ?>
-                                                <button type="button" class="btn btn-primary btn-xs rounded-pill px-2 py-0.5 fw-bold" onclick="openVerifyModal(<?= htmlspecialchars(json_encode($it['raw'])) ?>)">Sahkan</button>
-                                            <?php endif; ?>
-                                        </div>
-                                    <?php endif; ?>
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <?= cwRenderPelaporanRowActions((int)$it['id'], (string)$it['status'], $cidIt, $dlUrl) ?>
+                                        <?php if (!empty($it['can_sign_katim'])): ?>
+                                            <button type="button" class="btn btn-success btn-xs rounded-pill px-2 py-0.5 fw-bold" onclick="openVerifyModal(<?= htmlspecialchars(json_encode($it['raw'])) ?>)">TTE</button>
+                                        <?php elseif (!empty($it['can_sign_kabalmon'])): ?>
+                                            <button type="button" class="btn btn-primary btn-xs rounded-pill px-2 py-0.5 fw-bold" onclick="openVerifyModal(<?= htmlspecialchars(json_encode($it['raw'])) ?>)">Sahkan</button>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

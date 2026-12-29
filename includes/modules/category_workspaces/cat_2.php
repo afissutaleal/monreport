@@ -986,13 +986,7 @@ body[data-theme-version="dark"] .mwl-st-pending { color: #f87171; }
                                         <div>Pelaksanaan: <?= htmlspecialchars($rf['tgl_mulai']) ?> – <?= htmlspecialchars($rf['tgl_selesai']) ?></div>
                                         <div>Input: <?= htmlspecialchars($rf['tgl_input']) ?></div>
                                     </div>
-                                    <?php if ($isDraftRow): ?>
-                                        <?= cwRenderDraftRowActions((int)$rp['id'], 2) ?>
-                                    <?php else: ?>
-                                        <a href="print_mwl_bundle.php?id=<?= (int)$rp['id'] ?>&doc=all" target="_blank" class="text-primary text-decoration-none" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" title="Unduh Laporan Lengkap (PDF)" aria-label="Unduh Laporan Lengkap (PDF)">
-                                            <i class="fa-solid fa-download fs-13"></i>
-                                        </a>
-                                    <?php endif; ?>
+                                    <?= cwRenderPelaporanRowActions((int)$rp['id'], (string)($rp['status'] ?? ''), 2, 'print_mwl_bundle.php?id=' . (int)$rp['id'] . '&doc=all') ?>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -1032,13 +1026,7 @@ body[data-theme-version="dark"] .mwl-st-pending { color: #f87171; }
                                             <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10"><?= htmlspecialchars($rf['status_label']) ?></span>
                                         </td>
                                         <td class="text-end text-nowrap">
-                                            <?php if ($isDraftRow): ?>
-                                                <?= cwRenderDraftRowActions((int)$rp['id'], 2) ?>
-                                            <?php else: ?>
-                                                <a href="print_mwl_bundle.php?id=<?= (int)$rp['id'] ?>&doc=all" target="_blank" class="text-primary text-decoration-none" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" title="Unduh Laporan Lengkap (PDF)" aria-label="Unduh Laporan Lengkap (PDF)">
-                                                    <i class="fa-solid fa-download fs-13"></i>
-                                                </a>
-                                            <?php endif; ?>
+                                            <?= cwRenderPelaporanRowActions((int)$rp['id'], (string)($rp['status'] ?? ''), 2, 'print_mwl_bundle.php?id=' . (int)$rp['id'] . '&doc=all') ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

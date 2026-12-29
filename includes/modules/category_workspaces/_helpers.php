@@ -217,6 +217,25 @@ if (!function_exists('cwRenderDraftRowActions')) {
     }
 }
 
+if (!function_exists('cwRenderPelaporanRowActions')) {
+    /**
+     * Render tombol aksi tabel Pelaporan sesuai status:
+     * - draft: Edit, Preview, Submit
+     * - verified (selesai): Unduh Laporan Lengkap (PDF)
+     * - submitted / verified_katim / revision: hanya Preview
+     */
+    function cwRenderPelaporanRowActions(int $reportId, string $status, int $categoryId, string $dlUrl): string {
+        if ($status === 'draft') {
+            return cwRenderDraftRowActions($reportId, $categoryId);
+        }
+        $btnStyle = 'width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;';
+        if ($status === 'verified') {
+            return '<a href="' . htmlspecialchars($dlUrl) . '" target="_blank" class="text-primary text-decoration-none" style="' . $btnStyle . '" title="Unduh Laporan Lengkap (PDF)" aria-label="Unduh Laporan Lengkap (PDF)"><i class="fa-solid fa-download fs-13"></i></a>';
+        }
+        return '<a href="report_detail.php?id=' . $reportId . '" class="text-info text-decoration-none" style="' . $btnStyle . '" title="Preview Berkas" aria-label="Preview Berkas"><i class="fa-solid fa-eye fs-13"></i></a>';
+    }
+}
+
 if (!function_exists('cwRenderPelaporanTableCss')) {
     /**
      * CSS tabel Pelaporan seragam mengikuti tampilan tabel Laporan Kegiatan Monitoring (verification.php).
