@@ -1419,8 +1419,51 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
     }
 }
 
-// 4b. Auto-split any remaining combined (Transportable & Bergerak) routine reports into 2 separate reports
+// 4b. Auto-split any remaining combined (Transportable & Bergerak) routine reports into 2 separate reports & sync sub-team officers
 try {
+    $extractSubTeamOfficers = static function(PDO $pdo, array $sptNumbers, string $subTeam): array {
+        if (empty($sptNumbers)) return [];
+        static $schedMemCache = null;
+        if ($schedMemCache === null) {
+            $schedMemCache = [];
+            foreach ($pdo->query("SELECT spt_number, member_names FROM monitoring_schedules WHERE spt_number IS NOT NULL AND member_names LIKE '%[Tim%'") as $sr) {
+                $schedMemCache[trim((string)$sr['spt_number'])] = (string)$sr['member_names'];
+            }
+        }
+        $cum = [];
+        foreach ($sptNumbers as $sn) {
+            $rawMem = $schedMemCache[trim((string)$sn)] ?? '';
+            if ($rawMem === '') continue;
+            if (preg_match_all('/\[Tim\s*\d+\s*-\s*([^\]]+)\]\s*([^|]+)/is', $rawMem, $ms, PREG_SET_ORDER)) {
+                foreach ($ms as $m) {
+                    $taskLow = strtolower($m[1]);
+                    $hit = ($subTeam === 'transportable')
+                        ? (strpos($taskLow, 'transportable') !== false || strpos($taskLow, 'transportabel') !== false)
+                        : (strpos($taskLow, 'bergerak') !== false);
+                    if (!$hit) continue;
+                    $body = $m[2];
+                    if (preg_match('/Ketua:\s*([^;\n]+)/i', $body, $km)) {
+                        $kn = trim($km[1]);
+                        if ($kn !== '') $cum[$kn] = $kn;
+                    }
+                    if (preg_match('/Anggota:\s*([^\n]+)/i', $body, $am)) {
+                        foreach (explode(',', $am[1]) as $an) {
+                            $an = trim($an);
+                            if ($an !== '') $cum[$an] = $an;
+                        }
+                    }
+                }
+            }
+        }
+        $out = [];
+        $idx = 0;
+        foreach (array_values($cum) as $nm) {
+            $out[] = ['name' => $nm, 'role' => $idx === 0 ? 'Ketua Tim' : 'Anggota'];
+            $idx++;
+        }
+        return $out;
+    };
+
     $combinedRows = $pdo->query("SELECT * FROM monitoring_reports WHERE category_id = 1 AND title LIKE '%Transportable%Bergerak%' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
     if (!empty($combinedRows)) {
         $maxMon = 0; $maxDrf = 0;
@@ -1437,7 +1480,7 @@ try {
             'kabalmon_signature', 'kabalmon_notes', 'nota_dinas_katim', 'nota_dinas_kabalmon'
         ];
         $insSplit = $pdo->prepare("INSERT INTO monitoring_reports (" . implode(', ', $splitCols) . ") VALUES (" . implode(', ', array_fill(0, count($splitCols), '?')) . ")");
-        $updSplit = $pdo->prepare("UPDATE monitoring_reports SET title = ?, technical_data = ? WHERE id = ?");
+        $updSplit = $pdo->prepare("UPDATE monitoring_reports SET title = ?, target_name = ?, technical_data = ? WHERE id = ?");
         $pdo->beginTransaction();
         foreach ($combinedRows as $cr) {
             $origTitle = (string)$cr['title'];
@@ -1445,21 +1488,55 @@ try {
             $bergTitle  = preg_replace('/\(?Transportable\s*&\s*Bergerak\)?/i', 'Bergerak (Rutin)', $origTitle);
             $tBase = json_decode((string)($cr['technical_data'] ?? ''), true);
             if (!is_array($tBase)) $tBase = [];
+            $spts = $tBase['spt_data']['spt_numbers'] ?? [];
+            $transOff = $extractSubTeamOfficers($pdo, $spts, 'transportable');
+            $bergOff  = $extractSubTeamOfficers($pdo, $spts, 'bergerak');
+
             $tTrans = $tBase; $tTrans['sfr_activity_type'] = 'rutin_transportable'; $tTrans['activity_name'] = 'Monitoring 15 Pita Transportable (Rutin)';
+            if (!empty($transOff)) { $tTrans['officers'] = $transOff; $tTrans['subteam_officers_synced'] = true; }
+            $transTarget = !empty($transOff) ? ('Monitoring Rutin Bulanan (' . count($spts) . ' SPT) · ' . count($transOff) . ' Personel') : (string)$cr['target_name'];
+
             $tBerg  = $tBase; $tBerg['sfr_activity_type']  = 'rutin_bergerak';      $tBerg['activity_name']  = 'Monitoring 15 Pita Bergerak (Rutin)';
-            $updSplit->execute([$transTitle, json_encode($tTrans, JSON_UNESCAPED_UNICODE), $cr['id']]);
+            if (!empty($bergOff)) { $tBerg['officers'] = $bergOff; $tBerg['subteam_officers_synced'] = true; }
+            $bergTarget = !empty($bergOff) ? ('Monitoring Rutin Bulanan (' . count($spts) . ' SPT) · ' . count($bergOff) . ' Personel') : (string)$cr['target_name'];
+
+            $updSplit->execute([$transTitle, $transTarget, json_encode($tTrans, JSON_UNESCAPED_UNICODE), $cr['id']]);
             $isDraft = ($cr['status'] === 'draft' || strpos((string)$cr['report_code'], 'DRF-') === 0);
             $newCode = $isDraft ? sprintf('DRF-SPF-2026-%03d', ++$maxDrf) : sprintf('MON-SPF-2026-%03d', ++$maxMon);
             $vals = [];
             foreach ($splitCols as $cn) {
                 if ($cn === 'report_code') $vals[] = $newCode;
                 elseif ($cn === 'title') $vals[] = $bergTitle;
+                elseif ($cn === 'target_name') $vals[] = $bergTarget;
                 elseif ($cn === 'technical_data') $vals[] = json_encode($tBerg, JSON_UNESCAPED_UNICODE);
                 else $vals[] = $cr[$cn] ?? null;
             }
             $insSplit->execute($vals);
         }
         $pdo->commit();
+    }
+
+    // One-time sync for already-split routine reports whose officers haven't been synced per sub-team yet
+    $unsyncedRoutine = $pdo->query("SELECT id, title, target_name, technical_data FROM monitoring_reports WHERE category_id = 1 AND (title LIKE '%Rutin%' OR technical_data LIKE '%rutin_%') AND technical_data NOT LIKE '%subteam_officers_synced%'")->fetchAll(PDO::FETCH_ASSOC);
+    if (!empty($unsyncedRoutine)) {
+        $updSync = $pdo->prepare("UPDATE monitoring_reports SET target_name = ?, technical_data = ? WHERE id = ?");
+        foreach ($unsyncedRoutine as $ur) {
+            $t = json_decode((string)$ur['technical_data'], true);
+            if (!is_array($t)) continue;
+            $subType = (string)($t['sfr_activity_type'] ?? '');
+            $subTeam = ($subType === 'rutin_transportable' || stripos((string)$ur['title'], 'transportable') !== false)
+                ? 'transportable'
+                : (($subType === 'rutin_bergerak' || stripos((string)$ur['title'], 'bergerak') !== false) ? 'bergerak' : '');
+            if ($subTeam === '') continue;
+            $spts = $t['spt_data']['spt_numbers'] ?? [];
+            $newOff = $extractSubTeamOfficers($pdo, $spts, $subTeam);
+            if (!empty($newOff)) {
+                $t['officers'] = $newOff;
+                $t['subteam_officers_synced'] = true;
+                $newTarget = 'Monitoring Rutin Bulanan (' . count($spts) . ' SPT) · ' . count($newOff) . ' Personel';
+                $updSync->execute([$newTarget, json_encode($t, JSON_UNESCAPED_UNICODE), $ur['id']]);
+            }
+        }
     }
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
