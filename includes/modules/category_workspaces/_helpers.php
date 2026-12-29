@@ -217,6 +217,36 @@ if (!function_exists('cwRenderDraftRowActions')) {
     }
 }
 
+if (!function_exists('cwRenderPelaporanTableCss')) {
+    /**
+     * CSS tabel Pelaporan seragam mengikuti tampilan tabel Laporan Kegiatan Monitoring (verification.php).
+     */
+    function cwRenderPelaporanTableCss(): string {
+        static $done = false;
+        if ($done) return '';
+        $done = true;
+        return '<style>
+        .cw-pel-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0; }
+        .cw-pel-table th {
+            font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+            color: var(--mr-muted, #475569); padding: 8px 10px;
+            border-bottom: 1.5px solid var(--mr-border, #E2E8F0);
+            background: linear-gradient(180deg, var(--mr-surface-inset, #F8FAFC) 0%, var(--mr-surface-inset, #F1F5F9) 100%);
+            white-space: nowrap;
+        }
+        .cw-pel-table td {
+            padding: 8px 10px; border-bottom: 1px solid var(--mr-border, #F1F5F9);
+            font-size: 11px; vertical-align: middle; transition: background-color 0.14s ease;
+            color: var(--mr-ink, #0F172A);
+        }
+        .cw-pel-table tbody tr:last-child td { border-bottom: none; }
+        .cw-pel-table tbody tr:hover td { background: rgba(0, 112, 224, 0.035); }
+        .cw-pel-table a.cw-pel-link { color: var(--mr-ink, #0F172A); }
+        body[data-theme-version="dark"] .cw-pel-table tbody tr:hover td { background: rgba(56, 189, 248, 0.06); }
+        </style>';
+    }
+}
+
 if (!function_exists('cwCountUniqueLocations')) {
     function cwCountUniqueLocations($reports) {
         $locs = [];

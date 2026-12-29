@@ -671,18 +671,19 @@ if (!function_exists('cwRenderSfrDraftTab')) {
                         </div>
 
                         <!-- DESKTOP TABLE (>= 768px) -->
+                        <?= cwRenderPelaporanTableCss() ?>
                         <div class="table-responsive d-none d-md-block">
-                            <table class="table table-hover mws-table align-middle mb-0 fs-12">
-                                <thead class="fs-11 text-uppercase text-muted" style="background: #F8FAFC;">
+                            <table class="cw-pel-table mb-0">
+                                <thead>
                                     <tr>
-                                        <th class="ps-3 py-2">Nama Kegiatan</th>
-                                        <th class="py-2">Nomor SPT</th>
-                                        <th class="py-2">Tanggal Mulai</th>
-                                        <th class="py-2">Tanggal Selesai</th>
-                                        <th class="py-2">Kab/Kota</th>
-                                        <th class="py-2">Tanggal Input</th>
-                                        <th class="py-2 text-center">Status</th>
-                                        <th class="text-end pe-3 py-2">Unduh</th>
+                                        <th style="min-width: 240px;">Nama Kegiatan</th>
+                                        <th>Nomor SPT</th>
+                                        <th>Tanggal Mulai</th>
+                                        <th>Tanggal Selesai</th>
+                                        <th>Kab/Kota</th>
+                                        <th>Tanggal Input</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="text-end">Unduh</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -691,18 +692,18 @@ if (!function_exists('cwRenderSfrDraftTab')) {
                                         $isDraftRow = (($rp['status'] ?? '') === 'draft');
                                     ?>
                                         <tr class="<?= $isDraftRow ? 'table-warning' : '' ?>">
-                                            <td class="ps-3 py-2 fw-bold text-dark" style="min-width: 320px; white-space: <?= stripos($rf['nama_kegiatan'], '(Rutin)') !== false ? 'nowrap' : 'normal' ?>;">
-                                                <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rf['nama_kegiatan']) ?></a>
+                                            <td style="min-width: 240px;">
+                                                <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="cw-pel-link text-decoration-none fs-11 fw-semibold"><?= htmlspecialchars($rf['nama_kegiatan']) ?></a>
                                             </td>
-                                            <td class="py-2 font-monospace text-primary fs-11.5"><?= htmlspecialchars($rf['spt_number']) ?></td>
-                                            <td class="py-2 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_mulai']) ?></td>
-                                            <td class="py-2 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_selesai']) ?></td>
-                                            <td class="py-2 text-muted fs-11.5"><?= htmlspecialchars($rf['kab_kota']) ?></td>
-                                            <td class="py-2 text-muted text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_input']) ?></td>
-                                            <td class="py-2 text-center text-nowrap">
+                                            <td class="fs-10.5 text-muted"><?= htmlspecialchars($rf['spt_number']) ?></td>
+                                            <td class="text-nowrap fs-10.5 text-muted"><?= htmlspecialchars($rf['tgl_mulai']) ?></td>
+                                            <td class="text-nowrap fs-10.5 text-muted"><?= htmlspecialchars($rf['tgl_selesai']) ?></td>
+                                            <td class="text-nowrap fs-10.5 text-muted"><?= htmlspecialchars($rf['kab_kota']) ?></td>
+                                            <td class="text-nowrap fs-10.5 text-muted"><?= htmlspecialchars($rf['tgl_input']) ?></td>
+                                            <td class="text-center text-nowrap">
                                                 <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10"><?= htmlspecialchars($rf['status_label']) ?></span>
                                             </td>
-                                            <td class="text-end pe-3 py-2 text-nowrap">
+                                            <td class="text-end text-nowrap">
                                                 <?php $cwPrintUrl = ((int)($category['id'] ?? 0) === 4 ? 'print_tvd_bundle.php' : 'print_report_bundle.php') . '?id=' . (int)$rp['id'] . '&doc=all'; ?>
                                                 <?php if ($isDraftRow): ?>
                                                     <?= cwRenderDraftRowActions((int)$rp['id'], (int)($category['id'] ?? 0)) ?>
