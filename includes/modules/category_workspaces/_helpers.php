@@ -153,10 +153,11 @@ if (!function_exists('cwRenderDraftRowActions')) {
      * Tombol aksi khusus baris berstatus Draft di tabel Pelaporan: Edit, Preview, Submit.
      */
     function cwRenderDraftRowActions(int $reportId): string {
+        $btnStyle = 'width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;';
         return '<div class="d-inline-flex align-items-center gap-1 flex-nowrap">'
-            . '<a href="report_detail.php?id=' . $reportId . '" class="btn btn-xs btn-outline-warning rounded-pill px-2 py-1 fw-semibold text-dark" title="Edit Draft"><i class="fa-solid fa-pen-to-square me-1"></i>Edit</a>'
-            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="btn btn-xs btn-outline-info rounded-pill px-2 py-1 fw-semibold" title="Preview Berkas"><i class="fa-solid fa-eye me-1"></i>Preview</a>'
-            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="btn btn-xs btn-success rounded-pill px-2 py-1 fw-semibold" title="Submit Laporan ke Katim"><i class="fa-solid fa-paper-plane me-1"></i>Submit</a>'
+            . '<a href="report_detail.php?id=' . $reportId . '" class="btn btn-light border text-warning" style="' . $btnStyle . '" title="Edit Draft" aria-label="Edit Draft"><i class="fa-solid fa-pen-to-square fs-11"></i></a>'
+            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="btn btn-light border text-info" style="' . $btnStyle . '" title="Preview Berkas" aria-label="Preview Berkas"><i class="fa-solid fa-eye fs-11"></i></a>'
+            . '<a href="report_detail.php?id=' . $reportId . '#sfrBundleTopHeader" class="btn btn-light border text-success" style="' . $btnStyle . '" title="Submit ke Katim" aria-label="Submit ke Katim"><i class="fa-solid fa-paper-plane fs-11"></i></a>'
             . '</div>';
     }
 }

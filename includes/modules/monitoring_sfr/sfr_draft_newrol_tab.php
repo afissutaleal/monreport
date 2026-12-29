@@ -76,8 +76,8 @@
                                                 <?= cwRenderDraftRowActions((int)$rp['id']) ?>
                                             <?php else: ?>
                                             <div class="btn-group">
-                                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 dropdown-toggle fw-semibold" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <i class="fa-solid fa-download me-1"></i> Unduh
+                                                <button type="button" class="btn btn-light border text-primary" style="width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;" data-bs-toggle="dropdown" aria-expanded="false" title="Unduh" aria-label="Unduh">
+                                                    <i class="fa-solid fa-download fs-11"></i>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-1.5 fs-11.5" style="min-width:230px;">
                                                     <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=nota_kabalmon"><i class="fa-solid fa-file-word text-primary me-1.5"></i>1. ND Kabalmon (.docx)</a></li>
@@ -132,8 +132,8 @@
                                                         <?= cwRenderDraftRowActions((int)$rp['id']) ?>
                                                     <?php else: ?>
                                                     <div class="btn-group">
-                                                        <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 dropdown-toggle fw-semibold" data-bs-toggle="dropdown" aria-expanded="false">
-                                                            <i class="fa-solid fa-download me-1"></i> Unduh
+                                                        <button type="button" class="btn btn-light border text-primary" style="width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;" data-bs-toggle="dropdown" aria-expanded="false" title="Unduh" aria-label="Unduh">
+                                                            <i class="fa-solid fa-download fs-11"></i>
                                                         </button>
                                                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-1.5 fs-11.5" style="min-width:240px;">
                                                             <li><a class="dropdown-item rounded-2 py-1" href="api/export_sfr_official.php?id=<?= (int)$rp['id'] ?>&doc=nota_kabalmon"><i class="fa-solid fa-file-word text-primary me-1.5"></i>1. ND Kabalmon (.docx)</a></li>
