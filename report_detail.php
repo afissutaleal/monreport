@@ -589,11 +589,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <i class="fa fa-layer-group me-1"></i> Semua Berkas
                                     </button>
                                 <?php elseif ($isSfr): ?>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold active btn-primary text-white flex-fill text-nowrap" id="btnView_disposisi" onclick="switchDocView('disposisi')" style="font-size: 10.5px;">
-                                        <i class="fa fa-stamp me-1"></i> 0. Disposisi
-                                    </button>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_kabalmon" onclick="switchDocView('nota_kabalmon')" style="font-size: 10.5px;">
-                                        <i class="fa fa-file-signature text-primary me-1"></i> 1. ND Kabalmon
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold active btn-primary text-white flex-fill text-nowrap" id="btnView_nota_kabalmon" onclick="switchDocView('nota_kabalmon')" style="font-size: 10.5px;">
+                                        <i class="fa fa-file-signature me-1"></i> 1. ND Kabalmon
                                     </button>
                                     <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_katim" onclick="switchDocView('nota_katim')" style="font-size: 10.5px;">
                                         <i class="fa fa-file-contract text-success me-1"></i> 2. ND Katim
@@ -611,11 +608,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <i class="fa fa-layer-group me-1"></i> Semua Berkas
                                     </button>
                                 <?php elseif ($isTvd): ?>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold active btn-primary text-white flex-fill text-nowrap" id="btnView_disposisi" onclick="switchDocView('disposisi')" style="font-size: 10.5px;">
-                                        <i class="fa fa-stamp me-1"></i> 0. Disposisi
-                                    </button>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_kabalmon" onclick="switchDocView('nota_kabalmon')" style="font-size: 10.5px;">
-                                        <i class="fa fa-file-signature text-primary me-1"></i> 1. Nodin Kabalmon
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold active btn-primary text-white flex-fill text-nowrap" id="btnView_nota_kabalmon" onclick="switchDocView('nota_kabalmon')" style="font-size: 10.5px;">
+                                        <i class="fa fa-file-signature me-1"></i> 1. Nodin Kabalmon
                                     </button>
                                     <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_katim" onclick="switchDocView('nota_katim')" style="font-size: 10.5px;">
                                         <i class="fa fa-file-contract text-success me-1"></i> 2. Nodin Katim
@@ -639,11 +633,8 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <i class="fa fa-layer-group me-1"></i> Semua Berkas
                                     </button>
                                 <?php else: ?>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold active btn-primary text-white flex-fill text-nowrap" id="btnView_disposisi" onclick="switchDocView('disposisi')" style="font-size: 10.5px;">
-                                        <i class="fa fa-stamp me-1"></i> 0. Disposisi
-                                    </button>
-                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_kabalmon" onclick="switchDocView('nota_kabalmon')" style="font-size: 10.5px;">
-                                        <i class="fa fa-file-signature text-primary me-1"></i> 1. Nodin Kabalmon
+                                    <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold active btn-primary text-white flex-fill text-nowrap" id="btnView_nota_kabalmon" onclick="switchDocView('nota_kabalmon')" style="font-size: 10.5px;">
+                                        <i class="fa fa-file-signature me-1"></i> 1. Nodin Kabalmon
                                     </button>
                                     <button type="button" class="btn btn-xs rounded-pill px-2 py-1.5 fw-semibold btn-light text-dark flex-fill text-nowrap" id="btnView_nota_katim" onclick="switchDocView('nota_katim')" style="font-size: 10.5px;">
                                         <i class="fa fa-file-contract text-success me-1"></i> 2. Nodin Katim
@@ -2049,7 +2040,7 @@ const isSfrReport = <?= $isSfr ? 'true' : 'false' ?>;
 const isTvdReport = <?= $isTvd ? 'true' : 'false' ?>;
 const isMwlReport = <?= $isMwl ? 'true' : 'false' ?>;
 const isUnivReport = <?= $isUnivMon ? 'true' : 'false' ?>;
-let currentDocViewMode = isAptReport ? 'ba_periksa_apt' : (isPenertibanReport ? 'undangan' : ((isSfrReport || isTvdReport || isMwlReport || isUnivReport) ? 'disposisi' : 'report'));
+let currentDocViewMode = isAptReport ? 'ba_periksa_apt' : (isPenertibanReport ? 'undangan' : ((isSfrReport || isTvdReport || isMwlReport || isUnivReport) ? 'nota_kabalmon' : 'report'));
 
 function switchDocView(mode) {
     currentDocViewMode = mode;
