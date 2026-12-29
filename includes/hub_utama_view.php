@@ -131,20 +131,20 @@ if (isset($pdo) && $pdo instanceof PDO) {
     filter: brightness(1.04);
 }
 .hub-pop-blue {
-    background: linear-gradient(135deg, #062147 0%, #0B4188 52%, #0EA5E9 100%) !important;
-    box-shadow: 0 14px 30px -8px rgba(14, 165, 233, 0.45), 0 4px 12px rgba(6, 33, 71, 0.22) !important;
+    background: linear-gradient(135deg, #6B3A26 0%, #9A553B 55%, #C07A5B 100%) !important;
+    box-shadow: 0 14px 30px -8px rgba(107, 58, 38, 0.38), 0 4px 12px rgba(62, 32, 20, 0.22) !important;
 }
 .hub-pop-emerald {
-    background: linear-gradient(135deg, #064E3B 0%, #059669 52%, #10B981 100%) !important;
-    box-shadow: 0 14px 30px -8px rgba(16, 185, 129, 0.42), 0 4px 12px rgba(6, 78, 59, 0.22) !important;
+    background: linear-gradient(135deg, #2F4232 0%, #4A644E 55%, #6F8B72 100%) !important;
+    box-shadow: 0 14px 30px -8px rgba(47, 66, 50, 0.38), 0 4px 12px rgba(30, 44, 32, 0.22) !important;
 }
 .hub-pop-indigo {
-    background: linear-gradient(135deg, #312E81 0%, #4F46E5 52%, #7C3AED 100%) !important;
-    box-shadow: 0 14px 30px -8px rgba(99, 102, 241, 0.44), 0 4px 12px rgba(49, 46, 129, 0.22) !important;
+    background: linear-gradient(135deg, #3E2F26 0%, #5D473A 55%, #826756 100%) !important;
+    box-shadow: 0 14px 30px -8px rgba(62, 47, 38, 0.38), 0 4px 12px rgba(38, 28, 22, 0.22) !important;
 }
 .hub-pop-amber {
-    background: linear-gradient(135deg, #7C2D12 0%, #C2410C 52%, #F59E0B 100%) !important;
-    box-shadow: 0 14px 30px -8px rgba(245, 158, 11, 0.44), 0 4px 12px rgba(124, 45, 18, 0.22) !important;
+    background: linear-gradient(135deg, #6E5128 0%, #9C753C 55%, #BF9656 100%) !important;
+    box-shadow: 0 14px 30px -8px rgba(110, 81, 40, 0.38), 0 4px 12px rgba(68, 48, 22, 0.22) !important;
 }
 .hub-pop-pill {
     background: rgba(255, 255, 255, 0.20) !important;
