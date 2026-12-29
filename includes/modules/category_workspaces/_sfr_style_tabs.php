@@ -657,18 +657,13 @@ if (!function_exists('cwRenderSfrDraftTab')) {
                                             <div>Pelaksanaan: <?= htmlspecialchars($rf['tgl_mulai']) ?> – <?= htmlspecialchars($rf['tgl_selesai']) ?></div>
                                             <div>Input: <?= htmlspecialchars($rf['tgl_input']) ?></div>
                                         </div>
+                                        <?php $cwPrintUrl = ((int)($category['id'] ?? 0) === 4 ? 'print_tvd_bundle.php' : 'print_report_bundle.php') . '?id=' . (int)$rp['id'] . '&doc=all'; ?>
                                         <?php if ($isDraftRow): ?>
                                             <?= cwRenderDraftRowActions((int)$rp['id'], (int)($category['id'] ?? 0)) ?>
                                         <?php else: ?>
-                                        <div class="btn-group">
-                                            <button type="button" class="text-primary" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" data-bs-toggle="dropdown" aria-expanded="false" title="Unduh" aria-label="Unduh">
+                                            <a href="<?= $cwPrintUrl ?>" target="_blank" class="text-primary text-decoration-none" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" title="Unduh Laporan Lengkap (PDF)" aria-label="Unduh Laporan Lengkap (PDF)">
                                                 <i class="fa-solid fa-download fs-13"></i>
-                                            </button>
-                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-1.5 fs-11.5" style="min-width:200px;">
-                                                <li><a class="dropdown-item rounded-2 py-1" href="report_detail.php?id=<?= (int)$rp['id'] ?>"><i class="fa-solid fa-folder-open text-primary me-1.5"></i>Buka Berkas</a></li>
-                                                <li><a class="dropdown-item rounded-2 py-1" href="report_detail.php?id=<?= (int)$rp['id'] ?>#print"><i class="fa-solid fa-print text-danger me-1.5"></i>Cetak / Unduh PDF</a></li>
-                                            </ul>
-                                        </div>
+                                            </a>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -708,18 +703,13 @@ if (!function_exists('cwRenderSfrDraftTab')) {
                                                 <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10"><?= htmlspecialchars($rf['status_label']) ?></span>
                                             </td>
                                             <td class="text-end pe-3 py-2 text-nowrap">
+                                                <?php $cwPrintUrl = ((int)($category['id'] ?? 0) === 4 ? 'print_tvd_bundle.php' : 'print_report_bundle.php') . '?id=' . (int)$rp['id'] . '&doc=all'; ?>
                                                 <?php if ($isDraftRow): ?>
                                                     <?= cwRenderDraftRowActions((int)$rp['id'], (int)($category['id'] ?? 0)) ?>
                                                 <?php else: ?>
-                                                <div class="btn-group">
-                                                    <button type="button" class="text-primary" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" data-bs-toggle="dropdown" aria-expanded="false" title="Unduh" aria-label="Unduh">
+                                                    <a href="<?= $cwPrintUrl ?>" target="_blank" class="text-primary text-decoration-none" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" title="Unduh Laporan Lengkap (PDF)" aria-label="Unduh Laporan Lengkap (PDF)">
                                                         <i class="fa-solid fa-download fs-13"></i>
-                                                    </button>
-                                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-1.5 fs-11.5" style="min-width:200px;">
-                                                        <li><a class="dropdown-item rounded-2 py-1" href="report_detail.php?id=<?= (int)$rp['id'] ?>"><i class="fa-solid fa-folder-open text-primary me-1.5"></i>Buka Berkas</a></li>
-                                                        <li><a class="dropdown-item rounded-2 py-1" href="report_detail.php?id=<?= (int)$rp['id'] ?>#print"><i class="fa-solid fa-print text-danger me-1.5"></i>Cetak / Unduh PDF</a></li>
-                                                    </ul>
-                                                </div>
+                                                    </a>
                                                 <?php endif; ?>
                                             </td>
                                         </tr>
