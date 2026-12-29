@@ -114,13 +114,57 @@ if (!function_exists('sfrExtractOfficialContext')) {
 
         // Officers list (supports both string array and assoc array)
         $officers = [];
-        $rawOff = $tech['officers'] ?? [];
-        if (is_array($rawOff)) {
-            foreach ($rawOff as $o) {
-                if (is_array($o) && !empty($o['name'])) {
-                    $officers[] = trim((string)$o['name']);
-                } elseif (is_string($o) && trim($o) !== '') {
-                    $officers[] = trim($o);
+        $subTypeCtx = strtolower(trim((string)($tech['sfr_activity_type'] ?? '')));
+        $titleCtxLow = strtolower((string)($report['title'] ?? ''));
+        $subTeamTarget = '';
+        if ($subTypeCtx === 'rutin_transportable' || (strpos($titleCtxLow, 'rutin') !== false && strpos($titleCtxLow, 'transportable') !== false && strpos($titleCtxLow, 'bergerak') === false)) {
+            $subTeamTarget = 'transportable';
+        } elseif ($subTypeCtx === 'rutin_bergerak' || (strpos($titleCtxLow, 'rutin') !== false && strpos($titleCtxLow, 'bergerak') !== false && strpos($titleCtxLow, 'transportable') === false)) {
+            $subTeamTarget = 'bergerak';
+        }
+        $sptNumsCtx = is_array($sptData['spt_numbers'] ?? null) ? $sptData['spt_numbers'] : [];
+        if ($subTeamTarget !== '' && !empty($sptNumsCtx)) {
+            try {
+                $ph = implode(',', array_fill(0, count($sptNumsCtx), '?'));
+                $stMem = $pdo->prepare("SELECT member_names FROM monitoring_schedules WHERE spt_number IN ({$ph}) AND member_names LIKE '%[Tim%'");
+                $stMem->execute(array_values($sptNumsCtx));
+                $cum = [];
+                foreach ($stMem->fetchAll(PDO::FETCH_COLUMN) as $rawMem) {
+                    if (preg_match_all('/\[Tim\s*\d+\s*-\s*([^\]]+)\]\s*([^|]+)/is', (string)$rawMem, $ms, PREG_SET_ORDER)) {
+                        foreach ($ms as $m) {
+                            $tLow = strtolower($m[1]);
+                            $hit = ($subTeamTarget === 'transportable')
+                                ? (strpos($tLow, 'transportable') !== false || strpos($tLow, 'transportabel') !== false)
+                                : (strpos($tLow, 'bergerak') !== false);
+                            if (!$hit) continue;
+                            if (preg_match('/Ketua:\s*([^;\n]+)/i', $m[2], $km)) {
+                                $kn = trim($km[1]);
+                                if ($kn !== '') $cum[$kn] = $kn;
+                            }
+                            if (preg_match('/Anggota:\s*([^\n]+)/i', $m[2], $am)) {
+                                foreach (explode(',', $am[1]) as $an) {
+                                    $an = trim($an);
+                                    if ($an !== '') $cum[$an] = $an;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!empty($cum)) {
+                    $officers = array_values($cum);
+                }
+            } catch (Throwable $e) {}
+        }
+
+        if (empty($officers)) {
+            $rawOff = $tech['officers'] ?? [];
+            if (is_array($rawOff)) {
+                foreach ($rawOff as $o) {
+                    if (is_array($o) && !empty($o['name'])) {
+                        $officers[] = trim((string)$o['name']);
+                    } elseif (is_string($o) && trim($o) !== '') {
+                        $officers[] = trim($o);
+                    }
                 }
             }
         }
