@@ -1368,11 +1368,7 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
             <div class="row g-3 mb-3">
                 <div class="col-12">
                     <div class="rp-card" id="reportsLibraryCard">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 rp-lib-toolbar">
-                            <div class="rp-topbar-search flex-grow-1" style="max-width: 100%;">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                                <input type="text" id="verLiveSearch" placeholder="Cari kode, kegiatan, petugas..." oninput="filterVerItems(this.value)" style="width: 100%;">
-                            </div>
+                        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-2 rp-lib-toolbar">
                             <div class="vp-mode-switch d-none d-lg-inline-flex flex-shrink-0" role="group" aria-label="Mode Tampilan">
                                 <button type="button" class="vp-mode-btn active" id="vpBtnMode_kartu" onclick="setVpViewMode('kartu')">
                                     <i class="fa-solid fa-grip"></i> Kartu
