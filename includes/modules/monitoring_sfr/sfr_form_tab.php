@@ -160,6 +160,37 @@
                                 </div>
 
                                 <div class="row g-3">
+                                    <div class="col-md-12" id="sfrCalendarSptWrap">
+                                        <label class="form-label fs-12 fw-bold text-dark">
+                                            <i class="fa-solid fa-calendar-check text-success me-1"></i> Pilih dari Jadwal SPT di Kalender
+                                        </label>
+                                        <select id="selectCalendarSpt" class="form-select form-select-sm no-bootstrap-select sfr-select" onchange="applyCalendarSptToSfrForm(this)">
+                                            <option value="">-- Pilih SPT dari Kalender (atau isi manual di bawah) --</option>
+                                            <?php foreach ($schedules as $sch):
+                                                $schSpt = trim((string)($sch['spt_number'] ?? ''));
+                                                $schTitle = trim((string)($sch['title'] ?? ''));
+                                                $schLoc = trim((string)($sch['location'] ?? ''));
+                                                $schStart = trim((string)($sch['start_date'] ?? ''));
+                                                $schEnd = trim((string)($sch['end_date'] ?? $schStart));
+                                                $schSptDate = trim((string)($sch['spt_date'] ?? $schStart));
+                                                $schLabel = ($schSpt !== '' ? $schSpt . ' — ' : '') . ($schTitle ?: 'Kegiatan Monitoring') . ($schLoc !== '' ? ' (' . $schLoc . ')' : '') . ($schStart !== '' ? ' · ' . date('d M Y', strtotime($schStart)) : '');
+                                                $schPayload = json_encode([
+                                                    'spt_number' => $schSpt,
+                                                    'spt_date' => $schSptDate,
+                                                    'title' => $schTitle,
+                                                    'location' => $schLoc,
+                                                    'start_date' => $schStart,
+                                                    'end_date' => $schEnd,
+                                                    'member_names' => (string)($sch['member_names'] ?? ''),
+                                                ], JSON_UNESCAPED_UNICODE);
+                                            ?>
+                                                <option value="<?= (int)$sch['id'] ?>" data-spt="<?= htmlspecialchars($schPayload, ENT_QUOTES) ?>">
+                                                    <?= htmlspecialchars($schLabel) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <div id="sptCalendarStatus" class="fs-11 text-muted mt-1"></div>
+                                    </div>
                                     <div class="col-md-12" id="sfrSingleSptUploadWrap">
                                         <label class="form-label fs-12 fw-bold text-dark">
                                             <i class="fa-solid fa-file-arrow-up text-primary me-1"></i> Unggah File Surat Perintah Tugas (SPT)
@@ -192,6 +223,48 @@
                                         <input type="date" name="end_date" id="inputEndDate" class="form-control" value="<?= date('Y-m-d') ?>">
                                     </div>
                                 </div>
+                                <script>
+                                function applyCalendarSptToSfrForm(sel) {
+                                    var opt = sel && sel.options ? sel.options[sel.selectedIndex] : null;
+                                    var stEl = document.getElementById('sptCalendarStatus');
+                                    if (!opt || !opt.value) {
+                                        if (stEl) stEl.textContent = '';
+                                        return;
+                                    }
+                                    try {
+                                        var d = JSON.parse(opt.getAttribute('data-spt') || '{}');
+                                        var setVal = function(id, v) {
+                                            var el = document.getElementById(id);
+                                            if (el && v !== undefined && v !== null && String(v).trim() !== '') el.value = String(v).trim();
+                                        };
+                                        setVal('inputSptNumber', d.spt_number);
+                                        setVal('inputSptDate', d.spt_date);
+                                        setVal('inputActivityName', d.title);
+                                        setVal('inputKabKota', d.location);
+                                        setVal('inputStartDate', d.start_date);
+                                        setVal('inputEndDate', d.end_date || d.start_date);
+
+                                        if (d.member_names) {
+                                            var names = String(d.member_names).split(/[,;\n]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+                                            var slots = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4'];
+                                            slots.forEach(function(slotId, idx) {
+                                                var selEl = document.getElementById(slotId);
+                                                if (!selEl || !names[idx]) return;
+                                                var targetLow = names[idx].toLowerCase();
+                                                for (var i = 0; i < selEl.options.length; i++) {
+                                                    if (selEl.options[i].value.toLowerCase().indexOf(targetLow) !== -1 || targetLow.indexOf(selEl.options[i].value.toLowerCase()) !== -1 && selEl.options[i].value !== '') {
+                                                        selEl.selectedIndex = i;
+                                                        break;
+                                                    }
+                                                }
+                                            });
+                                        }
+                                        if (stEl) {
+                                            stEl.innerHTML = '<span class="text-success fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>Data SPT dari kalender berhasil diisi otomatis.</span>';
+                                        }
+                                    } catch (e) {}
+                                }
+                                </script>
                             </div>
 
                             <!-- B. TIM PETUGAS & C. SARANA PERALATAN -->
