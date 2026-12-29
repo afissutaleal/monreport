@@ -32,6 +32,8 @@ $ndKatim    = !empty($report['nota_dinas_katim']) ? json_decode($report['nota_di
 $ndKabalmon = !empty($report['nota_dinas_kabalmon']) ? json_decode($report['nota_dinas_kabalmon'], true) : null;
 $ctx = univExtractOfficialContext($pdo, $report, $ndKatim, $ndKabalmon);
 $tglRange = formatIndonesianDate($ctx['start_date']) . ' – ' . formatIndonesianDate($ctx['end_date']);
+$isLandscape = ($doc === 'lampiran' && (int)$report['category_id'] === 5);
+$pageRule = $isLandscape ? 'size: A4 landscape; margin: 6mm 7mm;' : 'size: A4 portrait; margin: 0;';
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -41,7 +43,8 @@ $tglRange = formatIndonesianDate($ctx['start_date']) . ' – ' . formatIndonesia
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
     <style>
-        @page { size: A4 portrait; margin: 0; }
+        @page { <?= $pageRule ?> }
+        @page sfrLandscape { size: A4 landscape; margin: 6mm 7mm; }
         body { margin: 0; padding: 0; background: #E2E8F0; font-family: Arial, Helvetica, sans-serif; color: #000000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .print-toolbar {
             position: sticky; top: 0; z-index: 1000; background: #0F172A; color: #FFFFFF;
@@ -58,6 +61,7 @@ $tglRange = formatIndonesianDate($ctx['start_date']) . ' – ' . formatIndonesia
         .pt-btn-green { background: #059669; border-color: #059669; }
         .print-stage { padding: 18px 16px 36px 16px; overflow-x: auto; }
         .print-stage .sfr-sheet-a4, .print-stage .sfr-sheet-letter { width: 210mm; min-height: 297mm; }
+        .print-stage .sfr-sheet-landscape { width: 297mm; min-height: 190mm; }
         @media print {
             body { background: #FFFFFF !important; }
             .print-toolbar { display: none !important; }
@@ -71,6 +75,16 @@ $tglRange = formatIndonesianDate($ctx['start_date']) . ' – ' . formatIndonesia
                 overflow: visible !important;
                 margin: 0 auto !important;
                 page: auto !important;
+            }
+            .print-stage .sfr-sheet-landscape {
+                page: sfrLandscape !important;
+                width: 100% !important;
+                max-width: 297mm !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow: visible !important;
+                margin: 0 auto !important;
             }
         }
     </style>
@@ -104,7 +118,8 @@ $tglRange = formatIndonesianDate($ctx['start_date']) . ' – ' . formatIndonesia
     </div>
     <style>
         @media print {
-            @page { size: A4 portrait; margin: 0; }
+            @page { <?= $pageRule ?> }
+            @page sfrLandscape { size: A4 landscape; margin: 6mm 7mm; }
             html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; width: 100% !important; height: auto !important; }
             .print-toolbar { display: none !important; }
             .print-stage { padding: 0 !important; margin: 0 !important; overflow: visible !important; width: 100% !important; }
@@ -113,6 +128,18 @@ $tglRange = formatIndonesianDate($ctx['start_date']) . ' – ' . formatIndonesia
                 page: auto !important;
                 width: 100% !important;
                 max-width: 210mm !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow: visible !important;
+                margin: 0 auto !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .print-stage .sfr-sheet-landscape {
+                page: sfrLandscape !important;
+                width: 100% !important;
+                max-width: 297mm !important;
                 height: auto !important;
                 min-height: 0 !important;
                 max-height: none !important;

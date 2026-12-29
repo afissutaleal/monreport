@@ -336,8 +336,385 @@ if (!function_exists('renderUnivLaporanHtml')) {
     }
 }
 
+if (!function_exists('renderHfItuLampiranHtml')) {
+    function renderHfItuLampiranHtml(array $ctx, bool $isPrint = false): string {
+        $tech = $ctx['tech'];
+        $rep = $ctx['report'];
+        $hfMonthsUpper = [
+            1 => 'JANUARI', 2 => 'FEBRUARI', 3 => 'MARET', 4 => 'APRIL',
+            5 => 'MEI', 6 => 'JUNI', 7 => 'JULI', 8 => 'AGUSTUS',
+            9 => 'SEPTEMBER', 10 => 'OKTOBER', 11 => 'NOVEMBER', 12 => 'DESEMBER'
+        ];
+        $startTs = strtotime((string)($ctx['start_date'] ?: ($rep['date_monitored'] ?? 'now')));
+        $monthNum = (int)date('n', $startTs);
+        $dayNum = (int)date('j', $startTs);
+        $hfMonthUpper = $hfMonthsUpper[$monthNum] ?? strtoupper(date('F', $startTs));
+        $year = (int)$ctx['year'];
+
+        $logoPath = file_exists(__DIR__ . '/../assets/images/logo_komdigi.png')
+            ? 'assets/images/logo_komdigi.png'
+            : 'assets/images/kop_komdigi_header.jpg';
+
+        $katimSig = json_decode((string)($rep['katim_signature'] ?? '{}'), true) ?: [];
+        $katimToken = $katimSig['token'] ?? '';
+        $katimNoGelar = trim((string)preg_replace(
+            ['/^(?:(?:Prof|Dr|Drs|Dra|Ir|H|Hj)\.\s*)+/iu', '/,\s*(?:S\.|M\.|A\.Md|B\.|Ph\.D|ST\b|MT\b|SE\b|SH\b|MM\b|MSc\b|Drs?\b).*$/iu'],
+            '',
+            (string)$ctx['katim_name']
+        ));
+        $ttdDate = formatIndonesianDate($ctx['nd_date']);
+
+        $rawRows = [];
+        foreach (['hf_rows', 'itu_rows', 'raw_rows', 'stations'] as $key) {
+            if (!empty($tech[$key]) && is_array($tech[$key])) {
+                $rawRows = $tech[$key];
+                break;
+            }
+        }
+
+        // Helper untuk normalisasi satu baris data ITU 23 kolom
+        $ituRows = [];
+        if (!empty($rawRows)) {
+            foreach ($rawRows as $r) {
+                if (!is_array($r)) continue;
+                $emisiRaw = (string)($r['kelas_emisi'] ?? ($r['emission_mode'] ?? ''));
+                $kelasEmisi = $emisiRaw;
+                if (preg_match('/^([A-Z0-9]{3})/i', trim($emisiRaw), $m)) {
+                    $kelasEmisi = strtoupper($m[1]);
+                }
+                $lebarBand = (string)($r['lebar_band'] ?? ($r['bandwidth'] ?? ''));
+                if ($lebarBand === '' && $kelasEmisi === 'J3E') $lebarBand = '2K70E';
+                elseif ($lebarBand === '' && $kelasEmisi === 'A3E') $lebarBand = '9K00E';
+
+                $ituRows[] = [
+                    'ad' => (string)($r['ad'] ?? 'INS'),
+                    'stasiun_monitor' => (string)($r['stasiun_monitor'] ?? 'MSPA-SAMARINDA'),
+                    'frekuensi_khz' => (string)($r['frekuensi_khz'] ?? ($r['frequency'] ?? ($r['measured_frequency'] ?? ''))),
+                    'tanggal' => (string)($r['tanggal'] ?? ($r['day'] ?? $dayNum)),
+                    'bulan' => (string)($r['bulan'] ?? ($r['month'] ?? $monthNum)),
+                    'mulai' => (string)($r['mulai'] ?? ($r['start_utc'] ?? '')),
+                    'akhir' => (string)($r['akhir'] ?? ($r['end_utc'] ?? '')),
+                    'kuat_medan' => (string)($r['kuat_medan'] ?? ($r['field_strength'] ?? ($r['level'] ?? ''))),
+                    'identifikasi' => (string)($r['identifikasi'] ?? ($r['observed_stations'] ?? ($r['station_name'] ?? ($r['client_name'] ?? '')))),
+                    'administrasi_termonitor' => (string)($r['administrasi_termonitor'] ?? ($r['admin'] ?? '')),
+                    'kelas_stasiun' => (string)($r['kelas_stasiun'] ?? ($r['station_class'] ?? '')),
+                    'lebar_band' => $lebarBand,
+                    'kelas_emisi' => $kelasEmisi,
+                    'long_deg' => (string)($r['long_deg'] ?? ''),
+                    'ew' => (string)($r['ew'] ?? ''),
+                    'long_min' => (string)($r['long_min'] ?? ''),
+                    'lat_deg' => (string)($r['lat_deg'] ?? ''),
+                    'ns' => (string)($r['ns'] ?? ''),
+                    'lat_min' => (string)($r['lat_min'] ?? ''),
+                    'north_bearing' => (string)($r['north_bearing'] ?? ($r['direction_finding_azimuth'] ?? '')),
+                    'akurasi' => (string)($r['akurasi'] ?? ''),
+                    'tidak_sesuai_rr' => (string)($r['tidak_sesuai_rr'] ?? ''),
+                    'informasi_tambahan' => (string)($r['informasi_tambahan'] ?? ($r['recommendation'] ?? ($r['notes'] ?? ''))),
+                ];
+            }
+        } else {
+            // Fallback dari field form kategori 5 jika belum ada data tabel baris per frekuensi
+            $emisiRaw = (string)($tech['emission_mode'] ?? '');
+            $kelasEmisi = '';
+            if (preg_match('/^([A-Z0-9]{3})/i', trim($emisiRaw), $m)) {
+                $kelasEmisi = strtoupper($m[1]);
+            }
+            $lebarBand = ($kelasEmisi === 'J3E') ? '2K70E' : (($kelasEmisi === 'A3E') ? '9K00E' : '');
+
+            $utcRaw = (string)($tech['utc_time'] ?? '');
+            $mulai = '';
+            if (preg_match('/(\d{2})[:.]?(\d{2})\s*UTC/i', $utcRaw, $um)) {
+                $mulai = $um[1] . $um[2];
+            }
+
+            $notesParts = array_filter([
+                trim((string)($tech['signal_characteristics'] ?? '')),
+                trim((string)($tech['interference_detected'] ?? '')) !== '' && trim((string)($tech['interference_detected'] ?? '')) !== 'Nihil / Bersih'
+                    ? 'Gangguan: ' . trim((string)$tech['interference_detected'])
+                    : '',
+                trim((string)($tech['recommendation'] ?? '')),
+            ]);
+
+            $ituRows[] = [
+                'ad' => 'INS',
+                'stasiun_monitor' => 'MSPA-SAMARINDA',
+                'frekuensi_khz' => (string)($rep['frequency'] ?? ''),
+                'tanggal' => (string)$dayNum,
+                'bulan' => (string)$monthNum,
+                'mulai' => $mulai,
+                'akhir' => '',
+                'kuat_medan' => '',
+                'identifikasi' => (string)($tech['observed_stations'] ?? ''),
+                'administrasi_termonitor' => '',
+                'kelas_stasiun' => '',
+                'lebar_band' => $lebarBand,
+                'kelas_emisi' => $kelasEmisi,
+                'long_deg' => '',
+                'ew' => '',
+                'long_min' => '',
+                'lat_deg' => '',
+                'ns' => '',
+                'lat_min' => '',
+                'north_bearing' => (string)($tech['direction_finding_azimuth'] ?? ''),
+                'akurasi' => '',
+                'tidak_sesuai_rr' => (isset($tech['interference_detected']) && $tech['interference_detected'] === 'Penggunaan Ilegal Kanal Darurat') ? 'X' : '',
+                'informasi_tambahan' => implode(' | ', $notesParts),
+            ];
+        }
+
+        ob_start();
+        if (function_exists('sfrOfficialCommonCss')) echo sfrOfficialCommonCss();
+        ?>
+        <style>
+            .hf-itu-sheet {
+                font-family: Arial, Helvetica, sans-serif;
+                color: #000000;
+                padding: 8mm 8mm 10mm 8mm !important;
+                min-height: 190mm !important;
+                height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            .hf-itu-kop {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 1.5px solid #000000;
+                padding-bottom: 4px;
+                margin-bottom: 3px;
+            }
+            .hf-itu-kop-logo {
+                width: 34mm;
+                text-align: center;
+            }
+            .hf-itu-kop-logo img {
+                height: 15mm;
+                width: auto;
+                object-fit: contain;
+            }
+            .hf-itu-kop-text {
+                flex: 1;
+                text-align: center;
+                line-height: 1.2;
+            }
+            .hf-itu-kop-spacer {
+                width: 34mm;
+            }
+            .hf-itu-title {
+                text-align: center;
+                font-weight: 700;
+                font-size: 8.5pt;
+                letter-spacing: 0.2px;
+                padding: 3px 0;
+                border-top: 1px solid #000000;
+                border-left: 1px solid #000000;
+                border-right: 1px solid #000000;
+                background: #FFFFFF;
+            }
+            .hf-itu-table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+                font-size: 6pt;
+                color: #000000;
+            }
+            .hf-itu-table thead {
+                display: table-header-group;
+            }
+            .hf-itu-table th,
+            .hf-itu-table td {
+                border: 1px solid #000000;
+                padding: 2px 2px;
+                vertical-align: middle;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+                line-height: 1.15;
+            }
+            .hf-itu-table th {
+                text-align: center;
+                font-weight: 700;
+                font-size: 5.5pt;
+                background: #FFFFFF;
+            }
+            .hf-itu-table tr.hf-itu-colnums th {
+                font-size: 5.5pt;
+                font-weight: 400;
+                padding: 1.5px 1px;
+            }
+            .hf-itu-table td {
+                text-align: center;
+                height: 16px;
+            }
+            .hf-itu-table td.hf-left {
+                text-align: left;
+                padding-left: 3px;
+                padding-right: 3px;
+            }
+            .hf-itu-sign-box {
+                border-left: 1px solid #000000;
+                border-right: 1px solid #000000;
+                border-bottom: 1px solid #000000;
+                padding: 8px 18mm 10px 0;
+                display: flex;
+                justify-content: flex-end;
+                page-break-inside: avoid;
+            }
+            .hf-itu-sign-inner {
+                text-align: center;
+                font-size: 7.5pt;
+                line-height: 1.3;
+                min-width: 58mm;
+            }
+        </style>
+        <div class="<?= $isPrint ? '' : 'sfr-sheet-wrap' ?>">
+            <div class="sfr-sheet sfr-sheet-landscape hf-itu-sheet">
+                <?php if (!$isPrint): ?>
+                    <div class="d-flex justify-content-end mb-1 d-print-none">
+                        <span class="sfr-landscape-pill"><i class="fa-solid fa-print"></i> Format A4 Landscape &bull; ITU HF Monitoring</span>
+                    </div>
+                <?php endif; ?>
+
+                <div class="hf-itu-kop">
+                    <div class="hf-itu-kop-logo">
+                        <img src="<?= htmlspecialchars($logoPath) ?>" alt="Logo Komdigi">
+                    </div>
+                    <div class="hf-itu-kop-text">
+                        <div style="font-size: 8.5pt;">Kementerian Komunikasi Dan Digital RI</div>
+                        <div style="font-size: 8.5pt;">Direktorat Jenderal Infrastruktur Digital</div>
+                        <div style="font-size: 10.5pt; font-weight: 600; letter-spacing: 0.4px;">Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda</div>
+                        <div style="font-size: 7.5pt;">Jl. Sultan Sulaiman No. 55 Samarinda 75115 Telp. (0541) 241644</div>
+                    </div>
+                    <div class="hf-itu-kop-spacer"></div>
+                </div>
+
+                <div class="hf-itu-title">
+                    LAPORAN MONITORING HF STASIUN PULAU ATAS BULAN <?= htmlspecialchars($hfMonthUpper) ?> TAHUN <?= $year ?>
+                </div>
+
+                <table class="hf-itu-table">
+                    <colgroup>
+                        <col style="width: 2.3%;">  <!-- 1: AD -->
+                        <col style="width: 7.2%;">  <!-- 2: STASIUN MONITOR -->
+                        <col style="width: 4.5%;">  <!-- 3: FREKUENSI (kHz) -->
+                        <col style="width: 3.1%;">  <!-- 4: TANGGAL -->
+                        <col style="width: 2.6%;">  <!-- 5: BULAN -->
+                        <col style="width: 2.7%;">  <!-- 6: MULAI -->
+                        <col style="width: 2.7%;">  <!-- 7: AKHIR -->
+                        <col style="width: 4.1%;">  <!-- 8: KUAT MEDAN -->
+                        <col style="width: 11.5%;"> <!-- 9: IDENTIFIKASI -->
+                        <col style="width: 4.8%;">  <!-- 10: ADMINISTRASI TERMONITOR -->
+                        <col style="width: 3.3%;">  <!-- 11: KELAS STASIUN -->
+                        <col style="width: 3.3%;">  <!-- 12: LEBAR BAND -->
+                        <col style="width: 3.0%;">  <!-- 13: KELAS EMISI -->
+                        <col style="width: 2.8%;">  <!-- 14: LONG (0-180) -->
+                        <col style="width: 2.0%;">  <!-- 15: E / W -->
+                        <col style="width: 2.8%;">  <!-- 16: LONG (0-59) -->
+                        <col style="width: 2.8%;">  <!-- 17: LAT (0-90) -->
+                        <col style="width: 2.0%;">  <!-- 18: N / S -->
+                        <col style="width: 2.8%;">  <!-- 19: LAT (0-59) -->
+                        <col style="width: 3.3%;">  <!-- 20: NORTH BEARING -->
+                        <col style="width: 3.1%;">  <!-- 21: AKURASI -->
+                        <col style="width: 3.0%;">  <!-- 22: TIDAK SESUAI RR -->
+                        <col style="width: 20.3%;"> <!-- 23: INFORMASI TAMBAHAN -->
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th rowspan="3">AD</th>
+                            <th rowspan="3">STASIUN MONITOR</th>
+                            <th rowspan="3">FREKUENSI<br>(kHz)</th>
+                            <th colspan="2" rowspan="2">WAKTU PENGAMATAN</th>
+                            <th colspan="2" rowspan="2">JAM<br>PENGAMATAN</th>
+                            <th rowspan="3">KUAT<br>MEDAN<br>(dB&mu;V/m)</th>
+                            <th colspan="14">KETERANGAN DARI STASIUN YANG DIMONITOR</th>
+                            <th rowspan="3">INFORMASI TAMBAHAN</th>
+                        </tr>
+                        <tr>
+                            <th rowspan="2">IDENTIFIKASI</th>
+                            <th rowspan="2">ADMINISTRASI<br>TERMONITOR</th>
+                            <th rowspan="2">KELAS<br>STASIUN</th>
+                            <th rowspan="2">LEBAR<br>BAND</th>
+                            <th rowspan="2">KELAS<br>EMISI</th>
+                            <th colspan="6">PERKIRAAN LOKASI SUMBER PANCARAN</th>
+                            <th rowspan="2">NORTH<br>BEARING</th>
+                            <th rowspan="2">AKURASI</th>
+                            <th rowspan="2">TIDAK<br>SESUAI<br>RR</th>
+                        </tr>
+                        <tr>
+                            <th>TANGGAL</th>
+                            <th>BULAN</th>
+                            <th>MULAI</th>
+                            <th>AKHIR</th>
+                            <th>LONG<br>(0-180)</th>
+                            <th>E / W</th>
+                            <th>LONG<br>(0-59)</th>
+                            <th>LAT<br>(0-90)</th>
+                            <th>N / S</th>
+                            <th>LAT<br>(0-59)</th>
+                        </tr>
+                        <tr class="hf-itu-colnums">
+                            <?php for ($c = 1; $c <= 23; $c++): ?>
+                                <th><?= $c ?></th>
+                            <?php endfor; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($ituRows as $row): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($row['ad']) ?></td>
+                                <td><?= htmlspecialchars($row['stasiun_monitor']) ?></td>
+                                <td><?= htmlspecialchars($row['frekuensi_khz']) ?></td>
+                                <td><?= htmlspecialchars($row['tanggal']) ?></td>
+                                <td><?= htmlspecialchars($row['bulan']) ?></td>
+                                <td><?= htmlspecialchars($row['mulai']) ?></td>
+                                <td><?= htmlspecialchars($row['akhir']) ?></td>
+                                <td><?= htmlspecialchars($row['kuat_medan']) ?></td>
+                                <td class="hf-left"><?= htmlspecialchars($row['identifikasi']) ?></td>
+                                <td><?= htmlspecialchars($row['administrasi_termonitor']) ?></td>
+                                <td><?= htmlspecialchars($row['kelas_stasiun']) ?></td>
+                                <td><?= htmlspecialchars($row['lebar_band']) ?></td>
+                                <td><?= htmlspecialchars($row['kelas_emisi']) ?></td>
+                                <td><?= htmlspecialchars($row['long_deg']) ?></td>
+                                <td><?= htmlspecialchars($row['ew']) ?></td>
+                                <td><?= htmlspecialchars($row['long_min']) ?></td>
+                                <td><?= htmlspecialchars($row['lat_deg']) ?></td>
+                                <td><?= htmlspecialchars($row['ns']) ?></td>
+                                <td><?= htmlspecialchars($row['lat_min']) ?></td>
+                                <td><?= htmlspecialchars($row['north_bearing']) ?></td>
+                                <td><?= htmlspecialchars($row['akurasi']) ?></td>
+                                <td><?= htmlspecialchars($row['tidak_sesuai_rr']) ?></td>
+                                <td class="hf-left"><?= htmlspecialchars($row['informasi_tambahan']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+
+                <div class="hf-itu-sign-box">
+                    <div class="hf-itu-sign-inner">
+                        <div>Samarinda, <?= htmlspecialchars($ttdDate) ?></div>
+                        <div>Mengetahui,</div>
+                        <div style="font-weight: 700;">Ketua Tim Kerja Monitoring dan Penertiban</div>
+                        <?php if ($katimToken !== '' && function_exists('renderQrCodeSvg')): ?>
+                            <div style="margin: 6px auto;"><?= renderQrCodeSvg($katimToken, 48) ?></div>
+                        <?php elseif ($ctx['is_katim_tte']): ?>
+                            <div style="margin: 8px auto; font-size: 7pt; border: 1px solid #000; display: inline-block; padding: 2px 6px;">TTE BSrE Sah</div>
+                        <?php else: ?>
+                            <div style="height: 36px;"></div>
+                        <?php endif; ?>
+                        <div style="font-weight: 700;"><?= htmlspecialchars($katimNoGelar) ?></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php
+        return ob_get_clean();
+    }
+}
+
 if (!function_exists('renderUnivLampiranHtml')) {
     function renderUnivLampiranHtml(array $ctx, bool $isPrint = false): string {
+        if ((int)($ctx['category_id'] ?? 0) === 5) {
+            return renderHfItuLampiranHtml($ctx, $isPrint);
+        }
         $tech = $ctx['tech'];
         $rep = $ctx['report'];
         $skipKeys = ['spt_data', 'officers', 'instruments', 'stations', 'station', 'raw_rows', 'raw_row', 'bap_data'];
