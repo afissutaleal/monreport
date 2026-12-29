@@ -98,6 +98,10 @@ if (!function_exists('cwExtractReportRowFields')) {
         if ($isRoutine) {
             if ($catId === 5 || (stripos($rawTitle, 'hf') !== false && stripos($rawTitle, '15 pita') === false) || (stripos($namaKeg, 'monitoring rutin hf') !== false && strpos($namaKeg, ' + ') === false)) {
                 $namaKeg = 'Monitoring HF (Rutin)';
+            } elseif ($catId === 6) {
+                $namaKeg = 'Monitoring APT (Rutin)';
+            } elseif ($catId === 9 && stripos($rawTitle, 'posko') === false) {
+                $namaKeg = 'Monitoring Lainnya (Rutin)';
             } elseif ($subType === 'rutin_transportable' || (stripos($rawTitle, 'transportable') !== false && stripos($rawTitle, 'bergerak') === false) || (stripos($namaKeg, '15 pita') !== false && stripos($namaKeg, 'transportable') !== false && stripos($namaKeg, 'bergerak') === false)) {
                 $namaKeg = 'Monitoring 15 Pita Transportable (Rutin)';
             } elseif ($subType === 'rutin_bergerak' || (stripos($rawTitle, 'bergerak') !== false && stripos($rawTitle, 'transportable') === false) || (stripos($namaKeg, '15 pita') !== false && stripos($namaKeg, 'bergerak') !== false && stripos($namaKeg, 'transportable') === false)) {
@@ -106,6 +110,15 @@ if (!function_exists('cwExtractReportRowFields')) {
                 $namaKeg = 'Monitoring Kualitas Layanan (Rutin)';
             } elseif ($catId === 1 && stripos($rawTitle, 'transportable') !== false && stripos($rawTitle, 'bergerak') !== false) {
                 $namaKeg = 'Monitoring 15 Pita Transportable & Bergerak (Rutin)';
+            }
+        } else {
+            $namaKeg = preg_replace('/^(?:Melaksanakan\s+(?:kegiatan\s+)?(?:operasi\s+)?|Dalam\s+rangka\s+)/iu', '', trim($namaKeg));
+            $namaKeg = preg_replace('/\s+/u', ' ', trim((string)$namaKeg));
+            if ($namaKeg !== '') {
+                $namaKeg = mb_strtoupper(mb_substr($namaKeg, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($namaKeg, 1, null, 'UTF-8');
+                if (mb_strlen($namaKeg, 'UTF-8') > 78) {
+                    $namaKeg = mb_strimwidth($namaKeg, 0, 75, '...', 'UTF-8');
+                }
             }
         }
 
