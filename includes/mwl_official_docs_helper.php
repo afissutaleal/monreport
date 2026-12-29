@@ -232,12 +232,16 @@ if (!function_exists('mwlPrintSheetCssOnce')) {
             .mwl-doc-sheet, .mwl-doc-sheet *, .mwl-laporan, .mwl-laporan * { color: #000000 !important; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
             .mwl-doc-sheet img, .mwl-laporan img { max-width: 100% !important; height: auto; }
             .mwl-doc-sheet table, .mwl-laporan table { width: 100% !important; max-width: 100% !important; border-collapse: collapse; }
-            .mwl-doc-sheet th, .mwl-doc-sheet td, .mwl-laporan th, .mwl-laporan td { overflow-wrap: break-word; word-break: break-word; color: #000000 !important; }
+            .mwl-doc-sheet th, .mwl-doc-sheet td, .mwl-laporan th, .mwl-laporan td { overflow-wrap: break-word; word-break: normal; color: #000000 !important; }
+            .mwl-meta-tbl td:nth-child(1) { width: 105px; white-space: nowrap; vertical-align: top; }
+            .mwl-meta-tbl td:nth-child(2) { width: 14px; white-space: nowrap; vertical-align: top; text-align: center; }
+            .mwl-meta-tbl td:nth-child(3) { vertical-align: top; text-align: justify; }
             .mwl-nd-kabalmon p, .mwl-nd-kabalmon div { font-size: 11pt; line-height: 1.5; }
             .mwl-nd-katim p, .mwl-nd-katim div { font-size: 11pt; line-height: 1.35; }
-            .mwl-laporan p, .mwl-laporan li { font-size: 11pt !important; line-height: 1.5 !important; margin-top: 0 !important; margin-bottom: 5pt !important; color: #000000 !important; text-align: justify; }
-            .mwl-rekap-tbl { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.25; }
-            .mwl-rekap-tbl th, .mwl-rekap-tbl td { border: 1px solid #000000; padding: 4px 5px; vertical-align: middle; }
+            .mwl-laporan p { font-size: 10.5pt !important; line-height: 1.45 !important; margin: 0 0 6pt 0 !important; color: #000000 !important; text-align: justify; text-indent: 12.7mm; }
+            .mwl-laporan li { font-size: 10.5pt !important; line-height: 1.4 !important; margin: 0 0 2.5pt 0 !important; color: #000000 !important; text-align: justify; }
+            .mwl-rekap-tbl { width: 100%; border-collapse: collapse; font-size: 8pt; line-height: 1.2; }
+            .mwl-rekap-tbl th, .mwl-rekap-tbl td { border: 1px solid #000000; padding: 3px 4px; vertical-align: middle; }
             .mwl-rekap-tbl th { text-align: center; font-weight: 700; background: #f8fafc; }
             .mwl-station-tbl { width: 100%; border-collapse: collapse; font-size: 7.5pt; line-height: 1.2; table-layout: fixed; }
             .mwl-station-tbl th, .mwl-station-tbl td { border: 1px solid #000000; padding: 3px 3px; vertical-align: middle; word-break: break-word; overflow-wrap: anywhere; }
@@ -349,7 +353,7 @@ if (!function_exists('renderMwlNotaDinasKabalmonHtml')) {
                     <div style="font-size: 11pt;">Nomor: <?= $ndNomor ?></div>
                 </div>
 
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 12pt; font-size: 11pt; line-height: 1.5;">
+                <table class="mwl-meta-tbl" style="width: 100%; border-collapse: collapse; margin-bottom: 12pt; font-size: 11pt; line-height: 1.5;">
                     <tr><td style="width: 110px; vertical-align: top;">Kepada Yth.</td><td style="width: 14px; vertical-align: top;">:</td><td>Direktur Pengendalian Infrastruktur Digital</td></tr>
                     <tr><td style="vertical-align: top;">Dari</td><td style="vertical-align: top;">:</td><td>Kepala Balai Monitor SFR Kelas I Samarinda</td></tr>
                     <tr><td style="vertical-align: top;">Perihal</td><td style="vertical-align: top;">:</td><td><?= $halText ?></td></tr>
@@ -411,7 +415,7 @@ if (!function_exists('renderMwlNotaDinasKatimHtml')) {
                 <?= function_exists('sfrRenderKop') ? sfrRenderKop() : '' ?>
                 <div style="text-align: center; font-size: 14pt; font-weight: 700; margin-top: 8pt; margin-bottom: 12pt;">NOTA DINAS</div>
 
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 10pt; font-size: 11pt; line-height: 1.35;">
+                <table class="mwl-meta-tbl" style="width: 100%; border-collapse: collapse; margin-bottom: 10pt; font-size: 11pt; line-height: 1.35;">
                     <tr><td style="width: 95px; vertical-align: top;">Kepada</td><td style="width: 14px; vertical-align: top;">:</td><td>Kepala Balai Monitor SFR Kelas I Samarinda</td></tr>
                     <tr><td style="vertical-align: top;">Dari</td><td style="vertical-align: top;">:</td><td>Ketua Tim Kualitas Layanan Infrastruktur Digital</td></tr>
                     <tr><td style="vertical-align: top;">Hal</td><td style="vertical-align: top;">:</td><td><?= $halText ?></td></tr>
@@ -504,20 +508,21 @@ if (!function_exists('renderMwlLaporanHtml')) {
             <!-- HALAMAN 2: NOTA DINAS TIM PELAKSANA -->
             <div class="sfr-sheet sfr-sheet-a4 mwl-laporan" style="padding: 2.01cm 2.01cm 1.8cm 2.54cm; font-size: 11pt; line-height: 1.5;">
                 <?= function_exists('sfrRenderKop') ? sfrRenderKop() : '' ?>
-                <div style="text-align: center; font-size: 14pt; font-weight: 700; margin-top: 8pt; margin-bottom: 12pt;">NOTA DINAS</div>
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 10pt; font-size: 11pt; line-height: 1.4;">
-                    <tr><td style="width: 95px; vertical-align: top;">Kepada</td><td style="width: 14px; vertical-align: top;">:</td><td>Ketua Tim Kualitas Layanan Infrastruktur Digital</td></tr>
-                    <tr><td style="vertical-align: top;">Dari</td><td style="vertical-align: top;">:</td><td>Tim Pelaksana Kegiatan</td></tr>
-                    <tr><td style="vertical-align: top;">Hal</td><td style="vertical-align: top;">:</td><td><?= htmlspecialchars($ctx['hal_katim']) ?></td></tr>
-                    <tr><td style="vertical-align: top;">Klasifikasi</td><td style="vertical-align: top;">:</td><td>Biasa</td></tr>
-                    <tr><td style="vertical-align: top;">Tanggal</td><td style="vertical-align: top;">:</td><td><?= htmlspecialchars($ndTgl) ?></td></tr>
-                    <tr><td style="vertical-align: top;">Lampiran</td><td style="vertical-align: top;">:</td><td>1 (satu) Berkas</td></tr>
+                <div style="text-align: center; font-size: 14pt; font-weight: 700; text-decoration: underline; margin-top: 8pt; margin-bottom: 12pt;">NOTA DINAS</div>
+                <table class="mwl-meta-tbl" style="width: 100%; border-collapse: collapse; margin-bottom: 10pt; font-size: 11pt; line-height: 1.4;">
+                    <tr><td>Kepada</td><td>:</td><td>Ketua Tim Kualitas Layanan Infrastruktur Digital</td></tr>
+                    <tr><td>Dari</td><td>:</td><td>Tim Pelaksana Kegiatan</td></tr>
+                    <tr><td>Hal</td><td>:</td><td><?= htmlspecialchars($ctx['hal_katim']) ?></td></tr>
+                    <tr><td>Klasifikasi</td><td>:</td><td>Biasa</td></tr>
+                    <tr><td>Tanggal</td><td>:</td><td><?= htmlspecialchars($ndTgl) ?></td></tr>
+                    <tr><td>Lampiran</td><td>:</td><td>1 (satu) Berkas</td></tr>
                 </table>
                 <div style="border-top: 1.5px solid #000000; margin-bottom: 12pt;"></div>
-                <p>Dengan hormat bersama ini perkenankanlah kami menyampaikan <?= htmlspecialchars($ctx['hal_katim']) ?> yang dilaksanakan pada tanggal <?= htmlspecialchars($tglRange) ?>.</p>
+                <p>Dengan hormat, bersama ini perkenankanlah kami menyampaikan <?= htmlspecialchars($ctx['hal_katim']) ?> yang dilaksanakan pada tanggal <?= htmlspecialchars($tglRange) ?>.</p>
                 <p>Laporan lengkap hasil kegiatan tersebut terlampir. Demikian disampaikan, atas perhatiannya diucapkan terima kasih.</p>
                 <div style="display: flex; justify-content: flex-end; margin-top: 28pt;">
-                    <div style="width: 45%; text-align: center;">
+                    <div style="width: 48%; text-align: center; font-size: 11pt;">
+                        <div>Ketua Tim Pelaksana,</div>
                         <div style="height: 55px;"></div>
                         <div style="font-weight: 700;"><?= htmlspecialchars($ctx['ketua_tim_pelaksana']) ?></div>
                     </div>
@@ -583,18 +588,21 @@ if (!function_exists('renderMwlLaporanHtml')) {
                 <div style="font-weight: 700; margin: 8pt 0 4pt 0;">IV. KESIMPULAN DAN PENUTUP</div>
                 <p>Dari hasil kegiatan terhadap <?= $totalAll ?> stasiun radio microwave link di <?= $loc ?>, sebanyak <?= $totalSesuai ?> link aktif telah sesuai data ISR dan memiliki sertifikat perangkat yang berlaku, sedangkan <?= $totalTdkAktif ?> link berstatus tidak aktif. Demikian laporan hasil kegiatan ini disampaikan, atas perhatiannya diucapkan terima kasih.</p>
 
-                <table style="width: 100%; border-collapse: collapse; margin-top: 14pt; font-size: 10.5pt;">
-                    <tr>
-                        <td style="width: 50%; vertical-align: top; font-weight: 700;">Pelaksana Kegiatan:</td>
-                        <td style="width: 50%;"></td>
-                    </tr>
-                    <?php foreach ($officers as $oi => $off): ?>
-                    <tr>
-                        <td style="padding-top: 6pt;"><?= ($oi + 1) . '. ' . htmlspecialchars($off) ?></td>
-                        <td style="padding-top: 6pt;">(...........................)</td>
-                    </tr>
-                    <?php endforeach; ?>
-                </table>
+                <div style="display: flex; justify-content: flex-end; margin-top: 22pt;">
+                    <div style="width: 55%; font-size: 10.5pt; line-height: 1.5;">
+                        <div>Samarinda, <?= htmlspecialchars($ndTgl) ?></div>
+                        <div style="font-weight: 700; margin-bottom: 8pt;">Pelaksana Kegiatan:</div>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 10.5pt;">
+                            <?php foreach ($officers as $oi => $off): ?>
+                            <tr>
+                                <td style="width: 22px; padding: 4pt 0; vertical-align: bottom;"><?= ($oi + 1) ?>.</td>
+                                <td style="padding: 4pt 0; vertical-align: bottom;"><?= htmlspecialchars($off) ?></td>
+                                <td style="width: 34%; padding: 4pt 0; text-align: right; color: #64748B;">( ...................... )</td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
         <?php
