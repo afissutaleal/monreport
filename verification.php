@@ -339,6 +339,8 @@ foreach ($reports as $rep) {
         'spt_no'           => (string)$sptNo,
         'spt_file_url'     => (string)($sptLinks[0]['raw_url'] ?? ''),
         'status'           => (string)$rep['status'],
+        'status_class'     => $rf['status_class'],
+        'status_label'     => $rf['status_label'],
         'can_sign_katim'   => $canSignKatim,
         'can_sign_kabalmon'=> $canSignKabalmon,
         'can_submit_draft' => $canSubmitDraft,
@@ -505,7 +507,7 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
                                 </td>
                                 <td class="text-nowrap fs-10.5 rp-muted"><?= htmlspecialchars($it['kab_kota']) ?></td>
                                 <td class="text-primary" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;"><?= htmlspecialchars($it['spt_no']) ?></td>
-                                <td><?= vpRenderStatusHtml($it['status']) ?></td>
+                                <td><span class="badge <?= htmlspecialchars($it['status_class']) ?> rounded-pill fs-10"><?= htmlspecialchars($it['status_label']) ?></span></td>
                                 <td class="text-end text-nowrap"><?= vpRenderActionBtnsHtml($it) ?></td>
                             </tr>
                         <?php endforeach; ?>
