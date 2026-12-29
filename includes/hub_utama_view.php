@@ -123,43 +123,40 @@ if (isset($pdo) && $pdo instanceof PDO) {
     transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .hub-pop-card {
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
     transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
 }
 .hub-pop-card .text-white {
-    color: inherit !important;
+    color: #FFFFFF !important;
 }
 .hub-pop-card:hover {
-    transform: translateY(-3px);
-    filter: brightness(0.985);
+    transform: translateY(-4px);
+    filter: brightness(1.05);
 }
 .hub-pop-blue {
-    background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%) !important;
-    color: #1E1B4B !important;
-    border: 1px solid rgba(79, 70, 229, 0.20) !important;
-    box-shadow: 0 10px 24px -12px rgba(79, 70, 229, 0.22), 0 2px 8px rgba(30, 27, 75, 0.04) !important;
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 12px 28px -8px rgba(79, 70, 229, 0.48), 0 4px 12px rgba(79, 70, 229, 0.18) !important;
 }
 .hub-pop-emerald {
-    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%) !important;
-    color: #0C4A6E !important;
-    border: 1px solid rgba(56, 189, 248, 0.28) !important;
-    box-shadow: 0 10px 24px -12px rgba(14, 165, 233, 0.22), 0 2px 8px rgba(12, 74, 110, 0.04) !important;
+    background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 12px 28px -8px rgba(14, 165, 233, 0.48), 0 4px 12px rgba(2, 132, 199, 0.18) !important;
 }
 .hub-pop-indigo {
-    background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%) !important;
-    color: #831843 !important;
-    border: 1px solid rgba(236, 72, 153, 0.24) !important;
-    box-shadow: 0 10px 24px -12px rgba(236, 72, 153, 0.22), 0 2px 8px rgba(131, 24, 67, 0.04) !important;
+    background: linear-gradient(135deg, #EC4899 0%, #DB2777 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 12px 28px -8px rgba(236, 72, 153, 0.48), 0 4px 12px rgba(219, 39, 119, 0.20) !important;
 }
 .hub-pop-amber {
-    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%) !important;
-    color: #78350F !important;
-    border: 1px solid rgba(251, 191, 36, 0.35) !important;
-    box-shadow: 0 10px 24px -12px rgba(245, 158, 11, 0.22), 0 2px 8px rgba(120, 53, 15, 0.04) !important;
+    background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 12px 28px -8px rgba(245, 158, 11, 0.46), 0 4px 12px rgba(234, 88, 12, 0.18) !important;
 }
 .hub-pop-pill {
-    background: rgba(255, 255, 255, 0.78) !important;
-    color: inherit !important;
-    border: 1px solid rgba(30, 27, 75, 0.12);
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.30);
 }
 .hub-bento-stat:hover {
     transform: translateY(-2px);
