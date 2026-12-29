@@ -360,30 +360,14 @@ if (!function_exists('renderMwlNotaDinasKabalmonHtml')) {
 
                 <div style="border-top: 1.5px solid #000000; margin-bottom: 12pt;"></div>
 
-                <p style="text-align: justify; margin: 0 0 10pt 0; line-height: 1.5;">
+                <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 10pt 0; line-height: 1.5;">
                     Berdasarkan Program Kerja Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda Tahun Anggaran <?= (int)$ctx['year'] ?> dan Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio Samarinda Nomor: <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?>, telah dilaksanakan Kegiatan Inspeksi Validasi Data Izin Stasiun Radio Microwave Link (<?= htmlspecialchars($ctx['site_label']) ?>) tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini, kami sampaikan laporan hasil kegiatan tersebut.
                 </p>
-                <p style="text-align: justify; margin: 0 0 22pt 0; line-height: 1.5;">
+                <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 22pt 0; line-height: 1.5;">
                     Demikian disampaikan dan atas perhatiannya diucapkan terima kasih.
                 </p>
 
-                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12pt;">
-                    <div style="width: 58%;">
-                        <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.25;">
-                            <tr>
-                                <th style="border: 1px solid #000000; padding: 4px 6px; text-align: left; width: 70%;">Jabatan</th>
-                                <th style="border: 1px solid #000000; padding: 4px 6px; text-align: center; width: 30%;">Paraf</th>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #000000; padding: 5px 6px;">Ketua Tim Kualitas Layanan Infrastruktur Digital</td>
-                                <td style="border: 1px solid #000000; padding: 5px 6px; text-align: center;"><?= $ctx['is_katim_tte'] ? '✓' : '' ?></td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #000000; padding: 5px 6px;">Kasubbagum</td>
-                                <td style="border: 1px solid #000000; padding: 5px 6px; text-align: center;"></td>
-                            </tr>
-                        </table>
-                    </div>
+                <div style="display: flex; justify-content: flex-end; align-items: flex-end; margin-top: 12pt;">
                     <div style="width: 38%; text-align: center; font-size: 11pt; line-height: 1.35;">
                         <?php if ($ctx['is_kabalmon_tte']): ?>
                             <div style="font-size: 8.5pt; font-style: italic; margin-bottom: 4px;">Ditandatangani secara elektronik oleh:</div>
@@ -391,7 +375,8 @@ if (!function_exists('renderMwlNotaDinasKabalmonHtml')) {
                         <?php else: ?>
                             <div style="height: 60px;"></div>
                         <?php endif; ?>
-                        <div style="font-weight: 700;"><?= htmlspecialchars($ctx['kabalmon_name']) ?></div>
+                        <?php $kbmNoGelar = trim((string)preg_replace(['/^(?:(?:Prof|Dr|Drs|Dra|Ir|H|Hj)\.\s*)+/iu', '/,\s*(?:S\.|M\.|A\.Md|B\.|Ph\.D|ST\b|MT\b|SE\b|SH\b|MM\b|MSc\b|Drs?\b).*$/iu'], '', (string)$ctx['kabalmon_name'])); ?>
+                        <div style="font-weight: 700;"><?= htmlspecialchars($kbmNoGelar) ?></div>
                     </div>
                 </div>
 
@@ -437,7 +422,7 @@ if (!function_exists('renderMwlNotaDinasKatimHtml')) {
 
                 <div style="border-top: 1.5px solid #000000; margin-bottom: 10pt;"></div>
 
-                <p style="text-align: justify; margin: 0 0 10pt 0; line-height: 1.5;">
+                <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 10pt 0; line-height: 1.5;">
                     Dengan hormat, bersama ini perkenankanlah kami menyampaikan <?= $halText ?> yang dilaksanakan pada tanggal <?= htmlspecialchars($tglRange) ?> dengan hasil sebagai berikut:
                 </p>
 
@@ -445,7 +430,7 @@ if (!function_exists('renderMwlNotaDinasKatimHtml')) {
                     <?= renderMwlRekapTableHtml($ctx['rekap_rows']) ?>
                 </div>
 
-                <p style="text-align: justify; margin: 0 0 18pt 0; line-height: 1.5;">
+                <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 18pt 0; line-height: 1.5;">
                     Laporan lengkap hasil kegiatan terlampir. Demikian disampaikan, atas perhatiannya diucapkan terima kasih.
                 </p>
 
@@ -457,7 +442,8 @@ if (!function_exists('renderMwlNotaDinasKatimHtml')) {
                         <?php else: ?>
                             <div style="height: 60px;"></div>
                         <?php endif; ?>
-                        <div style="font-weight: 700;"><?= htmlspecialchars($ctx['katim_name']) ?></div>
+                        <?php $ktmNoGelar = trim((string)preg_replace(['/^(?:(?:Prof|Dr|Drs|Dra|Ir|H|Hj)\.\s*)+/iu', '/,\s*(?:S\.|M\.|A\.Md|B\.|Ph\.D|ST\b|MT\b|SE\b|SH\b|MM\b|MSc\b|Drs?\b).*$/iu'], '', (string)$ctx['katim_name'])); ?>
+                        <div style="font-weight: 700;"><?= htmlspecialchars($ktmNoGelar) ?></div>
                     </div>
                 </div>
             </div>

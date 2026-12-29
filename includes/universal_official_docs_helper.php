@@ -120,15 +120,7 @@ if (!function_exists('renderUnivNotaDinasKabalmonHtml')) {
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 18pt 0; color: #000000; font-size: 12pt; line-height: 1.5;">
                     Demikian disampaikan, atas perhatiannya diucapkan terima kasih.
                 </p>
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 10pt; color: #000000;">
-                    <table class="sfr-paraf-tbl" style="color: #000000;">
-                        <tr><td style="width: 51.9mm; text-align: center;">Jabatan</td><td style="width: 15mm; text-align: center;">Paraf</td></tr>
-                        <tr>
-                            <td>Ketua Tim Kerja<br>Montib SFR &amp; APT</td>
-                            <td style="text-align: center;"><?= $ctx['is_katim_tte'] ? '<span style="font-size: 9pt; font-weight: 700;">&#10003;</span>' : '' ?></td>
-                        </tr>
-                        <tr><td>Kasubbagum</td><td>&nbsp;</td></tr>
-                    </table>
+                <div style="display: flex; justify-content: flex-end; align-items: flex-start; margin-top: 10pt; color: #000000;">
                     <div style="width: 72mm; text-align: center; font-size: 12pt; line-height: 1.15; margin-top: 6pt; color: #000000;">
                         <div>Kepala Balai,</div>
                         <?php if ($token !== '' && function_exists('renderQrCodeSvg')): ?>
@@ -138,7 +130,8 @@ if (!function_exists('renderUnivNotaDinasKabalmonHtml')) {
                         <?php else: ?>
                             <div style="height: 68px;"></div>
                         <?php endif; ?>
-                        <div><?= htmlspecialchars($ctx['kabalmon_name']) ?></div>
+                        <?php $kbmNoGelar = trim((string)preg_replace(['/^(?:(?:Prof|Dr|Drs|Dra|Ir|H|Hj)\.\s*)+/iu', '/,\s*(?:S\.|M\.|A\.Md|B\.|Ph\.D|ST\b|MT\b|SE\b|SH\b|MM\b|MSc\b|Drs?\b).*$/iu'], '', (string)$ctx['kabalmon_name'])); ?>
+                        <div><?= htmlspecialchars($kbmNoGelar) ?></div>
                     </div>
                 </div>
                 <div style="margin-top: 38pt; font-size: 12pt; line-height: 1.15; color: #000000;">
@@ -179,10 +172,10 @@ if (!function_exists('renderUnivNotaDinasKatimHtml')) {
                     <tr><td>Lampiran</td><td>:</td><td>1 (satu) berkas</td></tr>
                 </table>
                 <hr class="sfr-nodin-divider">
-                <p style="text-align: justify; text-indent: 12.7mm; margin: 14pt 0 8pt 0; color: #000000;">
+                <p style="text-align: justify; text-indent: 17.5mm; margin: 14pt 0 8pt 0; color: #000000;">
                     Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars(formatIndonesianDate($ctx['spt_date'])) ?> telah dilaksanakan Kegiatan <?= $catName ?> tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
                 </p>
-                <p style="text-align: justify; text-indent: 12.7mm; margin: 0 0 28pt 0; color: #000000;">
+                <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 28pt 0; color: #000000;">
                     Demikian disampaikan, atas perhatiannya diucapkan terima kasih.
                 </p>
                 <div style="margin-left: 66mm; text-align: center; font-size: 12pt; line-height: 1.15; color: #000000;">
@@ -192,7 +185,8 @@ if (!function_exists('renderUnivNotaDinasKatimHtml')) {
                     <?php else: ?>
                         <div style="height: 68px;"></div>
                     <?php endif; ?>
-                    <div><?= htmlspecialchars($ctx['katim_name']) ?></div>
+                    <?php $ktmNoGelar = trim((string)preg_replace(['/^(?:(?:Prof|Dr|Drs|Dra|Ir|H|Hj)\.\s*)+/iu', '/,\s*(?:S\.|M\.|A\.Md|B\.|Ph\.D|ST\b|MT\b|SE\b|SH\b|MM\b|MSc\b|Drs?\b).*$/iu'], '', (string)$ctx['katim_name'])); ?>
+                    <div><?= htmlspecialchars($ktmNoGelar) ?></div>
                 </div>
             </div>
         </div>
