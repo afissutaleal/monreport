@@ -490,7 +490,8 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
                 <table class="vp-table">
                     <thead>
                         <tr>
-                            <th style="min-width: 340px; width: 52%;">Nama Kegiatan</th>
+                            <th style="min-width: 280px;">Nama Kegiatan</th>
+                            <th>Kab/Kota</th>
                             <th>Nomor SPT</th>
                             <th>Progres</th>
                             <th class="text-end">Aksi</th>
@@ -499,10 +500,10 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
                     <tbody id="vpRingkasTbody">
                         <?php foreach ($preparedReports as $it): ?>
                             <tr class="vp-ringkas-row" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
-                                <td style="min-width: 340px;">
+                                <td style="min-width: 280px;">
                                     <a href="report_detail.php?id=<?= $it['id'] ?>" class="rp-ink text-decoration-none fs-11 fw-semibold"><?= htmlspecialchars($it['nama_kegiatan']) ?></a>
-                                    <div class="fs-10 rp-muted mt-0.5"><i class="fa-solid fa-location-dot me-1"></i><?= htmlspecialchars($it['kab_kota']) ?></div>
                                 </td>
+                                <td class="text-nowrap fs-10.5 rp-muted"><?= htmlspecialchars($it['kab_kota']) ?></td>
                                 <td class="font-mono-code text-primary fs-10.5 fw-semibold"><?= htmlspecialchars($it['spt_no']) ?></td>
                                 <td><?= vpRenderStatusHtml($it['status']) ?></td>
                                 <td class="text-end text-nowrap"><?= vpRenderActionBtnsHtml($it) ?></td>
