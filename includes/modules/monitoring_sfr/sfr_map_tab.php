@@ -849,47 +849,127 @@ if (isset($pdo) && $pdo instanceof PDO) {
             </div>
         </div>
 
-        <div class="row g-1.5 g-md-2 align-items-center mb-3">
-            <div class="col-5 col-md-6 col-lg-3">
-                <div class="input-group input-group-sm sfr-search-group">
+        <style>
+            @media (max-width: 767.98px) {
+                .sfr-tisr-row1 {
+                    display: grid !important;
+                    grid-template-columns: 1.2fr 1fr 0.9fr;
+                    gap: 6px;
+                    margin-bottom: 8px;
+                }
+                .sfr-tisr-row1 .sfr-search-group,
+                .sfr-tisr-row1 .form-select,
+                .sfr-tisr-row1 .form-control,
+                .sfr-tisr-row1 .input-group-text {
+                    height: 34px !important;
+                    min-height: 34px !important;
+                    font-size: 11.5px !important;
+                }
+                .sfr-tisr-row1 .form-select {
+                    padding: 4px 22px 4px 8px !important;
+                    width: 100% !important;
+                }
+                .sfr-tisr-row2 {
+                    display: flex !important;
+                    align-items: center;
+                    gap: 6px;
+                    margin-bottom: 12px;
+                }
+                .sfr-tisr-row2 .sfr-status-seg {
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    height: 34px;
+                }
+                .sfr-tisr-row2 .sfr-status-seg .btn {
+                    height: 34px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 11.5px !important;
+                    padding: 0 6px !important;
+                }
+                .sfr-tisr-row2 #tisrPageSize {
+                    width: 58px !important;
+                    height: 34px !important;
+                    min-height: 34px !important;
+                    font-size: 11.5px !important;
+                    padding: 4px 20px 4px 8px !important;
+                    flex-shrink: 0;
+                }
+                .sfr-tisr-row2 .sfr-tisr-reset-btn {
+                    width: 34px;
+                    height: 34px;
+                    padding: 0 !important;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                }
+            }
+            @media (min-width: 768px) {
+                .sfr-tisr-toolbar-wrap {
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: 8px;
+                    margin-bottom: 14px;
+                }
+                .sfr-tisr-row1 {
+                    display: contents;
+                }
+                .sfr-tisr-row2 {
+                    display: contents;
+                }
+            }
+        </style>
+
+        <div class="sfr-tisr-toolbar-wrap">
+            <div class="sfr-tisr-row1">
+                <div class="input-group input-group-sm sfr-search-group" style="flex: 1 1 210px; min-width: 170px;">
                     <span class="input-group-text px-2"><i class="fa-solid fa-magnifying-glass fs-11"></i></span>
-                    <input type="text" id="tisrSearchInput" class="form-control px-2" placeholder="Cari Client / Freq..." oninput="filterTargetIsrTable(true)">
+                    <input type="text" id="tisrSearchInput" class="form-control px-2" placeholder="Cari Client / Frekuensi (MHz)..." oninput="filterTargetIsrTable(true)">
                 </div>
-            </div>
-            <div class="col-4 col-md-3 col-lg-2">
-                <select id="tisrFilterCity" class="form-select form-select-sm no-bootstrap-select sfr-select" onchange="filterTargetIsrTable(true)">
+                <select id="tisrFilterCity" class="form-select form-select-sm no-bootstrap-select sfr-select" style="width: 165px;" onchange="filterTargetIsrTable(true)">
                     <option value="">Semua Kab/Kota</option>
                     <?php foreach (array_keys($isrCities) as $cName): ?>
                         <option value="<?= htmlspecialchars($cName) ?>"><?= htmlspecialchars($cName) ?></option>
                     <?php endforeach; ?>
                 </select>
-            </div>
-            <div class="col-3 col-md-3 col-lg-2">
-                <select id="tisrFilterDinas" class="form-select form-select-sm no-bootstrap-select sfr-select" onchange="filterTargetIsrTable(true)">
+                <select id="tisrFilterDinas" class="form-select form-select-sm no-bootstrap-select sfr-select" style="width: 160px;" onchange="filterTargetIsrTable(true)">
                     <option value="">Semua Dinas</option>
                     <?php foreach (array_keys($isrDinas) as $dName): ?>
                         <option value="<?= htmlspecialchars($dName) ?>"><?= htmlspecialchars($dName) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-8 col-md-8 col-lg-3">
-                <div class="btn-group btn-group-sm w-100 sfr-status-seg" role="group">
-                    <button type="button" class="btn active px-1 px-md-2 text-nowrap" data-tisr-status="all" onclick="setTargetIsrStatusFilter('all')">Semua</button>
-                    <button type="button" class="btn px-1 px-md-2 text-nowrap" data-tisr-status="v" onclick="setTargetIsrStatusFilter('v')">Termonitor<span class="d-none d-md-inline"> (v)</span></button>
-                    <button type="button" class="btn px-1 px-md-2 text-nowrap" data-tisr-status="x" onclick="setTargetIsrStatusFilter('x')">Belum<span class="d-none d-md-inline"> (x)</span></button>
+            <div class="sfr-tisr-row2">
+                <div class="btn-group btn-group-sm sfr-status-seg" role="group">
+                    <button type="button" class="btn active px-2 text-nowrap" data-tisr-status="all" onclick="setTargetIsrStatusFilter('all')">Semua</button>
+                    <button type="button" class="btn px-2 text-nowrap" data-tisr-status="v" onclick="setTargetIsrStatusFilter('v')">Termonitor<span class="d-none d-md-inline"> (v)</span></button>
+                    <button type="button" class="btn px-2 text-nowrap" data-tisr-status="x" onclick="setTargetIsrStatusFilter('x')">Belum<span class="d-none d-md-inline"> (x)</span></button>
                 </div>
-            </div>
-            <div class="col-4 col-md-4 col-lg-2 d-flex align-items-center gap-1 gap-md-2 justify-content-end">
-                <select id="tisrPageSize" class="form-select form-select-sm no-bootstrap-select sfr-select" style="width: 66px;" onchange="filterTargetIsrTable(true)">
+                <select id="tisrPageSize" class="form-select form-select-sm no-bootstrap-select sfr-select" style="width: 72px;" onchange="filterTargetIsrTable(true)">
                     <option value="25" selected>25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
                 </select>
-                <button type="button" class="btn btn-sm btn-light border px-2 px-md-2.5" onclick="resetTargetIsrFilters()" title="Reset Filter" aria-label="Reset Filter">
+                <button type="button" class="btn btn-sm btn-light border sfr-tisr-reset-btn" onclick="resetTargetIsrFilters()" title="Reset Filter" aria-label="Reset Filter">
                     <i class="fa-solid fa-rotate-left"></i>
                 </button>
             </div>
         </div>
+        <script>
+        (function() {
+            if (window.innerWidth < 768) {
+                var inp = document.getElementById('tisrSearchInput');
+                if (inp) inp.placeholder = 'Cari...';
+                var c = document.getElementById('tisrFilterCity');
+                if (c && c.options[0]) c.options[0].text = 'Kab/Kota';
+                var d = document.getElementById('tisrFilterDinas');
+                if (d && d.options[0]) d.options[0].text = 'Dinas';
+            }
+        })();
+        </script>
 
         <div class="table-responsive border rounded-3">
             <table class="table table-hover align-middle mb-0 sfr-tisr-table" id="tableTargetIsr">
