@@ -1375,6 +1375,52 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
     }
 }
 
+// 4b. Auto-split any remaining combined (Transportable & Bergerak) routine reports into 2 separate reports
+try {
+    $combinedRows = $pdo->query("SELECT * FROM monitoring_reports WHERE category_id = 1 AND title LIKE '%Transportable%Bergerak%' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+    if (!empty($combinedRows)) {
+        $maxMon = 0; $maxDrf = 0;
+        foreach ($pdo->query("SELECT report_code FROM monitoring_reports WHERE report_code LIKE 'MON-SPF-2026-%' OR report_code LIKE 'DRF-SPF-2026-%'") as $c) {
+            if (preg_match('/^MON-SPF-2026-(\d+)$/', $c['report_code'], $m)) $maxMon = max($maxMon, (int)$m[1]);
+            if (preg_match('/^DRF-SPF-2026-(\d+)$/', $c['report_code'], $m)) $maxDrf = max($maxDrf, (int)$m[1]);
+        }
+        $splitCols = [
+            'report_code', 'category_id', 'title', 'user_id', 'target_name', 'frequency',
+            'location', 'latitude', 'longitude', 'date_monitored', 'status',
+            'verified_by', 'verified_at', 'verification_notes', 'attachments', 'technical_data',
+            'created_at', 'updated_at', 'katim_verified_by', 'katim_verified_at',
+            'katim_signature', 'katim_notes', 'kabalmon_verified_by', 'kabalmon_verified_at',
+            'kabalmon_signature', 'kabalmon_notes', 'nota_dinas_katim', 'nota_dinas_kabalmon'
+        ];
+        $insSplit = $pdo->prepare("INSERT INTO monitoring_reports (" . implode(', ', $splitCols) . ") VALUES (" . implode(', ', array_fill(0, count($splitCols), '?')) . ")");
+        $updSplit = $pdo->prepare("UPDATE monitoring_reports SET title = ?, technical_data = ? WHERE id = ?");
+        $pdo->beginTransaction();
+        foreach ($combinedRows as $cr) {
+            $origTitle = (string)$cr['title'];
+            $transTitle = preg_replace('/\(?Transportable\s*&\s*Bergerak\)?/i', 'Transportable (Rutin)', $origTitle);
+            $bergTitle  = preg_replace('/\(?Transportable\s*&\s*Bergerak\)?/i', 'Bergerak (Rutin)', $origTitle);
+            $tBase = json_decode((string)($cr['technical_data'] ?? ''), true);
+            if (!is_array($tBase)) $tBase = [];
+            $tTrans = $tBase; $tTrans['sfr_activity_type'] = 'rutin_transportable'; $tTrans['activity_name'] = 'Monitoring 15 Pita Transportable (Rutin)';
+            $tBerg  = $tBase; $tBerg['sfr_activity_type']  = 'rutin_bergerak';      $tBerg['activity_name']  = 'Monitoring 15 Pita Bergerak (Rutin)';
+            $updSplit->execute([$transTitle, json_encode($tTrans, JSON_UNESCAPED_UNICODE), $cr['id']]);
+            $isDraft = ($cr['status'] === 'draft' || strpos((string)$cr['report_code'], 'DRF-') === 0);
+            $newCode = $isDraft ? sprintf('DRF-SPF-2026-%03d', ++$maxDrf) : sprintf('MON-SPF-2026-%03d', ++$maxMon);
+            $vals = [];
+            foreach ($splitCols as $cn) {
+                if ($cn === 'report_code') $vals[] = $newCode;
+                elseif ($cn === 'title') $vals[] = $bergTitle;
+                elseif ($cn === 'technical_data') $vals[] = json_encode($tBerg, JSON_UNESCAPED_UNICODE);
+                else $vals[] = $cr[$cn] ?? null;
+            }
+            $insSplit->execute($vals);
+        }
+        $pdo->commit();
+    }
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+}
+
 // 5. Fetch all reports for Category 1 (Monitoring SFR) filtered by selected year
 $selectedMonth = isset($selectedMonth) ? max(0, min(12, (int)$selectedMonth)) : (isset($_GET['month']) && is_numeric($_GET['month']) ? max(0, min(12, (int)$_GET['month'])) : 0);
 $stmtReports = $pdo->prepare("

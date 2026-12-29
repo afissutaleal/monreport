@@ -98,13 +98,13 @@ if (!function_exists('cwExtractReportRowFields')) {
             if ($catId === 5 || (stripos($rawTitle, 'hf') !== false && stripos($rawTitle, '15 pita') === false) || (stripos($namaKeg, 'monitoring rutin hf') !== false && strpos($namaKeg, ' + ') === false)) {
                 $namaKeg = 'Monitoring HF (Rutin)';
             } elseif ($subType === 'rutin_transportable' || (stripos($rawTitle, 'transportable') !== false && stripos($rawTitle, 'bergerak') === false) || (stripos($namaKeg, '15 pita') !== false && stripos($namaKeg, 'transportable') !== false && stripos($namaKeg, 'bergerak') === false)) {
-                $namaKeg = 'Monitoring 15 Pita Stasiun Transportable (Rutin)';
+                $namaKeg = 'Monitoring 15 Pita Transportable (Rutin)';
             } elseif ($subType === 'rutin_bergerak' || (stripos($rawTitle, 'bergerak') !== false && stripos($rawTitle, 'transportable') === false) || (stripos($namaKeg, '15 pita') !== false && stripos($namaKeg, 'bergerak') !== false && stripos($namaKeg, 'transportable') === false)) {
-                $namaKeg = 'Monitoring 15 Pita Stasiun Bergerak (Rutin)';
+                $namaKeg = 'Monitoring 15 Pita Bergerak (Rutin)';
             } elseif ($catId === 11 || stripos($rawTitle, 'kualitas layanan') !== false) {
                 $namaKeg = 'Monitoring Kualitas Layanan (Rutin)';
             } elseif ($catId === 1 && stripos($rawTitle, 'transportable') !== false && stripos($rawTitle, 'bergerak') !== false) {
-                $namaKeg = 'Monitoring 15 Pita Stasiun Transportable & Bergerak (Rutin)';
+                $namaKeg = 'Monitoring 15 Pita Transportable & Bergerak (Rutin)';
             }
         }
 
