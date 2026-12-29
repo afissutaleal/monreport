@@ -486,22 +486,23 @@ if (!function_exists('renderMwlLaporanHtml')) {
         ?>
         <div class="<?= $isPrint ? '' : 'sfr-sheet-wrap' ?>">
             <!-- HALAMAN 1: COVER -->
-            <div class="sfr-sheet sfr-sheet-a4 mwl-laporan" style="padding: 2.01cm 2.01cm 1.8cm 2.54cm; text-align: center; justify-content: space-between; color: #000000;">
-                <div style="margin-top: 14mm; font-size: 14pt; font-weight: 700; line-height: 1.5;">
+            <div class="sfr-sheet sfr-sheet-a4 mwl-laporan" style="padding: 2.2cm 2.0cm 2.0cm 2.5cm; text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 297mm; color: #000000;">
+                <div style="margin-top: 8mm; font-size: 14pt; font-weight: 700; line-height: 1.5;">
                     <div>LAPORAN HASIL KEGIATAN</div>
                     <div>INSPEKSI VALIDASI DATA IZIN STASIUN RADIO</div>
                     <div>MICROWAVE LINK (<?= $siteLabelUpper ?>)</div>
                     <div style="margin-top: 8pt;">DI <?= $locUpper ?></div>
                     <div>TANGGAL <?= $tglRangeUpper ?></div>
                 </div>
-                <div style="margin: 22mm auto;">
-                    <img src="assets/images/logo_komdigi.png" alt="Logo Komdigi" style="width: 34mm; height: auto; object-fit: contain;">
+                <div style="margin: auto;">
+                    <img src="assets/images/logo_komdigi.png" alt="Logo Komdigi" style="width: 58mm; height: auto; object-fit: contain;">
                 </div>
-                <div style="margin-bottom: 10mm; font-size: 12pt; font-weight: 700; line-height: 1.5;">
+                <div style="margin-bottom: 0; font-size: 11.5pt; font-weight: 700; line-height: 1.45;">
                     <div>KEMENTERIAN KOMUNIKASI DAN DIGITAL RI</div>
                     <div>DIREKTORAT JENDERAL INFRASTRUKTUR DIGITAL</div>
-                    <div>BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR DIGITAL KELAS I SAMARINDA</div>
-                    <div><?= (int)$ctx['year'] ?></div>
+                    <div>BALAI MONITOR SPEKTRUM FREKUENSI RADIO DAN INFRASTRUKTUR</div>
+                    <div>DIGITAL KELAS I SAMARINDA</div>
+                    <div style="margin-top: 4pt;"><?= (int)$ctx['year'] ?></div>
                 </div>
             </div>
 
@@ -531,15 +532,16 @@ if (!function_exists('renderMwlLaporanHtml')) {
 
             <!-- HALAMAN 3: BAB I PENDAHULUAN & PELAKSANAAN -->
             <div class="sfr-sheet sfr-sheet-a4 mwl-laporan" style="padding: 2.01cm 2.01cm 1.8cm 2.54cm; font-size: 11pt; line-height: 1.5;">
-                <div style="text-align: center; font-weight: 700; font-size: 12pt; margin-bottom: 12pt;">
+                <div style="text-align: center; font-weight: 700; font-size: 12pt; line-height: 1.4; margin-bottom: 14pt;">
                     <div>LAPORAN HASIL KEGIATAN</div>
-                    <div>INSPEKSI VALIDASI DATA IZIN STASIUN RADIO MICROWAVE LINK (<?= $siteLabelUpper ?>)</div>
+                    <div>INSPEKSI VALIDASI DATA IZIN STASIUN RADIO</div>
+                    <div>MICROWAVE LINK (<?= $siteLabelUpper ?>)</div>
                     <div>DI <?= $locUpper ?></div>
                 </div>
 
                 <div style="font-weight: 700; margin: 8pt 0 4pt 0;">I. PENDAHULUAN</div>
-                <div style="font-weight: 700; margin: 4pt 0 2pt 0;">1. Dasar Pelaksanaan</div>
-                <ol style="margin: 0 0 6pt 18pt; padding: 0;">
+                <div style="font-weight: 700; margin: 6pt 0 3pt 6mm;">1. Dasar Pelaksanaan</div>
+                <ol style="margin: 0 0 8pt 12mm; padding-left: 6mm;">
                     <li>Undang-Undang Nomor 36 Tahun 1999 tentang Telekomunikasi;</li>
                     <li>Peraturan Pemerintah Nomor 53 Tahun 2000 tentang Penggunaan Spektrum Frekuensi Radio dan Orbit Satelit;</li>
                     <li>Peraturan Menteri Komunikasi dan Informatika Nomor 7 Tahun 2021 tentang Penggunaan Spektrum Frekuensi Radio;</li>
@@ -549,21 +551,21 @@ if (!function_exists('renderMwlLaporanHtml')) {
                     <li>Surat Perintah Tugas Kepala Balai Monitor SFR Kelas I Samarinda Nomor: <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?>.</li>
                 </ol>
 
-                <div style="font-weight: 700; margin: 6pt 0 2pt 0;">2. Kegiatan &amp; Pelaksanaan</div>
-                <p>Kegiatan Inspeksi Validasi Data Izin Stasiun Radio Microwave Link (<?= htmlspecialchars($ctx['site_label']) ?>) dilaksanakan di <?= $loc ?>, tanggal <?= htmlspecialchars($tglRange) ?>. Sasaran utama kegiatan ini adalah BTS Microwave Link pada database SIMS di <?= $loc ?>.</p>
+                <div style="font-weight: 700; margin: 8pt 0 3pt 6mm;">2. Kegiatan &amp; Pelaksanaan</div>
+                <p style="padding-left: 12mm; text-indent: 10mm;">Kegiatan Inspeksi Validasi Data Izin Stasiun Radio Microwave Link (<?= htmlspecialchars($ctx['site_label']) ?>) dilaksanakan di <?= $loc ?>, tanggal <?= htmlspecialchars($tglRange) ?>. Sasaran utama kegiatan ini adalah BTS Microwave Link pada database SIMS di <?= $loc ?>.</p>
 
-                <div style="font-weight: 700; margin: 6pt 0 2pt 0;">3. Maksud dan Tujuan</div>
-                <p>Kegiatan ini dimaksudkan untuk melakukan inspeksi validasi data BTS dengan data yang terdapat dalam database SIMS melalui verifikasi terhadap alamat lokasi site, titik koordinat, frekuensi transmisi radio link, jumlah frekuensi, bandwidth, serta perangkat radio yang digunakan guna mengetahui kesesuaian data dan ada tidaknya penyimpangan penggunaan spektrum frekuensi radio.</p>
+                <div style="font-weight: 700; margin: 8pt 0 3pt 6mm;">3. Maksud dan Tujuan</div>
+                <p style="padding-left: 12mm; text-indent: 10mm;">Kegiatan ini dimaksudkan untuk melakukan inspeksi validasi data BTS dengan data yang terdapat dalam database SIMS melalui verifikasi terhadap alamat lokasi site, titik koordinat, frekuensi transmisi radio link, jumlah frekuensi, bandwidth, serta perangkat radio yang digunakan guna mengetahui kesesuaian data dan ada tidaknya penyimpangan penggunaan spektrum frekuensi radio.</p>
 
-                <div style="font-weight: 700; margin: 6pt 0 2pt 0;">4. Tim Pelaksana</div>
-                <ol style="margin: 0 0 6pt 18pt; padding: 0;">
+                <div style="font-weight: 700; margin: 8pt 0 3pt 6mm;">4. Tim Pelaksana</div>
+                <ol style="margin: 0 0 8pt 12mm; padding-left: 6mm;">
                     <?php foreach ($officers as $off): ?>
                         <li><?= htmlspecialchars($off) ?></li>
                     <?php endforeach; ?>
                 </ol>
 
-                <div style="font-weight: 700; margin: 6pt 0 2pt 0;">5. Transportasi, Peralatan &amp; Dukungan Dana</div>
-                <p>Sarana transportasi menggunakan kendaraan dinas operasional dengan peralatan GPS Garmin 65S dan Laptop. Dukungan dana bersumber dari Daftar Isian Pelaksanaan Anggaran (DIPA) Balmon Samarinda TA. <?= (int)$ctx['year'] ?>.</p>
+                <div style="font-weight: 700; margin: 8pt 0 3pt 6mm;">5. Transportasi, Peralatan &amp; Dukungan Dana</div>
+                <p style="padding-left: 12mm; text-indent: 10mm;">Sarana transportasi menggunakan kendaraan dinas operasional dengan peralatan GPS Garmin 65S dan Laptop. Dukungan dana bersumber dari Daftar Isian Pelaksanaan Anggaran (DIPA) Balmon Samarinda TA. <?= (int)$ctx['year'] ?>.</p>
             </div>
 
             <!-- HALAMAN 4: DATA HASIL LAPANGAN, ANALISA, EVALUASI & PENUTUP -->
