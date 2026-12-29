@@ -335,6 +335,9 @@ foreach ($reports as $rep) {
         'location'         => $formattedLoc,
         'date_txt'         => $dateTxt,
         'date_range'       => $dateRange,
+        'tgl_mulai'        => $rf['tgl_mulai'],
+        'tgl_selesai'      => $rf['tgl_selesai'],
+        'tgl_input'        => $rf['tgl_input'],
         'officer_name'     => (string)($rep['officer_name'] ?: '-'),
         'spt_no'           => (string)$sptNo,
         'spt_file_url'     => (string)($sptLinks[0]['raw_url'] ?? ''),
@@ -492,23 +495,47 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
                 <table class="vp-table">
                     <thead>
                         <tr>
-                            <th style="min-width: 280px;">Nama Kegiatan</th>
-                            <th>Kab/Kota</th>
+                            <th style="min-width: 240px;">Nama Kegiatan</th>
                             <th>Nomor SPT</th>
-                            <th>Progres</th>
-                            <th class="text-end">Aksi</th>
+                            <th>Tanggal Mulai</th>
+                            <th>Tanggal Selesai</th>
+                            <th>Kab/Kota</th>
+                            <th>Tanggal Input</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end">Unduh</th>
                         </tr>
                     </thead>
                     <tbody id="vpRingkasTbody">
-                        <?php foreach ($preparedReports as $it): ?>
+                        <?php foreach ($preparedReports as $it):
+                            $cidIt = (int)$it['cat_id'];
+                            $dlUrl = ($cidIt === 1 ? 'print_sfr_bundle.php' : ($cidIt === 2 ? 'print_mwl_bundle.php' : ($cidIt === 4 ? 'print_tvd_bundle.php' : 'print_report_bundle.php'))) . '?id=' . (int)$it['id'] . '&doc=all';
+                        ?>
                             <tr class="vp-ringkas-row" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
-                                <td style="min-width: 280px;">
+                                <td style="min-width: 240px;">
                                     <a href="report_detail.php?id=<?= $it['id'] ?>" class="rp-ink text-decoration-none fs-11 fw-semibold"><?= htmlspecialchars($it['nama_kegiatan']) ?></a>
                                 </td>
-                                <td class="text-nowrap fs-10.5 rp-muted"><?= htmlspecialchars($it['kab_kota']) ?></td>
                                 <td class="fs-10.5 rp-muted"><?= htmlspecialchars($it['spt_no']) ?></td>
-                                <td><span class="badge <?= htmlspecialchars($it['status_class']) ?> rounded-pill fs-10"><?= htmlspecialchars($it['status_label']) ?></span></td>
-                                <td class="text-end text-nowrap"><?= vpRenderActionBtnsHtml($it) ?></td>
+                                <td class="text-nowrap fs-10.5 rp-muted"><?= htmlspecialchars($it['tgl_mulai']) ?></td>
+                                <td class="text-nowrap fs-10.5 rp-muted"><?= htmlspecialchars($it['tgl_selesai']) ?></td>
+                                <td class="text-nowrap fs-10.5 rp-muted"><?= htmlspecialchars($it['kab_kota']) ?></td>
+                                <td class="text-nowrap fs-10.5 rp-muted"><?= htmlspecialchars($it['tgl_input']) ?></td>
+                                <td class="text-center text-nowrap"><span class="badge <?= htmlspecialchars($it['status_class']) ?> rounded-pill fs-10"><?= htmlspecialchars($it['status_label']) ?></span></td>
+                                <td class="text-end text-nowrap">
+                                    <?php if ($it['status'] === 'draft'): ?>
+                                        <?= cwRenderDraftRowActions((int)$it['id'], $cidIt) ?>
+                                    <?php else: ?>
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            <a href="<?= $dlUrl ?>" target="_blank" class="text-primary text-decoration-none" style="width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;" title="Unduh Laporan Lengkap (PDF)" aria-label="Unduh Laporan Lengkap (PDF)">
+                                                <i class="fa-solid fa-download fs-13"></i>
+                                            </a>
+                                            <?php if (!empty($it['can_sign_katim'])): ?>
+                                                <button type="button" class="btn btn-success btn-xs rounded-pill px-2 py-0.5 fw-bold" onclick="openVerifyModal(<?= htmlspecialchars(json_encode($it['raw'])) ?>)">TTE</button>
+                                            <?php elseif (!empty($it['can_sign_kabalmon'])): ?>
+                                                <button type="button" class="btn btn-primary btn-xs rounded-pill px-2 py-0.5 fw-bold" onclick="openVerifyModal(<?= htmlspecialchars(json_encode($it['raw'])) ?>)">Sahkan</button>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
