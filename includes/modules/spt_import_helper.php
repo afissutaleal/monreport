@@ -10,7 +10,7 @@ function sptIsAllowedMonitoringActivity(string $title): bool {
     if (preg_match('/(koordinasi|pelayanan\s+publik|plh\.|beasiswa|laporan\s+keuangan|uji\s+kompetensi|orientation\s+training|lelang\s+barang|halal\s+bihalal|rakerwil|menghadiri\s+undangan|mengikuti\s+rapat|sosialisasi|pemeliharaan\/pengecekan)/i', $t)) {
         return false;
     }
-    return (bool)preg_match('/(bergerak|transportable|monitoring\s+hf|\bhf\b|15\s*pita|pemantauan\s+spektrum|inspeksi|penertiban|tibnas|gangguan|radio\s+fm|fm\s+siaran|tv\s+digital|dvb|pengukuran\s+tv|kualitas\s+layanan|\bqos\b|monitoring\s+apt|pendataan\s+apt|mon\s+apt|penertiban\s+apt|\bapt\b|microwavelink|validasi\s+data\s+isr)/i', $t);
+    return (bool)preg_match('/(bergerak|transportable|monitoring\s+hf|\bhf\b|15\s*pita|pemantauan\s+spektrum|inspeksi|penertiban|tibnas|gangguan|radio\s+fm|fm\s+siaran|tv\s+digital|dvb|pengukuran\s+tv|kualitas\s+layanan|\bqos\b|monitoring\s+apt|pendataan\s+apt|mon\s+apt|penertiban\s+apt|\bapt\b|microwavelink|validasi\s+data\s+isr|posko|ramadan|idul\s+fitri|natal|tahun\s+baru|nataru)/i', $t);
 }
 
 function ensureSptFileUrlColumn(PDO $pdo): void {
@@ -222,9 +222,13 @@ function sptImportSpreadsheetFile(PDO $pdo, string $filePath, string $ext, int $
 
     $detectCats = static function (string $title): array {
         $t = strtolower($title);
+        if (preg_match('/\b(posko|ramadan|idul\s+fitri|rafi|natal|tahun\s+baru|nataru)\b/i', $t)) {
+            return [9];
+        }
+        $tPen = preg_replace('/(mencari\s+)?target\s+operasi\s+penertiban/i', '', $t);
         $cids = [];
-        $hasPenertiban = (strpos($t, 'penertiban') !== false || strpos($t, 'tibnas') !== false);
-        if ($hasPenertiban && (strpos($t, 'apt') !== false || strpos($t, 'alat perangkat') !== false || strpos($t, 'perangkat') !== false)) {
+        $hasPenertiban = (strpos($tPen, 'penertiban') !== false || strpos($tPen, 'tibnas') !== false);
+        if ($hasPenertiban && (strpos($tPen, 'apt') !== false || strpos($tPen, 'alat perangkat') !== false || strpos($tPen, 'perangkat') !== false)) {
             $cids[] = 8;
         } elseif ($hasPenertiban) {
             $cids[] = 7;
