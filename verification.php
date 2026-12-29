@@ -506,7 +506,7 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
                                     <a href="report_detail.php?id=<?= $it['id'] ?>" class="rp-ink text-decoration-none fs-11 fw-semibold"><?= htmlspecialchars($it['nama_kegiatan']) ?></a>
                                 </td>
                                 <td class="text-nowrap fs-10.5 rp-muted"><?= htmlspecialchars($it['kab_kota']) ?></td>
-                                <td class="text-primary" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px;"><?= htmlspecialchars($it['spt_no']) ?></td>
+                                <td class="fs-10.5 rp-muted"><?= htmlspecialchars($it['spt_no']) ?></td>
                                 <td><span class="badge <?= htmlspecialchars($it['status_class']) ?> rounded-pill fs-10"><?= htmlspecialchars($it['status_label']) ?></span></td>
                                 <td class="text-end text-nowrap"><?= vpRenderActionBtnsHtml($it) ?></td>
                             </tr>
