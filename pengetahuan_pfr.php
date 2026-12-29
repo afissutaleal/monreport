@@ -3,19 +3,23 @@
 require_once __DIR__ . '/includes/auth.php';
 requireAuth();
 require_once __DIR__ . '/includes/pfr_knowledge_data.php';
+if (file_exists(__DIR__ . '/includes/pfr_knowledge_data_en.php')) {
+    require_once __DIR__ . '/includes/pfr_knowledge_data_en.php';
+}
 if (file_exists(__DIR__ . '/config/ai_config.php')) {
     require_once __DIR__ . '/config/ai_config.php';
 }
 $hasGeminiKey = defined('GEMINI_API_KEY') && trim((string)GEMINI_API_KEY) !== '';
+$isEn = (($_COOKIE['monreport_lang'] ?? 'id') === 'en');
 
 $pdo = getDbConnection();
 $currentUser = currentUser();
 $selectedYear = function_exists('getActiveAppYear') ? getActiveAppYear() : (int)($_GET['year'] ?? 2026);
-$pageTitle = "Pusat Pengetahuan PFR";
+$pageTitle = $isEn ? "PFR Knowledge Center" : "Pusat Pengetahuan PFR";
 $pageStyles = ['pages/monitoring.css', 'pages/monitoring-workspace.css'];
 
-$categories = getPfrKnowledgeCategories();
-$knowledgeItems = getPfrKnowledgeItems();
+$categories = ($isEn && function_exists('getPfrKnowledgeCategoriesEn')) ? getPfrKnowledgeCategoriesEn() : getPfrKnowledgeCategories();
+$knowledgeItems = ($isEn && function_exists('getPfrKnowledgeItemsEn')) ? getPfrKnowledgeItemsEn() : getPfrKnowledgeItems();
 
 // Today's featured knowledge (synced with daily rotation)
 $daysSinceEpoch = (int) floor(strtotime(date('Y-m-d')) / 86400);
@@ -254,32 +258,32 @@ require_once __DIR__ . '/includes/sidebar.php';
             <div class="row align-items-center g-3 position-relative" style="z-index: 2;">
                 <div class="col-lg-8">
                     <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2 fs-11.5 fw-bold" style="background: rgba(245,183,22,0.2); color: #fde68a; border: 1px solid rgba(245,183,22,0.4);">
-                        <i class="fa-solid fa-tower-broadcast"></i> AKADEMI INTERNAL BALMON SAMARINDA
+                        <i class="fa-solid fa-tower-broadcast"></i> <?= $isEn ? 'BALMON SAMARINDA INTERNAL ACADEMY' : 'AKADEMI INTERNAL BALMON SAMARINDA' ?>
                     </div>
-                    <h3 class="fw-bold text-white mb-2">Pusat Pengetahuan &amp; Regulasi PFR</h3>
+                    <h3 class="fw-bold text-white mb-2"><?= $isEn ? 'PFR Knowledge &amp; Regulation Center' : 'Pusat Pengetahuan &amp; Regulasi PFR' ?></h3>
                     <p class="mb-3 fs-13.5" style="color: rgba(235, 248, 243, 0.9); max-width: 700px;">
-                        Pelajari dasar spektrum frekuensi radio, regulasi nasional (TASFR, ISR, IPFR, Sertifikasi APT), ketentuan global ITU &amp; WRC, hingga teknologi infrastruktur digital dan teknik pengukuran lapangan.
+                        <?= $isEn ? 'Learn radio frequency spectrum fundamentals, national regulations (TASFR, ISR, IPFR, APT Certification), global ITU &amp; WRC provisions, digital infrastructure technologies, and field measurement techniques.' : 'Pelajari dasar spektrum frekuensi radio, regulasi nasional (TASFR, ISR, IPFR, Sertifikasi APT), ketentuan global ITU &amp; WRC, hingga teknologi infrastruktur digital dan teknik pengukuran lapangan.' ?>
                     </p>
                     <div class="d-flex flex-wrap align-items-center gap-2 fs-12">
                         <span class="badge bg-white text-dark px-3 py-2 rounded-pill">
-                            <i class="fa-solid fa-book-open text-success me-1"></i> <?= count($knowledgeItems) ?> Materi Terkurasi
+                            <i class="fa-solid fa-book-open text-success me-1"></i> <?= count($knowledgeItems) ?> <?= $isEn ? 'Curated Materials' : 'Materi Terkurasi' ?>
                         </span>
                         <button type="button" class="btn btn-sm btn-warning fw-bold rounded-pill px-3" onclick="openKnowledgeModal('<?= htmlspecialchars($todayKnowledge['id']) ?>')">
-                            <i class="fa-solid fa-sparkles me-1"></i> Baca Wawasan Hari Ini: <?= htmlspecialchars($todayKnowledge['title']) ?>
+                            <i class="fa-solid fa-sparkles me-1"></i> <?= $isEn ? "Today's Insight:" : 'Baca Wawasan Hari Ini:' ?> <?= htmlspecialchars($todayKnowledge['title']) ?>
                         </button>
                     </div>
                 </div>
                 <div class="col-lg-4">
                     <div class="pfr-progress-pill">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fs-12 fw-semibold" style="color: #d1fae5;">Progres Belajar Anda</span>
+                            <span class="fs-12 fw-semibold" style="color: #d1fae5;"><?= $isEn ? 'Your Learning Progress' : 'Progres Belajar Anda' ?></span>
                             <span class="fs-13 fw-bold text-white" id="learnedProgressText">0 / <?= count($knowledgeItems) ?></span>
                         </div>
                         <div class="progress mb-2" style="height: 8px; background: rgba(255,255,255,0.2); border-radius: 999px;">
                             <div class="progress-bar bg-warning" id="learnedProgressBar" role="progressbar" style="width: 0%; border-radius: 999px;"></div>
                         </div>
                         <div class="fs-11" style="color: rgba(255,255,255,0.78);">
-                            Tandai setiap materi yang sudah Anda pahami di dalam detail bacaan.
+                            <?= $isEn ? 'Mark each topic you have mastered inside the reading detail.' : 'Tandai setiap materi yang sudah Anda pahami di dalam detail bacaan.' ?>
                         </div>
                     </div>
                 </div>
@@ -290,22 +294,22 @@ require_once __DIR__ . '/includes/sidebar.php';
         <ul class="nav nav-pills pfr-mode-tabs gap-2 mb-4" id="pfrModeTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="tab-materi" data-bs-toggle="pill" data-bs-target="#pane-materi" type="button" role="tab">
-                    <i class="fa-solid fa-book-journal-whills me-1"></i> Materi Pengetahuan (<?= count($knowledgeItems) ?>)
+                    <i class="fa-solid fa-book-journal-whills me-1"></i> <?= $isEn ? 'Knowledge Materials' : 'Materi Pengetahuan' ?> (<?= count($knowledgeItems) ?>)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="tab-referensi" data-bs-toggle="pill" data-bs-target="#pane-referensi" type="button" role="tab">
-                    <i class="fa-solid fa-calculator me-1"></i> Tabel Pita ITU &amp; Kalkulator Frekuensi
+                    <i class="fa-solid fa-calculator me-1"></i> <?= $isEn ? 'ITU Band Table &amp; Frequency Calculator' : 'Tabel Pita ITU &amp; Kalkulator Frekuensi' ?>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="tab-kuis" data-bs-toggle="pill" data-bs-target="#pane-kuis" type="button" role="tab">
-                    <i class="fa-solid fa-circle-question me-1"></i> Kuis Uji Pemahaman PFR
+                    <i class="fa-solid fa-circle-question me-1"></i> <?= $isEn ? 'PFR Comprehension Quiz' : 'Kuis Uji Pemahaman PFR' ?>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="tab-ai" data-bs-toggle="pill" data-bs-target="#pane-ai" type="button" role="tab">
-                    <i class="fa-solid fa-robot me-1"></i> Tanya AI Tutor PFR
+                    <i class="fa-solid fa-robot me-1"></i> <?= $isEn ? 'Ask PFR AI Tutor' : 'Tanya AI Tutor PFR' ?>
                 </button>
             </li>
         </ul>
@@ -319,7 +323,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         <div class="col-lg-7">
                             <div class="input-group">
                                 <span class="input-group-text bg-transparent"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-                                <input type="text" class="form-control" id="knowledgeSearch" placeholder="Cari topik: WRC, TASFR, BTS, AM/FM, SINPO, Bandwidth...">
+                                <input type="text" class="form-control" id="knowledgeSearch" placeholder="<?= $isEn ? 'Search topics: WRC, TASFR, BTS, AM/FM, SINPO, Bandwidth...' : 'Cari topik: WRC, TASFR, BTS, AM/FM, SINPO, Bandwidth...' ?>">
                             </div>
                         </div>
                         <div class="col-lg-5">
@@ -360,7 +364,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                             </div>
                                         </div>
                                         <span class="pfr-learned-chip d-none" id="learnedBadge_<?= htmlspecialchars($item['id']) ?>">
-                                            <i class="fa-solid fa-check-circle"></i> Dipelajari
+                                            <i class="fa-solid fa-check-circle"></i> <?= $isEn ? 'Learned' : 'Dipelajari' ?>
                                         </span>
                                     </div>
 
@@ -374,14 +378,14 @@ require_once __DIR__ . '/includes/sidebar.php';
 
                                 <div>
                                     <div class="pfr-relevance-box mb-3">
-                                        <strong>Relevansi PFR:</strong> <?= htmlspecialchars($item['relevance']) ?>
+                                        <strong><?= $isEn ? 'PFR Relevance:' : 'Relevansi PFR:' ?></strong> <?= htmlspecialchars($item['relevance']) ?>
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                                         <span class="fs-11 text-muted text-truncate me-2" title="<?= htmlspecialchars($item['reference']) ?>">
                                             <i class="fa-solid fa-bookmark me-1"></i><?= htmlspecialchars($item['reference']) ?>
                                         </span>
                                         <button type="button" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3 flex-shrink-0" onclick="openKnowledgeModal('<?= htmlspecialchars($item['id']) ?>')">
-                                            Baca Lengkap <i class="fa-solid fa-arrow-right ms-1"></i>
+                                            <?= $isEn ? 'Read More' : 'Baca Lengkap' ?> <i class="fa-solid fa-arrow-right ms-1"></i>
                                         </button>
                                     </div>
                                 </div>
@@ -392,8 +396,8 @@ require_once __DIR__ . '/includes/sidebar.php';
 
                 <div id="emptySearchState" class="text-center py-5 d-none">
                     <i class="fa-solid fa-magnifying-glass fa-2x text-muted mb-2"></i>
-                    <h6 class="fw-bold">Materi tidak ditemukan</h6>
-                    <p class="text-muted fs-13">Coba kata kunci lain atau pilih kategori "Semua Materi".</p>
+                    <h6 class="fw-bold"><?= $isEn ? 'No materials found' : 'Materi tidak ditemukan' ?></h6>
+                    <p class="text-muted fs-13"><?= $isEn ? 'Try another keyword or select "All Materials".' : 'Coba kata kunci lain atau pilih kategori "Semua Materi".' ?></p>
                 </div>
             </div>
 
@@ -403,11 +407,11 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <!-- Quick Wavelength Calculator -->
                     <div class="col-lg-5">
                         <div class="mws-card p-4 h-100">
-                            <h5 class="fw-bold mb-1"><i class="fa-solid fa-calculator text-success me-2"></i>Kalkulator Frekuensi &amp; Panjang Gelombang</h5>
-                            <p class="text-muted fs-12.5 mb-3">Hitung cepat panjang gelombang ($\lambda = c / f$), seperempat panjang gelombang antena ($\lambda/4$), dan klasifikasi pita ITU.</p>
+                            <h5 class="fw-bold mb-1"><i class="fa-solid fa-calculator text-success me-2"></i><?= $isEn ? 'Frequency &amp; Wavelength Calculator' : 'Kalkulator Frekuensi &amp; Panjang Gelombang' ?></h5>
+                            <p class="text-muted fs-12.5 mb-3"><?= $isEn ? 'Quickly calculate wavelength (&lambda; = c / f), quarter-wave antenna (&lambda;/4), and ITU band classification.' : 'Hitung cepat panjang gelombang (&lambda; = c / f), seperempat panjang gelombang antena (&lambda;/4), dan klasifikasi pita ITU.' ?></p>
 
                             <div class="mb-3">
-                                <label class="form-label fs-12 fw-bold">Masukkan Frekuensi</label>
+                                <label class="form-label fs-12 fw-bold"><?= $isEn ? 'Enter Frequency' : 'Masukkan Frekuensi' ?></label>
                                 <div class="input-group">
                                     <input type="number" step="any" class="form-control" id="calcFreqInput" value="98.5" oninput="calculateWavelength()">
                                     <select class="form-select" id="calcUnitSelect" style="max-width: 110px;" onchange="calculateWavelength()">
@@ -421,29 +425,29 @@ require_once __DIR__ . '/includes/sidebar.php';
                             <div class="row g-2 mb-3">
                                 <div class="col-6">
                                     <div class="p-3 rounded-3 border bg-light-subtle">
-                                        <div class="fs-11 text-muted fw-semibold">Panjang Gelombang (&lambda;)</div>
+                                        <div class="fs-11 text-muted fw-semibold"><?= $isEn ? 'Wavelength (&lambda;)' : 'Panjang Gelombang (&lambda;)' ?></div>
                                         <div class="fs-16 fw-bold font-monospace text-success" id="resLambda">3.04 m</div>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="p-3 rounded-3 border bg-light-subtle">
-                                        <div class="fs-11 text-muted fw-semibold">Antena &lambda;/4 (Monopole)</div>
+                                        <div class="fs-11 text-muted fw-semibold"><?= $isEn ? '&lambda;/4 Antenna (Monopole)' : 'Antena &lambda;/4 (Monopole)' ?></div>
                                         <div class="fs-16 fw-bold font-monospace text-primary" id="resQuarter">76.1 cm</div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="p-3 rounded-3 border" style="background: rgba(15, 104, 88, 0.06);">
-                                <div class="fs-11 text-muted fw-semibold">Klasifikasi Pita ITU</div>
+                                <div class="fs-11 text-muted fw-semibold"><?= $isEn ? 'ITU Band Classification' : 'Klasifikasi Pita ITU' ?></div>
                                 <div class="fs-14 fw-bold" id="resBandInfo">VHF (Very High Frequency • 30–300 MHz)</div>
                             </div>
 
                             <hr class="my-3">
-                            <h6 class="fw-bold fs-13 mb-2">Contoh Cepat Pita Populer:</h6>
+                            <h6 class="fw-bold fs-13 mb-2"><?= $isEn ? 'Popular Band Presets:' : 'Contoh Cepat Pita Populer:' ?></h6>
                             <div class="d-flex flex-wrap gap-1">
-                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill" onclick="setCalcFreq(7.05, '1e6')">7,05 MHz (HF)</button>
-                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill" onclick="setCalcFreq(98.5, '1e6')">98,5 MHz (FM)</button>
-                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill" onclick="setCalcFreq(121.5, '1e6')">121,5 MHz (Airband)</button>
+                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill" onclick="setCalcFreq(7.05, '1e6')">7.05 MHz (HF)</button>
+                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill" onclick="setCalcFreq(98.5, '1e6')">98.5 MHz (FM)</button>
+                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill" onclick="setCalcFreq(121.5, '1e6')">121.5 MHz (Airband)</button>
                                 <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill" onclick="setCalcFreq(1800, '1e6')">1800 MHz (LTE)</button>
                                 <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill" onclick="setCalcFreq(15, '1e9')">15 GHz (Microwave)</button>
                             </div>
@@ -453,27 +457,27 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <!-- ITU Frequency Bands Table -->
                     <div class="col-lg-7">
                         <div class="mws-card p-4 h-100">
-                            <h5 class="fw-bold mb-1"><i class="fa-solid fa-table-list text-primary me-2"></i>Klasifikasi Pita Spektrum Frekuensi Radio (ITU)</h5>
-                            <p class="text-muted fs-12.5 mb-3">Acuan standar penamaan pita frekuensi berdasarkan ITU Radio Regulations Article 2.</p>
+                            <h5 class="fw-bold mb-1"><i class="fa-solid fa-table-list text-primary me-2"></i><?= $isEn ? 'Radio Frequency Spectrum Band Classification (ITU)' : 'Klasifikasi Pita Spektrum Frekuensi Radio (ITU)' ?></h5>
+                            <p class="text-muted fs-12.5 mb-3"><?= $isEn ? 'Standard band naming reference based on ITU Radio Regulations Article 2.' : 'Acuan standar penamaan pita frekuensi berdasarkan ITU Radio Regulations Article 2.' ?></p>
                             <div class="table-responsive">
                                 <table class="table table-sm table-hover align-middle fs-12.5 mb-0">
                                     <thead>
                                         <tr>
-                                            <th>Pita</th>
-                                            <th>Singkatan</th>
-                                            <th>Rentang Frekuensi</th>
-                                            <th>Contoh Pemanfaatan di Indonesia</th>
+                                            <th><?= $isEn ? 'Band' : 'Pita' ?></th>
+                                            <th><?= $isEn ? 'Abbr.' : 'Singkatan' ?></th>
+                                            <th><?= $isEn ? 'Frequency Range' : 'Rentang Frekuensi' ?></th>
+                                            <th><?= $isEn ? 'Example Usage in Indonesia' : 'Contoh Pemanfaatan di Indonesia' ?></th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr><td>Band 4</td><td><strong>VLF</strong></td><td class="font-monospace">3 – 30 kHz</td><td>Navigasi maritim bawah air, standar waktu</td></tr>
-                                        <tr><td>Band 5</td><td><strong>LF</strong></td><td class="font-monospace">30 – 300 kHz</td><td>Radio beacon navigasi (NDB), maritim</td></tr>
-                                        <tr><td>Band 6</td><td><strong>MF</strong></td><td class="font-monospace">300 – 3000 kHz</td><td>Siaran AM, maritim 2182 kHz, NDB</td></tr>
-                                        <tr><td>Band 7</td><td><strong>HF</strong></td><td class="font-monospace">3 – 30 MHz</td><td>Komunikasi jarak jauh maritim, penerbangan, amatir radio</td></tr>
-                                        <tr><td>Band 8</td><td><strong>VHF</strong></td><td class="font-monospace">30 – 300 MHz</td><td>Radio FM (87,5–108 MHz), Airband (108–137 MHz), VHF Marine</td></tr>
-                                        <tr><td>Band 9</td><td><strong>UHF</strong></td><td class="font-monospace">300 – 3000 MHz</td><td>TV Digital DVB-T2, Seluler 4G/5G (700–2600 MHz), Wi-Fi 2,4 GHz</td></tr>
-                                        <tr><td>Band 10</td><td><strong>SHF</strong></td><td class="font-monospace">3 – 30 GHz</td><td>Microwave Link, Satelit C/Ku/Ka-Band, Wi-Fi 5/6 GHz, Radar</td></tr>
-                                        <tr><td>Band 11</td><td><strong>EHF</strong></td><td class="font-monospace">30 – 300 GHz</td><td>Microwave E-Band (70/80 GHz), 5G mmWave</td></tr>
+                                        <tr><td>Band 4</td><td><strong>VLF</strong></td><td class="font-monospace">3 – 30 kHz</td><td><?= $isEn ? 'Submarine maritime navigation, time signals' : 'Navigasi maritim bawah air, standar waktu' ?></td></tr>
+                                        <tr><td>Band 5</td><td><strong>LF</strong></td><td class="font-monospace">30 – 300 kHz</td><td><?= $isEn ? 'Navigation radio beacons (NDB), maritime' : 'Radio beacon navigasi (NDB), maritim' ?></td></tr>
+                                        <tr><td>Band 6</td><td><strong>MF</strong></td><td class="font-monospace">300 – 3000 kHz</td><td><?= $isEn ? 'AM broadcast, maritime 2182 kHz, NDB' : 'Siaran AM, maritim 2182 kHz, NDB' ?></td></tr>
+                                        <tr><td>Band 7</td><td><strong>HF</strong></td><td class="font-monospace">3 – 30 MHz</td><td><?= $isEn ? 'Long-range maritime, aviation, amateur radio' : 'Komunikasi jarak jauh maritim, penerbangan, amatir radio' ?></td></tr>
+                                        <tr><td>Band 8</td><td><strong>VHF</strong></td><td class="font-monospace">30 – 300 MHz</td><td><?= $isEn ? 'FM Radio (87.5–108 MHz), Airband (108–137 MHz), VHF Marine' : 'Radio FM (87,5–108 MHz), Airband (108–137 MHz), VHF Marine' ?></td></tr>
+                                        <tr><td>Band 9</td><td><strong>UHF</strong></td><td class="font-monospace">300 – 3000 MHz</td><td><?= $isEn ? 'DVB-T2 Digital TV, 4G/5G Cellular (700–2600 MHz), Wi-Fi 2.4 GHz' : 'TV Digital DVB-T2, Seluler 4G/5G (700–2600 MHz), Wi-Fi 2,4 GHz' ?></td></tr>
+                                        <tr><td>Band 10</td><td><strong>SHF</strong></td><td class="font-monospace">3 – 30 GHz</td><td><?= $isEn ? 'Microwave Link, C/Ku/Ka-Band Satellite, Wi-Fi 5/6 GHz, Radar' : 'Microwave Link, Satelit C/Ku/Ka-Band, Wi-Fi 5/6 GHz, Radar' ?></td></tr>
+                                        <tr><td>Band 11</td><td><strong>EHF</strong></td><td class="font-monospace">30 – 300 GHz</td><td><?= $isEn ? 'E-Band Microwave (70/80 GHz), 5G mmWave' : 'Microwave E-Band (70/80 GHz), 5G mmWave' ?></td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -489,21 +493,21 @@ require_once __DIR__ . '/includes/sidebar.php';
                         <div class="mws-card p-4" id="quizContainer">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <div>
-                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fs-11.5 fw-bold" id="quizProgressBadge">Soal 1 dari 6</span>
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fs-11.5 fw-bold" id="quizProgressBadge"><?= $isEn ? 'Question 1 of 6' : 'Soal 1 dari 6' ?></span>
                                 </div>
-                                <div class="fs-13 fw-bold text-success" id="quizScoreBadge">Skor: 0</div>
+                                <div class="fs-13 fw-bold text-success" id="quizScoreBadge"><?= $isEn ? 'Score: 0' : 'Skor: 0' ?></div>
                             </div>
 
-                            <h5 class="fw-bold mb-3" id="quizQuestionText" style="line-height: 1.45;">Memuat soal...</h5>
+                            <h5 class="fw-bold mb-3" id="quizQuestionText" style="line-height: 1.45;"><?= $isEn ? 'Loading question...' : 'Memuat soal...' ?></h5>
                             <div id="quizOptionsBox"></div>
                             <div class="alert d-none mt-3 fs-13" id="quizFeedbackBox"></div>
 
                             <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
                                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="resetQuiz()">
-                                    <i class="fa-solid fa-rotate-right me-1"></i> Ulangi Kuis
+                                    <i class="fa-solid fa-rotate-right me-1"></i> <?= $isEn ? 'Restart Quiz' : 'Ulangi Kuis' ?>
                                 </button>
                                 <button type="button" class="btn btn-sm btn-success rounded-pill px-4 fw-bold d-none" id="quizNextBtn" onclick="nextQuizQuestion()">
-                                    Soal Berikutnya <i class="fa-solid fa-arrow-right ms-1"></i>
+                                    <?= $isEn ? 'Next Question' : 'Soal Berikutnya' ?> <i class="fa-solid fa-arrow-right ms-1"></i>
                                 </button>
                             </div>
                         </div>
@@ -522,17 +526,17 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <i class="fa-solid fa-robot"></i>
                                     </div>
                                     <div>
-                                        <h5 class="fw-bold mb-0">AI Tutor PFR (Mode Hybrid)</h5>
-                                        <div class="fs-12 text-muted">Tanyakan materi regulasi ITU, WRC, TASFR, AM/FM, OBW, SINPO, atau teknis lapangan.</div>
+                                        <h5 class="fw-bold mb-0"><?= $isEn ? 'PFR AI Tutor (Hybrid Mode)' : 'AI Tutor PFR (Mode Hybrid)' ?></h5>
+                                        <div class="fs-12 text-muted"><?= $isEn ? 'Ask about ITU regulations, WRC, TASFR, AM/FM, OBW, SINPO, or field techniques.' : 'Tanyakan materi regulasi ITU, WRC, TASFR, AM/FM, OBW, SINPO, atau teknis lapangan.' ?></div>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="badge rounded-pill px-3 py-2 fs-11 fw-bold <?= $hasGeminiKey ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-dark' ?>" id="aiModeBadge">
                                         <i class="fa-solid <?= $hasGeminiKey ? 'fa-sparkles' : 'fa-microchip' ?> me-1"></i>
-                                        <?= $hasGeminiKey ? 'Gemini AI Aktif' : 'Mode Lokal Aktif (Siap Offline)' ?>
+                                        <?= $hasGeminiKey ? ($isEn ? 'Gemini AI Active' : 'Gemini AI Aktif') : ($isEn ? 'Local Mode Active (Offline Ready)' : 'Mode Lokal Aktif (Siap Offline)') ?>
                                     </span>
                                     <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="clearAiChat()">
-                                        <i class="fa-solid fa-trash-can me-1"></i> Bersihkan
+                                        <i class="fa-solid fa-trash-can me-1"></i> <?= $isEn ? 'Clear' : 'Bersihkan' ?>
                                     </button>
                                 </div>
                             </div>
@@ -540,19 +544,19 @@ require_once __DIR__ . '/includes/sidebar.php';
                             <?php if (!$hasGeminiKey): ?>
                                 <div class="alert alert-info py-2 px-3 fs-12 mb-3">
                                     <i class="fa-solid fa-circle-info me-1"></i>
-                                    Saat ini berjalan dengan <strong>Asisten Pengetahuan Lokal</strong> (tanpa API Key). Untuk mengaktifkan jawaban generatif penuh dari Gemini AI, isi <code>GEMINI_API_KEY</code> di <code>config/ai_config.php</code>.
+                                    <?= $isEn ? 'Currently running with the <strong>Local Knowledge Assistant</strong> (no API key). To enable full generative responses from Gemini AI, set <code>GEMINI_API_KEY</code> in <code>config/ai_config.php</code>.' : 'Saat ini berjalan dengan <strong>Asisten Pengetahuan Lokal</strong> (tanpa API Key). Untuk mengaktifkan jawaban generatif penuh dari Gemini AI, isi <code>GEMINI_API_KEY</code> di <code>config/ai_config.php</code>.' ?>
                                 </div>
                             <?php endif; ?>
 
                             <!-- Suggested Prompts -->
                             <div class="mb-3">
-                                <div class="fs-11 fw-bold text-uppercase text-muted mb-2">Contoh Pertanyaan Cepat:</div>
+                                <div class="fs-11 fw-bold text-uppercase text-muted mb-2"><?= $isEn ? 'Quick Sample Questions:' : 'Contoh Pertanyaan Cepat:' ?></div>
                                 <div class="d-flex flex-wrap gap-2">
-                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Apa perbedaan OBW 99% dan metode -26 dB saat mengukur bandwidth?')">Beda OBW 99% &amp; -26 dB</button>
-                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Jelaskan arti kode SINPO dalam monitoring radio')">Kode SINPO</button>
-                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Apa arti kelas stasiun FX, FB, ML, dan BC di ITU Regulation?')">Kelas Stasiun ITU</button>
-                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Mengapa komunikasi Airband memakai modulasi AM bukan FM?')">Mengapa Airband Pakai AM?</button>
-                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Apa fungsi WRC dan hubungannya dengan TASFR?')">Fungsi WRC &amp; TASFR</button>
+                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Apa perbedaan OBW 99% dan metode -26 dB saat mengukur bandwidth?')"><?= $isEn ? 'OBW 99% vs -26 dB' : 'Beda OBW 99% &amp; -26 dB' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Jelaskan arti kode SINPO dalam monitoring radio')"><?= $isEn ? 'SINPO Code' : 'Kode SINPO' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Apa arti kelas stasiun FX, FB, ML, dan BC di ITU Regulation?')"><?= $isEn ? 'ITU Station Classes' : 'Kelas Stasiun ITU' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Mengapa komunikasi Airband memakai modulasi AM bukan FM?')"><?= $isEn ? 'Why Airband Uses AM?' : 'Mengapa Airband Pakai AM?' ?></button>
+                                    <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1" onclick="askPresetQuestion('Apa fungsi WRC dan hubungannya dengan TASFR?')"><?= $isEn ? 'WRC &amp; TASFR Role' : 'Fungsi WRC &amp; TASFR' ?></button>
                                 </div>
                             </div>
 
@@ -563,16 +567,16 @@ require_once __DIR__ . '/includes/sidebar.php';
                                         <i class="fa-solid fa-robot"></i>
                                     </div>
                                     <div class="p-3 rounded-3 border bg-white text-dark fs-13" style="max-width: 85%; line-height: 1.6;">
-                                        Halo! Saya <strong>AI Tutor PFR</strong>. Silakan ajukan pertanyaan seputar regulasi spektrum, ITU Radio Regulations, WRC, AM/FM, pengukuran bandwidth, SINPO, kelas stasiun, atau teknis monitoring lapangan.
+                                        <?= $isEn ? 'Hello! I am <strong>PFR AI Tutor</strong>. Ask me anything about spectrum regulations, ITU Radio Regulations, WRC, AM/FM, bandwidth measurement, SINPO, station classes, or field monitoring techniques.' : 'Halo! Saya <strong>AI Tutor PFR</strong>. Silakan ajukan pertanyaan seputar regulasi spektrum, ITU Radio Regulations, WRC, AM/FM, pengukuran bandwidth, SINPO, kelas stasiun, atau teknis monitoring lapangan.' ?>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Input Form -->
                             <form id="aiTutorForm" onsubmit="submitAiQuestion(event)" class="d-flex gap-2">
-                                <input type="text" class="form-control" id="aiQuestionInput" placeholder="Ketik pertanyaan Anda di sini..." autocomplete="off" required>
+                                <input type="text" class="form-control" id="aiQuestionInput" placeholder="<?= $isEn ? 'Type your question here...' : 'Ketik pertanyaan Anda di sini...' ?>" autocomplete="off" required>
                                 <button type="submit" class="btn btn-success fw-bold px-4 rounded-pill flex-shrink-0" id="aiSendBtn">
-                                    <i class="fa-solid fa-paper-plane me-1"></i> Kirim
+                                    <i class="fa-solid fa-paper-plane me-1"></i> <?= $isEn ? 'Send' : 'Kirim' ?>
                                 </button>
                             </form>
                         </div>
@@ -589,33 +593,33 @@ require_once __DIR__ . '/includes/sidebar.php';
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
             <div class="modal-header border-bottom px-4 py-3">
                 <div>
-                    <span class="badge bg-success-subtle text-success rounded-pill mb-1" id="modalCategoryLabel">Kategori</span>
+                    <span class="badge bg-success-subtle text-success rounded-pill mb-1" id="modalCategoryLabel"><?= $isEn ? 'Category' : 'Kategori' ?></span>
                     <span class="pfr-badge-mono ms-1" id="modalBadgeLabel">Badge</span>
-                    <h5 class="modal-title fw-bold mt-1" id="modalTitleLabel">Judul Materi</h5>
+                    <h5 class="modal-title fw-bold mt-1" id="modalTitleLabel"><?= $isEn ? 'Topic Title' : 'Judul Materi' ?></h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= $isEn ? 'Close' : 'Tutup' ?>"></button>
             </div>
             <div class="modal-body px-4 py-3">
                 <div id="modalDetailsParagraphs" class="fs-14" style="line-height: 1.7;"></div>
 
                 <div class="mt-3 p-3 rounded-3 border bg-light-subtle">
-                    <h6 class="fw-bold fs-13 mb-2"><i class="fa-solid fa-list-check text-success me-2"></i>Poin Penting untuk PFR</h6>
+                    <h6 class="fw-bold fs-13 mb-2"><i class="fa-solid fa-list-check text-success me-2"></i><?= $isEn ? 'Key Takeaways for PFR' : 'Poin Penting untuk PFR' ?></h6>
                     <ul class="mb-0 ps-3 fs-13" id="modalKeyPoints" style="line-height: 1.65;"></ul>
                 </div>
 
                 <div class="pfr-relevance-box mt-3">
-                    <strong>Implementasi Tugas PFR:</strong> <span id="modalRelevanceText"></span>
+                    <strong><?= $isEn ? 'PFR Field Implementation:' : 'Implementasi Tugas PFR:' ?></strong> <span id="modalRelevanceText"></span>
                 </div>
 
                 <div class="mt-3 fs-12 text-muted">
-                    <i class="fa-solid fa-scale-balanced me-1"></i> <strong>Dasar Hukum / Referensi:</strong> <span id="modalRefText"></span>
+                    <i class="fa-solid fa-scale-balanced me-1"></i> <strong><?= $isEn ? 'Legal Basis / Reference:' : 'Dasar Hukum / Referensi:' ?></strong> <span id="modalRefText"></span>
                 </div>
             </div>
             <div class="modal-footer border-top px-4 py-3 d-flex justify-content-between">
                 <button type="button" class="btn btn-outline-success rounded-pill px-3 fw-bold" id="modalToggleLearnedBtn" onclick="toggleCurrentLearned()">
-                    <i class="fa-regular fa-circle-check me-1"></i> Tandai Sudah Dipelajari
+                    <i class="fa-regular fa-circle-check me-1"></i> <?= $isEn ? 'Mark as Learned' : 'Tandai Sudah Dipelajari' ?>
                 </button>
-                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal"><?= $isEn ? 'Close' : 'Tutup' ?></button>
             </div>
         </div>
     </div>

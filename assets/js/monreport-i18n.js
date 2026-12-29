@@ -202,6 +202,13 @@
         'Cari SPT / agenda / to-do...': 'Search SPT / agenda / to-do...',
         'Belum ada catatan pekerjaan.': 'No work notes yet.',
         'Rekap Penugasan SPT Tahun': 'SPT Assignment Summary Year',
+        'SPT Jadwal Kantor': 'Office SPT Schedule',
+        'Tgl SPT': 'SPT Date',
+        'Untuk / Uraian': 'Purpose / Description',
+        'Tujuan / Lokasi': 'Destination / Location',
+        'Tgl Berangkat': 'Departure Date',
+        'Tgl Kembali': 'Return Date',
+        'Pelaksana / Tim': 'Officers / Team',
         'Posko Natal dan Tahun Baru': 'Christmas & New Year Post',
         'Infrastruktur Digital': 'Digital Infrastructure',
         'Tahun Baru': 'New Year',
@@ -462,6 +469,10 @@
         try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
         document.cookie = 'monreport_lang=' + lang + '; path=/; max-age=31536000; SameSite=Lax';
         document.documentElement.setAttribute('lang', lang);
+        if (window.location.pathname.indexOf('pengetahuan_pfr.php') !== -1) {
+            window.location.reload();
+            return;
+        }
         updateSwitcherUI(lang);
         applyLanguage(lang);
     }
