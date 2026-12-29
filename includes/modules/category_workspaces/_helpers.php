@@ -26,6 +26,60 @@ if (!function_exists('cwExtractSpt')) {
     }
 }
 
+if (!function_exists('cwExtractReportRowFields')) {
+    /**
+     * Ekstrak field seragam untuk tabel Antrian Draft & Pelaporan di semua jenis kegiatan.
+     */
+    function cwExtractReportRowFields(array $r): array {
+        $tech = json_decode((string)($r['technical_data'] ?? ''), true);
+        if (!is_array($tech)) $tech = [];
+
+        $namaKeg = trim((string)($tech['activity_name'] ?? ($tech['spt_data']['activity_name'] ?? '')));
+        if ($namaKeg === '') {
+            $namaKeg = trim((string)($r['title'] ?? '')) ?: trim((string)($r['target_name'] ?? '')) ?: '-';
+        }
+
+        $sptNo = trim((string)($tech['spt_number'] ?? ($tech['spt_data']['spt_number'] ?? ($tech['raw_row']['spt_no'] ?? ($tech['warrant_number'] ?? '')))));
+        if ($sptNo === '' && !empty($tech['spt_numbers']) && is_array($tech['spt_numbers'])) {
+            $sptNo = implode(', ', $tech['spt_numbers']);
+        }
+        if ($sptNo === '') $sptNo = '-';
+
+        $rawMulai = $tech['start_date'] ?? ($tech['spt_data']['start_date'] ?? ($r['date_monitored'] ?? ''));
+        $mulai = !empty($rawMulai) && strtotime((string)$rawMulai) ? date('d M Y', strtotime((string)$rawMulai)) : '-';
+
+        $rawSelesai = $tech['end_date'] ?? ($tech['spt_data']['end_date'] ?? '');
+        $selesai = !empty($rawSelesai) && strtotime((string)$rawSelesai) ? date('d M Y', strtotime((string)$rawSelesai)) : $mulai;
+
+        $kabKota = trim((string)($tech['kab_kota'] ?? ($tech['spt_data']['kab_kota'] ?? '')));
+        if ($kabKota === '') $kabKota = trim((string)($r['location'] ?? '')) ?: '-';
+
+        $rawInput = $r['created_at'] ?? ($r['date_monitored'] ?? '');
+        $tglInput = !empty($rawInput) && strtotime((string)$rawInput) ? date('d M Y', strtotime((string)$rawInput)) : '-';
+
+        $stMap = [
+            'verified'       => ['bg-success', 'Disahkan'],
+            'verified_katim' => ['bg-info', 'Acc Katim'],
+            'submitted'      => ['bg-warning text-dark', 'Menunggu'],
+            'revision'       => ['bg-danger', 'Revisi'],
+            'draft'          => ['bg-secondary', 'Draft'],
+        ];
+        $stKey = (string)($r['status'] ?? 'draft');
+        $st = $stMap[$stKey] ?? ['bg-secondary', ucfirst($stKey ?: 'Draft')];
+
+        return [
+            'nama_kegiatan' => $namaKeg,
+            'spt_number'    => $sptNo,
+            'tgl_mulai'     => $mulai,
+            'tgl_selesai'   => $selesai,
+            'kab_kota'      => $kabKota,
+            'tgl_input'     => $tglInput,
+            'status_class'  => $st[0],
+            'status_label'  => $st[1],
+        ];
+    }
+}
+
 if (!function_exists('cwCountUniqueLocations')) {
     function cwCountUniqueLocations($reports) {
         $locs = [];

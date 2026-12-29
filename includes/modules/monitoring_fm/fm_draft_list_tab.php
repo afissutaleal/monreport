@@ -48,58 +48,60 @@
                                 </div>
                             </div>
 
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0 data-table-balmon">
-                                    <thead class="bg-light fs-12 text-uppercase text-muted">
+                            <?php require_once __DIR__ . '/../category_workspaces/_helpers.php'; ?>
+                            <!-- MOBILE CARD LIST (< 768px) -->
+                            <div class="d-md-none d-flex flex-column gap-2">
+                                <?php foreach ($draftReports as $dRep):
+                                    $rf = cwExtractReportRowFields($dRep);
+                                ?>
+                                    <a href="report_detail.php?id=<?= (int)$dRep['id'] ?>" class="d-block p-2.5 rounded-3 border bg-light bg-opacity-50 text-decoration-none">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                            <div class="fw-bold text-dark fs-12.5 lh-sm"><?= htmlspecialchars($rf['nama_kegiatan']) ?></div>
+                                            <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10 flex-shrink-0"><?= htmlspecialchars($rf['status_label']) ?></span>
+                                        </div>
+                                        <div class="fs-11 text-muted mb-1">
+                                            <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($rf['spt_number']) ?></span>
+                                            <span> &bull; <?= htmlspecialchars($rf['kab_kota']) ?></span>
+                                        </div>
+                                        <div class="d-flex flex-wrap justify-content-between gap-1 fs-10.5 text-muted">
+                                            <span>Pelaksanaan: <?= htmlspecialchars($rf['tgl_mulai']) ?> – <?= htmlspecialchars($rf['tgl_selesai']) ?></span>
+                                            <span>Input: <?= htmlspecialchars($rf['tgl_input']) ?></span>
+                                        </div>
+                                    </a>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <!-- DESKTOP TABLE (>= 768px) -->
+                            <div class="table-responsive d-none d-md-block">
+                                <table class="table table-hover align-middle mb-0 fs-12">
+                                    <thead class="fs-11 text-uppercase text-muted" style="background: #F8FAFC;">
                                         <tr>
-                                            <th style="width: 45px;">No</th>
-                                            <th>Kode Draft</th>
-                                            <th>Stasiun Radio</th>
-                                            <th>Frekuensi</th>
-                                            <th>Lokasi</th>
-                                            <th>Petugas</th>
-                                            <th>Tanggal</th>
-                                            <th class="text-center">Status</th>
-                                            <th class="text-center" style="width: 210px;">Aksi</th>
+                                            <th class="ps-3 py-2.5">Nama Kegiatan</th>
+                                            <th class="py-2.5">Nomor SPT</th>
+                                            <th class="py-2.5">Tanggal Mulai</th>
+                                            <th class="py-2.5">Tanggal Selesai</th>
+                                            <th class="py-2.5">Kab/Kota</th>
+                                            <th class="py-2.5">Tanggal Input</th>
+                                            <th class="pe-3 py-2.5 text-center">Status</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="fs-13">
-                                        <?php foreach ($draftReports as $dIdx => $dRep): 
-                                            $dTech = json_decode($dRep['technical_data'], true) ?? [];
-                                            $dStations = $dTech['stations'] ?? (!empty($dTech['station']) ? [$dTech['station']] : []);
-                                            $dSt = $dStations[0] ?? ($dTech['station'] ?? []);
-                                            $dSpt = $dTech['spt_data'] ?? [];
-                                            $dStCount = count($dStations);
+                                    <tbody class="fs-12.5">
+                                        <?php foreach ($draftReports as $dRep):
+                                            $rf = cwExtractReportRowFields($dRep);
                                         ?>
                                             <tr>
-                                                <td><strong><?= $dIdx + 1 ?></strong></td>
-                                                <td class="text-nowrap font-monospace fw-bold text-primary fs-12" title="SPT: <?= htmlspecialchars($dSpt['spt_number'] ?? '-') ?>">
-                                                    <?= htmlspecialchars($dRep['report_code']) ?>
+                                                <td class="ps-3 py-2.5 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
+                                                    <a href="report_detail.php?id=<?= (int)$dRep['id'] ?>" class="text-dark text-decoration-none">
+                                                        <?= htmlspecialchars($rf['nama_kegiatan']) ?>
+                                                    </a>
                                                 </td>
-                                                <td style="min-width: 190px; max-width: 250px;">
-                                                    <div class="fw-bold text-dark text-wrap" style="white-space: normal; word-break: break-word; line-height: 1.38;" title="ISR: <?= htmlspecialchars($dSt['isr_number'] ?? ($dTech['isr_number'] ?? '-')) ?>"><?= htmlspecialchars($dRep['target_name']) ?></div>
-                                                </td>
-                                                <td class="text-nowrap">
-                                                    <span class="badge badge-success light fs-11"><?= htmlspecialchars($dRep['frequency']) ?></span>
-                                                </td>
-                                                <td class="text-nowrap fs-12"><?= htmlspecialchars($dRep['location']) ?></td>
-                                                <td class="text-nowrap fs-12"><?= htmlspecialchars($dRep['officer_name']) ?></td>
-                                                <td class="text-nowrap font-monospace fs-11.5 text-muted"><?= date('d/m/Y', strtotime($dRep['date_monitored'])) ?></td>
-                                                <td class="text-center text-nowrap">
-                                                    <span class="badge bg-warning bg-opacity-25 text-dark border border-warning px-2.5 py-1 fs-11 rounded-pill">Draft</span>
-                                                </td>
-                                                <td class="text-center">
-                                                    <div class="d-flex align-items-center justify-content-center gap-1">
-                                                        <button type="button" class="btn btn-warning btn-sm rounded-pill px-2.5 fw-bold shadow-sm" onclick="openEditDraftModal(<?= $dRep['id'] ?>)" title="Edit Seluruh Berkas Draft (Laporan Utama, Nota Dinas, BAP, Lampiran Hasil Ukur)">
-                                                            <i class="fa fa-pen-to-square me-1"></i> Edit
-                                                        </button>
-                                                        <a href="report_detail.php?id=<?= (int)$dRep['id'] ?>" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm text-nowrap" title="Periksa Kelengkapan Berkas &amp; Submit ke Katim">
-                                                            <i class="fa fa-clipboard-check me-1"></i> Cek &amp; Submit
-                                                        </a>
-                                                        <button type="button" class="btn btn-outline-danger btn-xs sharp" onclick="deleteDraftReport(<?= $dRep['id'] ?>, '<?= htmlspecialchars($dRep['report_code']) ?>')" title="Hapus Draft Ini">
-                                                            <i class="fa fa-trash"></i>
-                                                        </button>
-                                                    </div>
+                                                <td class="py-2.5 font-monospace text-primary fs-11.5"><?= htmlspecialchars($rf['spt_number']) ?></td>
+                                                <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_mulai']) ?></td>
+                                                <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_selesai']) ?></td>
+                                                <td class="py-2.5 text-muted fs-11.5"><?= htmlspecialchars($rf['kab_kota']) ?></td>
+                                                <td class="py-2.5 text-muted text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_input']) ?></td>
+                                                <td class="pe-3 py-2.5 text-center text-nowrap">
+                                                    <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10.5"><?= htmlspecialchars($rf['status_label']) ?></span>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
