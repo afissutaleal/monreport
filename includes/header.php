@@ -87,14 +87,12 @@ try {
                         </a>
                     </li>
 
-                    <!-- Language Switcher (ID / EN) -->
+                    <!-- Language Switcher (Flag Only) -->
                     <li class="nav-item dropdown notranslate" id="mrLangSwitcherLi">
-                        <a class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill border text-decoration-none" style="border-color: var(--mr-border) !important; background: var(--mr-surface-inset); color: var(--mr-ink); height: 36px;" href="javascript:void(0);" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Pilih Bahasa / Select Language" aria-label="Select Language">
+                        <a class="d-inline-flex align-items-center justify-content-center rounded-circle border text-decoration-none" style="border-color: var(--mr-border) !important; background: var(--mr-surface-inset); width: 36px; height: 36px;" href="javascript:void(0);" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Pilih Bahasa / Select Language" aria-label="Select Language">
                             <span id="mrLangCurrentFlag" class="d-inline-flex align-items-center flex-shrink-0" style="width: 18px; height: 13px; border-radius: 2px; overflow: hidden; border: 1px solid rgba(0,0,0,0.18);">
                                 <svg viewBox="0 0 24 16" width="18" height="13" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="8" y="0" fill="#CE1126"/><rect width="24" height="8" y="8" fill="#FFFFFF"/></svg>
                             </span>
-                            <span id="mrLangCurrentCode" class="fs-11 fw-bold" style="letter-spacing: 0.3px;">ID</span>
-                            <i class="fa-solid fa-chevron-down fs-9 text-muted d-none d-sm-inline"></i>
                         </a>
                         <div class="dropdown-menu dropdown-menu-end rounded-4 p-1.5 shadow-lg" style="min-width: 185px;">
                             <div class="px-2.5 py-1 fs-10 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Language / Bahasa</div>
