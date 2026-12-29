@@ -391,20 +391,15 @@ if (!function_exists('vpRenderStatusHtml')) {
 if (!function_exists('vpRenderActionBtnsHtml')) {
     function vpRenderActionBtnsHtml(array $it): string {
         $id = (int)$it['id'];
-        $sptBtn = '';
-        if (!empty($it['spt_file_url'])) {
-            $uArg = htmlspecialchars(json_encode($it['spt_file_url']), ENT_QUOTES);
-            $nArg = htmlspecialchars(json_encode($it['spt_no'] ?: 'SPT'), ENT_QUOTES);
-            $sptBtn = '<button type="button" class="btn btn-outline-danger btn-xs rounded-pill px-2" title="Preview Lampiran SPT (Spreadsheet Kalender)" aria-label="Preview Lampiran SPT" onclick="event.stopPropagation(); openSptFilePreview(' . $uArg . ', ' . $nArg . ')"><i class="fa-solid fa-file-pdf"></i></button>';
-        }
+        $arrowStyle = 'width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;';
+        $openArrow = '<a href="report_detail.php?id=' . $id . '" class="text-primary text-decoration-none" style="' . $arrowStyle . '" title="Buka Detail Laporan" aria-label="Buka Detail Laporan"><i class="fa-solid fa-arrow-up fs-13" style="transform: rotate(45deg);"></i></a>';
         if ($it['status'] === 'draft') {
-            $lbl = !empty($it['can_submit_draft']) ? 'Cek &amp; Submit' : 'Cek Berkas';
-            return $sptBtn . '<a href="report_detail.php?id=' . $id . '" class="btn btn-success btn-xs rounded-pill px-2.5 fw-bold"><i class="fa fa-clipboard-check me-1"></i>' . $lbl . '</a>';
+            return $openArrow;
         }
         if ($it['status'] === 'revision' && !empty($it['can_submit_draft'])) {
-            return $sptBtn . '<a href="report_detail.php?id=' . $id . '" class="btn btn-danger btn-xs rounded-pill px-2.5 fw-bold"><i class="fa fa-rotate-left me-1"></i>Submit Ulang</a>';
+            return $openArrow;
         }
-        $out = $sptBtn . '<a href="report_detail.php?id=' . $id . '" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 fw-semibold">Buka</a>';
+        $out = $openArrow;
         if (!empty($it['can_sign_katim'])) {
             $out .= '<button type="button" class="btn btn-success btn-xs rounded-pill px-2.5 fw-bold" onclick="openVerifyModal(' . htmlspecialchars(json_encode($it['raw'])) . ')">TTE</button>';
         } elseif (!empty($it['can_sign_kabalmon'])) {
