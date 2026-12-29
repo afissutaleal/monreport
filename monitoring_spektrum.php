@@ -366,7 +366,7 @@ require_once __DIR__ . '/includes/sidebar.php';
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <!-- Dropdown Pilih Bulan (Update 5 Kartu Capaian PK Instan Tanpa Reload Halaman) -->
                 <div class="dropdown">
-                    <button class="btn btn-sm dropdown-toggle rounded-pill px-3 py-1.5 fs-12 fw-semibold shadow-none <?= $selectedMonth > 0 ? 'is-active-month' : '' ?>" type="button" id="dropdownMonMonth" data-bs-toggle="dropdown" aria-expanded="false" style="background: var(--mr-surface, #ffffff); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-accent, #0070E0);">
+                    <button class="btn btn-sm dropdown-toggle rounded-pill px-3 py-1.5 fs-12 fw-semibold shadow-none <?= $selectedMonth > 0 ? 'is-active-month' : '' ?>" type="button" id="dropdownMonMonth" data-bs-toggle="dropdown" aria-expanded="false" style="background: var(--mr-surface, #ffffff); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-ink, #0f172a);">
                         <i class="fa-regular fa-calendar me-1.5"></i>
                         <span id="dropdownMonMonthLabel"><?= $selectedMonth > 0 ? 'Bulan: ' . htmlspecialchars($selectedMonthLabel) : 'Pilih Bulan (Semua)' ?></span>
                     </button>
