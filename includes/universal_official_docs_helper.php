@@ -120,11 +120,7 @@ if (!function_exists('renderUnivNotaDinasKabalmonHtml')) {
                     <hr class="sfr-nodin-divider">
                 </div>
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 14pt 0 6pt 0; color: #000000; font-size: 12pt; line-height: 1.5;">
-                    <?php if ($isHf): ?>
-                        Memperhatikan program monitoring BR-ITU pada pita frekuensi 2250 &ndash; 28000 kHz dan program monitoring HF Nasional, bersama ini perkenankanlah kami menyampaikan laporan Monitoring HF Internasional MSPA-Samarinda bulan <?= htmlspecialchars($ctx['hf_period']) ?>.
-                    <?php else: ?>
-                        Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?> telah dilaksanakan Kegiatan <?= $catName ?> tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
-                    <?php endif; ?>
+                    Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?> telah dilaksanakan Kegiatan <?= $catName ?> tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
                 </p>
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 18pt 0; color: #000000; font-size: 12pt; line-height: 1.5;">
                     Demikian disampaikan, atas perhatiannya diucapkan terima kasih.

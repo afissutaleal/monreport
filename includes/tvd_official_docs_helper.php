@@ -236,10 +236,10 @@ if (!function_exists('renderTvdNotaDinasKabalmonHtml')) {
 
                 <!-- Isi Paragraf (Arial 12pt, line-height 1.5, first-line indent 17.5mm) -->
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 14pt 0 6pt 0; color: #000000; font-size: 12pt; line-height: 1.5;">
-                    Berdasarkan Program Kerja Tahun Anggaran <?= (int)$ctx['year'] ?> dan Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda Nomor <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?>, telah dilaksanakan Kegiatan Pengukuran Parameter Teknis TV Siaran Digital di <?= $loc ?> tanggal <?= htmlspecialchars($tglRange) ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
+                    Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?> telah dilaksanakan Kegiatan Pengukuran Parameter Teknis TV Siaran Digital tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
                 </p>
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 18pt 0; color: #000000; font-size: 12pt; line-height: 1.5;">
-                    Demikian disampaikan, dan atas perhatiannya diucapkan terima kasih.
+                    Demikian disampaikan, atas perhatiannya diucapkan terima kasih.
                 </p>
 
                 <!-- TTD Kabalmon (Kanan) -->

@@ -365,10 +365,10 @@ if (!function_exists('renderMwlNotaDinasKabalmonHtml')) {
                 <div style="border-top: 1.5px solid #000000; margin-bottom: 12pt;"></div>
 
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 10pt 0; line-height: 1.5;">
-                    Berdasarkan Program Kerja Balai Monitor Spektrum Frekuensi Radio dan Infrastruktur Digital Kelas I Samarinda Tahun Anggaran <?= (int)$ctx['year'] ?> dan Surat Tugas Kepala Balai Monitor Spektrum Frekuensi Radio Samarinda Nomor: <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?>, telah dilaksanakan Kegiatan Inspeksi Validasi Data Izin Stasiun Radio Microwave Link (<?= htmlspecialchars($ctx['site_label']) ?>) tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini, kami sampaikan laporan hasil kegiatan tersebut.
+                    Berdasarkan Program Kerja TA. <?= (int)$ctx['year'] ?> dan Surat Tugas Nomor : <?= htmlspecialchars($ctx['spt_number']) ?> tanggal <?= htmlspecialchars($sptTgl) ?> telah dilaksanakan Kegiatan Inspeksi Validasi Data Izin Stasiun Radio Microwave Link (<?= htmlspecialchars($ctx['site_label']) ?>) tanggal <?= htmlspecialchars($tglRange) ?> di <?= $loc ?>. Bersama ini disampaikan laporan hasil kegiatan tersebut.
                 </p>
                 <p style="text-align: justify; text-indent: 17.5mm; margin: 0 0 22pt 0; line-height: 1.5;">
-                    Demikian disampaikan dan atas perhatiannya diucapkan terima kasih.
+                    Demikian disampaikan, atas perhatiannya diucapkan terima kasih.
                 </p>
 
                 <div style="display: flex; justify-content: flex-end; align-items: flex-end; margin-top: 12pt;">
