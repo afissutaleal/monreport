@@ -123,48 +123,43 @@ if (isset($pdo) && $pdo instanceof PDO) {
     transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .hub-pop-card {
-    border: 1px solid rgba(86, 25, 2, 0.14) !important;
     transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
 }
 .hub-pop-card .text-white {
     color: inherit !important;
 }
 .hub-pop-card:hover {
-    transform: translateY(-4px);
-    filter: brightness(0.97);
+    transform: translateY(-3px);
+    filter: brightness(0.985);
 }
 .hub-pop-blue {
-    background: #FDF2D0 !important;
-    color: #561902 !important;
-    box-shadow: 0 10px 24px -10px rgba(86, 25, 2, 0.18), 0 2px 8px rgba(86, 25, 2, 0.06) !important;
+    background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%) !important;
+    color: #1E1B4B !important;
+    border: 1px solid rgba(79, 70, 229, 0.20) !important;
+    box-shadow: 0 10px 24px -12px rgba(79, 70, 229, 0.22), 0 2px 8px rgba(30, 27, 75, 0.04) !important;
 }
 .hub-pop-emerald {
-    background: #FBC05E !important;
-    color: #561902 !important;
-    box-shadow: 0 10px 24px -10px rgba(233, 110, 36, 0.28), 0 2px 8px rgba(86, 25, 2, 0.08) !important;
+    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%) !important;
+    color: #0C4A6E !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    box-shadow: 0 10px 24px -12px rgba(14, 165, 233, 0.22), 0 2px 8px rgba(12, 74, 110, 0.04) !important;
 }
 .hub-pop-indigo {
-    background: #E96E24 !important;
-    color: #FFFFFF !important;
-    border-color: rgba(255, 255, 255, 0.18) !important;
-    box-shadow: 0 12px 26px -8px rgba(233, 110, 36, 0.42), 0 4px 12px rgba(86, 25, 2, 0.15) !important;
+    background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%) !important;
+    color: #831843 !important;
+    border: 1px solid rgba(236, 72, 153, 0.24) !important;
+    box-shadow: 0 10px 24px -12px rgba(236, 72, 153, 0.22), 0 2px 8px rgba(131, 24, 67, 0.04) !important;
 }
 .hub-pop-amber {
-    background: #561902 !important;
-    color: #FDF2D0 !important;
-    border-color: rgba(253, 242, 208, 0.18) !important;
-    box-shadow: 0 12px 26px -8px rgba(86, 25, 2, 0.45), 0 4px 12px rgba(86, 25, 2, 0.22) !important;
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+    color: #78350F !important;
+    border: 1px solid rgba(251, 191, 36, 0.35) !important;
+    box-shadow: 0 10px 24px -12px rgba(245, 158, 11, 0.22), 0 2px 8px rgba(120, 53, 15, 0.04) !important;
 }
 .hub-pop-pill {
-    background: rgba(86, 25, 2, 0.10) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
     color: inherit !important;
-    border: 1px solid rgba(86, 25, 2, 0.14);
-}
-.hub-pop-indigo .hub-pop-pill,
-.hub-pop-amber .hub-pop-pill {
-    background: rgba(255, 255, 255, 0.18) !important;
-    border-color: rgba(255, 255, 255, 0.22);
-}
+    border: 1px solid rgba(30, 27, 75, 0.12);
 }
 .hub-bento-stat:hover {
     transform: translateY(-2px);
