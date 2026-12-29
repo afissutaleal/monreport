@@ -39,13 +39,10 @@
                                     $drpSt = $drpStMap[$drp['status'] ?? 'draft'] ?? ['bg-secondary', ucfirst((string)($drp['status'] ?? 'Draft'))];
                                 ?>
                                     <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="d-block p-2.5 rounded-3 border bg-light bg-opacity-50 text-decoration-none">
-                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 font-monospace fs-10.5 px-2 py-0.5">
-                                                <?= htmlspecialchars($drp['report_code']) ?>
-                                            </span>
-                                            <span class="badge <?= $drpSt[0] ?> rounded-pill fs-10"><?= htmlspecialchars($drpSt[1]) ?></span>
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                            <div class="fw-bold text-dark fs-12.5 lh-sm"><?= htmlspecialchars($drpNamaKeg) ?></div>
+                                            <span class="badge <?= $drpSt[0] ?> rounded-pill fs-10 flex-shrink-0"><?= htmlspecialchars($drpSt[1]) ?></span>
                                         </div>
-                                        <div class="fw-bold text-dark fs-12.5 lh-sm mb-1"><?= htmlspecialchars($drpNamaKeg) ?></div>
                                         <div class="fs-11 text-muted mb-1">
                                             <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($drpSptNo ?: '-') ?></span>
                                             <span> &bull; <?= htmlspecialchars($drpKabKota) ?></span>
@@ -63,8 +60,7 @@
                                 <table class="table table-hover align-middle mb-0 fs-12">
                                     <thead class="fs-11 text-uppercase text-muted" style="background: #F8FAFC;">
                                         <tr>
-                                            <th class="ps-3 py-2.5">Kode</th>
-                                            <th class="py-2.5">Nama Kegiatan</th>
+                                            <th class="ps-3 py-2.5">Nama Kegiatan</th>
                                             <th class="py-2.5">Nomor SPT</th>
                                             <th class="py-2.5">Tanggal Mulai</th>
                                             <th class="py-2.5">Tanggal Selesai</th>
@@ -89,12 +85,7 @@
                                             $drpSt = $drpStMap[$drp['status'] ?? 'draft'] ?? ['bg-secondary', ucfirst((string)($drp['status'] ?? 'Draft'))];
                                         ?>
                                             <tr>
-                                                <td class="ps-3 py-2.5 text-nowrap">
-                                                    <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 font-monospace fs-11 px-2 py-1 text-decoration-none">
-                                                        <?= htmlspecialchars($drp['report_code']) ?>
-                                                    </a>
-                                                </td>
-                                                <td class="py-2.5 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
+                                                <td class="ps-3 py-2.5 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
                                                     <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="text-dark text-decoration-none">
                                                         <?= htmlspecialchars($drpNamaKeg) ?>
                                                     </a>
@@ -152,12 +143,11 @@
                                     $stInfo = $stMap[$rp['status']] ?? ['bg-light text-dark', $rp['status']];
                                 ?>
                                     <div class="p-2.5 rounded-3 border bg-light bg-opacity-50">
-                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                                            <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="badge bg-primary-subtle text-primary font-monospace fw-bold fs-10.5 text-decoration-none"><?= htmlspecialchars($rp['report_code']) ?></a>
-                                            <span class="badge <?= $stInfo[0] ?> rounded-pill fs-10"><?= $stInfo[1] ?></span>
-                                        </div>
-                                        <div class="fw-bold text-dark fs-12.5 lh-sm mb-1">
-                                            <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rpNamaKeg) ?></a>
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                            <div class="fw-bold text-dark fs-12.5 lh-sm">
+                                                <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rpNamaKeg) ?></a>
+                                            </div>
+                                            <span class="badge <?= $stInfo[0] ?> rounded-pill fs-10 flex-shrink-0"><?= $stInfo[1] ?></span>
                                         </div>
                                         <div class="fs-11 text-muted mb-1">
                                             <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($rpSptNo ?: '-') ?></span>
@@ -193,8 +183,7 @@
                                 <table class="table table-hover align-middle mb-0 fs-12">
                                     <thead class="fs-11 text-uppercase text-muted" style="background: #F8FAFC;">
                                         <tr>
-                                            <th class="ps-3 py-2">Kode</th>
-                                            <th class="py-2">Nama Kegiatan</th>
+                                            <th class="ps-3 py-2">Nama Kegiatan</th>
                                             <th class="py-2">Nomor SPT</th>
                                             <th class="py-2">Tanggal Mulai</th>
                                             <th class="py-2">Tanggal Selesai</th>
@@ -220,10 +209,7 @@
                                             $stInfo = $stMap[$rp['status']] ?? ['bg-light text-dark', $rp['status']];
                                         ?>
                                             <tr>
-                                                <td class="ps-3 py-2 text-nowrap">
-                                                    <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="badge bg-primary-subtle text-primary font-monospace fw-bold text-decoration-none"><?= htmlspecialchars($rp['report_code']) ?></a>
-                                                </td>
-                                                <td class="py-2 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
+                                                <td class="ps-3 py-2 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
                                                     <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rpNamaKeg) ?></a>
                                                 </td>
                                                 <td class="py-2 font-monospace text-primary fs-11.5"><?= htmlspecialchars($rpSptNo ?: '-') ?></td>
