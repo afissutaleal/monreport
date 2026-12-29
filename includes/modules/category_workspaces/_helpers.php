@@ -117,6 +117,10 @@ if (!function_exists('cwExtractReportRowFields')) {
 
         $kabKota = trim((string)($tech['kab_kota'] ?? ($tech['spt_data']['kab_kota'] ?? '')));
         if ($kabKota === '') $kabKota = trim((string)($r['location'] ?? '')) ?: '-';
+        if ($kabKota !== '-') {
+            $kabKota = trim((string)preg_replace('/\b(?:Kabupaten|Kab\.?|Kota)\s+/iu', '', $kabKota));
+            if ($kabKota === '') $kabKota = '-';
+        }
 
         $rawInput = $r['created_at'] ?? ($r['date_monitored'] ?? '');
         $tglInput = !empty($rawInput) && strtotime((string)$rawInput) ? date('d M Y', strtotime((string)$rawInput)) : '-';
