@@ -571,24 +571,26 @@ if (!function_exists('renderMwlLaporanHtml')) {
             <!-- HALAMAN 4: DATA HASIL LAPANGAN, ANALISA, EVALUASI & PENUTUP -->
             <div class="sfr-sheet sfr-sheet-a4 mwl-laporan" style="padding: 2.01cm 2.01cm 1.8cm 2.54cm; font-size: 11pt; line-height: 1.5;">
                 <div style="font-weight: 700; margin: 4pt 0 4pt 0;">II. DATA HASIL LAPANGAN</div>
-                <p>Dari hasil pelaksanaan Kegiatan Inspeksi Validasi Stasiun Radio Microwave Link di <?= $loc ?> terhadap <?= count($rekapRows) ?> penyelenggara telekomunikasi (total <?= $totalAll ?> link), diperoleh rekapitulasi hasil sebagai berikut:</p>
-                <div style="margin: 6pt 0 10pt 0;">
+                <p style="padding-left: 6mm; text-indent: 10mm; text-align: justify; margin: 0 0 6pt 0;">Dari hasil pelaksanaan Kegiatan Inspeksi Validasi Stasiun Radio Microwave Link di <?= $loc ?> terhadap <?= count($rekapRows) ?> penyelenggara telekomunikasi (total <?= $totalAll ?> link), diperoleh rekapitulasi hasil sebagai berikut:</p>
+                <div style="margin: 6pt 0 10pt 6mm;">
                     <div style="font-size: 9.5pt; font-weight: 700; margin-bottom: 4pt;">Tabel 1. Rekapitulasi Hasil Kegiatan Inspeksi Validasi Data Stasiun Radio Microwave Link di <?= $loc ?></div>
                     <?= renderMwlRekapTableHtml($rekapRows) ?>
                 </div>
 
-                <div style="font-weight: 700; margin: 8pt 0 4pt 0;">III. ANALISA DAN EVALUASI</div>
-                <?php foreach ($rekapRows as $rr): ?>
-                    <div style="margin-bottom: 4pt;">
-                        <strong><?= htmlspecialchars($rr['client_name']) ?></strong>:
-                        Jumlah microwave link sebanyak <?= (int)$rr['total'] ?> link pada <?= (int)$rr['site_count'] ?> site
-                        (<?= (int)$rr['sesuai_isr'] ?> link sesuai ISR, <?= (int)$rr['tidak_aktif'] ?> link tidak aktif/Off Air, <?= (int)$rr['tidak_sesuai'] ?> tidak sesuai parameter teknis, <?= (int)$rr['tidak_berizin'] ?> tidak berizin).
-                    </div>
-                <?php endforeach; ?>
-                <p style="margin-top: 6pt;">Sesuai Pasal 33 ayat (1) dan (2) UU Nomor 36 Tahun 1999 tentang Telekomunikasi, penggunaan spektrum frekuensi radio wajib mendapatkan izin Pemerintah dan sesuai peruntukannya. Stasiun yang berstatus tidak aktif perlu ditindaklanjuti melalui klarifikasi kepada penyelenggara untuk pemutakhiran database SIMS.</p>
+                <div style="font-weight: 700; margin: 10pt 0 4pt 0;">III. ANALISA DAN EVALUASI</div>
+                <ol style="margin: 0 0 6pt 6mm; padding-left: 6mm; text-align: justify;">
+                    <?php foreach ($rekapRows as $rr): ?>
+                        <li style="margin-bottom: 3pt;">
+                            <strong><?= htmlspecialchars($rr['client_name']) ?></strong>:
+                            Jumlah microwave link sebanyak <?= (int)$rr['total'] ?> link pada <?= (int)$rr['site_count'] ?> site
+                            (<?= (int)$rr['sesuai_isr'] ?> link sesuai ISR, <?= (int)$rr['tidak_aktif'] ?> link tidak aktif/Off Air, <?= (int)$rr['tidak_sesuai'] ?> tidak sesuai parameter teknis, <?= (int)$rr['tidak_berizin'] ?> tidak berizin).
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+                <p style="padding-left: 6mm; text-indent: 10mm; text-align: justify; margin: 6pt 0 4pt 0;">Sesuai Pasal 33 ayat (1) dan (2) UU Nomor 36 Tahun 1999 tentang Telekomunikasi, penggunaan spektrum frekuensi radio wajib mendapatkan izin Pemerintah dan sesuai peruntukannya. Stasiun yang berstatus tidak aktif perlu ditindaklanjuti melalui klarifikasi kepada penyelenggara untuk pemutakhiran database SIMS.</p>
 
-                <div style="font-weight: 700; margin: 8pt 0 4pt 0;">IV. KESIMPULAN DAN PENUTUP</div>
-                <p>Dari hasil kegiatan terhadap <?= $totalAll ?> stasiun radio microwave link di <?= $loc ?>, sebanyak <?= $totalSesuai ?> link aktif telah sesuai data ISR dan memiliki sertifikat perangkat yang berlaku, sedangkan <?= $totalTdkAktif ?> link berstatus tidak aktif. Demikian laporan hasil kegiatan ini disampaikan, atas perhatiannya diucapkan terima kasih.</p>
+                <div style="font-weight: 700; margin: 10pt 0 4pt 0;">IV. KESIMPULAN DAN PENUTUP</div>
+                <p style="padding-left: 6mm; text-indent: 10mm; text-align: justify; margin: 0 0 6pt 0;">Dari hasil kegiatan terhadap <?= $totalAll ?> stasiun radio microwave link di <?= $loc ?>, sebanyak <?= $totalSesuai ?> link aktif telah sesuai data ISR dan memiliki sertifikat perangkat yang berlaku, sedangkan <?= $totalTdkAktif ?> link berstatus tidak aktif. Demikian laporan hasil kegiatan ini disampaikan, atas perhatiannya diucapkan terima kasih.</p>
 
                 <div style="display: flex; justify-content: flex-end; margin-top: 22pt;">
                     <div style="width: 55%; font-size: 10.5pt; line-height: 1.5;">
