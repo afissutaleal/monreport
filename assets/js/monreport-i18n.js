@@ -246,6 +246,12 @@
         'Filter Tim Kerja:': 'Filter Work Team:',
         'Tidak ada personil yang sesuai filter': 'No personnel match the filter',
         'Pilih Personil Balmon': 'Select Balmon Personnel',
+
+        // Mobile App Download Page
+        'Unduh file APK resmi MonReport untuk perangkat Android 7.0+': 'Download the official MonReport APK file for Android 7.0+ devices',
+        'Unduh Android': 'Download Android',
+        'Buka MonReport di browser Safari iPhone/iPad, ketuk ikon Bagikan (Share), lalu pilih Add to Home Screen untuk memasang di layar utama.': 'Open MonReport in the iPhone/iPad Safari browser, tap the Share icon, then select Add to Home Screen to install on your home screen.',
+        'layar utama': 'home screen',
         'Infrastruktur Digital': 'Digital Infrastructure',
         'Tahun Baru': 'New Year',
         'dalam rangka': 'for',
@@ -289,6 +295,15 @@
     // Word-level fallback dictionary (Indonesian -> English, lowercase keys)
     var WORDS = {
         'sisa': 'remaining',
+        'ukuran': 'size',
+        'resmi': 'official',
+        'ketuk': 'tap',
+        'ikon': 'icon',
+        'bagikan': 'share',
+        'lalu': 'then',
+        'memasang': 'install',
+        'layar': 'screen',
+        'utama': 'main',
         'personil': 'personnel',
         'personel': 'personnel',
         'pimpinan': 'leadership',
