@@ -81,17 +81,13 @@ $pageRule = $isLandscape ? 'size: A4 landscape; margin: 7mm 8mm;' : 'size: A4 po
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
             <button type="button" class="pt-btn pt-btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button>
-            <a href="api/export_sfr_official.php?id=<?= $reportId ?>&doc=nota_kabalmon" class="pt-btn"><i class="fa-solid fa-file-word"></i> ND Kabalmon (.docx)</a>
-            <a href="api/export_sfr_official.php?id=<?= $reportId ?>&doc=nota_katim" class="pt-btn"><i class="fa-solid fa-file-word"></i> ND Katim (.docx)</a>
-            <a href="api/export_sfr_official.php?id=<?= $reportId ?>&doc=laporan" class="pt-btn"><i class="fa-solid fa-file-word"></i> Laporan (.docx)</a>
-            <a href="api/export_sfr_official.php?id=<?= $reportId ?>&doc=lampiran_rol" class="pt-btn pt-btn-green"><i class="fa-solid fa-file-excel"></i> Lampiran ROL (.xlsx)</a>
             <a href="report_detail.php?id=<?= $reportId ?>" class="pt-btn"><i class="fa-solid fa-arrow-left"></i> Kembali</a>
         </div>
     </div>
 
     <div class="print-stage">
         <?php
-        if ($doc === 'disposisi' || $doc === 'all') echo renderSfrDisposisiKabalmonHtml($ctx, true);
+        if ($doc === 'disposisi') echo renderSfrDisposisiKabalmonHtml($ctx, true);
         if ($doc === 'nota_kabalmon' || $doc === 'all') echo renderSfrNotaDinasKabalmonHtml($ctx, true);
         if ($doc === 'nota_katim' || $doc === 'all') echo renderSfrNotaDinasKatimHtml($ctx, true);
         if ($doc === 'laporan' || $doc === 'all') echo renderSfrLaporan15PitaHtml($ctx, true);
