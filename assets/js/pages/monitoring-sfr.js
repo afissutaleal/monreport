@@ -2317,7 +2317,7 @@ function updateSfrAkumCardsForMonth(monthNum) {
         const isrTgtEl = document.getElementById('akumIsrTarget');
         if (isrTgtEl) isrTgtEl.textContent = '/ ' + fmtNumId(d.isr_target) + ' Target';
         const isrSub = document.getElementById('akumIsrSubtitle');
-        if (isrSub) isrSub.innerHTML = d.isr_ach_count + '/10 Kab/Kota &bull; Target 60% &times; ' + fmtNumId(d.isr_total) + ' ISR';
+        if (isrSub) isrSub.innerHTML = 'Target 60% &times; ' + fmtNumId(d.isr_total) + ' ISR';
 
         // Card 4: Pengguna
         const uBadge = document.getElementById('akumUserMonthBadge');

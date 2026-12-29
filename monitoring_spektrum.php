@@ -509,7 +509,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 </div>
                 <div id="chartAkumIsrRealisasi" style="min-height: 84px;"></div>
                 <div id="akumIsrSubtitle" class="text-muted lh-sm text-center" style="font-size: 10px;">
-                    <?= $akumIsrAchCount ?>/10 Kab/Kota &bull; Target 60% &times; <?= number_format($akumIsrTotal, 0, ',', '.') ?> ISR
+                    Target 60% &times; <?= number_format($akumIsrTotal, 0, ',', '.') ?> ISR
                 </div>
             </div>
 
