@@ -562,15 +562,19 @@ body.mr-rail-pinned #main-wrapper .footer {
         padding: 0 6px;
     }
     .mr-mobile-dock a {
+        flex: 1 1 0;
+        height: 100%;
+        min-height: 56px;
         display: flex;
         flex-direction: column;
         align-items: center;
+        justify-content: center;
         gap: 2px;
         font-size: 10px;
         font-weight: 700;
         color: var(--mr-muted);
         text-decoration: none !important;
-        padding: 5px 10px;
+        padding: 6px 4px;
         border-radius: 0;
     }
     .mr-mobile-dock a.is-active {

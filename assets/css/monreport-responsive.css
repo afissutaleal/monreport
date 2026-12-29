@@ -191,9 +191,19 @@
             border-left: 0 !important;
             border-right: 0 !important;
             border-bottom: 0 !important;
-            padding: 6px 4px max(8px, env(safe-area-inset-bottom)) !important;
+            padding: 0 0 env(safe-area-inset-bottom) 0 !important;
             min-height: 60px !important;
             box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08) !important;
+            align-items: stretch !important;
+        }
+        .mr-mobile-dock a {
+            flex: 1 1 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 60px !important;
+            justify-content: center !important;
+            padding: 8px 4px !important;
+            border-radius: 0 !important;
         }
 
         /* Hide web footer on mobile so it feels like a native app */
