@@ -159,13 +159,36 @@ if (!function_exists('cwRenderDraftRowActions')) {
             ? ('print_sfr_bundle.php?id=' . $reportId . '&doc=all')
             : ('report_detail.php?id=' . $reportId . '#print');
         $html = '<div class="d-inline-flex align-items-center gap-1 flex-nowrap">'
-            . '<a href="report_detail.php?id=' . $reportId . '" class="text-warning text-decoration-none" style="' . $btnStyle . '" title="Edit Berkas Draft" aria-label="Edit Berkas Draft"><i class="fa-solid fa-pen-to-square fs-13"></i></a>'
+            . '<button type="button" onclick="cwOpenDraftFormTab(' . $reportId . ', ' . $categoryId . ')" class="text-warning" style="' . $btnStyle . '" title="Edit di Formulir" aria-label="Edit di Formulir"><i class="fa-solid fa-pen-to-square fs-13"></i></button>'
             . '<a href="' . $previewUrl . '" target="_blank" class="text-info text-decoration-none" style="' . $btnStyle . '" title="Preview Dokumen (Tab Baru)" aria-label="Preview Dokumen"><i class="fa-solid fa-eye fs-13"></i></a>'
             . '<button type="button" onclick="cwSubmitDraftRow(' . $reportId . ', this)" class="text-success" style="' . $btnStyle . '" title="Submit Langsung ke Katim" aria-label="Submit Langsung ke Katim"><i class="fa-solid fa-paper-plane fs-13"></i></button>'
             . '</div>';
         if (!$scriptRendered) {
             $scriptRendered = true;
             $html .= '<script>
+            if (typeof window.cwOpenDraftFormTab !== "function") {
+                window.cwOpenDraftFormTab = function(reportId, catId) {
+                    if (catId === 1 && typeof window.switchSfrTab === "function") {
+                        window.switchSfrTab("form");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        return;
+                    }
+                    if (catId === 2 && typeof window.switchMwlTab === "function") {
+                        window.switchMwlTab("form");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        return;
+                    }
+                    var cwFormBtn = document.getElementById("tab-cw-form-btn");
+                    if (cwFormBtn) {
+                        cwFormBtn.click();
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        return;
+                    }
+                    var u = new URL(window.location.href);
+                    u.searchParams.set("tab", "form");
+                    window.location.href = u.toString();
+                };
+            }
             if (typeof window.cwSubmitDraftRow !== "function") {
                 window.cwSubmitDraftRow = function(reportId, btn) {
                     if (!confirm("Submit laporan draft ini ke Katim?")) return;
