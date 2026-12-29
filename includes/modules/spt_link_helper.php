@@ -133,7 +133,6 @@ if (!function_exists('monRenderScheduleSptPreviewHtml')) {
                             </span>
                             <span style="display:inline-flex; gap:6px;">
                                 <a href="<?= htmlspecialchars($lk['download_url']) ?>" target="_blank" rel="noopener" style="padding:4px 10px; background:#2563EB; color:#FFFFFF; border-radius:999px; text-decoration:none; font-weight:700; font-size:8.5pt;">Unduh PDF</a>
-                                <a href="<?= htmlspecialchars($lk['raw_url']) ?>" target="_blank" rel="noopener" style="padding:4px 10px; background:#DC2626; color:#FFFFFF; border-radius:999px; text-decoration:none; font-weight:700; font-size:8.5pt;">Buka Drive</a>
                             </span>
                         </div>
                         <?php if (!$isPrint): ?>

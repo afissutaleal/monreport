@@ -1978,9 +1978,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     <a href="#" id="previewSptDownloadBtn" target="_blank" rel="noopener" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
                         <i class="fa-solid fa-download me-1"></i> Unduh
                     </a>
-                    <a href="#" id="previewSptOpenTabBtn" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
-                        <i class="fa-solid fa-up-right-from-square me-1"></i> Buka Drive
-                    </a>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
             </div>
