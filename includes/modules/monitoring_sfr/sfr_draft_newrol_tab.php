@@ -26,82 +26,86 @@
                             <div class="d-md-none d-flex flex-column gap-2">
                                 <?php foreach ($draftReports as $drp):
                                     $drpTech = json_decode($drp['technical_data'], true) ?? [];
+                                    $drpNamaKeg = trim((string)($drpTech['activity_name'] ?? '')) ?: $drp['target_name'];
+                                    $drpSptNo = trim((string)($drpTech['spt_number'] ?? ''));
+                                    if ($drpSptNo === '' && !empty($drpTech['spt_numbers']) && is_array($drpTech['spt_numbers'])) {
+                                        $drpSptNo = implode(', ', $drpTech['spt_numbers']);
+                                    }
+                                    $drpMulai = !empty($drpTech['start_date']) ? date('d M Y', strtotime($drpTech['start_date'])) : (!empty($drp['date_monitored']) ? date('d M Y', strtotime($drp['date_monitored'])) : '-');
+                                    $drpSelesai = !empty($drpTech['end_date']) ? date('d M Y', strtotime($drpTech['end_date'])) : $drpMulai;
+                                    $drpKabKota = trim((string)($drpTech['kab_kota'] ?? '')) ?: ($drp['location'] ?: '-');
+                                    $drpTglInput = !empty($drp['created_at']) ? date('d M Y', strtotime($drp['created_at'])) : '-';
+                                    $drpStMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
+                                    $drpSt = $drpStMap[$drp['status'] ?? 'draft'] ?? ['bg-secondary', ucfirst((string)($drp['status'] ?? 'Draft'))];
                                 ?>
-                                    <div class="p-2.5 rounded-3 border bg-light bg-opacity-50">
-                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1.5">
-                                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 font-monospace fs-10.5 px-2 py-1">
+                                    <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="d-block p-2.5 rounded-3 border bg-light bg-opacity-50 text-decoration-none">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 font-monospace fs-10.5 px-2 py-0.5">
                                                 <?= htmlspecialchars($drp['report_code']) ?>
                                             </span>
-                                            <span class="text-muted fs-10.5"><?= date('d M Y', strtotime($drp['created_at'])) ?></span>
+                                            <span class="badge <?= $drpSt[0] ?> rounded-pill fs-10"><?= htmlspecialchars($drpSt[1]) ?></span>
                                         </div>
-                                        <div class="fw-bold text-dark fs-12.5 lh-sm mb-1"><?= htmlspecialchars($drp['target_name']) ?></div>
-                                        <div class="d-flex flex-wrap align-items-center gap-2 fs-11 text-muted mb-2">
-                                            <?php if (!empty($drp['frequency'])): ?>
-                                                <span class="font-monospace text-primary fw-semibold"><?= htmlspecialchars($drp['frequency']) ?></span>
-                                            <?php endif; ?>
-                                            <?php if (!empty($drp['location'])): ?>
-                                                <span>&bull; <?= htmlspecialchars($drp['location']) ?></span>
-                                            <?php endif; ?>
-                                            <span class="badge bg-white text-dark border fs-10"><?= htmlspecialchars($drpTech['compliance_status'] ?? 'Sesuai ISR') ?></span>
+                                        <div class="fw-bold text-dark fs-12.5 lh-sm mb-1"><?= htmlspecialchars($drpNamaKeg) ?></div>
+                                        <div class="fs-11 text-muted mb-1">
+                                            <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($drpSptNo ?: '-') ?></span>
+                                            <span> &bull; <?= htmlspecialchars($drpKabKota) ?></span>
                                         </div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="btn btn-success btn-xs rounded-pill px-3 py-1 fw-bold flex-grow-1 text-center">
-                                                <i class="fa fa-clipboard-check me-1"></i> Cek Berkas &amp; Submit
-                                            </a>
-                                            <form action="" method="POST" class="d-inline" onsubmit="return confirm('Hapus draft ini secara permanen?');">
-                                                <input type="hidden" name="action" value="delete_draft_sfr">
-                                                <input type="hidden" name="report_id" value="<?= $drp['id'] ?>">
-                                                <button type="submit" class="btn btn-outline-danger btn-xs rounded-pill px-2.5 py-1" title="Hapus Draft">
-                                                    <i class="fa fa-trash"></i>
-                                                </button>
-                                            </form>
+                                        <div class="d-flex flex-wrap justify-content-between gap-1 fs-10.5 text-muted">
+                                            <span>Pelaksanaan: <?= htmlspecialchars($drpMulai) ?> – <?= htmlspecialchars($drpSelesai) ?></span>
+                                            <span>Input: <?= htmlspecialchars($drpTglInput) ?></span>
                                         </div>
-                                    </div>
+                                    </a>
                                 <?php endforeach; ?>
                             </div>
 
                             <!-- DESKTOP TABLE (>= 768px) -->
                             <div class="table-responsive d-none d-md-block">
-                                <table class="table table-hover align-middle mb-0">
+                                <table class="table table-hover align-middle mb-0 fs-12">
                                     <thead class="fs-11 text-uppercase text-muted" style="background: #F8FAFC;">
                                         <tr>
-                                            <th class="ps-3 py-2.5">Kode Draft</th>
-                                            <th class="py-2.5">Target / Stasiun</th>
-                                            <th class="py-2.5">Frekuensi Kerja</th>
-                                            <th class="py-2.5">Lokasi Pengukuran</th>
-                                            <th class="py-2.5">Status Kepatuhan</th>
-                                            <th class="py-2.5">Tgl Input</th>
-                                            <th class="text-center pe-3 py-2.5">Aksi</th>
+                                            <th class="ps-3 py-2.5">Kode</th>
+                                            <th class="py-2.5">Nama Kegiatan</th>
+                                            <th class="py-2.5">Nomor SPT</th>
+                                            <th class="py-2.5">Tanggal Mulai</th>
+                                            <th class="py-2.5">Tanggal Selesai</th>
+                                            <th class="py-2.5">Kab/Kota</th>
+                                            <th class="py-2.5">Tanggal Input</th>
+                                            <th class="pe-3 py-2.5 text-center">Status</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="fs-13">
+                                    <tbody class="fs-12.5">
                                         <?php foreach ($draftReports as $drp): 
                                             $drpTech = json_decode($drp['technical_data'], true) ?? [];
+                                            $drpNamaKeg = trim((string)($drpTech['activity_name'] ?? '')) ?: $drp['target_name'];
+                                            $drpSptNo = trim((string)($drpTech['spt_number'] ?? ''));
+                                            if ($drpSptNo === '' && !empty($drpTech['spt_numbers']) && is_array($drpTech['spt_numbers'])) {
+                                                $drpSptNo = implode(', ', $drpTech['spt_numbers']);
+                                            }
+                                            $drpMulai = !empty($drpTech['start_date']) ? date('d M Y', strtotime($drpTech['start_date'])) : (!empty($drp['date_monitored']) ? date('d M Y', strtotime($drp['date_monitored'])) : '-');
+                                            $drpSelesai = !empty($drpTech['end_date']) ? date('d M Y', strtotime($drpTech['end_date'])) : $drpMulai;
+                                            $drpKabKota = trim((string)($drpTech['kab_kota'] ?? '')) ?: ($drp['location'] ?: '-');
+                                            $drpTglInput = !empty($drp['created_at']) ? date('d M Y', strtotime($drp['created_at'])) : '-';
+                                            $drpStMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
+                                            $drpSt = $drpStMap[$drp['status'] ?? 'draft'] ?? ['bg-secondary', ucfirst((string)($drp['status'] ?? 'Draft'))];
                                         ?>
                                             <tr>
-                                                <td class="ps-3 py-2.5">
-                                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 font-monospace fs-11 px-2 py-1">
+                                                <td class="ps-3 py-2.5 text-nowrap">
+                                                    <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 font-monospace fs-11 px-2 py-1 text-decoration-none">
                                                         <?= htmlspecialchars($drp['report_code']) ?>
-                                                    </span>
-                                                </td>
-                                                <td class="py-2.5 fw-bold text-dark text-wrap" style="min-width: 210px; max-width: 290px; white-space: normal; word-break: break-word; line-height: 1.38;"><?= htmlspecialchars($drp['target_name']) ?></td>
-                                                <td class="py-2.5 font-monospace text-primary fw-bold"><?= htmlspecialchars($drp['frequency']) ?></td>
-                                                <td class="py-2.5 text-muted fs-12"><?= htmlspecialchars($drp['location']) ?></td>
-                                                <td class="py-2.5">
-                                                    <span class="badge bg-light text-dark border fs-11"><?= htmlspecialchars($drpTech['compliance_status'] ?? 'Sesuai ISR') ?></span>
-                                                </td>
-                                                <td class="py-2.5 text-muted fs-11"><?= date('d M Y', strtotime($drp['created_at'])) ?></td>
-                                                <td class="text-center pe-3 py-2.5 text-nowrap">
-                                                    <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="btn btn-success btn-xs rounded-pill px-2.5 py-1 fw-bold me-1">
-                                                        <i class="fa fa-clipboard-check me-1"></i> Cek Berkas &amp; Submit
                                                     </a>
-                                                    <form action="" method="POST" class="d-inline" onsubmit="return confirm('Hapus draft ini secara permanen?');">
-                                                        <input type="hidden" name="action" value="delete_draft_sfr">
-                                                        <input type="hidden" name="report_id" value="<?= $drp['id'] ?>">
-                                                        <button type="submit" class="btn btn-outline-danger btn-xs rounded-pill px-2 py-1" title="Hapus Draft">
-                                                            <i class="fa fa-trash"></i>
-                                                        </button>
-                                                    </form>
+                                                </td>
+                                                <td class="py-2.5 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
+                                                    <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="text-dark text-decoration-none">
+                                                        <?= htmlspecialchars($drpNamaKeg) ?>
+                                                    </a>
+                                                </td>
+                                                <td class="py-2.5 font-monospace text-primary fs-11.5"><?= htmlspecialchars($drpSptNo ?: '-') ?></td>
+                                                <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($drpMulai) ?></td>
+                                                <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($drpSelesai) ?></td>
+                                                <td class="py-2.5 text-muted fs-11.5"><?= htmlspecialchars($drpKabKota) ?></td>
+                                                <td class="py-2.5 text-muted text-nowrap fs-11.5"><?= htmlspecialchars($drpTglInput) ?></td>
+                                                <td class="pe-3 py-2.5 text-center text-nowrap">
+                                                    <span class="badge <?= $drpSt[0] ?> rounded-pill fs-10.5"><?= htmlspecialchars($drpSt[1]) ?></span>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
