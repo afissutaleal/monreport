@@ -688,39 +688,79 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
             'officers'              => $officersList,
         ];
 
+        $editReportId = (int)($_POST['edit_report_id'] ?? 0);
+        $existingEditRow = null;
+        if ($editReportId > 0) {
+            $stChk = $pdo->prepare("SELECT * FROM monitoring_reports WHERE id = ? AND category_id = ? LIMIT 1");
+            $stChk->execute([$editReportId, $categoryId]);
+            $existingEditRow = $stChk->fetch(PDO::FETCH_ASSOC) ?: null;
+            if ($existingEditRow) {
+                $oldTech = json_decode((string)($existingEditRow['technical_data'] ?? ''), true);
+                if (is_array($oldTech)) {
+                    if (empty($techDataArray['spt_data']['spt_scans']) && !empty($oldTech['spt_data']['spt_scans'])) {
+                        $techDataArray['spt_data']['spt_scans'] = $oldTech['spt_data']['spt_scans'];
+                    }
+                    if (empty($techDataArray['spt_data']['spt_scan_file']) && !empty($oldTech['spt_data']['spt_scan_file'])) {
+                        $techDataArray['spt_data']['spt_scan_file'] = $oldTech['spt_data']['spt_scan_file'];
+                    }
+                    if (empty($techDataArray['fbo_data']) && !empty($oldTech['fbo_data'])) {
+                        $techDataArray['fbo_data'] = $oldTech['fbo_data'];
+                    }
+                }
+            }
+        }
+
         $prefix = 'MON-SPF-' . date('Y');
         $stmtSeq = $pdo->prepare("SELECT COUNT(*) FROM monitoring_reports WHERE report_code LIKE ?");
         $stmtSeq->execute([$prefix . '%']);
         $seq = (int)$stmtSeq->fetchColumn() + 1;
-        $reportCode = sprintf("%s-%03d", $prefix, $seq);
+        $reportCode = $existingEditRow ? (string)$existingEditRow['report_code'] : sprintf("%s-%03d", $prefix, $seq);
 
         try {
-            $stmtIns = $pdo->prepare("
-                INSERT INTO monitoring_reports (
-                    report_code, category_id, title, user_id, target_name, frequency,
-                    location, latitude, longitude, date_monitored, status, technical_data,
-                    created_at, updated_at
-                ) VALUES (
-                    ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?,
-                    datetime('now'), datetime('now')
-                )
-            ");
-            $stmtIns->execute([
-                $reportCode,
-                $categoryId,
-                $title,
-                $currentUser['id'],
-                $targetName,
-                $frequency,
-                $location,
-                $lat,
-                $lng,
-                $dateMonitored,
-                'draft',
-                json_encode($techDataArray, JSON_UNESCAPED_UNICODE)
-            ]);
-            $newSfrDraftId = (int)$pdo->lastInsertId();
+            if ($existingEditRow) {
+                $nowStr = date('Y-m-d H:i:s');
+                $stmtUpd = $pdo->prepare("
+                    UPDATE monitoring_reports SET
+                        title = ?, target_name = ?, frequency = ?, location = ?,
+                        latitude = ?, longitude = ?, date_monitored = ?, technical_data = ?,
+                        updated_at = ?
+                    WHERE id = ?
+                ");
+                $stmtUpd->execute([
+                    $title, $targetName, $frequency, $location,
+                    $lat, $lng, $dateMonitored,
+                    json_encode($techDataArray, JSON_UNESCAPED_UNICODE),
+                    $nowStr, $editReportId
+                ]);
+                $newSfrDraftId = $editReportId;
+            } else {
+                $stmtIns = $pdo->prepare("
+                    INSERT INTO monitoring_reports (
+                        report_code, category_id, title, user_id, target_name, frequency,
+                        location, latitude, longitude, date_monitored, status, technical_data,
+                        created_at, updated_at
+                    ) VALUES (
+                        ?, ?, ?, ?, ?, ?,
+                        ?, ?, ?, ?, ?, ?,
+                        datetime('now'), datetime('now')
+                    )
+                ");
+                $stmtIns->execute([
+                    $reportCode,
+                    $categoryId,
+                    $title,
+                    $currentUser['id'],
+                    $targetName,
+                    $frequency,
+                    $location,
+                    $lat,
+                    $lng,
+                    $dateMonitored,
+                    'draft',
+                    json_encode($techDataArray, JSON_UNESCAPED_UNICODE)
+                ]);
+                $newSfrDraftId = (int)$pdo->lastInsertId();
+            }
             $rolNote = $importedRolCount > 0 ? " (+ <strong>{$importedRolCount}</strong> baris frekuensi ROL berhasil diimpor)" : "";
 
             $successMsg = "Draft Laporan SFR 15 Pita berhasil disimpan (<strong>$reportCode</strong>){$rolNote}. "
@@ -1506,6 +1546,19 @@ $realizedCount = $totalReports;
 $pctKpi = $targetAnnual > 0 ? min(100, round(($realizedCount / $targetAnnual) * 100, 1)) : 0;
 $complianceRate = $totalReports > 0 ? round(($countSesuaiIsr / $totalReports) * 100, 1) : 0;
 $draftReports = array_filter($reports, fn($x) => $x['status'] === 'draft');
+
+$sfrEditReport = null;
+if (!empty($_GET['edit_id'])) {
+    $reqEditId = (int)$_GET['edit_id'];
+    if ($reqEditId > 0) {
+        $stEdit = $pdo->prepare("SELECT * FROM monitoring_reports WHERE id = ? AND category_id = ? LIMIT 1");
+        $stEdit->execute([$reqEditId, $categoryId]);
+        $sfrEditReport = $stEdit->fetch(PDO::FETCH_ASSOC) ?: null;
+        if ($sfrEditReport) {
+            $activeTab = 'form';
+        }
+    }
+}
 
 // 7. Fetch data New ROL Bulanan dari Riwayat Impor
 $rolBatches = $pdo->query("

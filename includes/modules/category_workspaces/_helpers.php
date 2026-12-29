@@ -168,24 +168,9 @@ if (!function_exists('cwRenderDraftRowActions')) {
             $html .= '<script>
             if (typeof window.cwOpenDraftFormTab !== "function") {
                 window.cwOpenDraftFormTab = function(reportId, catId) {
-                    if (catId === 1 && typeof window.switchSfrTab === "function") {
-                        window.switchSfrTab("form");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                        return;
-                    }
-                    if (catId === 2 && typeof window.switchMwlTab === "function") {
-                        window.switchMwlTab("form");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                        return;
-                    }
-                    var cwFormBtn = document.getElementById("tab-cw-form-btn");
-                    if (cwFormBtn) {
-                        cwFormBtn.click();
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                        return;
-                    }
                     var u = new URL(window.location.href);
                     u.searchParams.set("tab", "form");
+                    u.searchParams.set("edit_id", String(reportId));
                     window.location.href = u.toString();
                 };
             }

@@ -87,10 +87,20 @@
 
                     <form action="" method="POST" enctype="multipart/form-data" id="sfrForm">
                         <input type="hidden" name="action" value="save_sfr_report">
+                        <input type="hidden" name="edit_report_id" value="<?= !empty($sfrEditReport['id']) ? (int)$sfrEditReport['id'] : 0 ?>">
                         <input type="hidden" name="submit_type" id="sfrSubmitType" value="draft">
                         <input type="hidden" name="sfr_sub_type" id="inputSfrSubType" value="pemantauan_15_pita">
 
                         <div class="card-body p-4 pt-2">
+                            <?php if (!empty($sfrEditReport)): ?>
+                                <div class="alert alert-warning border-warning d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3 mb-3 rounded-3 fs-12">
+                                    <div>
+                                        <i class="fa-solid fa-pen-to-square me-1.5"></i>
+                                        Sedang mengedit draft <strong><?= htmlspecialchars($sfrEditReport['report_code'] ?? '') ?></strong> — ubah data yang diperlukan lalu simpan.
+                                    </div>
+                                    <a href="monitoring_spektrum.php?tab=drafts" class="btn btn-xs btn-outline-dark rounded-pill px-2.5">Batal Edit</a>
+                                </div>
+                            <?php endif; ?>
                             <!-- PILIH JENIS KEGIATAN MONITORING SFR (3 MODE) -->
                             <div class="mb-3 mb-md-4">
                                 <label class="form-label fs-12 fw-bold text-dark mb-2">Jenis Kegiatan Monitoring SFR 15 Pita <span class="text-danger">*</span></label>
@@ -672,6 +682,72 @@
                             </div>
                         </div>
                     </form>
+                    <?php if (!empty($sfrEditReport)):
+                        $edTech = json_decode((string)($sfrEditReport['technical_data'] ?? ''), true);
+                        if (!is_array($edTech)) $edTech = [];
+                        $edSpt = is_array($edTech['spt_data'] ?? null) ? $edTech['spt_data'] : [];
+                        $edSubType = (string)($edTech['sfr_activity_type'] ?? 'pemantauan_15_pita');
+                        if (!in_array($edSubType, ['pemantauan_15_pita', 'rutin_bergerak', 'rutin_transportable'], true)) {
+                            $tLowEd = strtolower((string)($sfrEditReport['title'] ?? ''));
+                            $edSubType = strpos($tLowEd, 'transportable') !== false ? 'rutin_transportable' : (strpos($tLowEd, 'bergerak') !== false ? 'rutin_bergerak' : 'pemantauan_15_pita');
+                        }
+                        $edPayload = [
+                            'sub_type'       => $edSubType,
+                            'routine_month'  => (int)($edTech['routine_period']['period_month'] ?? date('n', strtotime((string)($sfrEditReport['date_monitored'] ?: 'now')))),
+                            'routine_year'   => (int)($edTech['routine_period']['period_year'] ?? date('Y', strtotime((string)($sfrEditReport['date_monitored'] ?: 'now')))),
+                            'spt_numbers'    => is_array($edSpt['spt_numbers'] ?? null) ? $edSpt['spt_numbers'] : [],
+                            'spt_number'     => (string)($edSpt['spt_number'] ?? ''),
+                            'spt_date'       => (string)($edSpt['spt_date'] ?? ''),
+                            'activity_name'  => (string)($edTech['activity_name'] ?? ($edSpt['activity_name'] ?? ($sfrEditReport['title'] ?? ''))),
+                            'kab_kota'       => (string)($edTech['kab_kota'] ?? ($sfrEditReport['location'] ?? '')),
+                            'start_date'     => (string)($edSpt['start_date'] ?? ($sfrEditReport['date_monitored'] ?? '')),
+                            'end_date'       => (string)($edSpt['end_date'] ?? ($sfrEditReport['date_monitored'] ?? '')),
+                            'analysis_notes' => (string)($edTech['analysis_notes'] ?? ''),
+                            'officers'       => array_values(array_map(fn($o) => is_array($o) ? (string)($o['name'] ?? '') : (string)$o, is_array($edTech['officers'] ?? null) ? $edTech['officers'] : [])),
+                        ];
+                    ?>
+                    <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        var ed = <?= json_encode($edPayload, JSON_UNESCAPED_UNICODE) ?>;
+                        if (typeof setSfrSubType === 'function' && ed.sub_type) {
+                            setSfrSubType(ed.sub_type);
+                        }
+                        var setVal = function(id, v) {
+                            var el = document.getElementById(id);
+                            if (el && v !== undefined && v !== null && String(v) !== '') el.value = String(v);
+                        };
+                        setVal('inputRoutineMonth', ed.routine_month);
+                        setVal('inputRoutineYear', ed.routine_year);
+                        if (Array.isArray(ed.spt_numbers) && ed.spt_numbers.length) {
+                            setVal('inputSptNumbersList', ed.spt_numbers.join('\n'));
+                        }
+                        setVal('inputSptNumber', ed.spt_number);
+                        setVal('inputSptDate', ed.spt_date);
+                        setVal('inputActivityName', ed.activity_name);
+                        setVal('inputKabKota', ed.kab_kota);
+                        setVal('inputStartDate', ed.start_date);
+                        setVal('inputEndDate', ed.end_date);
+                        var notesEl = document.querySelector('#sfrForm textarea[name="analysis_notes"]');
+                        if (notesEl && ed.analysis_notes) notesEl.value = ed.analysis_notes;
+
+                        if (Array.isArray(ed.officers)) {
+                            var slots = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4'];
+                            slots.forEach(function(slotId, idx) {
+                                var selEl = document.getElementById(slotId);
+                                var nm = ed.officers[idx] ? String(ed.officers[idx]).trim().toLowerCase() : '';
+                                if (!selEl || !nm) return;
+                                for (var i = 0; i < selEl.options.length; i++) {
+                                    var ov = selEl.options[i].value.toLowerCase();
+                                    if (ov !== '' && (ov.indexOf(nm) !== -1 || nm.indexOf(ov) !== -1)) {
+                                        selEl.selectedIndex = i;
+                                        break;
+                                    }
+                                }
+                            });
+                        }
+                    });
+                    </script>
+                    <?php endif; ?>
                 </div>
             </div>
 
