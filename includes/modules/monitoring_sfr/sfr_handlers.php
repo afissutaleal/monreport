@@ -308,11 +308,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
         $officer2 = trim($_POST['officer_2'] ?? '');
         $officer3 = trim($_POST['officer_3'] ?? '');
         $officer4 = trim($_POST['officer_4'] ?? '');
+        $officer5 = trim($_POST['officer_5'] ?? '');
+        $officer6 = trim($_POST['officer_6'] ?? '');
 
         if (!empty($officerLeader)) $officersList[] = ['role' => 'Ketua Tim / Koordinator', 'name' => $officerLeader];
         if (!empty($officer2)) $officersList[] = ['role' => 'Anggota (PFR / PPNS)', 'name' => $officer2];
         if (!empty($officer3)) $officersList[] = ['role' => 'Anggota (PFR / Teknisi)', 'name' => $officer3];
-        if (!empty($officer4)) $officersList[] = ['role' => 'Anggota Pendukung', 'name' => $officer4];
+        if (!empty($officer4)) $officersList[] = ['role' => 'Anggota Tim 3', 'name' => $officer4];
+        if (!empty($officer5)) $officersList[] = ['role' => 'Anggota Tim 4', 'name' => $officer5];
+        if (!empty($officer6)) $officersList[] = ['role' => 'Anggota Tim 5', 'name' => $officer6];
     }
 
     // C. Instrumen & Sarana Monitoring (masuk ke BAB II 2.2 Peralatan)

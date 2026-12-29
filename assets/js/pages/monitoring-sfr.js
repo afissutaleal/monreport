@@ -1446,7 +1446,7 @@ async function parseUploadedSfrSpt(inputEl) {
 
         // Auto-pilih anggota tim jika ditemukan di teks SPT
         if (Array.isArray(d.officers) && d.officers.length > 0) {
-            const selIds = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4'];
+            const selIds = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4', 'inputOfficer5', 'inputOfficer6'];
             let matchedOff = 0;
             selIds.forEach((selId, idx) => {
                 const sel = document.getElementById(selId);
@@ -1497,7 +1497,7 @@ function autoFillSptData(jsonStr) {
 
         if (sch.member_names) {
             const members = sch.member_names.split(',').map(s => s.trim()).filter(Boolean);
-            const selIds = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4'];
+            const selIds = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4', 'inputOfficer5', 'inputOfficer6'];
             selIds.forEach((selId, idx) => {
                 const sel = document.getElementById(selId);
                 if (!sel) return;

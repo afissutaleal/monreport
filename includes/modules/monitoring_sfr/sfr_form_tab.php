@@ -256,7 +256,7 @@
 
                                         if (d.member_names) {
                                             var names = String(d.member_names).split(/[,;\n]+/).map(function(s){ return s.trim(); }).filter(Boolean);
-                                            var slots = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4'];
+                                            var slots = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4', 'inputOfficer5', 'inputOfficer6'];
                                             slots.forEach(function(slotId, idx) {
                                                 var selEl = document.getElementById(slotId);
                                                 if (!selEl || !names[idx]) return;
@@ -317,10 +317,28 @@
                                                     <?php endforeach; ?>
                                                 </select>
                                             </div>
-                                            <div>
-                                                <label class="form-label fs-12 fw-bold mb-1">Anggota Pendukung (Opsional)</label>
+                                            <div class="mb-2">
+                                                <label class="form-label fs-12 fw-bold mb-1">Anggota Tim 3 / Pendukung (Opsional)</label>
                                                 <select name="officer_4" id="inputOfficer4" class="form-select form-select-sm no-bootstrap-select sfr-select">
-                                                    <option value="">-- Pilih Anggota Pendukung --</option>
+                                                    <option value="">-- Pilih Anggota Tim --</option>
+                                                    <?php foreach ($officers as $off): ?>
+                                                        <option value="<?= htmlspecialchars($off['name']) ?>"><?= htmlspecialchars($off['name']) ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label fs-12 fw-bold mb-1">Anggota Tim 4 (Opsional)</label>
+                                                <select name="officer_5" id="inputOfficer5" class="form-select form-select-sm no-bootstrap-select sfr-select">
+                                                    <option value="">-- Pilih Anggota Tim --</option>
+                                                    <?php foreach ($officers as $off): ?>
+                                                        <option value="<?= htmlspecialchars($off['name']) ?>"><?= htmlspecialchars($off['name']) ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="form-label fs-12 fw-bold mb-1">Anggota Tim 5 (Opsional)</label>
+                                                <select name="officer_6" id="inputOfficer6" class="form-select form-select-sm no-bootstrap-select sfr-select">
+                                                    <option value="">-- Pilih Anggota Tim --</option>
                                                     <?php foreach ($officers as $off): ?>
                                                         <option value="<?= htmlspecialchars($off['name']) ?>"><?= htmlspecialchars($off['name']) ?></option>
                                                     <?php endforeach; ?>
@@ -731,7 +749,7 @@
                         if (notesEl && ed.analysis_notes) notesEl.value = ed.analysis_notes;
 
                         if (Array.isArray(ed.officers)) {
-                            var slots = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4'];
+                            var slots = ['inputOfficerLeader', 'inputOfficer2', 'inputOfficer3', 'inputOfficer4', 'inputOfficer5', 'inputOfficer6'];
                             slots.forEach(function(slotId, idx) {
                                 var selEl = document.getElementById(slotId);
                                 var nm = ed.officers[idx] ? String(ed.officers[idx]).trim().toLowerCase() : '';
@@ -744,6 +762,13 @@
                                     }
                                 }
                             });
+                            var lowNames = ed.officers.map(function(n) { return String(n || '').trim().toLowerCase(); }).filter(Boolean);
+                            if (lowNames.length) {
+                                document.querySelectorAll('#sfrOfficersRoutineWrap input[name="routine_officers[]"]').forEach(function(cb) {
+                                    var cv = String(cb.value || '').trim().toLowerCase();
+                                    cb.checked = lowNames.some(function(n) { return n === cv || cv.indexOf(n) !== -1 || n.indexOf(cv) !== -1; });
+                                });
+                            }
                         }
                     });
                     </script>
