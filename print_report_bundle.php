@@ -83,7 +83,6 @@ $tglRange = formatIndonesianDate($ctx['start_date']) . ' – ' . formatIndonesia
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <a class="pt-btn <?= $doc === 'all' ? 'pt-btn-primary' : '' ?>" href="?id=<?= $reportId ?>&doc=all">Semua</a>
-            <a class="pt-btn <?= $doc === 'disposisi' ? 'pt-btn-primary' : '' ?>" href="?id=<?= $reportId ?>&doc=disposisi">0. Disposisi</a>
             <a class="pt-btn <?= $doc === 'nota_kabalmon' ? 'pt-btn-primary' : '' ?>" href="?id=<?= $reportId ?>&doc=nota_kabalmon">1. Nodin Kabalmon</a>
             <a class="pt-btn <?= $doc === 'nota_katim' ? 'pt-btn-primary' : '' ?>" href="?id=<?= $reportId ?>&doc=nota_katim">2. Nodin Katim</a>
             <a class="pt-btn <?= $doc === 'laporan' ? 'pt-btn-primary' : '' ?>" href="?id=<?= $reportId ?>&doc=laporan">3. Laporan</a>
@@ -96,7 +95,6 @@ $tglRange = formatIndonesianDate($ctx['start_date']) . ' – ' . formatIndonesia
 
     <div class="print-stage">
         <?php
-        if ($doc === 'all' || $doc === 'disposisi') echo renderSfrDisposisiKabalmonHtml($ctx, true);
         if ($doc === 'all' || $doc === 'nota_kabalmon') echo renderUnivNotaDinasKabalmonHtml($ctx, true);
         if ($doc === 'all' || $doc === 'nota_katim') echo renderUnivNotaDinasKatimHtml($ctx, true);
         if ($doc === 'all' || $doc === 'laporan') echo renderUnivLaporanHtml($ctx, true);

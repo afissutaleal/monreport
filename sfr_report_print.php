@@ -468,7 +468,7 @@ $activeSection = $_GET['section'] ?? 'all'; // 'all', 'disposisi', 'nota_dinas',
     <!-- LEMBAR DISPOSISI RESMI KEPALA BALAI MONITOR SFR KELAS I SAMARINDA   -->
     <!-- (Sesuai Format Otentik Balai Monitor SFR dan ID Kelas I Samarinda) -->
     <!-- =================================================================== -->
-    <?php if ($activeSection === 'all' || $activeSection === 'disposisi'): ?>
+    <?php if ($activeSection === 'disposisi'): ?>
     <div class="a4-sheet page-break">
         <div class="official-kop" style="margin-bottom: 14px;">
             <img src="assets/images/logo_balmon_square.jpg" class="kop-logo" onerror="this.src='assets/images/favicon.png'">
