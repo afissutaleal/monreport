@@ -1335,10 +1335,9 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
                 </div>
             </div>
 
-            <!-- ROW 2: LAPORAN KEGIATAN MONITORING + JADWAL SPT -->
+            <!-- ROW 2: LAPORAN KEGIATAN MONITORING (FULL WIDTH) -->
             <div class="row g-3 mb-3">
-                <!-- Left: Laporan Kegiatan Monitoring -->
-                <div class="col-xl-8">
+                <div class="col-12">
                     <div class="rp-card" id="reportsLibraryCard">
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 rp-lib-toolbar">
                             <div class="rp-topbar-search flex-grow-1" style="max-width: 100%;">
@@ -1355,39 +1354,6 @@ $topCatProgress = array_slice($catProgressList, 0, 5);
                             </div>
                         </div>
                         <div id="reportsLibraryBody"><?= vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFilter, $officerFilter, $totalQueue, $totalVerified, $myDraftCount, $categories, $officersList) ?></div>
-                    </div>
-                </div>
-
-                <!-- Right: Jadwal Monitoring & SPT (Scheduled Reports) -->
-                <div class="col-xl-4">
-                    <div class="rp-card">
-                        <div>
-                            <div class="rp-card-title">
-                                <span><i class="fa-solid fa-calendar-check text-primary me-2"></i>Jadwal SPT</span>
-                                <a href="schedules.php?view=calendar" class="fs-11 text-decoration-none text-primary">Lihat Semua</a>
-                            </div>
-                            <div class="d-flex flex-column gap-2">
-                                <?php if (empty($bentoSchedules)): ?>
-                                    <div class="fs-12 text-center py-4 rp-muted">Belum ada jadwal monitoring aktif.</div>
-                                <?php else: foreach ($bentoSchedules as $sch):
-                                    $schDate = !empty($sch['start_date']) ? date('d M Y', strtotime($sch['start_date'])) : '-';
-                                    $schActive = ($sch['status'] === 'in_progress');
-                                ?>
-                                    <a href="schedules.php?view=calendar" class="d-flex align-items-center justify-content-between gap-2 p-2.5 rounded-3 text-decoration-none rp-inset-row">
-                                        <div class="d-flex align-items-center gap-2.5 overflow-hidden">
-                                            <div class="rp-lib-icon rounded-circle bg-primary bg-opacity-10 text-primary">
-                                                <i class="fa-regular fa-calendar"></i>
-                                            </div>
-                                            <div class="overflow-hidden">
-                                                <div class="fs-12 fw-bold rp-ink text-truncate"><?= htmlspecialchars($sch['title']) ?></div>
-                                                <div class="fs-10.5 text-truncate rp-muted"><?= htmlspecialchars($schDate) ?> &bull; <?= htmlspecialchars($sch['leader_name'] ?: '-') ?></div>
-                                            </div>
-                                        </div>
-                                        <span class="badge rounded-pill fs-10 <?= $schActive ? 'bg-success' : 'bg-secondary' ?>"><?= $schActive ? 'Jalan' : 'Jadwal' ?></span>
-                                    </a>
-                                <?php endforeach; endif; ?>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
