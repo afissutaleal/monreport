@@ -103,6 +103,12 @@
         'Terbangkan Pesawat': 'Fly Plane',
         'Salin Tahun Baru': 'Copy New Year',
         'Target dan realisasi Capaian Kinerja Balmon Samarinda': 'Performance Achievement targets and realization for Balmon Samarinda',
+        'Informasi Dokumen Penetapan PK Tahun': 'KPI Determination Document Information Year',
+        'Kementerian Komunikasi dan Digital RI': 'Ministry of Communication and Digital Affairs of the Republic of Indonesia',
+        'UPT Balmon Kelas I Samarinda': 'Balmon Class I Samarinda Technical Implementation Unit',
+        'Rincian Realisasi Capaian PK Tiap Indikator': 'KPI Realization Details per Indicator',
+        'Rincian Capaian PK': 'KPI Achievement Details',
+        'Semua Indikator': 'All Indicators',
         'Capaian Rata-Rata': 'Average Achievement',
         'Indikator Memenuhi': 'Indicators Met',
         'Klik Indikator untuk Buka Rincian': 'Click Indicator to Open Details',
@@ -295,6 +301,8 @@
     // Word-level fallback dictionary (Indonesian -> English, lowercase keys)
     var WORDS = {
         'sisa': 'remaining',
+        'informasi': 'information',
+        'penetapan': 'determination',
         'ukuran': 'size',
         'resmi': 'official',
         'ketuk': 'tap',
