@@ -366,8 +366,8 @@ require_once __DIR__ . '/includes/sidebar.php';
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <!-- Dropdown Pilih Bulan (Update 5 Kartu Capaian PK Instan Tanpa Reload Halaman) -->
                 <div class="dropdown">
-                    <button class="btn btn-sm btn-light border dropdown-toggle rounded-pill px-3 py-1.5 fs-12 fw-semibold shadow-none <?= $selectedMonth > 0 ? 'is-active-month' : '' ?>" type="button" id="dropdownMonMonth" data-bs-toggle="dropdown" aria-expanded="false" style="color: var(--mr-ink, #0f172a);">
-                        <i class="fa-regular fa-calendar me-1.5 text-muted"></i>
+                    <button class="btn btn-sm dropdown-toggle rounded-pill px-3 py-1.5 fs-12 fw-semibold shadow-none <?= $selectedMonth > 0 ? 'is-active-month' : '' ?>" type="button" id="dropdownMonMonth" data-bs-toggle="dropdown" aria-expanded="false" style="background: var(--mr-surface, #ffffff); border: 1px solid var(--mr-border, #e2e8f0); color: var(--mr-accent, #0070E0);">
+                        <i class="fa-regular fa-calendar me-1.5"></i>
                         <span id="dropdownMonMonthLabel"><?= $selectedMonth > 0 ? 'Bulan: ' . htmlspecialchars($selectedMonthLabel) : 'Pilih Bulan (Semua)' ?></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 p-2" id="sfrMonthDropdownMenu" aria-labelledby="dropdownMonMonth" style="min-width: 220px; max-height: 380px; overflow-y: auto;">
