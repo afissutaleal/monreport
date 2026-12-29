@@ -500,13 +500,10 @@ function vpRenderReportsLibraryInnerHtml($preparedReports, $catFilter, $statusFi
                         <?php foreach ($preparedReports as $it): ?>
                             <tr class="vp-ringkas-row" data-search="<?= htmlspecialchars($it['search_blob']) ?>">
                                 <td style="min-width: 340px;">
-                                    <a href="report_detail.php?id=<?= $it['id'] ?>" class="rp-ink text-decoration-none fs-12 fw-semibold"><?= htmlspecialchars($it['nama_kegiatan']) ?></a>
-                                    <div class="fs-10.5 rp-muted mt-0.5"><i class="fa-solid fa-location-dot me-1"></i><?= htmlspecialchars($it['kab_kota']) ?></div>
+                                    <a href="report_detail.php?id=<?= $it['id'] ?>" class="rp-ink text-decoration-none fs-11 fw-semibold"><?= htmlspecialchars($it['nama_kegiatan']) ?></a>
+                                    <div class="fs-10 rp-muted mt-0.5"><i class="fa-solid fa-location-dot me-1"></i><?= htmlspecialchars($it['kab_kota']) ?></div>
                                 </td>
-                                <td>
-                                    <div class="font-mono-code text-primary fs-11 fw-semibold"><?= htmlspecialchars($it['spt_no']) ?></div>
-                                    <div class="fs-10.5 rp-muted mt-0.5 text-nowrap"><?= htmlspecialchars($it['date_range']) ?></div>
-                                </td>
+                                <td class="font-mono-code text-primary fs-10.5 fw-semibold"><?= htmlspecialchars($it['spt_no']) ?></td>
                                 <td><?= vpRenderStatusHtml($it['status']) ?></td>
                                 <td class="text-end text-nowrap"><?= vpRenderActionBtnsHtml($it) ?></td>
                             </tr>
@@ -979,20 +976,20 @@ body[data-theme-version="dark"] .vp-control {
     margin: 0;
 }
 .vp-table th {
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     color: #475569;
-    padding: 12px 14px;
+    padding: 8px 10px;
     border-bottom: 1.5px solid #E2E8F0;
     background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
     white-space: nowrap;
 }
 .vp-table td {
-    padding: 12px 14px;
+    padding: 8px 10px;
     border-bottom: 1px solid #F1F5F9;
-    font-size: 12.5px;
+    font-size: 11px;
     vertical-align: middle;
     transition: background-color 0.14s ease;
 }
