@@ -697,7 +697,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <?php endif; ?>
 
                 <!-- 0. DOKUMEN: LEMBAR DISPOSISI KABALMON -->
-                <div id="docViewDisposisi" class="doc-view-item doc-collapse-card mb-2.5 <?= (!$ndKabalmonData && !$isSfr && !$isTvd && !$isMwl && !$isUnivMon) ? 'd-print-none' : '' ?>" style="display: <?= ($isSfr || $isTvd || $isMwl || $isUnivMon) ? 'block' : 'none' ?>;">
+                <div id="docViewDisposisi" class="doc-view-item doc-collapse-card mb-2.5 d-print-none" style="display: none;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #fee2e2;">
                         <?php if ($isSfr || $isTvd || $isMwl || $isUnivMon): ?>
                         <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
@@ -723,7 +723,7 @@ require_once __DIR__ . '/includes/sidebar.php';
 
                 <?php if ($isSfr || $isTvd || $isMwl || $isUnivMon): ?>
                 <!-- 1B. DOKUMEN: NOTA DINAS KABALMON -->
-                <div id="docViewNotaKabalmon" class="doc-view-item doc-collapse-card mb-2.5" style="display: none;">
+                <div id="docViewNotaKabalmon" class="doc-view-item doc-collapse-card mb-2.5" style="display: <?= ($isSfr || $isTvd || $isMwl || $isUnivMon) ? 'block' : 'none' ?>;">
                     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 10px; border: 1px solid #bfdbfe;">
                         <div class="card-header bg-white py-1.5 px-3 border-bottom d-flex align-items-center justify-content-end d-print-none sfr-single-doc-hdr">
                             <a href="<?= $isSfr ? 'print_sfr_bundle.php' : ($isTvd ? 'print_tvd_bundle.php' : ($isMwl ? 'print_mwl_bundle.php' : 'print_report_bundle.php')) ?>?id=<?= $report['id'] ?>&doc=nota_kabalmon" target="_blank" class="btn btn-outline-primary btn-xs rounded-pill px-2.5 py-0.5" style="font-size: 10.5px;">
@@ -2102,7 +2102,7 @@ function switchDocView(mode) {
     }
 
     if (mode === 'bundled') {
-        if (secDisposisi) secDisposisi.style.display = isPenertibanReport ? 'none' : 'block';
+        if (secDisposisi) secDisposisi.style.display = 'none';
         if (secNotaKabalmon) secNotaKabalmon.style.display = isPenertibanReport ? 'none' : 'block';
         if (secNotaKatim) secNotaKatim.style.display = isPenertibanReport ? 'none' : 'block';
         if (secReportBook) secReportBook.style.display = isPenertibanReport ? 'none' : 'block';
