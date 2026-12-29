@@ -293,17 +293,17 @@ require_once __DIR__ . '/includes/sidebar.php';
             padding-right: 4px;
         }
         #dropdownMonMonth {
-            background: #FFFFFF !important;
-            border: 1.5px solid #BFDBFE !important;
-            color: #1D4ED8 !important;
-            box-shadow: 0 1px 3px rgba(29, 78, 216, 0.08) !important;
+            background: var(--mr-surface, #FFFFFF) !important;
+            border: 1px solid var(--mr-border, #E2E8F0) !important;
+            color: var(--mr-ink, #1E293B) !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
         }
         #dropdownMonMonth.is-active-month,
         #dropdownMonMonth:hover,
         #dropdownMonMonth[aria-expanded="true"] {
-            background: #EFF6FF !important;
-            border-color: #2563EB !important;
-            color: #1E40AF !important;
+            background: var(--mr-surface-inset, #F8FAFC) !important;
+            border-color: var(--mr-border-strong, #CBD5E1) !important;
+            color: var(--mr-ink, #1E293B) !important;
         }
         body[data-theme-version="dark"] .sfr-select,
         body[data-theme-version="dark"] select.sfr-select.form-select {
@@ -341,15 +341,15 @@ require_once __DIR__ . '/includes/sidebar.php';
             color: #60A5FA !important;
         }
         body[data-theme-version="dark"] #dropdownMonMonth {
-            background: #141A29 !important;
-            border-color: #2B3954 !important;
-            color: #93C5FD !important;
+            background: var(--mr-surface, #141A29) !important;
+            border-color: var(--mr-border, #262A36) !important;
+            color: var(--mr-ink, #F1F5F9) !important;
         }
         body[data-theme-version="dark"] #dropdownMonMonth.is-active-month,
         body[data-theme-version="dark"] #dropdownMonMonth:hover,
         body[data-theme-version="dark"] #dropdownMonMonth[aria-expanded="true"] {
-            background: rgba(37, 99, 235, 0.2) !important;
-            border-color: #60A5FA !important;
+            background: var(--mr-surface-inset, #1A1D26) !important;
+            border-color: var(--mr-border-strong, #334155) !important;
             color: #FFFFFF !important;
         }
         </style>
