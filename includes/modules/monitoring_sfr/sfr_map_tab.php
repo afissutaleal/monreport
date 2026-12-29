@@ -410,19 +410,19 @@ if (isset($pdo) && $pdo instanceof PDO) {
             color: #FFFFFF;
         }
         .sfr-pivot-table th {
-            font-size: 11px;
+            font-size: 9.5px;
             text-transform: uppercase;
-            letter-spacing: .03em;
+            letter-spacing: .01em;
             color: var(--mr-muted, #64748B);
             background: var(--mr-surface-inset, #F8FAFC);
             white-space: nowrap;
-            padding: 10px 10px;
+            padding: 6px 6px;
         }
         .sfr-pivot-table td {
-            font-size: 12px;
+            font-size: 10.5px;
             color: var(--mr-ink, #0F172A);
             vertical-align: middle;
-            padding: 9px 10px;
+            padding: 5px 6px;
         }
         .sfr-pivot-city-btn {
             border: none;
@@ -443,8 +443,8 @@ if (isset($pdo) && $pdo instanceof PDO) {
             text-align: left;
             border: 1px solid transparent;
             background: transparent;
-            border-radius: 10px;
-            padding: 6px 8px;
+            border-radius: 8px;
+            padding: 3px 6px;
             cursor: pointer;
             transition: background .15s ease, border-color .15s ease;
         }
@@ -457,7 +457,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
             border-color: #1D4ED8;
         }
         .sfr-prog-track {
-            height: 6px;
+            height: 4px;
             border-radius: 99px;
             background: var(--mr-surface-inset, #EEF2F6);
             overflow: hidden;
@@ -770,23 +770,22 @@ if (isset($pdo) && $pdo instanceof PDO) {
 
         <div class="col-lg-5 d-flex flex-column gap-3">
             <!-- Realisasi per Kab/Kota -->
-            <div class="sfr-mat-card p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fw-bold" style="font-size: 13.5px;"><i class="fa-solid fa-city text-primary me-2"></i>Realisasi per Kab/Kota</span>
-                    <button type="button" class="btn btn-xs btn-link text-decoration-none p-0 fs-11 fw-semibold" onclick="setTargetIsrCityChip(''); selectSfrMapCity('');">Reset</button>
+            <div class="sfr-mat-card p-2.5">
+                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                    <span class="fw-bold" style="font-size: 12px;"><i class="fa-solid fa-city text-primary me-1.5"></i>Realisasi per Kab/Kota</span>
                 </div>
-                <div class="d-flex flex-column gap-1" style="max-height: 295px; overflow-y: auto;">
+                <div class="d-flex flex-column gap-0">
                     <?php foreach ($isrCities as $cName => $cd):
                         $cTgt60 = (int)($cd['target_60'] ?? ceil($cd['total'] * 0.6));
                         $cAch60 = !empty($cd['achieved_60']) || ($cTgt60 > 0 && $cd['v'] >= $cTgt60);
                         $cKurang = max(0, $cTgt60 - (int)$cd['v']);
                     ?>
                         <button type="button" class="sfr-prog-item tisr-city-chip" data-city="<?= htmlspecialchars($cName) ?>" onclick="setTargetIsrCityChip('<?= htmlspecialchars($cName, ENT_QUOTES) ?>'); selectSfrMapCity('<?= htmlspecialchars($cName, ENT_QUOTES) ?>');">
-                            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 12px;">
+                            <div class="d-flex justify-content-between align-items-center mb-0.5" style="font-size: 10.5px;">
                                 <span class="fw-semibold text-truncate me-2"><?= htmlspecialchars($cName) ?></span>
                                 <span class="font-monospace text-nowrap">
                                     <strong><?= number_format($cd['v']) ?></strong>/<?= number_format($cd['total']) ?>
-                                    <span class="ms-1 badge rounded-pill <?= $cAch60 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' ?>" style="font-size: 10px;">
+                                    <span class="ms-1 badge rounded-pill <?= $cAch60 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' ?>" style="font-size: 9px; padding: 2px 5px;">
                                         <?= $cAch60 ? $cd['pct'] . '%' : '-' . $cKurang ?>
                                     </span>
                                 </span>
@@ -800,19 +799,18 @@ if (isset($pdo) && $pdo instanceof PDO) {
             </div>
 
             <!-- Realisasi per Dinas -->
-            <div class="sfr-mat-card p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fw-bold" style="font-size: 13.5px;"><i class="fa-solid fa-layer-group text-primary me-2"></i>Realisasi per Dinas</span>
-                    <button type="button" class="btn btn-xs btn-link text-decoration-none p-0 fs-11 fw-semibold" onclick="setTargetIsrDinasChip('')">Semua</button>
+            <div class="sfr-mat-card p-2.5">
+                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                    <span class="fw-bold" style="font-size: 12px;"><i class="fa-solid fa-layer-group text-primary me-1.5"></i>Realisasi per Dinas</span>
                 </div>
-                <div class="d-flex flex-column gap-1">
+                <div class="d-flex flex-column gap-0">
                     <?php foreach ($isrDinas as $dName => $dd): ?>
                         <button type="button" class="sfr-prog-item tisr-dinas-chip" data-dinas="<?= htmlspecialchars($dName) ?>" onclick="setTargetIsrDinasChip('<?= htmlspecialchars($dName, ENT_QUOTES) ?>')">
-                            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 12px;">
+                            <div class="d-flex justify-content-between align-items-center mb-0.5" style="font-size: 10.5px;">
                                 <span class="fw-semibold text-truncate me-2"><?= htmlspecialchars($dName) ?></span>
                                 <span class="font-monospace text-nowrap">
                                     <strong><?= number_format($dd['v']) ?></strong>/<?= number_format($dd['total']) ?>
-                                    <span class="ms-1 <?= $dd['x'] > 0 ? 'text-danger fw-bold' : 'text-success fw-bold' ?>" style="font-size: 10.5px;">
+                                    <span class="ms-1 <?= $dd['x'] > 0 ? 'text-danger fw-bold' : 'text-success fw-bold' ?>" style="font-size: 9.5px;">
                                         <?= $dd['x'] > 0 ? '(' . $dd['x'] . ' x)' : '(OK)' ?>
                                     </span>
                                 </span>
