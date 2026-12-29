@@ -831,29 +831,32 @@ if (isset($pdo) && $pdo instanceof PDO) {
     <!-- BAGIAN 3: DAFTAR TARGET ISR TERMONITOR (SEARCH & PAGINASI)   -->
     <!-- ============================================================ -->
     <div class="sfr-mat-card p-3" id="sfrTargetTableSection">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h6 class="fw-bold mb-0" style="font-size: 14.5px;">Daftar Target ISR Termonitor (<?= number_format($isrTotal, 0, ',', '.') ?> Frekuensi Berizin)</h6>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-nowrap flex-md-wrap">
+            <div class="min-w-0">
+                <h6 class="fw-bold mb-0" style="font-size: 14.5px;">
+                    <span class="d-none d-md-inline">Daftar Target ISR Termonitor (<?= number_format($isrTotal, 0, ',', '.') ?> Frekuensi Berizin)</span>
+                    <span class="d-md-none">Target ISR Termonitor</span>
+                </h6>
                 <small class="text-muted" style="font-size: 11.5px;">Termonitor: <strong class="text-success"><?= number_format($isrV, 0, ',', '.') ?></strong> &bull; Belum: <strong class="text-danger"><?= number_format($isrX, 0, ',', '.') ?></strong></small>
             </div>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <button type="button" id="btnExportTargetIsrCsv" onclick="exportTargetIsrCsv()" class="btn btn-light border btn-sm rounded-pill px-3 fw-semibold">
-                    <i class="fa-solid fa-file-csv text-success me-1"></i> Ekspor CSV
+            <div class="d-flex align-items-center gap-1.5 gap-md-2 flex-shrink-0">
+                <button type="button" id="btnExportTargetIsrCsv" onclick="exportTargetIsrCsv()" class="btn btn-light border btn-sm rounded-pill px-2.5 px-md-3 fw-semibold" title="Ekspor CSV" aria-label="Ekspor CSV">
+                    <i class="fa-solid fa-file-csv text-success me-md-1"></i><span class="d-none d-md-inline">Ekspor CSV</span>
                 </button>
-                <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalUploadTargetIsr">
-                    <i class="fa-solid fa-cloud-arrow-up me-1"></i> Update Target ISR
+                <button type="button" class="btn btn-primary btn-sm rounded-pill px-2.5 px-md-3 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalUploadTargetIsr" title="Update Target ISR" aria-label="Update Target ISR">
+                    <i class="fa-solid fa-cloud-arrow-up me-md-1"></i><span class="d-none d-md-inline">Update Target ISR</span>
                 </button>
             </div>
         </div>
 
-        <div class="row g-2 align-items-center mb-3">
-            <div class="col-lg-3 col-md-6">
+        <div class="row g-1.5 g-md-2 align-items-center mb-3">
+            <div class="col-5 col-md-6 col-lg-3">
                 <div class="input-group input-group-sm sfr-search-group">
-                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass fs-11"></i></span>
-                    <input type="text" id="tisrSearchInput" class="form-control" placeholder="Cari Client / Frekuensi (MHz)..." oninput="filterTargetIsrTable(true)">
+                    <span class="input-group-text px-2"><i class="fa-solid fa-magnifying-glass fs-11"></i></span>
+                    <input type="text" id="tisrSearchInput" class="form-control px-2" placeholder="Cari Client / Freq..." oninput="filterTargetIsrTable(true)">
                 </div>
             </div>
-            <div class="col-lg-2 col-md-6">
+            <div class="col-4 col-md-3 col-lg-2">
                 <select id="tisrFilterCity" class="form-select form-select-sm no-bootstrap-select sfr-select" onchange="filterTargetIsrTable(true)">
                     <option value="">Semua Kab/Kota</option>
                     <?php foreach (array_keys($isrCities) as $cName): ?>
@@ -861,7 +864,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-lg-2 col-md-6">
+            <div class="col-3 col-md-3 col-lg-2">
                 <select id="tisrFilterDinas" class="form-select form-select-sm no-bootstrap-select sfr-select" onchange="filterTargetIsrTable(true)">
                     <option value="">Semua Dinas</option>
                     <?php foreach (array_keys($isrDinas) as $dName): ?>
@@ -869,20 +872,20 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-lg-3 col-md-6">
+            <div class="col-8 col-md-8 col-lg-3">
                 <div class="btn-group btn-group-sm w-100 sfr-status-seg" role="group">
-                    <button type="button" class="btn active" data-tisr-status="all" onclick="setTargetIsrStatusFilter('all')">Semua</button>
-                    <button type="button" class="btn" data-tisr-status="v" onclick="setTargetIsrStatusFilter('v')">Termonitor (v)</button>
-                    <button type="button" class="btn" data-tisr-status="x" onclick="setTargetIsrStatusFilter('x')">Belum (x)</button>
+                    <button type="button" class="btn active px-1 px-md-2 text-nowrap" data-tisr-status="all" onclick="setTargetIsrStatusFilter('all')">Semua</button>
+                    <button type="button" class="btn px-1 px-md-2 text-nowrap" data-tisr-status="v" onclick="setTargetIsrStatusFilter('v')">Termonitor<span class="d-none d-md-inline"> (v)</span></button>
+                    <button type="button" class="btn px-1 px-md-2 text-nowrap" data-tisr-status="x" onclick="setTargetIsrStatusFilter('x')">Belum<span class="d-none d-md-inline"> (x)</span></button>
                 </div>
             </div>
-            <div class="col-lg-2 col-md-12 d-flex align-items-center gap-2 justify-content-lg-end">
-                <select id="tisrPageSize" class="form-select form-select-sm no-bootstrap-select sfr-select" style="width: 82px;" onchange="filterTargetIsrTable(true)">
+            <div class="col-4 col-md-4 col-lg-2 d-flex align-items-center gap-1 gap-md-2 justify-content-end">
+                <select id="tisrPageSize" class="form-select form-select-sm no-bootstrap-select sfr-select" style="width: 66px;" onchange="filterTargetIsrTable(true)">
                     <option value="25" selected>25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
                 </select>
-                <button type="button" class="btn btn-sm btn-light border" onclick="resetTargetIsrFilters()" title="Reset Filter">
+                <button type="button" class="btn btn-sm btn-light border px-2 px-md-2.5" onclick="resetTargetIsrFilters()" title="Reset Filter" aria-label="Reset Filter">
                     <i class="fa-solid fa-rotate-left"></i>
                 </button>
             </div>
