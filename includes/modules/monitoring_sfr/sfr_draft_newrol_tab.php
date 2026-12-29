@@ -22,34 +22,24 @@
                                 </button>
                             </div>
                         <?php else: ?>
+                            <?php require_once __DIR__ . '/../category_workspaces/_helpers.php'; ?>
                             <!-- MOBILE CARD LIST (< 768px) -->
                             <div class="d-md-none d-flex flex-column gap-2">
                                 <?php foreach ($draftReports as $drp):
-                                    $drpTech = json_decode($drp['technical_data'], true) ?? [];
-                                    $drpNamaKeg = trim((string)($drpTech['activity_name'] ?? '')) ?: $drp['target_name'];
-                                    $drpSptNo = trim((string)($drpTech['spt_number'] ?? ''));
-                                    if ($drpSptNo === '' && !empty($drpTech['spt_numbers']) && is_array($drpTech['spt_numbers'])) {
-                                        $drpSptNo = implode(', ', $drpTech['spt_numbers']);
-                                    }
-                                    $drpMulai = !empty($drpTech['start_date']) ? date('d M Y', strtotime($drpTech['start_date'])) : (!empty($drp['date_monitored']) ? date('d M Y', strtotime($drp['date_monitored'])) : '-');
-                                    $drpSelesai = !empty($drpTech['end_date']) ? date('d M Y', strtotime($drpTech['end_date'])) : $drpMulai;
-                                    $drpKabKota = trim((string)($drpTech['kab_kota'] ?? '')) ?: ($drp['location'] ?: '-');
-                                    $drpTglInput = !empty($drp['created_at']) ? date('d M Y', strtotime($drp['created_at'])) : '-';
-                                    $drpStMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
-                                    $drpSt = $drpStMap[$drp['status'] ?? 'draft'] ?? ['bg-secondary', ucfirst((string)($drp['status'] ?? 'Draft'))];
+                                    $rf = cwExtractReportRowFields($drp);
                                 ?>
                                     <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="d-block p-2.5 rounded-3 border bg-light bg-opacity-50 text-decoration-none">
                                         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                            <div class="fw-bold text-dark fs-12.5 lh-sm"><?= htmlspecialchars($drpNamaKeg) ?></div>
-                                            <span class="badge <?= $drpSt[0] ?> rounded-pill fs-10 flex-shrink-0"><?= htmlspecialchars($drpSt[1]) ?></span>
+                                            <div class="fw-bold text-dark fs-12.5 lh-sm"><?= htmlspecialchars($rf['nama_kegiatan']) ?></div>
+                                            <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10 flex-shrink-0"><?= htmlspecialchars($rf['status_label']) ?></span>
                                         </div>
                                         <div class="fs-11 text-muted mb-1">
-                                            <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($drpSptNo ?: '-') ?></span>
-                                            <span> &bull; <?= htmlspecialchars($drpKabKota) ?></span>
+                                            <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($rf['spt_number']) ?></span>
+                                            <span> &bull; <?= htmlspecialchars($rf['kab_kota']) ?></span>
                                         </div>
                                         <div class="d-flex flex-wrap justify-content-between gap-1 fs-10.5 text-muted">
-                                            <span>Pelaksanaan: <?= htmlspecialchars($drpMulai) ?> – <?= htmlspecialchars($drpSelesai) ?></span>
-                                            <span>Input: <?= htmlspecialchars($drpTglInput) ?></span>
+                                            <span>Pelaksanaan: <?= htmlspecialchars($rf['tgl_mulai']) ?> – <?= htmlspecialchars($rf['tgl_selesai']) ?></span>
+                                            <span>Input: <?= htmlspecialchars($rf['tgl_input']) ?></span>
                                         </div>
                                     </a>
                                 <?php endforeach; ?>
@@ -70,33 +60,22 @@
                                         </tr>
                                     </thead>
                                     <tbody class="fs-12.5">
-                                        <?php foreach ($draftReports as $drp): 
-                                            $drpTech = json_decode($drp['technical_data'], true) ?? [];
-                                            $drpNamaKeg = trim((string)($drpTech['activity_name'] ?? '')) ?: $drp['target_name'];
-                                            $drpSptNo = trim((string)($drpTech['spt_number'] ?? ''));
-                                            if ($drpSptNo === '' && !empty($drpTech['spt_numbers']) && is_array($drpTech['spt_numbers'])) {
-                                                $drpSptNo = implode(', ', $drpTech['spt_numbers']);
-                                            }
-                                            $drpMulai = !empty($drpTech['start_date']) ? date('d M Y', strtotime($drpTech['start_date'])) : (!empty($drp['date_monitored']) ? date('d M Y', strtotime($drp['date_monitored'])) : '-');
-                                            $drpSelesai = !empty($drpTech['end_date']) ? date('d M Y', strtotime($drpTech['end_date'])) : $drpMulai;
-                                            $drpKabKota = trim((string)($drpTech['kab_kota'] ?? '')) ?: ($drp['location'] ?: '-');
-                                            $drpTglInput = !empty($drp['created_at']) ? date('d M Y', strtotime($drp['created_at'])) : '-';
-                                            $drpStMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
-                                            $drpSt = $drpStMap[$drp['status'] ?? 'draft'] ?? ['bg-secondary', ucfirst((string)($drp['status'] ?? 'Draft'))];
+                                        <?php foreach ($draftReports as $drp):
+                                            $rf = cwExtractReportRowFields($drp);
                                         ?>
                                             <tr>
                                                 <td class="ps-3 py-2.5 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
                                                     <a href="report_detail.php?id=<?= (int)$drp['id'] ?>" class="text-dark text-decoration-none">
-                                                        <?= htmlspecialchars($drpNamaKeg) ?>
+                                                        <?= htmlspecialchars($rf['nama_kegiatan']) ?>
                                                     </a>
                                                 </td>
-                                                <td class="py-2.5 font-monospace text-primary fs-11.5"><?= htmlspecialchars($drpSptNo ?: '-') ?></td>
-                                                <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($drpMulai) ?></td>
-                                                <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($drpSelesai) ?></td>
-                                                <td class="py-2.5 text-muted fs-11.5"><?= htmlspecialchars($drpKabKota) ?></td>
-                                                <td class="py-2.5 text-muted text-nowrap fs-11.5"><?= htmlspecialchars($drpTglInput) ?></td>
+                                                <td class="py-2.5 font-monospace text-primary fs-11.5"><?= htmlspecialchars($rf['spt_number']) ?></td>
+                                                <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_mulai']) ?></td>
+                                                <td class="py-2.5 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_selesai']) ?></td>
+                                                <td class="py-2.5 text-muted fs-11.5"><?= htmlspecialchars($rf['kab_kota']) ?></td>
+                                                <td class="py-2.5 text-muted text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_input']) ?></td>
                                                 <td class="pe-3 py-2.5 text-center text-nowrap">
-                                                    <span class="badge <?= $drpSt[0] ?> rounded-pill fs-10.5"><?= htmlspecialchars($drpSt[1]) ?></span>
+                                                    <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10.5"><?= htmlspecialchars($rf['status_label']) ?></span>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
@@ -126,37 +105,27 @@
                         <?php if (empty($reports)): ?>
                             <div class="text-center text-muted py-4 fs-12">Belum ada laporan Monitoring SFR untuk TA <?= (int)$selectedYear ?>.</div>
                         <?php else: ?>
+                            <?php require_once __DIR__ . '/../category_workspaces/_helpers.php'; ?>
                             <!-- MOBILE CARD LIST (< 768px) -->
                             <div class="d-md-none d-flex flex-column gap-2">
                                 <?php foreach ($reports as $rp):
-                                    $rpTech = json_decode($rp['technical_data'] ?? '', true) ?? [];
-                                    $rpNamaKeg = trim((string)($rpTech['activity_name'] ?? '')) ?: $rp['target_name'];
-                                    $rpSptNo = trim((string)($rpTech['spt_number'] ?? ''));
-                                    if ($rpSptNo === '' && !empty($rpTech['spt_numbers']) && is_array($rpTech['spt_numbers'])) {
-                                        $rpSptNo = implode(', ', $rpTech['spt_numbers']);
-                                    }
-                                    $rpMulai = !empty($rpTech['start_date']) ? date('d M Y', strtotime($rpTech['start_date'])) : (!empty($rp['date_monitored']) ? date('d M Y', strtotime($rp['date_monitored'])) : '-');
-                                    $rpSelesai = !empty($rpTech['end_date']) ? date('d M Y', strtotime($rpTech['end_date'])) : $rpMulai;
-                                    $rpKabKota = trim((string)($rpTech['kab_kota'] ?? '')) ?: ($rp['location'] ?: '-');
-                                    $rpTglInput = !empty($rp['created_at']) ? date('d M Y', strtotime($rp['created_at'])) : '-';
-                                    $stMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
-                                    $stInfo = $stMap[$rp['status']] ?? ['bg-light text-dark', $rp['status']];
+                                    $rf = cwExtractReportRowFields($rp);
                                 ?>
                                     <div class="p-2.5 rounded-3 border bg-light bg-opacity-50">
                                         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
                                             <div class="fw-bold text-dark fs-12.5 lh-sm">
-                                                <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rpNamaKeg) ?></a>
+                                                <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rf['nama_kegiatan']) ?></a>
                                             </div>
-                                            <span class="badge <?= $stInfo[0] ?> rounded-pill fs-10 flex-shrink-0"><?= $stInfo[1] ?></span>
+                                            <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10 flex-shrink-0"><?= htmlspecialchars($rf['status_label']) ?></span>
                                         </div>
                                         <div class="fs-11 text-muted mb-1">
-                                            <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($rpSptNo ?: '-') ?></span>
-                                            <span> &bull; <?= htmlspecialchars($rpKabKota) ?></span>
+                                            <span class="fw-semibold text-primary font-monospace">SPT: <?= htmlspecialchars($rf['spt_number']) ?></span>
+                                            <span> &bull; <?= htmlspecialchars($rf['kab_kota']) ?></span>
                                         </div>
                                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 fs-10.5 text-muted">
                                             <div>
-                                                <div>Pelaksanaan: <?= htmlspecialchars($rpMulai) ?> – <?= htmlspecialchars($rpSelesai) ?></div>
-                                                <div>Input: <?= htmlspecialchars($rpTglInput) ?></div>
+                                                <div>Pelaksanaan: <?= htmlspecialchars($rf['tgl_mulai']) ?> – <?= htmlspecialchars($rf['tgl_selesai']) ?></div>
+                                                <div>Input: <?= htmlspecialchars($rf['tgl_input']) ?></div>
                                             </div>
                                             <div class="btn-group">
                                                 <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 dropdown-toggle fw-semibold" data-bs-toggle="dropdown" aria-expanded="false">
@@ -195,30 +164,19 @@
                                     </thead>
                                     <tbody>
                                         <?php foreach ($reports as $rp):
-                                            $rpTech = json_decode($rp['technical_data'] ?? '', true) ?? [];
-                                            $rpNamaKeg = trim((string)($rpTech['activity_name'] ?? '')) ?: $rp['target_name'];
-                                            $rpSptNo = trim((string)($rpTech['spt_number'] ?? ''));
-                                            if ($rpSptNo === '' && !empty($rpTech['spt_numbers']) && is_array($rpTech['spt_numbers'])) {
-                                                $rpSptNo = implode(', ', $rpTech['spt_numbers']);
-                                            }
-                                            $rpMulai = !empty($rpTech['start_date']) ? date('d M Y', strtotime($rpTech['start_date'])) : (!empty($rp['date_monitored']) ? date('d M Y', strtotime($rp['date_monitored'])) : '-');
-                                            $rpSelesai = !empty($rpTech['end_date']) ? date('d M Y', strtotime($rpTech['end_date'])) : $rpMulai;
-                                            $rpKabKota = trim((string)($rpTech['kab_kota'] ?? '')) ?: ($rp['location'] ?: '-');
-                                            $rpTglInput = !empty($rp['created_at']) ? date('d M Y', strtotime($rp['created_at'])) : '-';
-                                            $stMap = ['verified' => ['bg-success','Disahkan'], 'verified_katim' => ['bg-info','Acc Katim'], 'submitted' => ['bg-warning text-dark','Menunggu'], 'draft' => ['bg-secondary','Draft']];
-                                            $stInfo = $stMap[$rp['status']] ?? ['bg-light text-dark', $rp['status']];
+                                            $rf = cwExtractReportRowFields($rp);
                                         ?>
                                             <tr>
                                                 <td class="ps-3 py-2 fw-bold text-dark" style="min-width: 200px; white-space: normal;">
-                                                    <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rpNamaKeg) ?></a>
+                                                    <a href="report_detail.php?id=<?= (int)$rp['id'] ?>" class="text-dark text-decoration-none"><?= htmlspecialchars($rf['nama_kegiatan']) ?></a>
                                                 </td>
-                                                <td class="py-2 font-monospace text-primary fs-11.5"><?= htmlspecialchars($rpSptNo ?: '-') ?></td>
-                                                <td class="py-2 text-nowrap fs-11.5"><?= htmlspecialchars($rpMulai) ?></td>
-                                                <td class="py-2 text-nowrap fs-11.5"><?= htmlspecialchars($rpSelesai) ?></td>
-                                                <td class="py-2 text-muted fs-11.5"><?= htmlspecialchars($rpKabKota) ?></td>
-                                                <td class="py-2 text-muted text-nowrap fs-11.5"><?= htmlspecialchars($rpTglInput) ?></td>
+                                                <td class="py-2 font-monospace text-primary fs-11.5"><?= htmlspecialchars($rf['spt_number']) ?></td>
+                                                <td class="py-2 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_mulai']) ?></td>
+                                                <td class="py-2 text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_selesai']) ?></td>
+                                                <td class="py-2 text-muted fs-11.5"><?= htmlspecialchars($rf['kab_kota']) ?></td>
+                                                <td class="py-2 text-muted text-nowrap fs-11.5"><?= htmlspecialchars($rf['tgl_input']) ?></td>
                                                 <td class="py-2 text-center text-nowrap">
-                                                    <span class="badge <?= $stInfo[0] ?> rounded-pill fs-10"><?= $stInfo[1] ?></span>
+                                                    <span class="badge <?= $rf['status_class'] ?> rounded-pill fs-10"><?= htmlspecialchars($rf['status_label']) ?></span>
                                                 </td>
                                                 <td class="text-end pe-3 py-2 text-nowrap">
                                                     <div class="btn-group">

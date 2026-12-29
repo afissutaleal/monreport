@@ -31,19 +31,53 @@ if (!function_exists('cwExtractReportRowFields')) {
      * Ekstrak field seragam untuk tabel Antrian Draft & Pelaporan di semua jenis kegiatan.
      */
     function cwExtractReportRowFields(array $r): array {
+        static $sptTitleMap = null;
+        if ($sptTitleMap === null) {
+            $sptTitleMap = [];
+            try {
+                if (function_exists('getDbConnection')) {
+                    $pdo = getDbConnection();
+                    foreach ($pdo->query("SELECT spt_number, title FROM monitoring_schedules WHERE spt_number IS NOT NULL AND spt_number != ''") as $row) {
+                        $sn = trim((string)$row['spt_number']);
+                        $st = trim((string)$row['title']);
+                        if ($sn !== '' && $st !== '') {
+                            $sptTitleMap[$sn] = $st;
+                        }
+                    }
+                }
+            } catch (Throwable $e) {
+                $sptTitleMap = [];
+            }
+        }
+
         $tech = json_decode((string)($r['technical_data'] ?? ''), true);
         if (!is_array($tech)) $tech = [];
-
-        $namaKeg = trim((string)($tech['activity_name'] ?? ($tech['spt_data']['activity_name'] ?? '')));
-        if ($namaKeg === '') {
-            $namaKeg = trim((string)($r['title'] ?? '')) ?: trim((string)($r['target_name'] ?? '')) ?: '-';
-        }
 
         $sptNo = trim((string)($tech['spt_number'] ?? ($tech['spt_data']['spt_number'] ?? ($tech['raw_row']['spt_no'] ?? ($tech['warrant_number'] ?? '')))));
         if ($sptNo === '' && !empty($tech['spt_numbers']) && is_array($tech['spt_numbers'])) {
             $sptNo = implode(', ', $tech['spt_numbers']);
         }
         if ($sptNo === '') $sptNo = '-';
+
+        $namaKeg = '';
+        if ($sptNo !== '-') {
+            if (isset($sptTitleMap[$sptNo])) {
+                $namaKeg = $sptTitleMap[$sptNo];
+            } else {
+                foreach (array_map('trim', explode(',', $sptNo)) as $singleSpt) {
+                    if ($singleSpt !== '' && isset($sptTitleMap[$singleSpt])) {
+                        $namaKeg = $sptTitleMap[$singleSpt];
+                        break;
+                    }
+                }
+            }
+        }
+        if ($namaKeg === '') {
+            $namaKeg = trim((string)($tech['activity_name'] ?? ($tech['spt_data']['activity_name'] ?? '')));
+        }
+        if ($namaKeg === '') {
+            $namaKeg = trim((string)($r['title'] ?? '')) ?: trim((string)($r['target_name'] ?? '')) ?: '-';
+        }
 
         $rawMulai = $tech['start_date'] ?? ($tech['spt_data']['start_date'] ?? ($r['date_monitored'] ?? ''));
         $mulai = !empty($rawMulai) && strtotime((string)$rawMulai) ? date('d M Y', strtotime((string)$rawMulai)) : '-';
